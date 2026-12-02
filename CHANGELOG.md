@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Pins ctm-libs d386e6a: AI feedback works with Claude. A base URL on
+  api.anthropic.com (the new "Claude (Anthropic)" entry under paid services)
+  uses Anthropic's Messages API through the official Anthropic SDK, loaded only
+  then, instead of chat/completions, which the browser blocked ("NetworkError
+  when attempting to fetch resource"). The P13 lock is unchanged.
 - Pins ctm-libs 5761529 and pyodide-interaktiv db12915: a page shows one
   settings gear (in the Pyodide status row when there is one); the dialog lists
   AI feedback first; the API base URL and model fields offer suggestions through
