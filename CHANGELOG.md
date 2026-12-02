@@ -6,7 +6,10 @@
   api.anthropic.com (the new "Claude (Anthropic)" entry under paid services)
   uses Anthropic's Messages API through the official Anthropic SDK, loaded only
   then, instead of chat/completions, which the browser blocked ("NetworkError
-  when attempting to fetch resource"). The P13 lock is unchanged.
+  when attempting to fetch resource"). The P13 receipt records AC's approved
+  complete lock 76b80cae374f6f39cb4e879dd30b2e78041627c46daaa90b1767c11f1893233e for ctm-libs
+  66caad6 and pyodide-interaktiv db12915 (lock-review run 46899377803); its
+  Pyodide worker now carries 67925e2's quiet package loading.
 - Pins ctm-libs 5761529 and pyodide-interaktiv db12915: a page shows one
   settings gear (in the Pyodide status row when there is one); the dialog lists
   AI feedback first; the API base URL and model fields offer suggestions through
