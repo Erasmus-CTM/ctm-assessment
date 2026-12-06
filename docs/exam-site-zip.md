@@ -16,10 +16,10 @@ measurements establish the observed effect; no speed threshold is assumed.
 The workflow reproduces the reviewed vendor selections with the canonical
 composer, then binds the worker, plugin and service worker to exact component
 pins. The complete 3,230-file lock has SHA256
-`76b80cae374f6f39cb4e879dd30b2e78041627c46daaa90b1767c11f1893233e`.
-AC approved this exact combined hash on 2 December for ctm-libs `66caad6`
-and pyodide-interaktiv `db12915` after its review against #80’s approved
-`73d8b6fb…` baseline (the previous approvals, `c169a36d…`, `8af17960…`, `2c52f5f0…`,
+`5d1df03465f946ecdd15f4453fa931559ecd5ea661fd2f12336f86b850d650cc`.
+AC approved this exact combined hash on 6 December for ctm-libs `3916076`
+and pyodide-interaktiv `239036f` after its review against #80’s approved
+`73d8b6fb…` baseline (the previous approvals, `76b80cae…`, `c169a36d…`, `8af17960…`, `2c52f5f0…`,
 `09a18eb9…`, `252f271a…`, `1fb2077…` and `d93fc099…`, are superseded). All vendor subset hashes and
 payloads remain unchanged. The small receipt is `integration/p13-complete-assets.json`; raw locks and logs
 remain CI artifacts. The frozen older inspector and its receipts are retained.

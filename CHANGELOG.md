@@ -40,13 +40,21 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
     answer field has an accessible name (UX-1).
   - ctm-stack: native Maxima is the online default (D4), after a SymPy/Maxima
     parity check over the example questions; runtime-v3 staging ships in the
-    extension; the package tests stage it and render a default-CAS card.
+    extension; the package tests stage it and render a default-CAS card. Native
+    Maxima offers a question's Moodle deployed seeds first. A "Native STACK"
+    section (ctm-stack#43, stacked on #42) runs simple native questions, STACK
+    XML with a sandboxed JSXGraph subset and the corpus on runtime-v3, plus a
+    page of custom Python checkers marked as diverging development.
   - py-exercise, pyodide-interaktiv (shipped ctm-libs synced), ctm-demo: CI
     pins, docs and retired October workflows.
 - **Review pins:** while the branches are under review, `integration/feedback/repos.json`
   pins the component review heads (ctm-libs 3916076, pyodide-interaktiv 239036f,
-  math-exercise e8ba6ba, py-exercise ced7577, ctm-checkers 8ece8a1); ctm-stack stays
-  at its pin until its branch is refreshed. The release re-pins once, to the tags.
+  math-exercise e8ba6ba, py-exercise ced7577, ctm-checkers 8ece8a1, ctm-stack dfacfd0,
+  the head of ctm-stack#43, which contains #42's 49c4522). The release re-pins once, to the tags.
+- **P13 lock:** the receipt records AC's approved complete lock
+  5d1df03465f946ecdd15f4453fa931559ecd5ea661fd2f12336f86b850d650cc for ctm-libs 3916076 and
+  pyodide-interaktiv 239036f (lock-review run 47638678186); the eight application
+  files are byte-identical to the 2 December lock, only the commit-named paths move.
 - **Docs:** the documentation index separates guides from project records;
   the authoring guide has a STACK activity; the README mentions STACK and the
   exam website.

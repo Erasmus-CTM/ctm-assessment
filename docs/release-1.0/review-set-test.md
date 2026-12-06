@@ -42,7 +42,7 @@ Every review branch merged its base branch (a merge commit, no rebase) and the c
 | ctm-libs | `main` d3901d1 (Anthropic SDK, one settings gear, quiet package loading); then the Claude stream's stop, break-off and size bounds | `3916076` |
 | math-exercise | none (0 behind `main`); CI pins name ctm-libs `3916076`, ctm-checkers `8ece8a1`; Python 3.9 row on ubuntu-24.04 | `e8ba6ba` |
 | py-exercise | `main` 869cf5b (Monaco light/dark); CI pins name ctm-libs `3916076` | `ced7577` |
-| ctm-stack | not refreshed (under separate review) | `c3c32e2` |
+| ctm-stack | #42 refreshed separately (pins, deployed seeds, review fixes; `49c4522`); the native pages #43 merge it | `dfacfd0` |
 | pyodide-interaktiv | `feature/shared-feedback-integration` db12915; shipped ctm-libs synced to `3916076` | `239036f` |
 | ctm-demo | `main` (the ctm2026 talk work, unchanged) | `153c40d` |
 
@@ -51,14 +51,14 @@ ctm-checkers `pytest tests` 1758 passed, 18 failed for the missing `quarto`; ctm
 skipped, 7 failed (the same 7 Pyodide checker tests that need a SymPy wheel); math-exercise 145 of 161 node tests
 passed, the rest need Quarto or the native authoring distribution; py-exercise `npm test` 28 passed, 22 skipped, and
 `unittest` OK; pyodide-interaktiv `npm test` 91 passed, 44 skipped, and the report test OK; umbrella `npm test`
-130 passed, 12 skipped; `tools/ci/check-component-pins.py --strict` differs only for ctm-stack's own pins, which stay
-until its branch is refreshed. The full `setup-feedback-integration.py --test` was not run for the same reason.
+130 passed, 12 skipped; `tools/ci/check-component-pins.py --strict` differed then only for ctm-stack's own pins;
+with ctm-stack `dfacfd0` every component CI pin equals the package. The full `setup-feedback-integration.py --test` was not run for the same reason.
 
-### P13 lock review for the refreshed heads (unapproved)
+### P13 lock review for the refreshed heads (approved 6 December)
 
 [Run 47638678186](https://github.com/Erasmus-CTM/ctm-assessment/actions/runs/47638678186) of `p13-lock-review.yml`
 (workflow_dispatch on this branch at `06867c5`, ctm-libs `3916076`, pyodide-interaktiv `239036f`) against #80's
-approved `73d8b6fb…` baseline: status UNAPPROVED. The proposed complete lock has 3,230 files and SHA256
+approved `73d8b6fb…` baseline: status UNAPPROVED at the time of the run. The proposed complete lock has 3,230 files and SHA256
 `5d1df03465f946ecdd15f4453fa931559ecd5ea661fd2f12336f86b850d650cc` (approved baseline: 3,211 files); 19 additions
 (the application files under the new commits with their gzip copies and licences), no removals, only `manifest.json`
 and `THIRD-PARTY-NOTICES.md` changed, vendor versions unchanged, the three partial subset hashes and the private index
@@ -68,5 +68,7 @@ The eight application files (ctm-libs `coi-serviceworker.js`, `pyodide-runtime.j
 `pyodide-worker.js`; pyodide-interaktiv `qpyodide-cell-classes.js`, `qpyodide-document-engine-initialization.js`,
 `qpyodide-worker-module.js`, `qpyodide-worker-plugin.js`) are byte-identical to those of the lock approved on
 2 December (ctm-libs `66caad6`, pyodide-interaktiv `db12915`, `76b80cae…`); only the commit-named paths move. No
-`feedback/` file is in the lock, so ctm-libs' feedback changes do not move it. The receipt is unchanged: it still
-records `76b80cae…` for `66caad6` and `db12915`. An earlier run (47634633576, at ctm-libs `e4bb707`) is superseded.
+`feedback/` file is in the lock, so ctm-libs' feedback changes do not move it. An earlier run (47634633576, at ctm-libs
+`e4bb707`) is superseded. AC approved the complete SHA256 `5d1df034…` on 6 December; the receipt
+`integration/p13-complete-assets.json` records it with ctm-libs `3916076` and pyodide-interaktiv `239036f`, superseding
+`76b80cae…`.
