@@ -30,3 +30,26 @@ failing stage, so the stages after ctm-libs' suite were run afterwards with the 
 Not run here: the browser tests (`--browser`) and the browser suites of the components. The environment's proxy refuses
 `cdn.jsdelivr.net`, where Pyodide and KaTeX come from in online builds. CI runs them on the umbrella branch through
 its review refs.
+
+## Refresh of 6 December 2026
+
+Every review branch merged its base branch (a merge commit, no rebase) and the component CI pins and the package's
+`repos.json` name the refreshed review heads.
+
+| Component | Base merged | Head |
+|---|---|---|
+| ctm-checkers | none (0 behind `main`) | `8ece8a1` |
+| ctm-libs | `main` d3901d1 (Anthropic SDK, one settings gear, quiet package loading) | `e4bb707` |
+| math-exercise | none (0 behind `main`); CI pins name ctm-libs `e4bb707`, ctm-checkers `8ece8a1` | `1e44572` |
+| py-exercise | `main` 869cf5b (Monaco light/dark); CI pins name ctm-libs `e4bb707` | `9635da9` |
+| ctm-stack | not refreshed (under separate review) | `c3c32e2` |
+| pyodide-interaktiv | `feature/shared-feedback-integration` db12915; shipped ctm-libs synced to `e4bb707` | `1df9fbe` |
+| ctm-demo | `main` (the ctm2026 talk work, unchanged) | `153c40d` |
+
+Local results on the refreshed heads (this environment has no Quarto, so every test that renders a page was not run):
+ctm-checkers `pytest tests` 1758 passed, 18 failed for the missing `quarto`; ctm-libs `npm test` 358 passed, 139
+skipped, 7 failed (the same 7 Pyodide checker tests that need a SymPy wheel); math-exercise 145 of 161 node tests
+passed, the rest need Quarto or the native authoring distribution; py-exercise `npm test` 28 passed, 22 skipped, and
+`unittest` OK; pyodide-interaktiv `npm test` 91 passed, 44 skipped, and the report test OK; umbrella `npm test`
+130 passed, 12 skipped; `tools/ci/check-component-pins.py --strict` differs only for ctm-stack's own pins, which stay
+until its branch is refreshed. The full `setup-feedback-integration.py --test` was not run for the same reason.
