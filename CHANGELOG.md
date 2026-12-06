@@ -47,6 +47,40 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   the authoring guide has a STACK activity; the README mentions STACK and the
   exam website.
 
+- Pins ctm-libs 66caad6: AI feedback works with Claude. A base URL on
+  api.anthropic.com (the new "Claude (Anthropic)" entry under paid services)
+  uses Anthropic's Messages API through the official Anthropic SDK, loaded only
+  then, instead of chat/completions, which the browser blocked ("NetworkError
+  when attempting to fetch resource"). The P13 receipt records AC's approved
+  complete lock 76b80cae374f6f39cb4e879dd30b2e78041627c46daaa90b1767c11f1893233e for ctm-libs
+  66caad6 and pyodide-interaktiv db12915 (lock-review run 46899377803); its
+  Pyodide worker now carries 67925e2's quiet package loading.
+- Pins ctm-libs 5761529 and pyodide-interaktiv db12915: a page shows one
+  settings gear (in the Pyodide status row when there is one); the dialog lists
+  AI feedback first; the API base URL and model fields offer suggestions through
+  a ▾ (free providers, local servers, fetched models with type-to-filter) and an
+  ⓘ explains how to get a key. The P13 lock is unchanged.
+- Pins ctm-libs 67925e2: Python cells, py-exercise and math-exercise no
+  longer show Pyodide's package loading messages ("Loading mpmath, sympy",
+  "No new packages to load") in their output. Pyodide 0.27.7 and later print
+  them to the cell's stdout; the worker now silences them. The P13 lock
+  (ctm-libs 972cae3) is unchanged.
+- `quarto add` now works on Windows: the package is also published as
+  `ctm-assessment.zip` (same files as the `.tar.gz`; Quarto on Windows unpacks
+  every downloaded archive as a ZIP, so the `.tar.gz` failed there with
+  `InvalidDataException`). Use
+  `quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip`.
+  The build installs both archives and checks that the files are identical; the
+  release workflow attaches the `.zip`. The `.tar.gz` stays. Installation guide,
+  development guide and README name the `.zip`. The install hints in error
+  messages of the components still show the `.tar.gz` URL (still valid on
+  macOS and Linux).
+- Code editors (pyodide-interaktiv, py-exercise) and large math-exercise text
+  areas get a size switch with arrow buttons at the bottom right: normal, larger
+  (60% of the window) and full screen. A click beside the field or Escape makes
+  it smaller again. The switch comes from the package itself
+  (`ctm-resize.js`, `ctm-resize.css`) and works with the pinned components as
+  they are.
 - Pins ctm-libs 972cae3 (ctm-libs#64): image feedback activities can opt into
   one correction exchange with `corrections="true"` (with `image-upload="true"`).
   After direct API feedback on an uploaded response image, a student can point

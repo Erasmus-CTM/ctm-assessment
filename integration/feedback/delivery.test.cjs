@@ -26,6 +26,8 @@ const EXPECTED = [
   'ctm-locale-math-exercise/math-exercise.js', 'ctm-locale-py-exercise/py-exercise.js',
   'ctm-matrix-input/ctm-matrix-input.css', 'math-exercise/math-exercise.css', 'ctm-matrix-input/ctm-matrix-input.js', 'math-exercise/math-exercise.js',
   'py-exercise-feedback/py-exercise-feedback.js', 'py-exercise/py-exercise.css', 'py-exercise/py-exercise.js',
+  // The package's own size switch for code editors and large text areas (ctm-assessment.lua).
+  'ctm-resize/ctm-resize.js', 'ctm-resize/ctm-resize.css',
 ];
 // pyodide-interaktiv 1.9 (consolidation step 3) runs on ctm-libs: its worker
 // and catalogue are ctm-libs' files, its CSS and modules cacheable files of
