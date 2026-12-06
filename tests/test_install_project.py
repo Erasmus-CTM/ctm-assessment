@@ -14,7 +14,6 @@ installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
 
 KNOWN = {'ctm-stack', 'ctm-libs', 'math-exercise', 'ctm-checkers', 'py-exercise', 'pyodide-interaktiv', 'jsxgraph', 'ctm-assessment'}
-RENAMED = {'ai-feedback': 'ctm-libs'}
 A, B = 'a' * 40, 'b' * 40
 
 # Stands in for `quarto add DIST --no-prompt`: copies DIST/_extensions/* into
@@ -64,22 +63,10 @@ class ReviewRefs(unittest.TestCase):
         with self.assertRaisesRegex(installer.InstallError, 'NAME=SHA'):
             installer.parse_review_refs('{math-exercise: ' + A + '}', KNOWN)
 
-    def test_the_old_name_ai_feedback_is_read_as_ctm_libs(self):
-        # ai-feedback became ctm-libs; course review refs keep working for 0.9.
-        import contextlib, io
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            self.assertEqual(installer.parse_review_refs(f'ai-feedback={A}', KNOWN, RENAMED), {'ctm-libs': A})
-            self.assertEqual(installer.parse_review_refs(json.dumps({'ai-feedback': A, 'math-exercise': B}), KNOWN, RENAMED),
-                             {'ctm-libs': A, 'math-exercise': B})
-        self.assertIn('ai-feedback is now part of ctm-libs', out.getvalue())
-        with self.assertRaisesRegex(installer.InstallError, 'names ctm-libs twice'):
-            installer.parse_review_refs(f'ai-feedback={A},ctm-libs={B}', KNOWN, RENAMED)
+    def test_the_old_name_ai_feedback_is_an_unknown_component(self):
+        # ai-feedback became ctm-libs in 0.9; the old name was accepted until 0.13 (L8).
         with self.assertRaisesRegex(installer.InstallError, 'unknown component: ai-feedback'):
             installer.parse_review_refs(f'ai-feedback={A}', KNOWN)
-
-    def test_the_manifest_declares_the_alias(self):
-        self.assertEqual(installer.aliases(), RENAMED)
         self.assertEqual(installer.components(), KNOWN)
 
     def test_installer_rejects_ctm_assessment_before_building(self):
@@ -105,9 +92,40 @@ class Release(unittest.TestCase):
 
     def test_the_checkout_of_the_tag_passes(self):
         with patch.object(installer, 'package_version', return_value='0.9.0'), \
-                patch.object(installer, 'manifest', return_value=self.manifest()):
+                patch.object(installer, 'manifest', return_value=self.manifest()), \
+                patch.object(installer, 'git_identity', return_value=({'v0.9.0'}, False)):
             installer.check_release('v0.9.0')
             installer.check_release('0.9.0')
+
+    def test_a_git_checkout_must_be_the_clean_tag(self):
+        # R-04 of the 30 Oct audit: the version and pins alone did not bind the checkout to the tag.
+        with patch.object(installer, 'package_version', return_value='0.9.0'), \
+                patch.object(installer, 'manifest', return_value=self.manifest()):
+            with patch.object(installer, 'git_identity', return_value=(set(), False)), \
+                    self.assertRaisesRegex(installer.InstallError, 'HEAD of this checkout is not the tag v0.9.0'):
+                installer.check_release('v0.9.0')
+            with patch.object(installer, 'git_identity', return_value=({'v0.9.1'}, False)), \
+                    self.assertRaisesRegex(installer.InstallError, 'tags on HEAD: v0.9.1'):
+                installer.check_release('v0.9.0')
+            with patch.object(installer, 'git_identity', return_value=({'v0.9.0'}, True)), \
+                    self.assertRaisesRegex(installer.InstallError, 'files of this checkout differ'):
+                installer.check_release('v0.9.0')
+            with patch.object(installer, 'git_identity', return_value=None):
+                installer.check_release('v0.9.0')  # a source archive: version and pins only
+
+    def test_unreadable_git_metadata_is_an_error(self):
+        import subprocess
+        error = subprocess.CalledProcessError(128, ['git'], stderr='fatal: detected dubious ownership')
+        with patch.object(installer.subprocess, 'run', side_effect=error), \
+                self.assertRaisesRegex(installer.InstallError, 'dubious ownership'):
+            installer.git_identity()
+
+    def test_git_identity_reads_this_checkout(self):
+        identity = installer.git_identity()
+        if identity is not None:
+            tags, changed = identity
+            self.assertIsInstance(tags, set)
+            self.assertIsInstance(changed, bool)
 
     def test_another_version_or_an_unpinned_component_stops(self):
         with patch.object(installer, 'package_version', return_value='0.9.0'), \

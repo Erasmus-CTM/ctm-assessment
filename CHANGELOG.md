@@ -2,6 +2,66 @@
 
 ## Unreleased
 
+Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
+
+- **JSXGraph from upstream:** the package pins jsxgraph/jsxgraph-quarto
+  5cd0d1e (`main`), upstream's merge of the fixes proposed from the fork
+  (upstream #2). Its tree equals the fork pin 49a1c7d, so no shipped byte
+  changes (D8, M14). An upstream release tag on it is still needed for 1.0.0.
+- **Offline exam website:** a third page, **Exercises** (a math-exercise and a
+  py-exercise on the shared worker), graded in CI with every external request
+  refused and served by the ZIP's own `serve.py`
+  (`tools/offline-ide-exercises.mjs`). The ZIP ships `serve.py` and
+  `README-IT.txt`; `SHA256SUMS` is published beside it; a release tag attaches
+  the accepted ZIP to the GitHub release. New [SEB guide](docs/exam-seb.md)
+  for exam IT with AC's manual check form.
+- **Offline server** (`scripts/serve-offline.py`, shipped as `serve.py`):
+  HTTP/1.1 keep-alive with an idle timeout, one digest per file version (M17),
+  and asset headers at any path prefix (R-03).
+- **Release chain:** `release-check.py` requires the version's CHANGELOG
+  section to name every pin (M6); `--remote` requires a release tag on every
+  pinned commit and agreeing component CI pins (H3) and writes the release
+  manifest, attached to the release. `install-project.py --release` binds a Git
+  checkout to the clean tag (R-04). Cached component sources are reused only
+  while they match the inventory recorded at extraction (R-01).
+- **Removed:** the review-ref and option alias `ai-feedback` for ctm-libs
+  (accepted until 0.13), `--refresh` and the one-off workflow
+  `current-closure-store-d2.yml` (L8, M24).
+- **Components for review** (branches `claude/nice-dirac-uz5r4x`, named by
+  this branch's `CTM-Review-Refs` trailer; the package re-pins them when they
+  merge, [runbook](docs/release-1.0/runbook.md)):
+  - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic
+    (GR-1); learner answers admitted by token, no Python evaluation (A-01/M3).
+  - ctm-libs: bounded AI feedback streams with an explicit end (P01, P02);
+    `ctm-assessment: exam: true` (M18), set by the generated exam profile; a
+    local build stops at STACK questions (X-2); one installation per page by
+    code identity (B1).
+  - math-exercise: a restored practice key is computed again (GR-4); every
+    answer field has an accessible name (UX-1).
+  - ctm-stack: native Maxima is the online default (D4), after a SymPy/Maxima
+    parity check over the example questions; runtime-v3 staging ships in the
+    extension; the package tests stage it and render a default-CAS card. Native
+    Maxima offers a question's Moodle deployed seeds first. A "Native STACK"
+    section (ctm-stack#43, stacked on #42) runs simple native questions, STACK
+    XML with a sandboxed JSXGraph subset and the corpus on runtime-v3, plus a
+    page of custom Python checkers marked as diverging development.
+    The sandboxed STACK board frame carries STACK's pinned JSXGraph 1.12.2 in
+    `_extensions/ctm-stack/stack-board/`, separate from the jsxgraph component's
+    build; the two never share a page context.
+  - py-exercise, pyodide-interaktiv (shipped ctm-libs synced), ctm-demo: CI
+    pins, docs and retired October workflows.
+- **Review pins:** while the branches are under review, `integration/feedback/repos.json`
+  pins the component review heads (ctm-libs 3916076, pyodide-interaktiv 239036f,
+  math-exercise e8ba6ba, py-exercise ced7577, ctm-checkers 8ece8a1, ctm-stack 5a38834,
+  the head of ctm-stack#43, which contains #42's 49c4522). The release re-pins once, to the tags.
+- **P13 lock:** the receipt records AC's approved complete lock
+  5d1df03465f946ecdd15f4453fa931559ecd5ea661fd2f12336f86b850d650cc for ctm-libs 3916076 and
+  pyodide-interaktiv 239036f (lock-review run 47638678186); the eight application
+  files are byte-identical to the 2 December lock, only the commit-named paths move.
+- **Docs:** the documentation index separates guides from project records;
+  the authoring guide has a STACK activity; the README mentions STACK and the
+  exam website.
+
 - Pins ctm-libs 66caad6: AI feedback works with Claude. A base URL on
   api.anthropic.com (the new "Claude (Anthropic)" entry under paid services)
   uses Anthropic's Messages API through the official Anthropic SDK, loaded only

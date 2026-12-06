@@ -22,7 +22,6 @@ BOOTSTRAP_COMPONENTS = ('math-exercise', 'py-exercise', 'pyodide-interaktiv', 'c
 # Copies that moved into ctm-libs in consolidation step 1; pyodide-interaktiv
 # dropped its loader with 1.9 (step 3), so no component keeps one.
 RETIRED_COPIES = ('feedback-loader.lua', 'shared/pyodide-runtime.js')
-KEEPS_RETIRED_COPIES = ()
 # The last standalone ai-feedback release (0.8.1) before it became ctm-libs:
 # tests check that such a copy next to the package is ignored or stops a page.
 LEGACY_AI_FEEDBACK = ('Erasmus-CTM/ctm-libs', '79103a6a829b9c5cf62f645857ca7f8330ff7be2')
@@ -69,13 +68,39 @@ def without_root(member, destination):
     return tarfile.data_filter(member.replace(**changes, deep=False), destination)
 
 
+SNAPSHOT_MARKER = '.integration-source.json'
+
+
+def source_inventory(folder):
+    """{posix path: sha256} of a snapshot's files, without its marker and the
+    bytecode component tests leave (the builder never copies those)."""
+    inventory = {}
+    for path in sorted(folder.rglob('*')):
+        relative = path.relative_to(folder)
+        if relative.as_posix() == SNAPSHOT_MARKER or '__pycache__' in relative.parts or path.suffix == '.pyc':
+            continue
+        if path.is_symlink() or path.is_file():
+            inventory[relative.as_posix()] = hashlib.sha256(path.read_bytes() if path.is_file() else os.readlink(path).encode()).hexdigest()
+    return inventory
+
+
 def snapshot(repo, sha, cache):
     # Short names: Windows paths are limited to about 260 characters, and the
     # workspace often sits inside a course project.
     target = cache / (repo.rsplit('/', 1)[1] + '-' + sha[:12])
-    marker = target / '.integration-source.json'
-    if marker.exists() and json.loads(marker.read_text()).get('commit') == sha:
-        return target
+    marker = target / SNAPSHOT_MARKER
+    # R-01 of the 30 Oct audit: a matching marker alone made changed cached
+    # bytes count as the pinned source. A reused snapshot must also match the
+    # file inventory recorded when it was extracted; otherwise it is fetched again.
+    if marker.exists():
+        try:
+            recorded = json.loads(marker.read_text())
+        except (OSError, ValueError):
+            recorded = {}
+        if recorded.get('commit') == sha and recorded.get('files') == source_inventory(target):
+            return target
+        if recorded.get('commit') == sha:
+            print(f'Cached source of {repo} @ {sha[:12]} differs from its extracted files; fetching it again.', flush=True)
     if target.exists():
         shutil.rmtree(target)  # A different commit with the same short name, or a partial copy.
     temp = Path(tempfile.mkdtemp(prefix='t', dir=cache))
@@ -87,7 +112,7 @@ def snapshot(repo, sha, cache):
                 raise RuntimeError('Unexpected repository archive structure')
             tar.extractall(temp, filter=without_root)
         # Do not treat generated metadata as part of upstream source.
-        (temp / '.integration-source.json').write_text(json.dumps({'repository': repo, 'commit': sha}))
+        (temp / SNAPSHOT_MARKER).write_text(json.dumps({'repository': repo, 'commit': sha, 'files': source_inventory(temp)}))
         temp.rename(target)
     finally:
         archive.unlink(missing_ok=True)
@@ -140,21 +165,33 @@ def extension_folders(config):
     return folders
 
 
-def aliases(config):
-    """{old name: repository name} from `review-ref-aliases` (ai-feedback -> ctm-libs)."""
-    return {alias: name for name, spec in config['repositories'].items() for alias in spec.get('review-ref-aliases', [])}
-
-
-def canonical_name(name, config, option, notices):
-    """A repository name as given in --source/--ref/--review-refs/--only, aliases resolved."""
-    renamed = aliases(config)
-    if name in renamed and name not in config['repositories']:
-        if name not in notices:
-            notices.add(name)
-            print(f'Note: {name} is now part of {renamed[name]}; {option} {name} is read as {renamed[name]} '
-                  '(the old name is accepted in CTM Assessment 0.9 only).', flush=True)
-        return renamed[name]
-    return name
+def stage_stack_native(extensions_root, workspace, given=None):
+    """The staged Maxima runtime (runtime-v3) that the tests' native STACK cards
+    use, or None when the packaged ctm-stack has no native staging. Since 1.0
+    `cas: maxima` is the online default (plan D4); ctm-stack's own
+    stage-native.py verifies the release record, archive and STACK source. A
+    package staged for the same release record and STACK pin is reused."""
+    script = extensions_root / 'ctm-stack' / 'stage-native.py'
+    if not script.is_file():
+        return None
+    given = given or os.environ.get('CTM_STACK_NATIVE_PACKAGE')
+    if given:
+        return Path(given).resolve()
+    native = extensions_root / 'ctm-stack' / 'native'
+    key = hashlib.sha256(b''.join((native / name).read_bytes() for name in ('release.json', 'stack-pin.json'))).hexdigest()[:16]
+    target = workspace / 'stack-native' / key
+    if (target / '.ctm-staged').is_file():
+        return target
+    if target.exists():
+        shutil.rmtree(target)  # an interrupted staging
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.parent / (key + '.partial')
+    if temp.exists():
+        shutil.rmtree(temp)
+    run([sys.executable, script, '--download', '--output', temp])
+    (temp / '.ctm-staged').write_text(key + '\n')
+    temp.rename(target)
+    return target
 
 
 def check_shared_files(config, sources, extensions, hashes, pinned_libs=None):
@@ -187,8 +224,6 @@ def check_shared_files(config, sources, extensions, hashes, pinned_libs=None):
                          + ''.join(f' or the pinned {digest[:12]}' for digest in sorted(accepted - {expected})) + '): '
                          + ', '.join(f'{path}={(digest or "missing")[:12]}' for path, digest in sorted(differ.items())))
     for name in config['repositories']:
-        if name in KEEPS_RETIRED_COPIES:
-            continue
         for folder in extensions[name]:
             left = [path for path in RETIRED_COPIES if path in hashes[folder]]
             if left:
@@ -288,12 +323,12 @@ def followed_revision(name, spec):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', type=Path, default=ROOT / '.feedback-workspace')
-    parser.add_argument('--refresh', action='store_true', help='Compatibility option without effect: every component is pinned by commit')
     parser.add_argument('--follow-branches', action='store_true', help='Resolve each component\'s branch tip instead of its pinned commit (early warning; not a release build); a pin its branch does not contain is kept')
     parser.add_argument('--update-pins', action='store_true', help='Write the current branch tips into repos.json and stop; then run --test')
     parser.add_argument('--check-pins', action='store_true', help='Check that every pin is a commit of its branch (after a stacked set merged: each pin is on its dependency\'s main) and stop')
     parser.add_argument('--only', metavar='NAME[,NAME]', help='With --update-pins: re-pin only these repositories (others, such as the JSXGraph fork pin, stay as they are)')
     parser.add_argument('--ref', action='append', default=[], metavar='NAME=BRANCH', help='Use a review branch for a dependency without changing normal build defaults')
+    parser.add_argument('--stack-native', type=Path, help='A staged runtime-v3 package for the tests\' Maxima STACK cards (default: CTM_STACK_NATIVE_PACKAGE, else staged with ctm-stack\'s stage-native.py --download into the workspace)')
     parser.add_argument('--review-refs', default='{}', help='Explicit JSON dependency SHA map for coordinated review builds; normal defaults stay unchanged')
     parser.add_argument('--source', action='append', default=[], metavar='NAME=PATH', help='Use a local Git checkout for a repository; record SHA and dirty files')
     parser.add_argument('--package-only', action='store_true', help='Build the installable package only, without rendering the example site (course installs; used by install-project.py)')
@@ -306,7 +341,6 @@ def main():
         raise SystemExit('--only selects the repositories that --update-pins re-pins; use it with --update-pins.')
     config = json.loads((TEMPLATE / 'repos.json').read_text())
     extensions = extension_folders(config)
-    notices = set()
     if args.check_pins:
         # Stacked sets (merge protocol, AC 20 Oct): the pins are the reviewed
         # heads; once the set has merged, each must be on its branch.
@@ -330,7 +364,7 @@ def main():
     if args.update_pins:
         only = None
         if args.only:
-            only = {canonical_name(name.strip(), config, '--only', notices) for name in args.only.split(',') if name.strip()}
+            only = {name.strip() for name in args.only.split(',') if name.strip()}
             unknown = sorted(only - set(config['repositories']) | ({'ctm-assessment'} & only))
             if unknown or not only:
                 raise SystemExit('--only names repositories that repos.json pins: ' + (', '.join(unknown) or 'none given')
@@ -368,7 +402,6 @@ def main():
     local = {'ctm-assessment': ROOT}
     for entry in args.source:
         name, path = entry.split('=', 1)
-        name = canonical_name(name, config, '--source', notices)
         if name not in config['repositories']:
             raise SystemExit('Unknown repository: ' + name)
         local[name] = Path(path).resolve()
@@ -377,13 +410,11 @@ def main():
         raise SystemExit('Review refs must map known repositories to full SHAs')
     review_refs = {}
     for name, ref in given.items():
-        name = canonical_name(name, config, 'review refs', notices)
         if name not in config['repositories'] or not re.fullmatch(r'[0-9a-f]{40}', str(ref)) or name in review_refs:
             raise SystemExit('Review refs must map known repositories to full SHAs, each once')
         review_refs[name] = ref
     for entry in args.ref:
         name, ref = entry.split('=', 1)
-        name = canonical_name(name, config, '--ref', notices)
         if name not in config['repositories'] or not ref.strip():
             raise SystemExit('Unknown repository or empty review branch: ' + name)
         if name in local:
@@ -489,7 +520,7 @@ def main():
         foreign = sorted(foreign)
         if foreign:
             raise SystemExit(f'{name} ships its own copy of {", ".join(foreign)}; use the pinned component instead.')
-    result = {'version': package_version(), 'quarto': quarto_version, 'quarto_required': config['quarto'], 'refresh': args.refresh, 'follow_branches': args.follow_branches, 'repositories': revisions, 'extension_sha256': hashes}
+    result = {'version': package_version(), 'quarto': quarto_version, 'quarto_required': config['quarto'], 'follow_branches': args.follow_branches, 'repositories': revisions, 'extension_sha256': hashes}
     (workspace / 'resolved-repos.json').write_text(json.dumps(result, indent=2) + '\n')
     if not args.package_only:
         shutil.copy2(workspace / 'resolved-repos.json', site / 'resolved-repos.json')
@@ -525,6 +556,9 @@ def main():
         checker_manifest = json.loads((checker_extension / 'checkers.json').read_text())
         env['CTM_CHECKERS_WHEEL'] = str(checker_extension / checker_manifest['wheel'])
         env['CTM_VARIANTS_NATIVE'] = str(checker_extension / 'native-authoring')
+        stack_native = stage_stack_native(extensions_root, workspace, args.stack_native)
+        if stack_native:
+            env['CTM_STACK_NATIVE_PACKAGE'] = str(stack_native)
         run(['npm', 'ci', '--ignore-scripts'], cwd=ROOT)
         if args.test:
             legacy = snapshot(*LEGACY_AI_FEEDBACK, cache)

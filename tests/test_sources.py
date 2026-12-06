@@ -15,7 +15,8 @@ class SourceSelection(unittest.TestCase):
         repositories = json.loads((builder.TEMPLATE / 'repos.json').read_text())['repositories']
         self.assertEqual(set(repositories), {'ctm-libs', 'py-exercise', 'math-exercise', 'ctm-stack', 'ctm-checkers', 'pyodide-interaktiv', 'jsxgraph', 'ctm-assessment'})
         self.assertEqual(repositories['ctm-stack']['repository'], 'Erasmus-CTM/ctm-stack')
-        self.assertEqual(repositories['jsxgraph']['repository'], 'aacchhee/jsxgraph-quarto')
+        # Upstream merged the fork's fixes (jsxgraph-quarto#2); 5cd0d1e has the fork pin 49a1c7d's tree (D8).
+        self.assertEqual(repositories['jsxgraph']['repository'], 'jsxgraph/jsxgraph-quarto')
         self.assertNotIn('pin-outside-branch', repositories['jsxgraph'])
         # ctm-checkers, the Python checker library math-exercise grades with: its generated extension folder.
         self.assertEqual(repositories['ctm-checkers']['repository'], 'Erasmus-CTM/ctm-checkers')
@@ -25,7 +26,7 @@ class SourceSelection(unittest.TestCase):
         self.assertEqual(repositories['ctm-libs']['repository'], 'Erasmus-CTM/ctm-libs')
         self.assertEqual(repositories['ctm-libs']['extensions'], ['ctm-libs'])
         self.assertNotIn('ships-copies', repositories['ctm-libs'])
-        self.assertEqual(repositories['ctm-libs']['review-ref-aliases'], ['ai-feedback'])
+        self.assertNotIn('review-ref-aliases', repositories['ctm-libs'])  # removed in 1.0 (L8)
         for name, source in repositories.items():
             with self.subTest(repository=name):
                 self.assertTrue(source['branch'])
@@ -117,7 +118,7 @@ class SourceSelection(unittest.TestCase):
     def test_update_pins_only_repins_the_named_repositories(self):
         # After the consolidation merges: re-pin ctm-libs, math-exercise and
         # py-exercise; the JSXGraph fork pin (not on upstream main) and
-        # pyodide-interaktiv stay as they are. The old name ai-feedback is read as ctm-libs.
+        # pyodide-interaktiv stay as they are.
         before = json.loads((builder.TEMPLATE / 'repos.json').read_text())
         tips = {'ctm-libs': 'a' * 40, 'math-exercise': 'b' * 40, 'py-exercise': 'c' * 40}
         resolved = []
@@ -127,7 +128,7 @@ class SourceSelection(unittest.TestCase):
         with patch.object(builder, 'remote_revision', side_effect=tip), \
              patch.object(builder, 'descends', return_value=True), \
              patch.object(builder.Path, 'write_text') as write, \
-             patch('sys.argv', ['setup', '--update-pins', '--only', 'ai-feedback, math-exercise,py-exercise']):
+             patch('sys.argv', ['setup', '--update-pins', '--only', 'ctm-libs, math-exercise,py-exercise']):
             builder.main()
         self.assertEqual(sorted(resolved), sorted(tips))
         written = json.loads(write.call_args.args[0])['repositories']
@@ -209,17 +210,6 @@ class SourceSelection(unittest.TestCase):
         clash = {'repositories': {'a': {'extensions': ['x', 'y']}, 'b': {'extension': 'y'}}}
         with self.assertRaisesRegex(SystemExit, 'both own the extension folder y'):
             builder.extension_folders(clash)
-
-    def test_the_old_name_is_an_alias_with_one_notice(self):
-        import contextlib, io
-        config = json.loads((builder.TEMPLATE / 'repos.json').read_text())
-        notices, out = set(), io.StringIO()
-        with contextlib.redirect_stdout(out):
-            self.assertEqual(builder.canonical_name('ai-feedback', config, '--source', notices), 'ctm-libs')
-            self.assertEqual(builder.canonical_name('ai-feedback', config, '--ref', notices), 'ctm-libs')
-            self.assertEqual(builder.canonical_name('math-exercise', config, '--source', notices), 'math-exercise')
-            self.assertEqual(builder.canonical_name('unknown', config, '--source', notices), 'unknown')
-        self.assertEqual(out.getvalue().count('ai-feedback is now part of ctm-libs'), 1)
 
     def test_nested_copies_are_found_in_every_own_folder(self):
         import tempfile
@@ -349,6 +339,57 @@ class SharedFiles(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, f'{name} still ships {name}/{path}'):
                     self.check()
                 del self.hashes[name][path]
+
+
+class SnapshotCache(unittest.TestCase):
+    """R-01 of the 30 Oct audit: a cached snapshot is reused only while its files
+    match the inventory recorded at extraction."""
+
+    def setUp(self):
+        import io, tarfile, tempfile
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.cache = Path(temp.name)
+        payload = io.BytesIO()
+        with tarfile.open(fileobj=payload, mode='w:gz') as tar:
+            for name, data in (('repo-abc/_extensions/x/_extension.yml', b'title: x\n'), ('repo-abc/lib.lua', b'return 1\n')):
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        self.archive = payload.getvalue()
+        self.downloads = 0
+
+    def download(self, url, destination):
+        self.downloads += 1
+        Path(destination).write_bytes(self.archive)
+
+    def test_changed_cached_bytes_are_fetched_again(self):
+        sha = 'c' * 40
+        with patch.object(builder, 'download', side_effect=self.download):
+            target = builder.snapshot('Org/repo', sha, self.cache)
+            self.assertEqual((target / 'lib.lua').read_text(), 'return 1\n')
+            self.assertEqual(builder.snapshot('Org/repo', sha, self.cache), target)
+            self.assertEqual(self.downloads, 1, 'an unchanged snapshot is reused')
+            (target / '__pycache__').mkdir()
+            (target / '__pycache__' / 'x.pyc').write_bytes(b'bytecode')
+            builder.snapshot('Org/repo', sha, self.cache)
+            self.assertEqual(self.downloads, 1, 'test bytecode is not source')
+            (target / 'lib.lua').write_text('return 2\n')
+            target = builder.snapshot('Org/repo', sha, self.cache)
+            self.assertEqual(self.downloads, 2, 'a changed file is fetched again')
+            self.assertEqual((target / 'lib.lua').read_text(), 'return 1\n')
+            (target / 'extra.lua').write_text('injected')
+            target = builder.snapshot('Org/repo', sha, self.cache)
+            self.assertEqual(self.downloads, 3, 'an added file is fetched again')
+            self.assertFalse((target / 'extra.lua').exists())
+
+    def test_a_marker_without_an_inventory_is_not_trusted(self):
+        sha = 'd' * 40
+        with patch.object(builder, 'download', side_effect=self.download):
+            target = builder.snapshot('Org/repo', sha, self.cache)
+            (target / builder.SNAPSHOT_MARKER).write_text(json.dumps({'repository': 'Org/repo', 'commit': sha}))
+            builder.snapshot('Org/repo', sha, self.cache)
+            self.assertEqual(self.downloads, 2)
 
 
 if __name__ == '__main__':

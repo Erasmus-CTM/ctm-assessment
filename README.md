@@ -13,6 +13,7 @@ Choose one small learning goal. Start with an example that comes close, replace 
 ## Ideas for your teaching
 
 - Pair a diagram with a mathematics question or a language activity.
+- Reuse STACK questions from Moodle, checked in the browser by Maxima.
 - Let students complete a short Python function and check it themselves.
 - Compare a gentle hint with a worked explanation of the same problem.
 - Give feedback using the terminology and methods taught in your course.
@@ -45,6 +46,8 @@ explains how to get a complete copy.
 - [Adapt your first activity](docs/authoring.md)
 - [Install and configure the extension](docs/installation.md) (`quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip`, also on Windows)
 - [Look up a specific option](docs/reference.md)
+- [Run Python and exercises without internet in an exam](docs/exam-site-zip.md)
+- [All documentation](docs/README.md)
 
 These guides assume you can edit and render a Quarto document. The authoring
 guide starts with the teaching task; setup details are kept separately.
@@ -62,8 +65,7 @@ Developed by the **CTM team** for the Erasmus+ project
 
 Normal builds use the component commits pinned in
 `integration/feedback/repos.json`. A non-main review commit can declare exact dependency
-SHAs in a `CTM-Review-Refs: {"ctm-libs":"<40-character SHA>"}` commit trailer
-(the name `ai-feedback` is read as ctm-libs in 0.9).
+SHAs in a `CTM-Review-Refs: {"ctm-libs":"<40-character SHA>"}` commit trailer.
 The visibly named workflow step prints those refs; the umbrella records them in
 `resolved-repos.json`. Main ignores review trailers. Merge upstream changes
 first, with merge commits, then rerun consumers with default dependencies before

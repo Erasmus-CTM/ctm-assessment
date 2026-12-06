@@ -12,7 +12,10 @@ commit pinned in integration/feedback/repos.json, or at the commits given in
 --review-refs for a coordinated review. REFS is NAME=SHA[,NAME=SHA...] or a
 JSON object {"NAME": "SHA"}; each SHA is a full 40-character commit. A release
 tag builds that release's pins, so the installed files are those of the
-release archive; --release checks first that the checkout is that release.
+release archive; --release checks first that the checkout is that release:
+its version, every component pinned by commit and, in a Git checkout, the tag
+vX.Y.Z on HEAD with no change to a tracked file (a source archive without
+.git is accepted with a notice).
 The script replaces only the extensions the package owns, keeps the project's
 other extensions, checks every installed file against the package record and
 copies that record to DIR/.private-extensions/resolved-repos.json. If
@@ -51,16 +54,38 @@ def components():
     return set(manifest()["repositories"])
 
 
-def aliases():
-    """Old component names accepted for one release: {"ai-feedback": "ctm-libs"}."""
-    return {alias: name for name, spec in manifest()["repositories"].items() for alias in spec.get("review-ref-aliases", [])}
-
-
 def package_version():
     """The version of the CTM Assessment checkout (the package manifest)."""
     text = (ROOT / "_extensions" / "ctm-assessment" / "_extension.yml").read_text(encoding="utf-8")
     found = re.search(r"(?m)^version:\s*[\"']?([0-9A-Za-z.+-]+)", text)
     return found.group(1) if found else "unknown"
+
+
+# Untracked files under these folders would be built into the package.
+BUILT_FOLDERS = ("_extensions", "scripts", "integration", "_filters", "tools")
+
+
+def git_identity(root=ROOT):
+    """(tags on HEAD, files changed) of a Git checkout; None without .git.
+
+    Changed means a modified tracked file or an untracked file under a folder
+    the package is built from. A checkout with .git that Git cannot read (no
+    git, "dubious ownership") is an error, not a checkout without Git (audit
+    of 20 Nov: R-04 failed open)."""
+    if not (root / ".git").exists():
+        return None
+    if shutil.which("git") is None:
+        raise InstallError("--release: this checkout has .git but git is not installed, so the tag cannot be checked.")
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
+    try:
+        tags = set(git("tag", "--points-at", "HEAD").split())
+        changed = bool(git("status", "--porcelain", "--untracked-files=no").strip()) or \
+            bool(git("ls-files", "--others", "--exclude-standard", "--", *BUILT_FOLDERS).strip())
+    except (OSError, subprocess.CalledProcessError) as error:
+        detail = getattr(error, "stderr", "") or str(error)
+        raise InstallError(f"--release: git cannot read this checkout ({detail.strip()[:200]}); the tag cannot be checked.") from None
+    return tags, changed
 
 
 def check_release(tag):
@@ -77,13 +102,22 @@ def check_release(tag):
     if unpinned:
         raise InstallError(f"--release {tag}: {', '.join(unpinned)} not pinned by commit in this checkout; "
                            "a release builds from pins only.")
+    identity = git_identity()
+    if identity is None:
+        print(f"Note: --release v{wanted}: this checkout has no Git metadata, so the tag cannot be checked; "
+              "its version and pins are.", flush=True)
+        return
+    tags, changed = identity
+    if f"v{wanted}" not in tags:
+        raise InstallError(f"--release v{wanted}: HEAD of this checkout is not the tag v{wanted} "
+                           f"(tags on HEAD: {', '.join(sorted(tags)) or 'none'}). Check out ctm-assessment at v{wanted}.")
+    if changed:
+        raise InstallError(f"--release v{wanted}: files of this checkout differ from the tag v{wanted} (changed or untracked). "
+                           "Use a clean checkout of the release.")
 
 
-def parse_review_refs(text, known, renamed=None):
-    """NAME=SHA[,NAME=SHA...] or a JSON object -> {name: sha}; raises InstallError.
-
-    `renamed` maps old component names to their current one (ai-feedback ->
-    ctm-libs); such a name is read as the new one, with a notice."""
+def parse_review_refs(text, known):
+    """NAME=SHA[,NAME=SHA...] or a JSON object -> {name: sha}; raises InstallError."""
     text = text.strip()
     if text.startswith(("{", "[")):
         try:
@@ -102,13 +136,6 @@ def parse_review_refs(text, known, renamed=None):
             if name.strip() in refs:
                 raise InstallError(f"--review-refs names {name.strip()} twice")
             refs[name.strip()] = sha.strip()
-    for old, new in (renamed or {}).items():
-        if old in refs:
-            if new in refs:
-                raise InstallError(f"--review-refs names {new} twice (also as its old name {old})")
-            print(f"Note: {old} is now part of {new}; --review-refs {old}=... is used for {new} "
-                  "(the old name is accepted in CTM Assessment 0.9 only).", flush=True)
-            refs = {(new if name == old else name): sha for name, sha in refs.items()}
     if "ctm-assessment" in refs:
         raise InstallError("--review-refs cannot set ctm-assessment: the installer always builds the "
                            "checkout it is part of. Fetch ctm-assessment at the ref you want instead.")
@@ -197,7 +224,7 @@ def main():
     try:
         if not project.is_dir():
             raise InstallError(f"project folder not found: {project}")
-        review_refs = parse_review_refs(args.review_refs, components(), aliases())
+        review_refs = parse_review_refs(args.review_refs, components())
         if args.release:
             if review_refs or args.source:
                 raise InstallError(f"--release {args.release} installs the release's own components; "
