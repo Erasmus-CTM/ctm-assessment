@@ -56,16 +56,17 @@ until its branch is refreshed. The full `setup-feedback-integration.py --test` w
 
 ### P13 lock review for the refreshed heads (unapproved)
 
-[Run 47634633576](https://github.com/Erasmus-CTM/ctm-assessment/actions/runs/47634633576) of `p13-lock-review.yml`
-(workflow_dispatch on this branch at `ff2023a`, ctm-libs `e4bb707`, pyodide-interaktiv `1df9fbe`) against #80's
+[Run 47638678186](https://github.com/Erasmus-CTM/ctm-assessment/actions/runs/47638678186) of `p13-lock-review.yml`
+(workflow_dispatch on this branch at `06867c5`, ctm-libs `3916076`, pyodide-interaktiv `239036f`) against #80's
 approved `73d8b6fb…` baseline: status UNAPPROVED. The proposed complete lock has 3,230 files and SHA256
-`bc6e9d27cd46c428a78817a1230a269ff8a5b699142381691327b9ba780e5232` (approved baseline: 3,211 files); 19 additions (the
-ctm-libs and pyodide-interaktiv application files under the new commits, licences and the coi-serviceworker licence),
-no removals, only `manifest.json` and `THIRD-PARTY-NOTICES.md` changed, vendor versions unchanged, private index
-`b8177517…` and runtime provenance `0c392018…` unchanged, diff SHA256
-`591091f3d64219dc1e89cde49bdae88467a5d030dbd0fecf86f969ebffea2e34` (330,508 bytes), zero network calls in the carry.
+`5d1df03465f946ecdd15f4453fa931559ecd5ea661fd2f12336f86b850d650cc` (approved baseline: 3,211 files); 19 additions
+(the application files under the new commits with their gzip copies and licences), no removals, only `manifest.json`
+and `THIRD-PARTY-NOTICES.md` changed, vendor versions unchanged, the three partial subset hashes and the private index
+`b8177517…` unchanged, runtime provenance `0c392018…`, diff SHA256
+`fd7feb89c406bc9c862729453151c5c6737fd49b1d9ffae417570cc2a1432b90` (330,508 bytes), zero network calls in the carry.
 The eight application files (ctm-libs `coi-serviceworker.js`, `pyodide-runtime.js`, `pyodide-worker-core.js`,
 `pyodide-worker.js`; pyodide-interaktiv `qpyodide-cell-classes.js`, `qpyodide-document-engine-initialization.js`,
-`qpyodide-worker-module.js`, `qpyodide-worker-plugin.js`) are byte-identical to those of the lock AC approved on
-2 December (ctm-libs `66caad6`, pyodide-interaktiv `db12915`, `76b80cae…`); only the commit-named paths move. AC has not
-approved this lock: `integration/p13-complete-assets.json` still records `76b80cae…` for `66caad6` and `db12915`.
+`qpyodide-worker-module.js`, `qpyodide-worker-plugin.js`) are byte-identical to those of the lock approved on
+2 December (ctm-libs `66caad6`, pyodide-interaktiv `db12915`, `76b80cae…`); only the commit-named paths move. No
+`feedback/` file is in the lock, so ctm-libs' feedback changes do not move it. The receipt is unchanged: it still
+records `76b80cae…` for `66caad6` and `db12915`. An earlier run (47634633576, at ctm-libs `e4bb707`) is superseded.
