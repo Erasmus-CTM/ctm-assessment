@@ -43,6 +43,10 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
     extension; the package tests stage it and render a default-CAS card.
   - py-exercise, pyodide-interaktiv (shipped ctm-libs synced), ctm-demo: CI
     pins, docs and retired October workflows.
+- **Review pins:** while the branches are under review, `integration/feedback/repos.json`
+  pins the component review heads (ctm-libs 3916076, pyodide-interaktiv 239036f,
+  math-exercise e8ba6ba, py-exercise ced7577, ctm-checkers 8ece8a1); ctm-stack stays
+  at its pin until its branch is refreshed. The release re-pins once, to the tags.
 - **Docs:** the documentation index separates guides from project records;
   the authoring guide has a STACK activity; the README mentions STACK and the
   exam website.

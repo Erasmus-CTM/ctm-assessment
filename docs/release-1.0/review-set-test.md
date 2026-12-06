@@ -39,11 +39,11 @@ Every review branch merged its base branch (a merge commit, no rebase) and the c
 | Component | Base merged | Head |
 |---|---|---|
 | ctm-checkers | none (0 behind `main`) | `8ece8a1` |
-| ctm-libs | `main` d3901d1 (Anthropic SDK, one settings gear, quiet package loading) | `e4bb707` |
-| math-exercise | none (0 behind `main`); CI pins name ctm-libs `e4bb707`, ctm-checkers `8ece8a1` | `1e44572` |
-| py-exercise | `main` 869cf5b (Monaco light/dark); CI pins name ctm-libs `e4bb707` | `9635da9` |
+| ctm-libs | `main` d3901d1 (Anthropic SDK, one settings gear, quiet package loading); then the Claude stream's stop, break-off and size bounds | `3916076` |
+| math-exercise | none (0 behind `main`); CI pins name ctm-libs `3916076`, ctm-checkers `8ece8a1`; Python 3.9 row on ubuntu-24.04 | `e8ba6ba` |
+| py-exercise | `main` 869cf5b (Monaco light/dark); CI pins name ctm-libs `3916076` | `ced7577` |
 | ctm-stack | not refreshed (under separate review) | `c3c32e2` |
-| pyodide-interaktiv | `feature/shared-feedback-integration` db12915; shipped ctm-libs synced to `e4bb707` | `1df9fbe` |
+| pyodide-interaktiv | `feature/shared-feedback-integration` db12915; shipped ctm-libs synced to `3916076` | `239036f` |
 | ctm-demo | `main` (the ctm2026 talk work, unchanged) | `153c40d` |
 
 Local results on the refreshed heads (this environment has no Quarto, so every test that renders a page was not run):
