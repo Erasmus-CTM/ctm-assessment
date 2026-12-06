@@ -42,7 +42,7 @@ Every review branch merged its base branch (a merge commit, no rebase) and the c
 | ctm-libs | `main` d3901d1 (Anthropic SDK, one settings gear, quiet package loading); then the Claude stream's stop, break-off and size bounds | `3916076` |
 | math-exercise | none (0 behind `main`); CI pins name ctm-libs `3916076`, ctm-checkers `8ece8a1`; Python 3.9 row on ubuntu-24.04 | `e8ba6ba` |
 | py-exercise | `main` 869cf5b (Monaco light/dark); CI pins name ctm-libs `3916076` | `ced7577` |
-| ctm-stack | #42 refreshed separately (pins, deployed seeds, review fixes; `49c4522`); the native pages #43 merge it | `dfacfd0` |
+| ctm-stack | #42 refreshed separately (pins, deployed seeds, review fixes; `49c4522`); the native pages #43 merge it; the STACK board folder is `stack-board/` | `5a38834` |
 | pyodide-interaktiv | `feature/shared-feedback-integration` db12915; shipped ctm-libs synced to `3916076` | `239036f` |
 | ctm-demo | `main` (the ctm2026 talk work, unchanged) | `153c40d` |
 
@@ -52,7 +52,7 @@ skipped, 7 failed (the same 7 Pyodide checker tests that need a SymPy wheel); ma
 passed, the rest need Quarto or the native authoring distribution; py-exercise `npm test` 28 passed, 22 skipped, and
 `unittest` OK; pyodide-interaktiv `npm test` 91 passed, 44 skipped, and the report test OK; umbrella `npm test`
 130 passed, 12 skipped; `tools/ci/check-component-pins.py --strict` differed then only for ctm-stack's own pins;
-with ctm-stack `dfacfd0` every component CI pin equals the package. The full `setup-feedback-integration.py --test` was not run for the same reason.
+with ctm-stack `5a38834` every component CI pin equals the package. The full `setup-feedback-integration.py --test` was not run for the same reason.
 
 ### P13 lock review for the refreshed heads (approved 6 December)
 

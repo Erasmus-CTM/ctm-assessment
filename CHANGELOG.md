@@ -45,11 +45,14 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
     section (ctm-stack#43, stacked on #42) runs simple native questions, STACK
     XML with a sandboxed JSXGraph subset and the corpus on runtime-v3, plus a
     page of custom Python checkers marked as diverging development.
+    The sandboxed STACK board frame carries STACK's pinned JSXGraph 1.12.2 in
+    `_extensions/ctm-stack/stack-board/`, separate from the jsxgraph component's
+    build; the two never share a page context.
   - py-exercise, pyodide-interaktiv (shipped ctm-libs synced), ctm-demo: CI
     pins, docs and retired October workflows.
 - **Review pins:** while the branches are under review, `integration/feedback/repos.json`
   pins the component review heads (ctm-libs 3916076, pyodide-interaktiv 239036f,
-  math-exercise e8ba6ba, py-exercise ced7577, ctm-checkers 8ece8a1, ctm-stack dfacfd0,
+  math-exercise e8ba6ba, py-exercise ced7577, ctm-checkers 8ece8a1, ctm-stack 5a38834,
   the head of ctm-stack#43, which contains #42's 49c4522). The release re-pins once, to the tags.
 - **P13 lock:** the receipt records AC's approved complete lock
   5d1df03465f946ecdd15f4453fa931559ecd5ea661fd2f12336f86b850d650cc for ctm-libs 3916076 and
