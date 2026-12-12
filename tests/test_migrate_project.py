@@ -11,10 +11,13 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / '_extensions/ctm-assessment/migrate-project.py'
@@ -33,8 +36,8 @@ def write(path, text, newline=None):
     path.write_bytes(data)
 
 
-def extension(folder, name, version='1.0.0'):
-    write(folder / '_extension.yml', f'title: {name}\nversion: {version}\n')
+def extension(folder, name, version='1.0.0', author='CTM team'):
+    write(folder / '_extension.yml', f'title: {name}\nauthor: {author}\nversion: {version}\n' if author else f'title: {name}\nversion: {version}\n')
     write(folder / 'lua' / f'{name}.lua', f'-- {name} {version}\n')
 
 
@@ -74,6 +77,21 @@ def backups(root):
     return sorted(folder.iterdir()) if folder.is_dir() else []
 
 
+
+
+def without_backup(root):
+    return {path: digest for path, digest in snapshot(root).items() if not path.startswith('.ctm-migration-backup')}
+
+
+def can_link(temp):
+    try:
+        (Path(temp) / '_probe').symlink_to(Path(temp), target_is_directory=True)
+        (Path(temp) / '_probe').unlink()
+        return True
+    except (OSError, NotImplementedError):
+        return False
+
+
 class Moves(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -87,21 +105,26 @@ class Moves(unittest.TestCase):
         self.assertEqual((code, err), (0, ''), out)
         backup, = backups(self.root)
         self.assertRegex(backup.name, r'^\d{8}T\d{6}Z$')
+        mirror = backup / 'files'
         for folder in OLD_FOLDERS:
             self.assertFalse((extensions / folder).exists(), folder + ' stayed')
             for relative, digest in before.items():
                 if relative.startswith('_extensions/' + folder + '/') and digest:
-                    self.assertEqual(hashlib.sha256((backup / relative).read_bytes()).hexdigest(), digest)
+                    self.assertEqual(hashlib.sha256((mirror / relative).read_bytes()).hexdigest(), digest)
         # Never deleted: every file of the project is somewhere, byte for byte.
         after = snapshot(self.root)
         for relative, digest in before.items():
             if digest:
-                found = after.get(relative) or after.get('.ctm-migration-backup/' + backup.name + '/' + relative)
+                found = after.get(relative) or after.get('.ctm-migration-backup/' + backup.name + '/files/' + relative)
                 self.assertEqual(found, digest, relative + ' is lost')
-        self.assertTrue((backup / 'README.txt').is_file())
-        self.assertIn('moved: _extensions/Erasmus-CTM/math-exercise', (backup / 'README.txt').read_text())
+        note = (backup / 'README.txt').read_text()
+        self.assertIn('moved: _extensions/Erasmus-CTM/math-exercise', note)
+        self.assertIn('--undo', note)
         self.assertIn('Nothing was deleted', out)
         self.assertIn('git add -A _extensions', out)
+        self.assertIn('.gitignore', out)
+        self.assertIn('--undo', out)
+        self.assertNotIn('cp -a', out)
         self.assertIn(backup.name, out)
 
     def test_the_packages_own_folders_and_other_extensions_stay(self):
@@ -127,22 +150,35 @@ class Moves(unittest.TestCase):
         extension(other / '_extensions/someone/math-exercise', 'math-exercise', '0.5.0')
         run(other)
         self.assertFalse((other / '_extensions/someone').exists())
-        self.assertTrue((backups(other)[0] / '_extensions/someone/math-exercise/_extension.yml').is_file())
+        self.assertTrue((backups(other)[0] / 'files/_extensions/someone/math-exercise/_extension.yml').is_file())
 
     def test_any_owner_and_an_old_top_level_ai_feedback(self):
         project = make_project(Path(self.temp.name) / 'other', legacy=False)
         extension(project / '_extensions/some-fork/ctm-stack', 'ctm-stack')
-        extension(project / '_extensions/some-fork/stack-sympy', 'stack-sympy')
         extension(project / '_extensions/some-fork/ctm-checkers', 'ctm-checkers')
         extension(project / '_extensions/ai-feedback', 'ai-feedback', '0.8.1')
         code, out, _ = run(project)
         self.assertEqual(code, 0, out)
         backup, = backups(project)
-        for moved in ('some-fork/ctm-stack', 'some-fork/stack-sympy', 'some-fork/ctm-checkers', 'ai-feedback'):
-            self.assertTrue((backup / '_extensions' / moved / '_extension.yml').is_file(), moved)
+        for moved in ('some-fork/ctm-stack', 'some-fork/ctm-checkers', 'ai-feedback'):
+            self.assertTrue((backup / 'files/_extensions' / moved / '_extension.yml').is_file(), moved)
             self.assertFalse((project / '_extensions' / moved).exists(), moved)
         for name in PACKAGE_FOLDERS:  # the package's ctm-stack and ctm-checkers are not the ones under some-fork/
             self.assertTrue((project / '_extensions' / name / '_extension.yml').is_file(), name)
+
+    def test_a_component_the_package_does_not_ship_is_reported_and_its_folder_stays(self):
+        project = make_project(Path(self.temp.name) / 'other', legacy=False)
+        extension(project / '_extensions/Erasmus-CTM/stack-sympy', 'stack-sympy')
+        extension(project / '_extensions/Erasmus-CTM/math-exercise', 'math-exercise')
+        code, out, _ = run(project)
+        self.assertEqual(code, 0)
+        self.assertTrue((project / '_extensions/Erasmus-CTM/stack-sympy/_extension.yml').is_file())
+        self.assertFalse((project / '_extensions/Erasmus-CTM/math-exercise').exists())
+        self.assertIn('Needs your attention: _extensions/Erasmus-CTM/stack-sympy', out)
+        self.assertIn('not shipped', out)
+        code, out, _ = run(project, '--check')
+        self.assertEqual(code, 1, 'an old install that stays is still to do')
+        self.assertIn('stack-sympy', out)
 
     def test_a_component_name_inside_another_extension_is_not_an_old_install(self):
         project = make_project(Path(self.temp.name) / 'other', legacy=False)
@@ -177,35 +213,346 @@ class Moves(unittest.TestCase):
         self.assertIn('Nothing to do', out)
         self.assertEqual(snapshot(project), before)
 
+    def test_a_dry_run_with_nothing_to_do_says_only_that(self):
+        project = make_project(Path(self.temp.name) / 'clean', legacy=False)
+        code, out, _ = run(project, '--dry-run')
+        self.assertEqual((code, out.strip()), (0, 'Nothing to do.'))
 
-class Refusals(unittest.TestCase):
-    def test_without_the_package_it_refuses_and_names_the_install_command(self):
-        with tempfile.TemporaryDirectory() as temp:
-            project = make_project(Path(temp) / 'course', package=False)
-            before = snapshot(project)
-            code, out, err = run(project, '--filters')
-            self.assertEqual(code, 2)
-            self.assertIn('quarto add', err)
-            self.assertIn('ctm-assessment', err)
-            self.assertEqual(snapshot(project), before)
-            self.assertEqual(run(project, '--check')[0], 2)
 
-    def test_a_package_without_its_record_is_refused(self):
-        with tempfile.TemporaryDirectory() as temp:
-            project = make_project(Path(temp) / 'course')
-            (project / '_extensions/ctm-assessment/resolved-repos.json').write_text('not json')
-            before = snapshot(project)
-            code, _, err = run(project)
-            self.assertEqual(code, 2)
-            self.assertIn('resolved-repos.json', err)
-            self.assertEqual(snapshot(project), before)
+class Lookalikes(unittest.TestCase):
+    """A folder moves only when it is a CTM component."""
 
-    def test_it_runs_as_a_script_with_the_default_project(self):
-        with tempfile.TemporaryDirectory() as temp:
-            project = make_project(Path(temp) / 'course')
-            result = subprocess.run([sys.executable, str(SCRIPT), '--check'], cwd=project, capture_output=True, text=True)
-            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-            self.assertIn('Erasmus-CTM/math-exercise', result.stdout)
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = make_project(Path(self.temp.name) / 'course', legacy=False)
+        self.addCleanup(self.temp.cleanup)
+
+    def test_a_third_party_folder_with_a_components_name_is_reported_and_left(self):
+        extension(self.root / '_extensions/someone/math-exercise', 'math-exercise', author='Someone Else')
+        extension(self.root / '_extensions/Erasmus-CTM/py-exercise', 'py-exercise')
+        before = snapshot(self.root / '_extensions/someone')
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(snapshot(self.root / '_extensions/someone'), before)
+        self.assertIn('Left in place: _extensions/someone/math-exercise', out)
+        self.assertIn('not a CTM extension', out)
+        self.assertFalse((self.root / '_extensions/Erasmus-CTM/py-exercise').exists())
+        self.assertEqual(run(self.root, '--check')[0], 0, 'a look-alike is not a CTM install to move')
+
+    def test_a_manifest_without_author_moves_when_it_is_the_one_the_package_ships(self):
+        folder = self.root / '_extensions/Erasmus-CTM/math-exercise'
+        extension(folder, 'math-exercise', author=None)
+        self.assertEqual(run(self.root, '--dry-run')[0], 0)
+        self.assertTrue(folder.is_dir())
+        self.assertIn('Left in place', run(self.root, '--dry-run')[1])
+        record = self.root / '_extensions/ctm-assessment/resolved-repos.json'
+        data = json.loads(record.read_text())
+        data['extension_sha256'] = {'math-exercise': {'_extension.yml': hashlib.sha256((folder / '_extension.yml').read_bytes()).hexdigest()}}
+        record.write_text(json.dumps(data))
+        self.assertEqual(run(self.root)[0], 0)
+        self.assertFalse(folder.exists())
+
+    def test_a_ctm_title_is_enough(self):
+        folder = self.root / '_extensions/Erasmus-CTM/ctm-libs'
+        write(folder / '_extension.yml', 'title: CTM libraries\nversion: 0.9.0\n')
+        run(self.root)
+        self.assertFalse(folder.exists())
+
+    def test_the_word_ctm_inside_another_word_or_in_the_description_is_not_enough(self):
+        folder = self.root / '_extensions/Erasmus-CTM/ctm-libs'
+        write(folder / '_extension.yml', 'title: ctm-libs\nauthor: Someone\ncontributes:\n  note: CTM\n')
+        run(self.root)
+        self.assertTrue(folder.is_dir())
+
+
+@unittest.skipUnless(hasattr(os, 'symlink'), 'needs symbolic links')
+class Links(unittest.TestCase):
+    """Nothing is moved or removed through a symbolic link, or from outside the project."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        if not can_link(self.temp.name):
+            self.skipTest('cannot make symbolic links here')
+        self.base = Path(self.temp.name)
+        self.root = make_project(self.base / 'course', legacy=False)
+        self.shared = self.base / 'shared'
+        extension(self.shared / 'math-exercise', 'math-exercise')
+        extension(self.shared / 'py-exercise', 'py-exercise')
+
+    def test_a_symlinked_owner_folder_is_reported_and_neither_its_target_nor_the_link_changes(self):
+        (self.root / '_extensions/Erasmus-CTM').symlink_to(self.shared, target_is_directory=True)
+        before = snapshot(self.shared)
+        code, out, _ = run(self.root, '--filters')
+        self.assertEqual(code, 0, out)
+        self.assertEqual(snapshot(self.shared), before)
+        self.assertTrue((self.root / '_extensions/Erasmus-CTM').is_symlink())
+        self.assertIn('Left in place: _extensions/Erasmus-CTM', out)
+        self.assertEqual(backups(self.root), [])
+
+    def test_a_symlinked_component_is_left_and_does_not_empty_its_owner_folder(self):
+        owner = self.root / '_extensions/Erasmus-CTM'
+        owner.mkdir()
+        (owner / 'math-exercise').symlink_to(self.shared / 'math-exercise', target_is_directory=True)
+        extension(owner / 'py-exercise', 'py-exercise')
+        before = snapshot(self.shared)
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(snapshot(self.shared), before)
+        self.assertTrue((owner / 'math-exercise').is_symlink())
+        self.assertFalse((owner / 'py-exercise').exists())
+        self.assertTrue(owner.is_dir(), 'the owner folder still holds a link')
+        self.assertIn('Left in place: _extensions/Erasmus-CTM/math-exercise', out)
+
+    def test_a_component_linked_to_a_folder_inside_the_project_is_left_too(self):
+        real = self.root / 'vendor' / 'math-exercise'
+        extension(real, 'math-exercise')
+        owner = self.root / '_extensions/Erasmus-CTM'
+        owner.mkdir()
+        (owner / 'math-exercise').symlink_to(real, target_is_directory=True)
+        before = snapshot(self.root / 'vendor')
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertTrue((owner / 'math-exercise').is_symlink())
+        self.assertEqual(snapshot(self.root / 'vendor'), before)
+        self.assertIn('a symbolic link', out)
+        self.assertEqual(backups(self.root), [])
+
+    def test_an_owner_folder_that_only_holds_a_link_is_never_removed(self):
+        owner = self.root / '_extensions/Erasmus-CTM'
+        owner.mkdir()
+        (owner / 'math-exercise').symlink_to(self.shared / 'math-exercise', target_is_directory=True)
+        run(self.root)
+        self.assertTrue((owner / 'math-exercise').is_symlink())
+
+    def test_a_symlinked_extensions_folder_is_refused(self):
+        project = self.base / 'linked'
+        project.mkdir()
+        real = make_project(self.base / 'real')
+        (project / '_extensions').symlink_to(real / '_extensions', target_is_directory=True)
+        before = snapshot(real)
+        code, _, err = run(project)
+        self.assertEqual(code, 2)
+        self.assertIn('symbolic link', err)
+        self.assertEqual(snapshot(real), before)
+
+    def test_a_symlinked_page_is_not_rewritten_through_the_link(self):
+        outside = self.base / 'outside.qmd'
+        write(outside, '---\nfilters: [math-exercise]\n---\n')
+        (self.root / 'linked.qmd').symlink_to(outside)
+        code, out, _ = run(self.root, '--filters')
+        self.assertEqual(code, 0, out)
+        self.assertEqual(outside.read_text(), '---\nfilters: [math-exercise]\n---\n')
+        self.assertTrue((self.root / 'linked.qmd').is_symlink())
+        self.assertIn('linked.qmd', out)
+        self.assertEqual(run(self.root, '--check', '--filters')[0], 1)
+
+    def test_a_symlinked_nested_jsxgraph_is_left(self):
+        (self.root / '_extensions/jsxgraph/jsxgraph').symlink_to(self.shared / 'math-exercise', target_is_directory=True)
+        before = snapshot(self.shared)
+        run(self.root)
+        self.assertEqual(snapshot(self.shared), before)
+        self.assertTrue((self.root / '_extensions/jsxgraph/jsxgraph').is_symlink())
+
+    def test_undo_never_writes_through_a_link(self):
+        extension(self.root / '_extensions/Erasmus-CTM/math-exercise', 'math-exercise')
+        run(self.root)
+        (self.root / '_extensions/Erasmus-CTM').symlink_to(self.shared, target_is_directory=True)
+        before = snapshot(self.shared)
+        code, _, err = run(self.root, '--undo')
+        self.assertEqual(code, 1, err)
+        self.assertEqual(snapshot(self.shared), before)
+
+
+class Undo(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = make_project(Path(self.temp.name) / 'course')
+        write(self.root / 'page.qmd', '---\ntitle: T\nfilters:\n  - Erasmus-CTM/ai-feedback\n  - quizdown\n---\n\nText.\n')
+        write(self.root / 'README.txt', 'The course readme.\n')
+        write(self.root / 'README.md', '---\nfilters: [math-exercise]\n---\nA readme.\n')
+        write(self.root / '_extensions/Erasmus-CTM/math-exercise/README.txt', 'the component readme\n')
+        self.addCleanup(self.temp.cleanup)
+
+    def test_undo_brings_everything_back(self):
+        before = snapshot(self.root)
+        self.assertEqual(run(self.root, '--filters')[0], 0)
+        self.assertNotEqual(without_backup(self.root), before)
+        code, out, err = run(self.root, '--undo')
+        self.assertEqual((code, err), (0, ''), out)
+        self.assertEqual(without_backup(self.root), before)
+        self.assertEqual((self.root / 'README.txt').read_text(), 'The course readme.\n')
+        self.assertIn('moved back 6 folders', out)
+        self.assertIn('restored 2 files', out)
+        backup, = backups(self.root)
+        self.assertIn('undone', (backup / 'README.txt').read_text())
+
+    def test_a_backup_that_is_undone_is_not_the_newest_any_more(self):
+        run(self.root)
+        run(self.root, '--undo')
+        code, out, _ = run(self.root, '--undo')
+        self.assertEqual(code, 0)
+        self.assertIn('Nothing to undo', out)
+
+    def test_undo_works_for_the_default_run_too(self):
+        before = snapshot(self.root)
+        run(self.root)
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertEqual(without_backup(self.root), before)
+
+    def test_undo_by_stamp_and_unknown_stamp(self):
+        before = snapshot(self.root)
+        run(self.root)
+        stamp = backups(self.root)[0].name
+        code, _, _ = run(self.root, '--undo', 'no-such-stamp')
+        self.assertEqual(code, 1)
+        self.assertEqual(run(self.root, '--undo', stamp)[0], 0)
+        self.assertEqual(without_backup(self.root), before)
+
+    def test_undo_refuses_when_a_target_exists_and_changes_nothing(self):
+        run(self.root)
+        extension(self.root / '_extensions/Erasmus-CTM/math-exercise', 'math-exercise', '9.9.9')
+        before = snapshot(self.root)
+        code, out, err = run(self.root, '--undo')
+        self.assertEqual(code, 1)
+        self.assertIn('_extensions/Erasmus-CTM/math-exercise', err)
+        self.assertIn('exists in the project already', err)
+        self.assertEqual(snapshot(self.root), before)
+        self.assertEqual((self.root / '_extensions/Erasmus-CTM/math-exercise/_extension.yml').read_text().count('9.9.9'), 1)
+
+    def test_undo_refuses_to_overwrite_a_page_edited_since(self):
+        run(self.root, '--filters')
+        (self.root / 'page.qmd').write_text('---\ntitle: Edited since\n---\n')
+        before = snapshot(self.root)
+        code, _, err = run(self.root, '--undo')
+        self.assertEqual(code, 1)
+        self.assertIn('page.qmd', err)
+        self.assertIn('not overwritten', err)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_undo_refuses_a_tampered_record(self):
+        run(self.root)
+        backup, = backups(self.root)
+        manifest = json.loads((backup / 'manifest.json').read_text())
+        manifest['moved'][0]['path'] = '../escape'
+        (backup / 'manifest.json').write_text(json.dumps(manifest))
+        before = snapshot(self.root)
+        code, _, err = run(self.root, '--undo')
+        self.assertEqual(code, 1)
+        self.assertIn('unusable', err)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_undo_dry_run_changes_nothing(self):
+        run(self.root, '--filters')
+        before = snapshot(self.root)
+        code, out, _ = run(self.root, '--undo', '--dry-run')
+        self.assertEqual(code, 0)
+        self.assertIn('Would undo', out)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_undo_is_not_combined_with_other_modes(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            run(self.root, '--undo', '--check')
+
+    def test_undo_without_a_backup_says_so(self):
+        code, out, _ = run(self.root, '--undo')
+        self.assertEqual(code, 0)
+        self.assertIn('Nothing to undo', out)
+
+    def test_without_a_stamp_the_newest_backup_is_undone(self):
+        run(self.root)                                 # backup 1: the folders, page.qmd
+        extension(self.root / '_extensions/someone/py-exercise', 'py-exercise')
+        write(self.root / 'late.qmd', '---\nfilters: [ai-feedback]\n---\n')
+        run(self.root)                                 # backup 2: someone/py-exercise, late.qmd
+        self.assertEqual(len(backups(self.root)), 2)
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertTrue((self.root / '_extensions/someone/py-exercise/_extension.yml').is_file())
+        self.assertIn('ai-feedback', (self.root / 'late.qmd').read_text())
+        self.assertFalse((self.root / '_extensions/Erasmus-CTM/math-exercise').exists(), 'the older backup stays in effect')
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertTrue((self.root / '_extensions/Erasmus-CTM/math-exercise/_extension.yml').is_file())
+
+    def test_a_second_migration_after_the_undo_works(self):
+        run(self.root, '--filters')
+        run(self.root, '--undo')
+        self.assertEqual(run(self.root, '--filters')[0], 0)
+        self.assertEqual(len(backups(self.root)), 2)
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+
+
+class PartialFailure(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = make_project(Path(self.temp.name) / 'course')
+        write(self.root / 'page.qmd', '---\nfilters:\n  - Erasmus-CTM/ai-feedback\n---\n')
+        self.addCleanup(self.temp.cleanup)
+
+    def fail_on(self, name, call, error=None):
+        real, count = getattr(migrate, name) if name != 'move' else shutil.move, [0]
+
+        def flaky(*args, **kwargs):
+            count[0] += 1
+            if count[0] == call:
+                raise OSError(13, 'Permission denied (injected)') if error is None else error()
+            return real(*args, **kwargs)
+        return flaky
+
+    def test_a_failed_move_stops_names_what_moved_and_the_way_back(self):
+        before = snapshot(self.root)
+        with mock.patch.object(migrate.shutil, 'move', self.fail_on('move', 3)):
+            code, out, err = run(self.root, '--filters')
+        self.assertEqual(code, 1)
+        self.assertIn('Stopped by an error', err)
+        self.assertIn('Permission denied (injected)', err)
+        self.assertIn('--undo', err)
+        backup, = backups(self.root)
+        self.assertIn(backup.name, err)
+        self.assertEqual((self.root / 'page.qmd').read_bytes(), b'---\nfilters:\n  - Erasmus-CTM/ai-feedback\n---\n', 'no page is rewritten after a failed move')
+        manifest = json.loads((backup / 'manifest.json').read_text())
+        self.assertEqual([m['done'] for m in manifest['moved']], [True, True, False, False, False, False])
+        note = (backup / 'README.txt').read_text()
+        self.assertIn('stopped by an error', note)
+        self.assertIn('moved: ' + manifest['moved'][0]['path'], note)
+        self.assertIn('moved (not yet): ' + manifest['moved'][2]['path'], note)
+        for entry in manifest['moved']:
+            self.assertEqual((self.root / entry['path']).exists(), not entry['done'], entry['path'])
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertEqual(without_backup(self.root), {k: v for k, v in before.items()})
+
+    def test_the_record_follows_every_move_even_when_the_run_is_killed(self):
+        # An interrupt (Ctrl-C) is not an OSError: only what was saved after each step is left.
+        with mock.patch.object(migrate.shutil, 'move', self.fail_on('move', 3, KeyboardInterrupt)):
+            with self.assertRaises(KeyboardInterrupt):
+                run(self.root)
+        backup, = backups(self.root)
+        manifest = json.loads((backup / 'manifest.json').read_text())
+        self.assertEqual([m['done'] for m in manifest['moved']], [True, True, False, False, False, False])
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertTrue((self.root / '_extensions/Erasmus-CTM/ai-feedback/_extension.yml').is_file())
+
+    def test_the_record_is_written_before_the_first_move(self):
+        seen = []
+        real = shutil.move
+
+        def look(*args, **kwargs):
+            if not seen:
+                backup, = backups(self.root)
+                seen.append(((backup / 'README.txt').is_file(), (backup / 'manifest.json').is_file()))
+            return real(*args, **kwargs)
+        with mock.patch.object(migrate.shutil, 'move', look):
+            run(self.root)
+        self.assertEqual(seen, [(True, True)])
+
+    def test_a_failed_rewrite_stops_and_the_undo_restores_the_pages_already_written(self):
+        write(self.root / 'a.qmd', '---\nfilters: [math-exercise]\n---\n')
+        write(self.root / 'b.qmd', '---\nfilters: [math-exercise]\n---\n')
+        before = snapshot(self.root)
+        with mock.patch.object(migrate, 'write_atomic', self.fail_on('write_atomic', 2)):
+            code, _, err = run(self.root, '--filters')
+        self.assertEqual(code, 1)
+        self.assertIn('Rewritten so far: a.qmd', err)
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertEqual(without_backup(self.root), before)
 
 
 class Modes(unittest.TestCase):
@@ -232,16 +579,24 @@ class Modes(unittest.TestCase):
         self.assertEqual(snapshot(self.root), before)
         self.assertIn('old install: _extensions/Erasmus-CTM/py-exercise', out)
         self.assertIn('old install: _extensions/jsxgraph/jsxgraph', out)
-        self.assertNotIn('page.qmd', out, 'without --filters the pages are not checked')
+        self.assertIn('old filter entries: page.qmd', out, 'a prefixed name is repaired without --filters')
 
     def test_check_passes_after_the_migration_and_with_filters_only_when_pages_are_clean(self):
+        write(self.root / 'plain.qmd', '---\nfilters: [pyodide-interaktiv, math-exercise]\n---\n')
         run(self.root)
-        self.assertEqual(run(self.root, '--check')[0], 0)
+        self.assertEqual(run(self.root, '--check')[0], 0, 'plain package names are fine')
         code, out, _ = run(self.root, '--check', '--filters')
         self.assertEqual(code, 1)
-        self.assertIn('old filter entries: page.qmd', out)
+        self.assertIn('old filter entries: plain.qmd', out)
         run(self.root, '--filters')
         self.assertEqual(run(self.root, '--check', '--filters')[0], 0)
+
+    def test_check_fails_for_a_retired_name_even_without_filters(self):
+        write(self.root / 'af.qmd', '---\nfilters: [ai-feedback]\n---\n')
+        run(self.root, '--dry-run')
+        code, out, _ = run(self.root, '--check')
+        self.assertEqual(code, 1)
+        self.assertIn('af.qmd', out)
 
     def test_a_second_run_does_nothing(self):
         self.assertEqual(run(self.root, '--filters')[0], 0)
@@ -252,54 +607,120 @@ class Modes(unittest.TestCase):
         self.assertEqual(snapshot(self.root), first)
         self.assertEqual(len(backups(self.root)), 1)
 
-    def test_without_filters_the_pages_stay_and_the_stale_ones_are_named(self):
+    def test_without_filters_only_what_would_break_or_relies_on_the_fallback_changes(self):
         write(self.root / 'plain.qmd', '---\nfilters: [pyodide-interaktiv, math-exercise]\n---\n')
-        before = (self.root / 'page.qmd').read_bytes(), (self.root / 'plain.qmd').read_bytes()
+        write(self.root / 'af.qmd', '---\nfilters:\n  - Erasmus-CTM/pyodide-interaktiv\n  - Erasmus-CTM/ai-feedback\n---\n')
+        plain = (self.root / 'plain.qmd').read_bytes()
         code, out, _ = run(self.root)
-        self.assertEqual(code, 0)
-        self.assertEqual(((self.root / 'page.qmd').read_bytes(), (self.root / 'plain.qmd').read_bytes()), before)
-        self.assertIn('WARNING', out)
-        self.assertIn('page.qmd: Erasmus-CTM/pyodide-interaktiv', out)
-        self.assertNotIn('plain.qmd:', out.split('WARNING')[1], 'plain names still resolve to the package')
+        self.assertEqual(code, 0, out)
+        self.assertEqual((self.root / 'plain.qmd').read_bytes(), plain)
+        self.assertEqual((self.root / 'page.qmd').read_text(), '---\ntitle: T\nfilters:\n  - pyodide-interaktiv\n  - quizdown\n---\n\nText.\n')
+        self.assertEqual((self.root / 'af.qmd').read_text(), '---\nfilters:\n  - pyodide-interaktiv\n  - ctm-libs\n---\n')
+        self.assertIn('af.qmd: Erasmus-CTM/pyodide-interaktiv -> pyodide-interaktiv; Erasmus-CTM/ai-feedback -> ctm-libs', out)
+        self.assertNotIn('WARNING', out)
+        self.assertNotIn('skips such a filter', out)
 
     def test_filters_saves_the_originals_in_the_backup(self):
         original = (self.root / 'page.qmd').read_bytes()
         run(self.root, '--filters')
         backup, = backups(self.root)
-        self.assertEqual((backup / 'page.qmd').read_bytes(), original)
+        self.assertEqual((backup / 'files/page.qmd').read_bytes(), original)
         self.assertEqual((self.root / 'page.qmd').read_text(), '---\ntitle: T\nfilters:\n  - ctm-assessment\n  - quizdown\n---\n\nText.\n')
-        # Undo: the backup copied back over the project restores the old state.
-        for path in backup.rglob('*'):
-            if path.is_file() and path.name != 'README.txt':
-                target = self.root / path.relative_to(backup)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(path.read_bytes())
-        self.assertEqual((self.root / 'page.qmd').read_bytes(), original)
-        self.assertTrue((self.root / '_extensions/Erasmus-CTM/math-exercise/_extension.yml').is_file())
 
     def test_files_the_quarto_project_does_not_render_are_left_alone(self):
         for relative in ('_site/a.qmd', '.hidden/a.qmd', '_includes/a.qmd', 'node_modules/p/a.qmd'):
-            write(self.root / relative, '---\nfilters: [pyodide-interaktiv]\n---\n')
+            write(self.root / relative, '---\nfilters: [ai-feedback]\n---\n')
         run(self.root, '--filters')
         for relative in ('_site/a.qmd', '.hidden/a.qmd', '_includes/a.qmd', 'node_modules/p/a.qmd'):
-            self.assertIn('pyodide-interaktiv', (self.root / relative).read_text(), relative)
+            self.assertIn('ai-feedback', (self.root / relative).read_text(), relative)
         backup, = backups(self.root)
-        self.assertFalse((backup / '_site').exists() or (backup / '.hidden').exists(), 'untouched files are not copied to the backup')
+        self.assertFalse((backup / 'files/_site').exists() or (backup / 'files/.hidden').exists(), 'untouched files are not copied to the backup')
+
+
+class DefaultProject(unittest.TestCase):
+    """Without --project the script works on the project that holds it."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        self.root = make_project(self.base / 'course')
+        self.copy = self.root / '_extensions/ctm-assessment/migrate-project.py'
+        shutil.copy(SCRIPT, self.copy)
+
+    def call(self, script, cwd, *flags):
+        return subprocess.run([sys.executable, '-I', str(script), *flags], cwd=cwd, capture_output=True, text=True)
+
+    def test_from_another_folder_it_works_on_the_project_that_holds_it(self):
+        elsewhere = self.base / 'elsewhere'
+        elsewhere.mkdir()
+        result = self.call(self.copy, elsewhere, '--check')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('Erasmus-CTM/math-exercise', result.stdout)
+        result = self.call(self.copy, elsewhere)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse((self.root / '_extensions/Erasmus-CTM/math-exercise').exists())
+        self.assertEqual(list(elsewhere.iterdir()), [], 'nothing is written to the current folder')
+
+    def test_a_script_that_is_not_in_an_extensions_folder_uses_the_current_folder(self):
+        tools = self.base / 'tools'
+        tools.mkdir()
+        loose = tools / 'migrate-project.py'
+        shutil.copy(SCRIPT, loose)
+        result = self.call(loose, self.root, '--check')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('Erasmus-CTM/math-exercise', result.stdout)
+
+    def test_the_refusal_names_the_project_it_looked_at(self):
+        lonely = make_project(self.base / 'lonely', legacy=False, package=False)
+        (lonely / '_extensions/ctm-assessment').mkdir(parents=True)
+        shutil.copy(SCRIPT, lonely / '_extensions/ctm-assessment/migrate-project.py')
+        result = self.call(lonely / '_extensions/ctm-assessment/migrate-project.py', self.base)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('resolved-repos.json', result.stderr)
+        self.assertIn(str(lonely.resolve()), result.stderr)
+
+
+class Refusals(unittest.TestCase):
+    def test_without_the_package_it_refuses_and_names_the_install_command(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = make_project(Path(temp) / 'course', package=False)
+            before = snapshot(project)
+            code, out, err = run(project, '--filters')
+            self.assertEqual(code, 2)
+            self.assertIn('quarto add', err)
+            self.assertIn('ctm-assessment', err)
+            self.assertEqual(snapshot(project), before)
+            self.assertEqual(run(project, '--check')[0], 2)
+
+    def test_a_package_without_its_record_is_refused(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = make_project(Path(temp) / 'course')
+            (project / '_extensions/ctm-assessment/resolved-repos.json').write_text('not json')
+            before = snapshot(project)
+            code, _, err = run(project)
+            self.assertEqual(code, 2)
+            self.assertIn('resolved-repos.json', err)
+            self.assertEqual(snapshot(project), before)
 
 
 class Rewrites(unittest.TestCase):
     """rewrite_text on its own: what a filters list becomes."""
 
-    def check(self, before, after, front_matter=False):
-        text, changes, unsure = migrate.rewrite_text(before, front_matter)
+    def check(self, before, after, front_matter=False, collapse=True):
+        text, changes, unsure = migrate.rewrite_text(before, front_matter, policy=migrate.Policy(collapse=collapse))
         self.assertEqual(text, after)
         self.assertEqual(unsure, [])
         return changes
 
+    def fix(self, before, after, **kwargs):
+        return self.check(before, after, collapse=False, **kwargs)
+
+    # --filters: one ctm-assessment
+
     def test_old_names_with_and_without_owner_become_one_at_the_first_place(self):
-        changes = self.check('filters:\n  - pyodide-interaktiv\n  - math-exercise\n',
-                             'filters:\n  - ctm-assessment\n')
-        self.assertEqual(changes, [['pyodide-interaktiv', 'math-exercise']])
+        changes = self.check('filters:\n  - pyodide-interaktiv\n  - math-exercise\n', 'filters:\n  - ctm-assessment\n')
+        self.assertEqual(changes, [['pyodide-interaktiv, math-exercise -> ctm-assessment']])
         self.check('filters:\n  - Erasmus-CTM/pyodide-interaktiv\n  - Erasmus-CTM/math-exercise\n  - Erasmus-CTM/py-exercise\n',
                    'filters:\n  - ctm-assessment\n')
         self.check('filters:\n  - someone-else/math-exercise\n  - ctm-libs\n', 'filters:\n  - ctm-assessment\n')
@@ -308,24 +729,76 @@ class Rewrites(unittest.TestCase):
         self.check('filters:\n  - Erasmus-CTM/ai-feedback\n  - math-exercise\n', 'filters:\n  - ctm-assessment\n')
         self.check('filters:\n  - ai-feedback\n', 'filters:\n  - ctm-assessment\n')
 
-    def test_every_component_name_is_replaced(self):
+    def test_every_shipped_component_name_is_replaced(self):
         for name in migrate.COMPONENTS:
+            if name == 'stack-sympy':
+                continue
             self.check(f'filters:\n  - {name}\n', 'filters:\n  - ctm-assessment\n')
             self.check(f'filters:\n  - Erasmus-CTM/{name}\n', 'filters:\n  - ctm-assessment\n')
+
+    def test_a_component_the_package_does_not_ship_stays_in_the_list_and_is_reported(self):
+        for collapse in (True, False):
+            text, changes, unsure = migrate.rewrite_text('filters:\n  - Erasmus-CTM/stack-sympy\n  - math-exercise\n  - stack-sympy\n', False,
+                                                         policy=migrate.Policy(collapse=collapse))
+            expected = ('filters:\n  - Erasmus-CTM/stack-sympy\n  - ctm-assessment\n  - stack-sympy\n' if collapse
+                        else 'filters:\n  - Erasmus-CTM/stack-sympy\n  - math-exercise\n  - stack-sympy\n')
+            self.assertEqual(text, expected)
+            self.assertEqual(len(unsure), 2)
+            self.assertIn('does not ship', unsure[0])
 
     def test_other_filters_and_the_order_stay_in_a_mixed_list(self):
         self.check('filters:\n  - local.lua\n  - quizdown\n  - math-exercise\n  - jsxgraph\n  - Erasmus-CTM/pyodide-interaktiv\n  - other.lua\n',
                    'filters:\n  - local.lua\n  - quizdown\n  - ctm-assessment\n  - jsxgraph\n  - other.lua\n')
         self.check('filters:\n  - quizdown\n  - Erasmus-CTM/py-exercise\n  - quarto\n  - pyodide-interaktiv\n',
                    'filters:\n  - quizdown\n  - ctm-assessment\n  - quarto\n')
-        self.check('filters:\n  - math-exercise\n  - quizdown\n  - pyodide-interaktiv\n',
-                   'filters:\n  - ctm-assessment\n  - quizdown\n')
 
     def test_an_existing_ctm_assessment_is_the_one(self):
         self.check('filters:\n  - quizdown\n  - ctm-assessment\n  - math-exercise\n', 'filters:\n  - quizdown\n  - ctm-assessment\n')
         self.check('filters:\n  - math-exercise\n  - ctm-assessment\n', 'filters:\n  - ctm-assessment\n')
         text = 'filters:\n  - quizdown\n  - ctm-assessment\n'
-        self.assertEqual(migrate.rewrite_text(text, False), (text, [], []))
+        for collapse in (True, False):
+            self.assertEqual(migrate.rewrite_text(text, False, policy=migrate.Policy(collapse=collapse)), (text, [], []))
+
+    # default: only what breaks or relies on the fallback
+
+    def test_default_ai_feedback_becomes_ctm_libs_with_or_without_owner(self):
+        changes = self.fix('filters:\n  - Erasmus-CTM/ai-feedback\n', 'filters:\n  - ctm-libs\n')
+        self.assertEqual(changes, [['Erasmus-CTM/ai-feedback -> ctm-libs']])
+        self.fix('filters: [ai-feedback]\n', 'filters: [ctm-libs]\n')
+        self.fix('filters:\n  - "someone/ai-feedback"\n', 'filters:\n  - "ctm-libs"\n')
+
+    def test_default_ai_feedback_is_dropped_when_ctm_libs_or_the_package_is_listed(self):
+        self.fix('filters:\n  - ai-feedback\n  - ctm-libs\n', 'filters:\n  - ctm-libs\n')
+        self.fix('filters:\n  - ctm-libs\n  - Erasmus-CTM/ai-feedback\n  - quizdown\n', 'filters:\n  - ctm-libs\n  - quizdown\n')
+        self.fix('filters:\n  - ctm-assessment\n  - ai-feedback\n', 'filters:\n  - ctm-assessment\n')
+        self.fix('filters:\n  - Erasmus-CTM/ctm-libs\n  - ai-feedback\n', 'filters:\n  - ctm-libs\n')
+        self.fix('filters:\n  - ai-feedback\n  - Erasmus-CTM/ai-feedback\n', 'filters:\n  - ctm-libs\n')
+
+    def test_default_a_prefixed_package_name_loses_its_prefix(self):
+        self.fix('filters:\n  - Erasmus-CTM/pyodide-interaktiv\n  - Erasmus-CTM/math-exercise\n', 'filters:\n  - pyodide-interaktiv\n  - math-exercise\n')
+        self.fix('filters:\n  - math-exercise\n  - Erasmus-CTM/math-exercise\n', 'filters:\n  - math-exercise\n')
+
+    def test_default_plain_package_names_and_other_filters_are_not_touched(self):
+        for text in ('filters:\n  - pyodide-interaktiv\n  - ctm-libs\n', 'filters: [pyodide-interaktiv, ctm-libs]\n',
+                     'filters: [math-exercise, ctm-libs]\n', 'filters:\n  - quizdown\n  - jsxgraph\n  - local.lua\n'):
+            self.assertEqual(migrate.rewrite_text(text, False, policy=migrate.Policy(collapse=False)), (text, [], []))
+
+    def test_default_the_comment_of_a_dropped_entry_stays_on_its_own_line(self):
+        self.fix('filters:\n  - ctm-libs\n  - ai-feedback   # the old feedback\n  - quizdown\n',
+                 'filters:\n  - ctm-libs\n  - # the old feedback\n'.replace('  - # the', '  # the') + '  - quizdown\n')
+        self.check('filters:\n  - math-exercise  # grading\n  - py-exercise\n', 'filters:\n  - ctm-assessment  # grading\n')
+        self.check('filters:\n  - math-exercise\n  - py-exercise  # more\n', 'filters:\n  - ctm-assessment\n  # more\n')
+
+    def test_trailing_commas_and_spaces_in_a_flow_list(self):
+        self.fix('filters: [ai-feedback, ctm-libs,]\n', 'filters: [ctm-libs,]\n')
+        self.fix('filters: [ ai-feedback , ctm-libs ]\n', 'filters: [ ctm-libs ]\n')
+        self.fix('filters: [quizdown, Erasmus-CTM/ai-feedback, ]\n', 'filters: [quizdown, ctm-libs, ]\n')
+        self.check('filters: [math-exercise, py-exercise,]\n', 'filters: [ctm-assessment,]\n')
+
+    def test_a_dropped_last_line_without_a_newline(self):
+        self.fix('filters:\n  - ctm-libs\n  - ai-feedback', 'filters:\n  - ctm-libs')
+
+    # layout
 
     def test_comments_quotes_and_indentation_are_kept(self):
         before = ('# project filters\n'
@@ -371,6 +844,10 @@ class Rewrites(unittest.TestCase):
         self.assertEqual(migrate.rewrite_text(body, True)[0], body)
         self.assertEqual(migrate.rewrite_text('---\n---\n', True)[0], '---\n---\n')
 
+    def test_front_matter_that_does_not_start_the_page_is_not_rewritten(self):
+        for page in ('\n---\nfilters: [math-exercise]\n---\n', '<!-- c -->\n---\nfilters: [math-exercise]\n---\n'):
+            self.assertEqual(migrate.rewrite_text(page, True)[0], page)
+
     def test_crlf_bom_and_a_missing_final_newline_are_kept(self):
         page = '﻿---\r\ntitle: "T"  # c\r\nfilters:\r\n  - Erasmus-CTM/pyodide-interaktiv\r\n  - math-exercise\r\n  - quizdown\r\n---\r\nBody\r\n'
         self.assertEqual(migrate.rewrite_text(page, True)[0],
@@ -387,23 +864,58 @@ class Rewrites(unittest.TestCase):
         after = 'format:\n  html:\n    filters: [ctm-assessment]\n  pdf:\n    filters:\n      - ctm-assessment\n'
         self.check(before, after)
 
+    def test_filters_inside_a_block_scalar_are_text_not_a_key(self):
+        before = ('title: T\n'
+                  'description: |\n'
+                  '  filters:\n'
+                  '    - math-exercise\n'
+                  '  and filters: [py-exercise]\n'
+                  'notes: >-\n'
+                  '  filters:\n'
+                  '  - math-exercise\n'
+                  'items:\n'
+                  '  - |\n'
+                  '    filters: [math-exercise]\n'
+                  'filters:\n'
+                  '  - math-exercise\n')
+        after = before[:before.rindex('  - math-exercise\n')] + '  - ctm-assessment\n'
+        changes = self.check(before, after)
+        self.assertEqual(len(changes), 1)
+        text = 'description: |\n  filters: [math-exercise]\n'
+        self.assertEqual(migrate.rewrite_text(text, False), (text, [], []))
+
     def test_lists_it_cannot_edit_are_reported_and_left_alone(self):
         for text, reason in (
                 ('filters: [math-exercise,\n  quizdown]\n', 'several lines'),
                 ('filters:\n  - {path: math-exercise}\n', 'not a plain name'),
                 ('filters:\n  - path: _extensions/Erasmus-CTM/math-exercise/math-exercise.lua\n    at: pre-ast\n', 'not a plain name'),
+                ('filters:\n  - _extensions/Erasmus-CTM/math-exercise/math-exercise.lua\n', 'explicit path'),
+                ('filters: [_extensions/someone/ai-feedback/feedback.lua]\n', 'explicit path'),
                 ('filters: math-exercise\n', 'does not edit'),
                 ('filters: [[math-exercise], quizdown]\n', 'nested'),
         ):
-            result, changes, unsure = migrate.rewrite_text(text, False)
-            self.assertEqual(result, text)
-            self.assertEqual(changes, [])
-            self.assertEqual(len(unsure), 1, text)
-            self.assertIn(reason, unsure[0])
+            for collapse in (True, False):
+                result, changes, unsure = migrate.rewrite_text(text, False, policy=migrate.Policy(collapse=collapse))
+                self.assertEqual(result, text)
+                self.assertEqual(changes, [])
+                self.assertEqual(len(unsure), 1, text)
+                self.assertIn(reason, unsure[0])
 
     def test_a_list_without_component_names_is_neither_changed_nor_reported(self):
         for text in ('filters: [quizdown, {a: b}]\n', 'filters:\n  - quizdown\n  - path: local.lua\n    at: pre-ast\n', 'filters: []\n', 'filters:\n'):
             self.assertEqual(migrate.rewrite_text(text, False), (text, [], []))
+
+    def test_a_hash_without_a_space_before_it_is_part_of_the_name_not_a_comment(self):
+        text = 'filters:\n  - pyodide-interaktiv#x\n  - quizdown\n'
+        self.assertEqual(migrate.rewrite_text(text, False), (text, [], []))
+        self.check('filters:\n  - pyodide-interaktiv #x\n', 'filters:\n  - ctm-assessment #x\n')
+
+    def test_a_yaml_alias_is_reported(self):
+        text = 'x-common: &ctm [pyodide-interaktiv, math-exercise]\nfilters: *ctm\n'
+        result, changes, unsure = migrate.rewrite_text(text, False)
+        self.assertEqual((result, changes), (text, []))
+        self.assertEqual(len(unsure), 1)
+        self.assertIn('alias', unsure[0])
 
     def test_names_inside_other_words_are_not_components(self):
         text = 'filters:\n  - my-math-exercise-helper.lua\n  - math-exercise-extra\n'
@@ -444,6 +956,11 @@ class Files(unittest.TestCase):
         run(self.root, '--filters')
         self.assertEqual((self.root / 'sub/_quarto.yml').read_text(), 'filters: [math-exercise]\n')
 
+    def hand(self, name, text, *flags):
+        write(self.root / name, text)
+        code, out, _ = run(self.root, *flags)
+        return code, out
+
     def test_skipped_files_are_reported_and_untouched(self):
         write(self.root / 'multi.qmd', '---\nfilters: [math-exercise,\n  quizdown]\n---\n')
         write(self.root / 'meta.yml', 'x: 1\n')
@@ -456,15 +973,68 @@ class Files(unittest.TestCase):
         self.assertEqual(code, 0)
         for name, data in before.items():
             self.assertEqual((self.root / name).read_bytes(), data)
-            self.assertIn('Left alone, edit by hand: ' + name, out)
+            self.assertIn('Needs your attention, edit by hand: ' + name, out)
         self.assertIn('several lines', out)
         self.assertIn('filters.yml', out)
         self.assertNotIn('meta.yml', out)
+        self.assertEqual(run(self.root, '--check', '--filters')[0], 1)
 
     def test_an_include_without_component_names_is_not_reported(self):
         write(self.root / 'inc.qmd', '---\nfilters: !include filters.yml\n---\n')
         write(self.root / 'filters.yml', '- quizdown\n')
         self.assertNotIn('inc.qmd', run(self.root, '--filters')[1])
+
+    def test_front_matter_after_a_blank_line_or_a_comment_is_reported_not_rewritten(self):
+        for name, text in (('blank.qmd', '\n---\nfilters: [ai-feedback]\n---\nBody\n'),
+                           ('comment.qmd', '<!-- note -->\n---\nfilters: [Erasmus-CTM/ai-feedback]\n---\nBody\n')):
+            code, out = self.hand(name, text)
+            self.assertEqual(code, 0)
+            self.assertEqual((self.root / name).read_text(), text)
+            self.assertIn(f'Needs your attention, edit by hand: {name}', out)
+            self.assertIn('front matter after a blank line or a comment', out)
+        self.assertEqual(run(self.root, '--check')[0], 1)
+
+    def test_a_second_yaml_block_is_reported_but_code_fences_are_not(self):
+        text = '---\ntitle: T\n---\n\nText\n\n---\nfilters: [ai-feedback]\n---\n'
+        code, out = self.hand('second.qmd', text)
+        self.assertEqual((self.root / 'second.qmd').read_text(), text)
+        self.assertIn('a second YAML block', out)
+        fenced = '---\ntitle: T\n---\n\n````\n---\nfilters: [ai-feedback]\n---\n````\n\n```yaml\n---\nfilters: [ai-feedback]\n---\n```\n'
+        write(self.root / 'second.qmd', fenced)
+        self.assertNotIn('second.qmd', run(self.root, '--dry-run')[1])
+
+    def test_metadata_files_are_reported(self):
+        write(self.root / 'meta/shared.yml', 'filters:\n  - Erasmus-CTM/ai-feedback\n')
+        code, out = self.hand('uses.qmd', '---\nmetadata-files:\n  - meta/shared.yml\n---\n')
+        self.assertIn('metadata-files: meta/shared.yml names old filters', out)
+        self.assertEqual((self.root / 'meta/shared.yml').read_text(), 'filters:\n  - Erasmus-CTM/ai-feedback\n')
+        self.assertEqual(run(self.root, '--check')[0], 1)
+        write(self.root / 'uses.qmd', '---\nmetadata-files: [meta/shared.yml]\n---\n')
+        self.assertIn('metadata-files: meta/shared.yml', run(self.root, '--dry-run')[1])
+        write(self.root / 'meta/shared.yml', 'filters:\n  - quizdown\n')
+        self.assertNotIn('uses.qmd', run(self.root, '--dry-run')[1])
+
+    def test_nested_installs_are_reported_and_fail_the_check_but_are_never_moved(self):
+        nested = self.root / 'unit/_extensions/Erasmus-CTM/math-exercise'
+        extension(nested, 'math-exercise')
+        extension(self.root / 'unit2/_extensions/py-exercise', 'py-exercise')
+        extension(self.root / '.hidden/_extensions/Erasmus-CTM/py-exercise', 'py-exercise')
+        run(self.root)
+        self.assertTrue(nested.is_dir())
+        self.assertTrue((self.root / 'unit2/_extensions/py-exercise').is_dir())
+        code, out, _ = run(self.root, '--check')
+        self.assertEqual(code, 1)
+        self.assertIn('unit/_extensions/Erasmus-CTM/math-exercise', out)
+        self.assertIn('unit2/_extensions/py-exercise', out)
+        self.assertNotIn('.hidden', out)
+        shutil.rmtree(str(self.root / 'unit'))
+        shutil.rmtree(str(self.root / 'unit2'))
+        self.assertEqual(run(self.root, '--check')[0], 0)
+
+    def test_no_nested_installs_in_a_clean_project_even_with_other_extensions_nested(self):
+        extension(self.root / 'unit/_extensions/parmsam/quizdown', 'quizdown')
+        run(self.root)
+        self.assertEqual(run(self.root, '--check')[0], 0)
 
 
 class Sources(unittest.TestCase):
@@ -473,12 +1043,17 @@ class Sources(unittest.TestCase):
         tree = ast.parse(source, feature_version=(3, 9))
         modules = {alias.name.split('.')[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
         modules |= {node.module.split('.')[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-        self.assertFalse(modules - {'argparse', 'datetime', 'json', 'os', 're', 'shutil', 'sys', 'pathlib', '__future__'}, modules)
+        self.assertFalse(modules - {'argparse', 'datetime', 'hashlib', 'json', 'os', 're', 'shutil', 'sys', 'pathlib', '__future__'}, modules)
 
     def test_the_script_is_part_of_the_package_folder(self):
         # The package build copies _extensions/ctm-assessment whole; it must stay a plain file next to the manifest.
         self.assertTrue((SCRIPT.parent / '_extension.yml').is_file())
         self.assertEqual(SCRIPT.name, 'migrate-project.py')
+
+    def test_the_wrong_claims_are_gone(self):
+        source = SCRIPT.read_text(encoding='utf-8')
+        for claim in ('skips such a filter', 'cp -a', 'silently'):
+            self.assertNotIn(claim, source)
 
 
 if __name__ == '__main__':
