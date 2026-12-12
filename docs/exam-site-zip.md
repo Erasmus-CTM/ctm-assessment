@@ -2,7 +2,9 @@
 
 This website contains two Python IDE pages using the existing
 pyodide-interaktiv windows and the shared page worker, and an **Exercises**
-page with a math-exercise and a py-exercise graded on the same worker. P13
+page with two math-exercises and a py-exercise, graded on the same worker (a
+technical check that the checkers run offline; its verdicts are not exam
+evidence, see [What is and is not tamper-proof](#what-is-and-is-not-tamper-proof)). P13
 adapts those windows; editing, saved answers, copy and export remain
 available. It carries the complete verified asset bundle. JSXGraph boards and
 STACK questions are online only: a local or exam render of a page with either
@@ -79,6 +81,37 @@ Check, idle and interaction startup modes. AC chose to keep current interpreter
 startup and `preload-packages: false` for exams; a default change waits for
 network-profile evidence. The curated local results are in
 `integration/p13-loading-summary.json`; raw traces remain outside Git.
+
+## What is and is not tamper-proof
+
+The exam IDE is pyodide-interaktiv: the learner writes and runs code, and the hand-in is the text that
+the learner copies into the exam's answer field. What the examiner reads is that text, which the examiner
+grades; no checker's verdict is part of the evidence.
+
+**math-exercise and py-exercise are practice tools, not exam tools.** Their grading runs in the learner's own
+browser, in the one Python interpreter of the page, the interpreter that also runs the learner's code
+(pyodide-interaktiv's windows and py-exercise). The page, the tests and the checkers are readable and
+changeable by the learner:
+
+- Learner code can patch the checkers on purpose, including the guard that undoes simple changes (below). A
+  program typed into a py-exercise editor or a pyodide-interaktiv window of the page and run can make later checks on
+  the page (a math-exercise answer, a drag-and-drop arrangement, other py-exercises) report "Correct", and the saved
+  result and the line "Last checked …: Correct (100 %)" of **Export my answers** show it. Safe Exam Browser does not
+  prevent this: no developer tools are needed.
+- The tests of a py-exercise run next to the learner's code, so the learner can always make their own tests pass.
+- The page puts back what ordinary work changes (a changed builtin, a file, a patched `math.pi`), so that normal
+  work in one exercise does not disturb another. That protects against accidents and simple tampering, never
+  against a learner who tries.
+- Saved answers, results and settings live in the browser's storage of the learner's machine, and the learner
+  can change them there.
+
+So: **do not use a verdict of math-exercise or py-exercise, shown on the page or exported, as exam evidence.**
+Grade the hand-in text. The **Exercises** page of this website is a check that the checkers run offline
+(`tools/offline-ide-exercises.mjs`); leave it out of the navigation of a real exam if the exam does not need it.
+
+What does hold in an exam build (`ctm-assessment: exam: true`, output mode `exam`): returned HTML is shown as
+literal text and runs no script, there is no AI feedback, and a learner's Python runs in a worker, never as script of
+the page.
 
 This paragraph is included in the ZIP as `README-IT.txt`:
 
