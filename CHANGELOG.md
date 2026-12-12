@@ -4,6 +4,17 @@
 
 Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
 
+- **The package ships the reviewed components (audit finding F01):** the
+  published package pinned ctm-stack `5a38834`, which is 140 commits behind
+  `main` and lacks the TeX and HTML defences (`UNSAFE_TEX`, `neutraliseTeX`,
+  `guardTree`). `integration/feedback/repos.json` now pins the `main` heads:
+  ctm-stack `192b078`, ctm-checkers `4090d65`, ctm-libs `075658f`,
+  math-exercise `94883be`, py-exercise `f8619ce`, and pyodide-interaktiv
+  `966d5c6` (head of `feature/shared-feedback-integration`). Each new pin is a
+  descendant of the old one. `integration/p13-complete-assets.json` still names
+  the previous ctm-libs and pyodide-interaktiv commits: the exam-site ZIP
+  workflow stops until the complete asset lock is reviewed again and approved.
+
 - **Moving a project to the package:** `python3
   _extensions/ctm-assessment/migrate-project.py` (`py ...` on Windows; shipped
   with the package; Python 3.9 or later, standard library only) moves the
