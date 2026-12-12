@@ -286,8 +286,11 @@ project that holds it. Python 3.9 or later; nothing to install.
 **To go back:** `python3 _extensions/ctm-assessment/migrate-project.py --undo`
 (`py ...` on Windows) moves the folders back and restores the original text of
 every rewritten file. It takes the newest backup, or `--undo <UTC time>` a named
-one. It never overwrites: if a folder it would restore exists again, or a page
-changed since, it says so and changes nothing.
+one, and works even when the package is no longer installed. It never overwrites:
+if a folder it would restore exists again, or a page was changed or deleted since,
+it says so and changes nothing. If it is interrupted or fails halfway, run it
+again: it records each item it restores and carries on. A damaged `manifest.json`
+is an error (exit 1), not "nothing to undo".
 
 **What happens to `filters:`.** Quarto finds a filter that names an extension
 (`pyodide-interaktiv`, `Erasmus-CTM/pyodide-interaktiv`) by that extension's
@@ -301,7 +304,11 @@ what would break or rest on that fallback, in page front matter, `_quarto.yml`,
   `ctm-assessment` already. The package has no `ai-feedback` folder, so Quarto
   stops the build with "Could not run ... ai-feedback as a JSON filter" once the
   old one is gone.
-- `<owner>/<component>` becomes `<component>`.
+- `<owner>/<component>` becomes `<component>`, but only when
+  `_extensions/<owner>/<component>` is among the folders being moved or does not
+  exist, and no file or folder of that name sits next to the page or in the
+  project (an executable filter such as `filters/math-exercise`). Otherwise the
+  entry is left and named. The same rule applies to `--filters`.
 
 Plain names (`filters: [pyodide-interaktiv, math-exercise]`) are not touched:
 the package installs each under its plain name. With `--filters` every CTM
@@ -315,13 +322,17 @@ The comment of an entry that is dropped stays on its own line.
 Some things are named in the report and left to you: front matter after a blank
 line or an HTML comment, a second YAML block in a page, a `metadata-files:`
 entry that names old filters, an explicit `.lua` path into an old folder, a
-flow list over several lines, a list read from an include, a notebook, and
-`_extensions/<owner>/<component>` folders below the project root (`unit/_extensions/...`).
+flow list over several lines, a list read from an include, a `"filters":` key
+written with quotes, a notebook, and `_extensions/<owner>/<component>` folders
+below the project root (`unit/_extensions/...`). When any of these remain, the
+script does the safe work first and then exits with status 3 (the summary says
+so); with `--dry-run` it exits 0.
 
 `--dry-run` shows what would change without changing it. `--check` changes
 nothing and exits with status 1 while anything is left to move, rewrite or fix by
 hand (with `--filters`, also while old names remain in `filters:`), for a
-course's CI. Run the script again at any time: with nothing left to do it says
+course's CI. Items that need your hands, such as a nested install, are named
+and not changed by the script: move or edit them yourself. Run the script again at any time: with nothing left to do it says
 so and does nothing. If a move fails halfway (a file held open on Windows), the
 script stops, names what moved, the backup folder and the `--undo` command, and
 exits with status 1.
@@ -332,9 +343,11 @@ folder is a dot-folder that Quarto ignores; add `.ctm-migration-backup/` to
 `.gitignore` unless you want to keep it in the repository (the script never
 edits `.gitignore`).
 
-Projects that do not switch need none of this: **pyodide-interaktiv on its own
-stays supported** (see above), and a project may keep its separately added
-copies. Left next to the package they do not conflict, but a page that names
+New projects load CTM Assessment: install the package and list
+`filters: [ctm-assessment]`. Installing and loading pyodide-interaktiv,
+math-exercise or py-exercise directly is kept only for existing (legacy)
+projects. Such a project may keep its separately added copies and need none of
+this. Left next to the package they do not conflict, but a page that names
 `Erasmus-CTM/pyodide-interaktiv` stops with "This page combines two CTM
 installations" as soon as the two ctm-libs versions differ; the migration
 removes that situation.

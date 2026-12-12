@@ -35,6 +35,11 @@ page front matter, `_quarto.yml`, `_quarto-*.yml` and `_metadata.yml`:
   * `<owner>/<component>` becomes `<component>` for a component the package
     ships (Quarto finds these by their name alone, so they only rely on that).
 
+An entry is rewritten only when `_extensions/<owner>/<component>` is among the
+folders being moved or does not exist, and no file or folder of that name sits
+next to the page or in the project (`filters/math-exercise` may be an executable
+filter). Otherwise it is left and reported, with `--filters` too.
+
 `--filters` goes further and replaces every CTM component name, with or
 without an owner prefix, by ONE `ctm-assessment`, at the place of the first
 of them. Other entries and the order stay. Only the filter lines are edited, as
@@ -43,15 +48,17 @@ byte. The comment of a dropped entry stays on its own line.
 
 Reported, not rewritten (the report names the file): front matter after a blank
 line or a comment, a second YAML block in a page, `metadata-files:` entries,
-explicit `.lua` paths into an old folder, flow lists over several lines, lists
-read from an include, notebooks, and nested `**/_extensions/<owner>/<component>`
+explicit `.lua` paths into an old folder, a `"filters":` key written with quotes,
+flow lists over several lines, lists read from an include, notebooks, and nested `**/_extensions/<owner>/<component>`
 folders below the project root.
 
 `--dry-run` reports without changing anything. `--check` changes nothing and
 exits 1 while anything is left to move, rewrite or fix by hand (for a course's
 CI). `--undo [STAMP]` brings the newest (or the named) backup back: it moves the
 folders back and restores the original text of every rewritten file, and never
-overwrites. Exit status 2: the package is not installed.
+overwrites; it resumes after an interruption and needs no package. Exit status 2:
+the package is not installed; 3: the safe work is done but items named "Needs your
+attention" are left to you.
 
 Python 3.9 or later, standard library only.
 """
@@ -65,7 +72,7 @@ import os
 import re
 import shutil
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 INSTALL = 'quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip'
 PACKAGE = 'ctm-assessment'
@@ -81,6 +88,7 @@ PAGE_SUFFIXES = {'.qmd', '.rmd', '.md'}
 NAME_RE = re.compile(r'(?<![\w-])(?:' + '|'.join(re.escape(name) for name in COMPONENTS) + r')(?![\w-])')
 EXPLICIT_RE = re.compile(r'(?:^|/)_extensions/[^/\s]+/(?:' + '|'.join(re.escape(name) for name in COMPONENTS) + r')(?:/|$)')
 KEY_RE = re.compile(r'^(?P<indent>[ \t]*)filters[ \t]*:(?P<rest>.*)$')
+QUOTED_KEY_RE = re.compile(r"""^(?P<indent>[ \t]*)(?:"filters"|'filters')[ \t]*:(?P<rest>.*)$""")
 ITEM_RE = re.compile(r'^(?P<indent>[ \t]*)-(?P<gap>[ \t]+)(?P<body>.*)$')
 SCALAR_RE = re.compile(r'''^(?P<value>"[^"]*"|'[^']*'|[^\s#"'\[\]{}&*!|>%@`,](?:[^ \t#]|(?<=\S)\#|[ \t]+(?=[^ \t#]))*)(?P<tail>[ \t]*(?:\#.*)?)$''')
 BLOCK_SCALAR_RE = re.compile(r'''^(?P<indent>[ \t]*)(?:-[ \t]+)*(?:(?:"[^"]*"|'[^']*'|[^#\s][^#]*?)[ \t]*:[ \t]+)?[|>][-+0-9]*[ \t]*(?:\#.*)?$''')
@@ -96,10 +104,32 @@ class Policy:
     Otherwise only what would break or relies on Quarto's find-by-name is repaired.
     `shipped`: the components the package has a folder for."""
 
-    def __init__(self, collapse=True, shipped=None):
+    def __init__(self, collapse=True, shipped=None, root=None, moving=()):
         self.collapse = collapse
         self.shipped = frozenset(shipped if shipped is not None else
                                  (set(COMPONENTS) - set(RETIRED) - {'stack-sympy'}))
+        self.root = Path(root) if root is not None else None
+        self.moving = frozenset(moving)  # `_extensions/<owner>/<component>` folders about to be moved
+
+    def blocked(self, text, base):
+        """Why an entry that names `<prefix>/<component>` (or the retired `ai-feedback`) must stay as it is, or None.
+
+        It may be rewritten only when `_extensions/<prefix>/<component>` is among the folders being moved or
+        does not exist, and no file or folder of that name sits next to the page or in the project (an
+        executable filter such as `filters/math-exercise`). Without a project the rule cannot be checked."""
+        if self.root is None:
+            return None
+        parts = unquote(text).split('/')
+        if len(parts) == 1 and parts[0] not in RETIRED:
+            return None  # a plain name is the extension's own
+        relative = '/'.join(parts)
+        for folder in (Path(base) if base is not None else None, self.root):
+            if folder is not None and os.path.lexists(folder / relative):
+                return f'a file or folder {relative} exists next to the page or in the project'
+        extension = '_extensions/' + relative
+        if os.path.lexists(self.root / extension) and extension not in self.moving:
+            return f'{extension} is not moved and stays'
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -128,28 +158,32 @@ def quoted(text, like):
     return mark + text + mark
 
 
-def entry_kind(value, policy):
-    """(kind, name, prefixed) of one entry: package, shipped, retired, unshipped, or None."""
+def entry_kind(value, policy, base=None):
+    """(kind, name, prefixed) of one entry: package, shipped, retired, unshipped, blocked, or None."""
     text = unquote(value)
     if text == PACKAGE:
         return 'package', PACKAGE, False
     name = component_of(text)
     if name is None:
         return None, None, False
+    if (name in policy.shipped or name in RETIRED) and policy.blocked(text, base):
+        return 'blocked', name, '/' in text
     if name in RETIRED:
         return 'retired', name, '/' in text
     return ('shipped' if name in policy.shipped else 'unshipped'), name, '/' in text
 
 
-def plan_list(values, policy):
+def plan_list(values, policy, base=None):
     """What to do with each entry of one filters list.
 
     Returns (actions, descriptions, notes): actions[i] is None (keep), ('set', text) or ('drop', why)."""
-    kinds = [entry_kind(value, policy) for value in values]
+    kinds = [entry_kind(value, policy, base) for value in values]
     actions = [None] * len(values)
     descriptions = []
     notes = [f'{unquote(values[i])} is a CTM component the package does not ship: left in the list'
              for i, kind in enumerate(kinds) if kind[0] == 'unshipped']
+    notes += [f'{unquote(values[i])} is left in the list: {policy.blocked(values[i], base)}'
+              for i, kind in enumerate(kinds) if kind[0] == 'blocked']
     if policy.collapse:
         ours = [i for i, kind in enumerate(kinds) if kind[0] in ('package', 'shipped', 'retired')]
         if not ours or (len(ours) == 1 and kinds[ours[0]][0] == 'package'):
@@ -235,7 +269,7 @@ def flow_close(content, open_at):
     return None
 
 
-def rewrite_flow(line, key, policy):
+def rewrite_flow(line, key, policy, base=None):
     """`filters: [a, b]` on one line: (new line, descriptions, notes); the line itself when nothing changes."""
     content = line.rstrip('\r\n')
     eol = line[len(content):]
@@ -254,7 +288,7 @@ def rewrite_flow(line, key, policy):
     values = [inner[a:b] for a, b in spans]
     for value in values:
         check_plain(value)
-    actions, descriptions, notes = plan_list(values, policy)
+    actions, descriptions, notes = plan_list(values, policy, base)
     if not any(actions):
         return line, [], notes
     rendered = []
@@ -289,7 +323,7 @@ def block_items(lines, key_index, key_indent):
     return items, end
 
 
-def rewrite_block(lines, key_index, key, policy):
+def rewrite_block(lines, key_index, key, policy, base=None):
     """Edits to the block list: ({line index: new text, or None to drop the line}, descriptions, notes, end)."""
     items, end = block_items(lines, key_index, len(key.group('indent')))
     scalars = []
@@ -305,7 +339,7 @@ def rewrite_block(lines, key_index, key, policy):
         elif NAME_RE.search('\n'.join(lines[item['start']:item['end']])):
             raise Unsure('a filter entry that is not a plain name: ' + body.strip()[:60])
     values = [simple.group('value') for _, simple in scalars]
-    actions, descriptions, notes = plan_list(values, policy)
+    actions, descriptions, notes = plan_list(values, policy, base)
     edits = {}
     for (item, simple), action in zip(scalars, actions):
         if action is None:
@@ -354,6 +388,21 @@ def rewrite_text(text, front_matter, base=None, policy=None):
             scalar_indent = len(opener.group('indent'))
             i += 1
             continue
+        quoted_key = QUOTED_KEY_RE.match(content)
+        if quoted_key:
+            # `"filters":` is the same key to YAML; this script edits only the plain spelling.
+            indent = len(quoted_key.group('indent'))
+            end = i + 1
+            while end < last:
+                follow = lines[end].rstrip('\r\n')
+                if follow.strip() and not follow.lstrip().startswith('#') and \
+                        len(follow) - len(follow.lstrip(' \t')) <= indent and not ITEM_RE.match(follow):
+                    break
+                end += 1
+            if NAME_RE.search(''.join(lines[i:end])):
+                unsure.append('a quoted "filters" key names CTM components: edit it by hand')
+            i = end
+            continue
         key = KEY_RE.match(content)
         if not key:
             i += 1
@@ -361,7 +410,7 @@ def rewrite_text(text, front_matter, base=None, policy=None):
         rest = key.group('rest').strip()
         try:
             if not rest or rest.startswith('#'):
-                found, descriptions, notes, end = rewrite_block(lines, i, key, policy)
+                found, descriptions, notes, end = rewrite_block(lines, i, key, policy, base)
                 edits.update(found)
                 if descriptions:
                     changes.append(descriptions)
@@ -370,7 +419,7 @@ def rewrite_text(text, front_matter, base=None, policy=None):
                 continue
             if rest.startswith('['):
                 try:
-                    new_line, descriptions, notes = rewrite_flow(lines[i], key, policy)
+                    new_line, descriptions, notes = rewrite_flow(lines[i], key, policy, base)
                 except Unsure:
                     closing_line = next((j for j in range(i, last) if ']' in lines[j]), i)
                     if NAME_RE.search(''.join(lines[i:closing_line + 1])):
@@ -668,6 +717,14 @@ def undo_command(stamp=None):
 # The backup record, and undo
 # ---------------------------------------------------------------------------
 
+def item_status(entry):
+    if entry.get('undone'):
+        return 'restored'
+    if entry.get('done'):
+        return 'done'
+    return 'started, not finished' if entry.get('started') else 'not yet'
+
+
 def save_record(backup, record):
     """Write manifest.json and README.txt of a backup (before the first move, and after each step)."""
     backup.mkdir(parents=True, exist_ok=True)
@@ -675,107 +732,162 @@ def save_record(backup, record):
     lines = [f'CTM Assessment migration {record["stamp"]} ({record["state"]}).',
              'Made by _extensions/ctm-assessment/migrate-project.py. Nothing was deleted.', '',
              'The folders below were moved into files/ here from the project, and the files below were',
-             'copied into files/ before their filters were rewritten.',
-             ] + (['This backup was undone: the folders went back and the files were restored.'] if record['state'] == 'undone' else ['To undo, in the project folder:', f'    {undo_command(record["stamp"])}']) + ['']
-    lines += [f'moved{"" if m["done"] else " (not yet)"}: {m["path"]}' for m in record['moved']]
-    lines += [f'rewritten{"" if r["done"] else " (not yet)"}: {r["path"]}' for r in record['rewritten']]
+             'copied into files/ before their filters were rewritten.']
+    if record['state'] == 'undone':
+        lines.append('This backup was undone: the folders went back and the files were restored.')
+    else:
+        lines += ['To undo, in the project folder:', f'    {undo_command(record["stamp"])}']
+    lines.append('')
+    lines += [f'moved ({item_status(m)}): {m["path"]}' for m in record['moved']]
+    lines += [f'rewritten ({item_status(r)}): {r["path"]}' for r in record['rewritten']]
     (backup / 'README.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
 def safe_relative(text):
-    path = Path(text)
-    return not path.is_absolute() and '..' not in path.parts and bool(path.parts)
+    """A relative path that stays below its folder, under POSIX and under Windows rules."""
+    if not isinstance(text, str) or not text:
+        return False
+    for kind in (PurePosixPath, PureWindowsPath):
+        path = kind(text)
+        if path.anchor or not path.parts or '..' in path.parts:
+            return False
+    return True
 
 
-def find_backup(root, stamp):
-    base = root / BACKUP
-    if stamp and stamp != 'newest':
-        found = base / stamp
-        return found if (found / 'manifest.json').is_file() else None
-    candidates = sorted((p for p in base.iterdir() if (p / 'manifest.json').is_file()), key=lambda p: p.name) if base.is_dir() else []
-    for candidate in reversed(candidates):
-        try:
-            if json.loads((candidate / 'manifest.json').read_text(encoding='utf-8')).get('state') != 'undone':
-                return candidate
-        except (OSError, ValueError):
-            continue
-    return None
+def read_record(backup):
+    """(record, None), or (None, why the backup's manifest.json cannot be used)."""
+    try:
+        record = json.loads((backup / 'manifest.json').read_text(encoding='utf-8'))
+        if not isinstance(record, dict) or not isinstance(record.get('state'), str) or not isinstance(record.get('stamp'), str):
+            raise ValueError('no state or stamp')
+        for entry in record['moved']:
+            if not isinstance(entry, dict) or not safe_relative(entry['path']):
+                raise ValueError('a moved entry has no usable path')
+        for entry in record['rewritten']:
+            if not isinstance(entry, dict) or not safe_relative(entry['path']):
+                raise ValueError('a rewritten entry has no usable path')
+            for field in ('original_sha256', 'new_sha256'):
+                if not isinstance(entry[field], str) or not re.fullmatch(r'[0-9a-f]{64}', entry[field]):
+                    raise ValueError(f'a rewritten entry has no usable {field}')
+        return record, None
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        what = f'missing {error}' if isinstance(error, KeyError) else str(error)
+        return None, what
 
 
 def undo(root, stamp, dry):
-    backup = find_backup(root, stamp)
-    if backup is None:
-        print('Nothing to undo: ' + (f'no backup {stamp} in {BACKUP}/.' if stamp and stamp != 'newest'
-                                     else f'no backup that is still in effect in {BACKUP}/.'))
-        return 1 if stamp and stamp != 'newest' else 0
-    try:
-        record = json.loads((backup / 'manifest.json').read_text(encoding='utf-8'))
-        moved = [m['path'] for m in record['moved'] if m['done']]
-        rewritten = [r for r in record['rewritten'] if r['done']]
-        if record.get('state') == 'undone':
-            print(f'{backup.name} is already undone.')
+    base = root / BACKUP
+    named = bool(stamp) and stamp != 'newest'
+    if named:
+        candidates = [base / stamp] if safe_relative(stamp) and (base / stamp).is_dir() else []
+    else:
+        candidates = sorted((p for p in base.iterdir() if p.is_dir()), key=lambda p: p.name, reverse=True) if base.is_dir() else []
+    for backup in candidates:
+        record, error = read_record(backup)
+        if error:
+            print(f'The record of {BACKUP}/{backup.name} is unusable ({error}); nothing was changed.', file=sys.stderr)
+            return 1
+        if record['state'] != 'undone':
+            break
+        if named:
+            print(f'{BACKUP}/{backup.name} is already undone.')
             return 0
-        if not all(safe_relative(p) for p in moved + [r['path'] for r in rewritten]):
-            raise ValueError('a path in the record leaves the project')
-    except (OSError, ValueError, KeyError, TypeError) as error:
-        print(f'The record of {BACKUP}/{backup.name} is unusable ({error}); nothing was changed.', file=sys.stderr)
-        return 1
-    problems = []
-    for rel in moved:
+    else:
+        print('Nothing to undo: ' + (f'no backup {stamp} in {BACKUP}/.' if named else f'no backup that is still in effect in {BACKUP}/.'))
+        return 1 if named else 0
+    problems, moves_back, restores, settled = [], [], [], []
+    for entry in record['moved']:
+        if entry.get('undone'):
+            continue
+        rel = entry['path']
         source, target = backup / 'files' / rel, root / rel
-        if not source.exists():
-            problems.append(f'{rel}: missing in the backup')
-        elif os.path.lexists(target):
+        if not inside(target, root) or not inside(source, backup):
+            problems.append(f'{rel}: resolves outside the project or the backup (a symbolic link?)')
+        elif os.path.lexists(source) and os.path.lexists(target):
             problems.append(f'{rel}: exists in the project already (move it away first)')
-    for entry in rewritten:
-        source, target = backup / 'files' / entry['path'], root / entry['path']
-        if not source.is_file() or sha(source.read_bytes()) != entry['original_sha256']:
-            problems.append(f'{entry["path"]}: the saved original is missing or changed')
-        elif target.is_file() and sha(target.read_bytes()) != entry['new_sha256']:
-            problems.append(f'{entry["path"]}: changed since the migration; not overwritten')
+        elif os.path.lexists(source):
+            moves_back.append(entry)
+        elif os.path.lexists(target):
+            settled.append(entry)  # never moved, or already back
+        else:
+            problems.append(f'{rel}: missing in the backup and in the project')
+    for entry in record['rewritten']:
+        if entry.get('undone'):
+            continue
+        rel = entry['path']
+        source, target = backup / 'files' / rel, root / rel
+        if not inside(target, root) or not inside(source, backup):
+            problems.append(f'{rel}: resolves outside the project or the backup (a symbolic link?)')
+        elif target.is_symlink() or not target.is_file():
+            problems.append(f'{rel}: missing in the project; there is nothing to restore it over')
+        else:
+            current = sha(target.read_bytes())
+            if current == entry['original_sha256']:
+                settled.append(entry)  # never written, or already restored
+            elif current != entry['new_sha256']:
+                problems.append(f'{rel}: changed since the migration; not overwritten')
+            elif not source.is_file() or sha(source.read_bytes()) != entry['original_sha256']:
+                problems.append(f'{rel}: the saved original is missing or changed')
+            else:
+                restores.append(entry)
     if problems:
         print(f'Cannot undo {BACKUP}/{backup.name}; nothing was changed:\n  ' + '\n  '.join(problems), file=sys.stderr)
         return 1
+    names = [e['path'] for e in moves_back + restores]
     if dry:
-        print(f'Dry run, nothing changed. Would undo {BACKUP}/{backup.name}: move back {plural(len(moved), "folder", "folders")}'
-              f' and restore {plural(len(rewritten), "file", "files")}.')
-        for rel in moved + [r['path'] for r in rewritten]:
+        print(f'Dry run, nothing changed. Would undo {BACKUP}/{backup.name}: move back {plural(len(moves_back), "folder", "folders")}'
+              f' and restore {plural(len(restores), "file", "files")}.')
+        for rel in names:
             print('  ' + rel)
         return 0
+    record['state'] = 'undo in progress'
     try:
-        for rel in moved:
-            target = root / rel
+        for entry in moves_back:
+            target = root / entry['path']
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(backup / 'files' / rel), str(target))
-        for entry in rewritten:
+            shutil.move(str(backup / 'files' / entry['path']), str(target))
+            entry['undone'] = True
+            save_record(backup, record)
+        for entry in restores:
             write_atomic(root / entry['path'], (backup / 'files' / entry['path']).read_bytes())
+            entry['undone'] = True
+            save_record(backup, record)
     except OSError as error:
-        print(f'Undo stopped: {error}. Run it again after fixing that.', file=sys.stderr)
+        print(f'Undo stopped: {error}. What was restored so far is recorded; fix that and run --undo again.', file=sys.stderr)
         return 1
+    for entry in settled:
+        entry['undone'] = True
     # Drop what the undo emptied inside the backup; the restored files' copies stay as a record.
-    for rel in moved:
-        parent = (backup / 'files' / rel).parent
+    for entry in moves_back:
+        parent = (backup / 'files' / entry['path']).parent
         while parent != backup / 'files' and parent.is_dir() and not any(parent.iterdir()):
             parent.rmdir()
             parent = parent.parent
     record['state'] = 'undone'
     save_record(backup, record)
-    print(f'Undone {BACKUP}/{backup.name}: moved back {plural(len(moved), "folder", "folders")},'
-          f' restored {plural(len(rewritten), "file", "files")}.')
-    for rel in moved + [r['path'] for r in rewritten]:
+    print(f'Undone {BACKUP}/{backup.name}: moved back {plural(len(moves_back), "folder", "folders")},'
+          f' restored {plural(len(restores), "file", "files")}.')
+    for rel in names:
         print('  ' + rel)
     return 0
 
 
 def write_atomic(path, data):
-    """Replace a file's bytes without ever leaving it half written."""
+    """Replace a file's bytes without ever leaving it half written (or a temporary file behind)."""
     temporary = path.with_name(path.name + '.ctm-migrate.tmp')
-    temporary.write_bytes(data)
     try:
-        shutil.copymode(path, temporary)
-    except OSError:
-        pass
-    os.replace(temporary, path)
+        temporary.write_bytes(data)
+        try:
+            shutil.copymode(path, temporary)
+        except OSError:
+            pass
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+        raise
 
 
 # ---------------------------------------------------------------------------
@@ -802,14 +914,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     root = Path(args.project).resolve() if args.project else default_project().resolve()
     extensions = root / '_extensions'
+    if args.undo is not None:
+        # The way back needs the backup only, not the package.
+        if args.check or args.filters:
+            parser.error('--undo cannot be combined with --check or --filters')
+        return undo(root, args.undo, args.dry_run)
     if not (extensions / PACKAGE).is_dir():
         print(f'The CTM Assessment package is not installed in {root}: _extensions/{PACKAGE} is missing.\n'
               f'Install it first, then run this script again:\n\n    {INSTALL}', file=sys.stderr)
         return 2
-    if args.undo is not None:
-        if args.check or args.filters:
-            parser.error('--undo cannot be combined with --check or --filters')
-        return undo(root, args.undo, args.dry_run)
     if extensions.is_symlink() or not inside(extensions, root):
         print(f'{extensions} is a symbolic link or resolves outside the project: nothing was changed.', file=sys.stderr)
         return 2
@@ -818,12 +931,14 @@ def main(argv=None):
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
-    policy = Policy(collapse=args.filters, shipped=names & set(COMPONENTS))
     found = old_installs(root, extensions, names, hashes)
     moves = found.moves
+    policy = Policy(collapse=args.filters, shipped=names & set(COMPONENTS), root=root,
+                    moving={folder.relative_to(root).as_posix() for folder in moves})
     rewrites, hand = scan_filters(root, policy)
     nested = nested_installs(root)
-    pending = len(moves) + len(rewrites) + len(found.open) + len(nested) + len(hand)
+    manual = len(found.open) + len(nested) + len(hand)
+    pending = len(moves) + len(rewrites) + manual
 
     def report_left():
         for folder, reason in found.left:
@@ -842,18 +957,25 @@ def main(argv=None):
             print('old filter entries: ' + show(path, root))
         report_left()
         if pending:
-            print(f'{plural(pending, "old CTM entry remains", "old CTM entries remain")}. '
-                  f'Run: {python_name()} _extensions/{PACKAGE}/migrate-project.py' + (' --filters' if args.filters else ''))
+            print(f'{plural(pending, "old CTM entry remains", "old CTM entries remain")}.')
+            if moves or rewrites:
+                print(f'Run: {python_name()} _extensions/{PACKAGE}/migrate-project.py' + (' --filters' if args.filters else ''))
+            if manual:
+                print('The items marked "Needs your attention" are not changed by this script: move or edit them by hand.')
             return 1
         print('No old CTM installs found.')
         return 0
 
     dry = args.dry_run
+    # Exit status 3: the safe work is done (or, with --dry-run, would be), but something needs your hands.
+    leftover = 0 if dry else (3 if manual else 0)
+    note = f'\n{plural(manual, "item needs", "items need")} your attention (named above); this script does not change {"it" if manual == 1 else "them"}: exit status 3.'
     if not moves and not rewrites:
-        print('Nothing to do.' if not (found.left or found.open or nested or hand) else
-              'Nothing to move or rewrite.')
+        print('Nothing to do.' if not (found.left or found.open or nested or hand) else 'Nothing to move or rewrite.')
         report_left()
-        return 0
+        if leftover:
+            print(note.lstrip('\n'))
+        return leftover
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     backup, number = root / BACKUP / stamp, 1
     while backup.exists():
@@ -861,9 +983,9 @@ def main(argv=None):
         backup = root / BACKUP / f'{stamp}-{number}'
     where = f'{BACKUP}/{backup.name}'
     record = {'stamp': backup.name, 'project': str(root), 'state': 'in progress',
-              'moved': [{'path': folder.relative_to(root).as_posix(), 'done': False} for folder in moves],
+              'moved': [{'path': folder.relative_to(root).as_posix(), 'started': False, 'done': False} for folder in moves],
               'rewritten': [{'path': path.relative_to(root).as_posix(), 'original_sha256': sha(path.read_bytes()),
-                             'new_sha256': sha(data), 'done': False} for path, data, _ in rewrites]}
+                             'new_sha256': sha(data), 'started': False, 'done': False} for path, data, _ in rewrites]}
     if not dry:
         try:
             save_record(backup, record)
@@ -874,6 +996,8 @@ def main(argv=None):
             for folder, entry in zip(moves, record['moved']):
                 target = backup / 'files' / folder.relative_to(root)
                 target.parent.mkdir(parents=True, exist_ok=True)
+                entry['started'] = True
+                save_record(backup, record)  # before the move: an interrupt must not lose the folder
                 shutil.move(str(folder), str(target))
                 entry['done'] = True
                 save_record(backup, record)
@@ -882,6 +1006,8 @@ def main(argv=None):
                         and inside(owner, root) and not any(owner.iterdir()):
                     owner.rmdir()  # the owner folder is empty now
             for (path, data, _), entry in zip(rewrites, record['rewritten']):
+                entry['started'] = True
+                save_record(backup, record)
                 write_atomic(path, data)
                 entry['done'] = True
                 save_record(backup, record)
@@ -898,6 +1024,15 @@ def main(argv=None):
                   + '\nRewritten so far: ' + (', '.join(r['path'] for r in record['rewritten'] if r['done']) or 'nothing'), file=sys.stderr)
             print(f'The backup is {where}/. To bring everything back: {undo_command()}', file=sys.stderr)
             return 1
+        except BaseException:
+            # Ctrl-C and the like: keep the record true, say how to go back, and let the interrupt through.
+            record['state'] = 'interrupted'
+            try:
+                save_record(backup, record)
+            except OSError:
+                pass
+            print(f'\nInterrupted. The backup is {where}/. To bring everything back: {undo_command()}', file=sys.stderr)
+            raise
     if moves:
         print(('Dry run, nothing changed. Would move ' if dry else 'Moved ') + plural(len(moves), 'old install', 'old installs')
               + f' into {where}/files/:')
@@ -915,13 +1050,14 @@ def main(argv=None):
     else:
         print(f'\nNothing was deleted. To undo: {undo_command()} (the newest backup is {where}/).'
               f'\nYou may want to add {BACKUP}/ to .gitignore.')
-    if not dry:
         print('If this project commits _extensions/ to Git, commit the removal of the old folders and the new package folders'
               ' (git add -A _extensions).')
     if not args.filters and not dry:
         print('Pages that list a plain name such as math-exercise or pyodide-interaktiv keep working: the package installs each under its plain name.'
               ' --filters replaces them by one ctm-assessment.')
-    return 0
+    if leftover:
+        print(note)
+    return leftover
 
 
 if __name__ == '__main__':

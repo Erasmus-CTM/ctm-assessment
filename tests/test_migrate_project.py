@@ -118,7 +118,7 @@ class Moves(unittest.TestCase):
                 found = after.get(relative) or after.get('.ctm-migration-backup/' + backup.name + '/files/' + relative)
                 self.assertEqual(found, digest, relative + ' is lost')
         note = (backup / 'README.txt').read_text()
-        self.assertIn('moved: _extensions/Erasmus-CTM/math-exercise', note)
+        self.assertIn('moved (done): _extensions/Erasmus-CTM/math-exercise', note)
         self.assertIn('--undo', note)
         self.assertIn('Nothing was deleted', out)
         self.assertIn('git add -A _extensions', out)
@@ -171,7 +171,7 @@ class Moves(unittest.TestCase):
         extension(project / '_extensions/Erasmus-CTM/stack-sympy', 'stack-sympy')
         extension(project / '_extensions/Erasmus-CTM/math-exercise', 'math-exercise')
         code, out, _ = run(project)
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 3, 'the folder that stays needs your attention')
         self.assertTrue((project / '_extensions/Erasmus-CTM/stack-sympy/_extension.yml').is_file())
         self.assertFalse((project / '_extensions/Erasmus-CTM/math-exercise').exists())
         self.assertIn('Needs your attention: _extensions/Erasmus-CTM/stack-sympy', out)
@@ -341,7 +341,7 @@ class Links(unittest.TestCase):
         write(outside, '---\nfilters: [math-exercise]\n---\n')
         (self.root / 'linked.qmd').symlink_to(outside)
         code, out, _ = run(self.root, '--filters')
-        self.assertEqual(code, 0, out)
+        self.assertEqual(code, 3, out)
         self.assertEqual(outside.read_text(), '---\nfilters: [math-exercise]\n---\n')
         self.assertTrue((self.root / 'linked.qmd').is_symlink())
         self.assertIn('linked.qmd', out)
@@ -480,6 +480,310 @@ class Undo(unittest.TestCase):
         self.assertEqual(run(self.root, '--undo')[0], 0)
 
 
+class UndoBookkeeping(unittest.TestCase):
+    """What an undo does when the project changed, stops halfway, or is interrupted."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = make_project(Path(self.temp.name) / 'course')
+        write(self.root / 'page.qmd', '---\nfilters:\n  - Erasmus-CTM/ai-feedback\n---\n')
+        write(self.root / 'Qmd/deep.qmd', '---\nfilters: [ai-feedback]\n---\n')
+        self.addCleanup(self.temp.cleanup)
+        self.before = snapshot(self.root)
+
+    def count_calls(self, real, fail_at, error=OSError):
+        calls = [0]
+
+        def wrapper(*args, **kwargs):
+            calls[0] += 1
+            if calls[0] == fail_at:
+                raise error(13, 'Access is denied (injected)')
+            return real(*args, **kwargs)
+        return wrapper
+
+    def test_a_rewritten_page_that_is_gone_stops_the_undo_before_anything_moves(self):  # U3
+        run(self.root)
+        (self.root / 'Qmd/deep.qmd').unlink()
+        shutil.rmtree(str(self.root / 'Qmd'))
+        after_loss = snapshot(self.root)
+        code, _, err = run(self.root, '--undo')
+        self.assertEqual(code, 1)
+        self.assertIn('Qmd/deep.qmd: missing in the project', err)
+        self.assertEqual(snapshot(self.root), after_loss, 'nothing may change')
+        self.assertFalse((self.root / '_extensions/Erasmus-CTM/math-exercise').exists())
+        # The page is back (as migrated): the same undo now goes through.
+        write(self.root / 'Qmd/deep.qmd', '---\nfilters: [ctm-libs]\n---\n')
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertEqual(without_backup(self.root), self.before)
+
+    def test_a_second_undo_resumes_where_the_first_stopped(self):
+        run(self.root, '--filters')
+        with mock.patch.object(migrate.shutil, 'move', self.count_calls(shutil.move, 3)):
+            code, _, err = run(self.root, '--undo')
+        self.assertEqual(code, 1)
+        self.assertIn('Undo stopped', err)
+        backup, = backups(self.root)
+        manifest = json.loads((backup / 'manifest.json').read_text())
+        self.assertEqual([m.get('undone', False) for m in manifest['moved']], [True, True, False, False, False, False])
+        self.assertEqual(manifest['state'], 'undo in progress')
+        self.assertTrue((self.root / '_extensions/Erasmus-CTM/ai-feedback/_extension.yml').is_file())
+        code, out, err = run(self.root, '--undo')
+        self.assertEqual((code, err), (0, ''), out)
+        self.assertEqual(without_backup(self.root), self.before)
+        self.assertEqual(json.loads((backup / 'manifest.json').read_text())['state'], 'undone')
+
+    def test_a_failed_page_restore_is_resumed_too(self):
+        run(self.root, '--filters')
+        with mock.patch.object(migrate, 'write_atomic', self.count_calls(migrate.write_atomic, 2)):
+            self.assertEqual(run(self.root, '--undo')[0], 1)
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertEqual(without_backup(self.root), self.before)
+
+    def test_ctrl_c_after_a_move_but_before_its_record_loses_no_folder(self):  # U8
+        real, calls = shutil.move, [0]
+
+        def move_then_interrupt(src, dst):
+            result = real(src, dst)
+            calls[0] += 1
+            if calls[0] == 2:
+                raise KeyboardInterrupt
+            return result
+        with mock.patch.object(migrate.shutil, 'move', move_then_interrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                run(self.root)
+        backup, = backups(self.root)
+        manifest = json.loads((backup / 'manifest.json').read_text())
+        self.assertEqual([(m['started'], m['done']) for m in manifest['moved']][:3], [(True, True), (True, False), (False, False)])
+        self.assertEqual(manifest['state'], 'interrupted')
+        self.assertTrue((backup / 'files' / manifest['moved'][1]['path']).is_dir(), 'the folder is in the backup')
+        code, out, _ = run(self.root, '--undo')
+        self.assertEqual(code, 0, out)
+        self.assertEqual(without_backup(self.root), self.before)
+
+    def test_ctrl_c_while_a_page_is_written_is_undone_too(self):
+        real, calls = migrate.write_atomic, [0]
+
+        def write_then_interrupt(path, data):
+            real(path, data)
+            calls[0] += 1
+            raise KeyboardInterrupt
+        with mock.patch.object(migrate, 'write_atomic', write_then_interrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                run(self.root)
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertEqual(without_backup(self.root), self.before)
+
+    def test_a_failed_write_leaves_no_temporary_file(self):  # U9
+        real, calls = os.replace, [0]
+
+        def replace(a, b):
+            calls[0] += 1
+            if calls[0] == 2:
+                raise PermissionError(13, 'Access is denied', b)
+            return real(a, b)
+        with mock.patch.object(migrate.os, 'replace', replace):
+            code, _, err = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn('Stopped by an error', err)
+        self.assertEqual(list(self.root.rglob('*.ctm-migrate.tmp')), [])
+        self.assertEqual(run(self.root, '--undo')[0], 0)
+        self.assertEqual(without_backup(self.root), self.before)
+        self.assertEqual(list(self.root.rglob('*.ctm-migrate.tmp')), [])
+
+    def test_undo_still_works_when_the_package_is_gone(self):
+        run(self.root)
+        shutil.rmtree(str(self.root / '_extensions/ctm-assessment'))
+        code, out, err = run(self.root, '--undo')
+        self.assertEqual((code, err), (0, ''), out)
+        self.assertTrue((self.root / '_extensions/Erasmus-CTM/math-exercise/_extension.yml').is_file())
+        self.assertEqual(run(self.root, '--check')[0], 2, 'the other modes still need the package')
+
+
+class UndoRecord(unittest.TestCase):
+    """A manifest that is missing, damaged or hostile is an error, never a traceback or a silent no-op."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = make_project(Path(self.temp.name) / 'course')
+        write(self.root / 'page.qmd', '---\nfilters: [ai-feedback]\n---\n')
+        self.addCleanup(self.temp.cleanup)
+        run(self.root)
+        self.backup, = backups(self.root)
+        self.manifest = self.backup / 'manifest.json'
+
+    def damaged(self, change):
+        record = json.loads(self.manifest.read_text())
+        change(record)
+        self.manifest.write_text(json.dumps(record))
+        before = snapshot(self.root)
+        code, out, err = run(self.root, '--undo')
+        self.assertEqual(code, 1, out + err)
+        self.assertIn('unusable', err)
+        self.assertNotIn('Traceback', err)
+        self.assertEqual(snapshot(self.root), before)
+        return err
+
+    def test_invalid_json_and_a_missing_manifest(self):
+        self.manifest.write_text('{not json')
+        before = snapshot(self.root)
+        code, out, err = run(self.root, '--undo')
+        self.assertEqual((code, 'unusable' in err, 'Nothing to undo' in out), (1, True, False))
+        self.assertEqual(run(self.root, '--undo', self.backup.name)[0], 1)
+        self.assertEqual(snapshot(self.root), before)
+        self.manifest.unlink()
+        self.assertEqual(run(self.root, '--undo')[0], 1)
+
+    def test_a_record_without_new_sha256(self):
+        err = self.damaged(lambda r: r['rewritten'][0].pop('new_sha256'))
+        self.assertIn('new_sha256', err)
+
+    def test_other_damage(self):
+        self.damaged(lambda r: r.pop('moved'))
+        self.damaged(lambda r: r.update(moved=['not a dict']))
+        self.damaged(lambda r: r['rewritten'][0].update(original_sha256='abc'))
+        self.damaged(lambda r: r.update(state=3))
+
+    def test_unsafe_paths_are_refused(self):
+        for bad in ('../escape', '/etc/passwd', 'C:\\Windows', '\\\\server\\share\\x', 'a\\..\\b', 'C:relative', ''):
+            self.damaged(lambda r, bad=bad: r['moved'][0].update(path=bad))
+
+    def test_safe_relative(self):
+        for good in ('page.qmd', '_extensions/Erasmus-CTM/math-exercise', 'a b/c.qmd'):
+            self.assertTrue(migrate.safe_relative(good), good)
+        for bad in ('', '..', 'a/../b', '/abs', 'C:/x', 'C:x', '\\\\host\\share', 'a\\..\\b', None, 3):
+            self.assertFalse(migrate.safe_relative(bad), bad)
+
+    def test_a_damaged_record_does_not_hide_behind_an_older_good_one(self):
+        # The newest backup is the one that is looked at; if it is unusable, say so.
+        run(self.root, '--undo')
+        write(self.root / '_extensions/someone/py-exercise/_extension.yml', 'title: py-exercise\nauthor: CTM team\n')
+        run(self.root)
+        newest = backups(self.root)[-1]
+        (newest / 'manifest.json').write_text('[]')
+        code, _, err = run(self.root, '--undo')
+        self.assertEqual(code, 1)
+        self.assertIn(newest.name, err)
+
+    def test_a_named_backup_that_is_not_a_folder_is_not_found(self):
+        code, out, _ = run(self.root, '--undo', '../course')
+        self.assertEqual(code, 1)
+        self.assertIn('no backup', out)
+
+
+class PrefixedEntries(unittest.TestCase):
+    """`<prefix>/<component>` is rewritten only when that folder moves or is absent (K1, K2)."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = make_project(Path(self.temp.name) / 'course', legacy=False)
+        self.addCleanup(self.temp.cleanup)
+
+    def test_an_executable_filter_of_that_name_is_left(self):  # K1
+        write(self.root / 'filters/math-exercise', '#!/bin/sh\ncat\n')
+        write(self.root / 'Qmd/filters/pyodide-interaktiv', '#!/bin/sh\ncat\n')
+        page = '---\nfilters: [filters/math-exercise]\n---\n'
+        local = '---\nfilters: [filters/pyodide-interaktiv]\n---\n'
+        write(self.root / 'page.qmd', page)
+        write(self.root / 'Qmd/local.qmd', local)
+        for flags in ((), ('--filters',)):
+            code, out, _ = run(self.root, *flags)
+            self.assertEqual(code, 3, out)
+            self.assertEqual((self.root / 'page.qmd').read_text(), page)
+            self.assertEqual((self.root / 'Qmd/local.qmd').read_text(), local)
+            self.assertIn('filters/math-exercise is left in the list', out)
+            self.assertIn('a file or folder filters/math-exercise exists', out)
+            self.assertIn('Qmd/local.qmd', out)
+            self.assertEqual(run(self.root, '--check', *flags)[0], 1)
+
+    def test_a_third_party_folder_that_stays_is_left(self):  # K2
+        extension(self.root / '_extensions/acme/math-exercise', 'math-exercise', author='Acme University')
+        page = '---\nfilters: [acme/math-exercise, Erasmus-CTM/py-exercise]\n---\n'
+        write(self.root / 'page.qmd', page)
+        for flags, expected in (((), '[acme/math-exercise, py-exercise]'), (('--filters',), '[acme/math-exercise, ctm-assessment]')):
+            write(self.root / 'page.qmd', page)
+            code, out, _ = run(self.root, *flags)
+            self.assertEqual(code, 3, out)
+            self.assertEqual((self.root / 'page.qmd').read_text(), f'---\nfilters: {expected}\n---\n', flags)
+            self.assertIn('_extensions/acme/math-exercise is not moved and stays', out)
+            self.assertTrue((self.root / '_extensions/acme/math-exercise/_extension.yml').is_file())
+            run(self.root, '--undo')
+
+    def test_the_same_in_a_block_list(self):
+        extension(self.root / '_extensions/acme/py-exercise', 'py-exercise', author='Acme')
+        text = 'filters:\n  - acme/py-exercise\n  - Erasmus-CTM/math-exercise\n'
+        write(self.root / '_quarto.yml', text)
+        run(self.root)
+        self.assertEqual((self.root / '_quarto.yml').read_text(), 'filters:\n  - acme/py-exercise\n  - math-exercise\n')
+
+    def test_a_folder_that_moves_or_is_absent_is_rewritten(self):
+        extension(self.root / '_extensions/Erasmus-CTM/math-exercise', 'math-exercise')
+        write(self.root / 'page.qmd', '---\nfilters: [Erasmus-CTM/math-exercise, Erasmus-CTM/pyodide-interaktiv]\n---\n')
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertEqual((self.root / 'page.qmd').read_text(), '---\nfilters: [math-exercise, pyodide-interaktiv]\n---\n')
+
+    def test_a_retired_name_follows_the_same_rule(self):
+        extension(self.root / '_extensions/ai-feedback', 'ai-feedback', author='Someone Else')  # a fork that stays
+        write(self.root / 'page.qmd', '---\nfilters: [ai-feedback]\n---\n')
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 3, out)
+        self.assertIn('ai-feedback', (self.root / 'page.qmd').read_text())
+        self.assertIn('_extensions/ai-feedback is not moved and stays', out)
+
+    def test_policy_without_a_project_does_not_check(self):
+        text = 'filters: [Erasmus-CTM/math-exercise]\n'
+        self.assertEqual(migrate.rewrite_text(text, False, policy=migrate.Policy(collapse=False))[0], 'filters: [math-exercise]\n')
+
+    def test_policy_blocked(self):
+        extension(self.root / '_extensions/Erasmus-CTM/math-exercise', 'math-exercise')
+        stays = migrate.Policy(collapse=False, root=self.root, moving=())
+        moves = migrate.Policy(collapse=False, root=self.root, moving={'_extensions/Erasmus-CTM/math-exercise'})
+        self.assertIn('stays', stays.blocked('Erasmus-CTM/math-exercise', None))
+        self.assertIsNone(moves.blocked('Erasmus-CTM/math-exercise', None))
+        self.assertIsNone(moves.blocked('math-exercise', None), 'a plain name is the extension itself')
+        self.assertIsNone(stays.blocked('Erasmus-CTM/py-exercise', None), 'absent')
+
+
+class ExitStatus(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = make_project(Path(self.temp.name) / 'course')
+        self.addCleanup(self.temp.cleanup)
+
+    def test_hand_edits_after_the_safe_work_exit_three(self):
+        write(self.root / 'multi.qmd', '---\nfilters: [ai-feedback,\n  quizdown]\n---\n')
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 3)
+        self.assertFalse((self.root / '_extensions/Erasmus-CTM/math-exercise').exists(), 'the safe work was done')
+        self.assertIn('exit status 3', out)
+        self.assertIn('Needs your attention, edit by hand: multi.qmd', out)
+
+    def test_dry_run_and_clean_runs_exit_zero(self):
+        write(self.root / 'multi.qmd', '---\nfilters: [ai-feedback,\n  quizdown]\n---\n')
+        self.assertEqual(run(self.root, '--dry-run')[0], 0)
+        (self.root / 'multi.qmd').unlink()
+        self.assertEqual(run(self.root)[0], 0)
+
+    def test_nothing_to_move_but_something_to_edit_exits_three(self):
+        run(self.root)
+        write(self.root / 'q.qmd', '---\n"filters": [ai-feedback]\n---\n')
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 3)
+        self.assertIn('Nothing to move or rewrite', out)
+
+    def test_the_check_hint_for_a_nested_install_says_to_move_it_by_hand(self):
+        run(self.root)
+        extension(self.root / 'unit/_extensions/Erasmus-CTM/math-exercise', 'math-exercise')
+        code, out, _ = run(self.root, '--check')
+        self.assertEqual(code, 1)
+        self.assertNotIn('Run:', out)
+        self.assertIn('by hand', out)
+        extension(self.root / '_extensions/Erasmus-CTM/py-exercise', 'py-exercise')
+        out = run(self.root, '--check')[1]
+        self.assertIn('Run: ', out)
+        self.assertIn('by hand', out)
+
+
 class PartialFailure(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -512,8 +816,9 @@ class PartialFailure(unittest.TestCase):
         self.assertEqual([m['done'] for m in manifest['moved']], [True, True, False, False, False, False])
         note = (backup / 'README.txt').read_text()
         self.assertIn('stopped by an error', note)
-        self.assertIn('moved: ' + manifest['moved'][0]['path'], note)
-        self.assertIn('moved (not yet): ' + manifest['moved'][2]['path'], note)
+        self.assertIn('moved (done): ' + manifest['moved'][0]['path'], note)
+        self.assertIn('moved (started, not finished): ' + manifest['moved'][2]['path'], note)
+        self.assertIn('moved (not yet): ' + manifest['moved'][3]['path'], note)
         for entry in manifest['moved']:
             self.assertEqual((self.root / entry['path']).exists(), not entry['done'], entry['path'])
         self.assertEqual(run(self.root, '--undo')[0], 0)
@@ -910,6 +1215,16 @@ class Rewrites(unittest.TestCase):
         self.assertEqual(migrate.rewrite_text(text, False), (text, [], []))
         self.check('filters:\n  - pyodide-interaktiv #x\n', 'filters:\n  - ctm-assessment #x\n')
 
+    def test_a_quoted_filters_key_is_reported_not_rewritten(self):
+        for text in ('"filters": [math-exercise]\n', "'filters':\n  - Erasmus-CTM/math-exercise\n  - quizdown\n",
+                     '---\n"filters":\n- ai-feedback\n---\n'):
+            result, changes, unsure = migrate.rewrite_text(text, text.startswith('---'))
+            self.assertEqual((result, changes), (text, []))
+            self.assertEqual(len(unsure), 1, text)
+            self.assertIn('quoted "filters" key', unsure[0])
+        for text in ('"filters": [quizdown]\n', '"filters": []\nnext: math-exercise\n', '"filters":\n  - local.lua\nother: ai-feedback\n'):
+            self.assertEqual(migrate.rewrite_text(text, False), (text, [], []), text)
+
     def test_a_yaml_alias_is_reported(self):
         text = 'x-common: &ctm [pyodide-interaktiv, math-exercise]\nfilters: *ctm\n'
         result, changes, unsure = migrate.rewrite_text(text, False)
@@ -970,7 +1285,8 @@ class Files(unittest.TestCase):
         write(self.root / 'latin.qmd', b'---\nfilters: [math-exercise]\n---\n\xe4\n')
         before = {name: (self.root / name).read_bytes() for name in ('multi.qmd', 'inc.qmd', 'nb.ipynb', 'latin.qmd')}
         code, out, _ = run(self.root, '--filters')
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 3, 'the safe work is done; pages need hand edits')
+        self.assertIn('exit status 3', out)
         for name, data in before.items():
             self.assertEqual((self.root / name).read_bytes(), data)
             self.assertIn('Needs your attention, edit by hand: ' + name, out)
@@ -988,7 +1304,7 @@ class Files(unittest.TestCase):
         for name, text in (('blank.qmd', '\n---\nfilters: [ai-feedback]\n---\nBody\n'),
                            ('comment.qmd', '<!-- note -->\n---\nfilters: [Erasmus-CTM/ai-feedback]\n---\nBody\n')):
             code, out = self.hand(name, text)
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 3)
             self.assertEqual((self.root / name).read_text(), text)
             self.assertIn(f'Needs your attention, edit by hand: {name}', out)
             self.assertIn('front matter after a blank line or a comment', out)

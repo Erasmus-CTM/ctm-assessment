@@ -24,6 +24,14 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   YAML blocks, `metadata-files:` entries, explicit `.lua` paths and nested
   `**/_extensions/<owner>/<component>` folders are reported, not changed.
   `--dry-run` reports only; `--check` exits 1 while anything is left (for CI).
+  `<owner>/<component>` entries are rewritten only when that folder moves or is
+  absent and no file or folder of that name sits next to the page or in the
+  project. When something is left for hand edits the script exits with status 3
+  after the safe work; an interrupted or failed `--undo` resumes where it
+  stopped, and `--undo` works without the package.
+  New projects load CTM Assessment (`filters: [ctm-assessment]`); installing and
+  loading pyodide-interaktiv, math-exercise or py-exercise directly is kept only
+  for existing (legacy) projects.
   See [Moving a project](docs/installation.md#moving-a-project-to-ctm-assessment).
 - **JSXGraph from upstream:** the package pins jsxgraph/jsxgraph-quarto
   5cd0d1e (`main`), upstream's merge of the fixes proposed from the fork
