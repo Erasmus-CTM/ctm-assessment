@@ -252,6 +252,109 @@ added before it. Use the short filter name `jsxgraph`.
 Python exercises use the Pyodide runtime. Text/image feedback requires no Python
 execution. Every script loads once per page, whichever filters a page lists.
 
+## Moving a project to CTM Assessment
+
+A project that added the components one by one (`quarto add
+Erasmus-CTM/pyodide-interaktiv`, `math-exercise`, `py-exercise`, `ctm-libs`,
+`ai-feedback`, often next to `quarto add jsxgraph/jsxgraph-quarto`) moves to the
+package in two steps, run in the project folder:
+
+1. Install the package: `quarto add
+   https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip`
+2. Move the old copies aside and repair the filters:
+   `python3 _extensions/ctm-assessment/migrate-project.py`
+   (macOS and Linux) or `py _extensions/ctm-assessment/migrate-project.py`
+   (Windows). Add `--filters` to also replace the old names in `filters:` by
+   `ctm-assessment`.
+
+The script moves (it deletes nothing) every old CTM install under
+`_extensions/<owner>/` (`ctm-libs`, `ai-feedback`, `math-exercise`,
+`py-exercise`, `pyodide-interaktiv`, `ctm-stack`, `ctm-checkers`), an old
+`_extensions/ai-feedback` and a leftover `_extensions/jsxgraph/jsxgraph` into
+`.ctm-migration-backup/<UTC time>/files/`, with their relative paths, and writes
+a `README.txt` there. It moves a folder only when it is a CTM component (its
+`_extension.yml` is the one the package ships, or names CTM as title or author).
+These stay where they are and are named: a third-party extension that happens to
+carry a component's name, a component the package does not ship (`stack-sympy`:
+keep it, or remove it by hand), a symbolic link, and anything that resolves
+outside the project. The package's own folders (named by
+`_extensions/ctm-assessment/resolved-repos.json`) and other extensions such as
+quizdown stay too. The script stops with the install command when
+`_extensions/ctm-assessment` is missing. Run without `--project` it works on the
+project that holds it. Python 3.9 or later; nothing to install.
+
+**To go back:** `python3 _extensions/ctm-assessment/migrate-project.py --undo`
+(`py ...` on Windows) moves the folders back and restores the original text of
+every rewritten file. It takes the newest backup, or `--undo <UTC time>` a named
+one, and works even when the package is no longer installed. It never overwrites:
+if a folder it would restore exists again, or a page was changed or deleted since,
+it says so and changes nothing. For a deleted page it names the way on: copy the
+saved original from `<backup>/files/<path>` back to `<path>`, then run `--undo`
+again. If it is interrupted or fails halfway, run it
+again: it records each item it restores and carries on. A damaged `manifest.json`
+is an error (exit 1), not "nothing to undo".
+
+**What happens to `filters:`.** Quarto finds a filter that names an extension
+(`pyodide-interaktiv`, `Erasmus-CTM/pyodide-interaktiv`) by that extension's
+name, so after the move the owner-prefixed names of the components the package
+ships still run the package's copy. Without `--filters` the script rewrites only
+what would break or rest on that fallback, in page front matter, `_quarto.yml`,
+`_quarto-*.yml` profiles and `_metadata.yml`:
+
+- `ai-feedback` and `<owner>/ai-feedback` become `ctm-libs` (which carries the
+  feedback), or are dropped when the same list names `ctm-libs` or
+  `ctm-assessment` already. The package has no `ai-feedback` folder, so Quarto
+  stops the build with "Could not run ... ai-feedback as a JSON filter" once the
+  old one is gone.
+- `<owner>/<component>` becomes `<component>`, but only when
+  `_extensions/<owner>/<component>` is among the folders being moved or does not
+  exist, and no file of that name sits next to the page or in the
+  project (an executable filter such as `filters/math-exercise`; a folder of that
+  name, such as a content section `ai-feedback/`, does not count). Otherwise the
+  entry is left and named. The same rule applies to `--filters`.
+
+Plain names (`filters: [pyodide-interaktiv, math-exercise]`) are not touched:
+the package installs each under its plain name. With `--filters` every CTM
+component name, with or without owner, including `ai-feedback`, becomes one
+`ctm-assessment`, where the first of them stood. Other filters (local `.lua`
+files, quizdown, `jsxgraph`) and the order stay. Only the filter lines are
+edited, as text: comments, quoting and line endings elsewhere in the file are
+byte for byte as they were, and the originals are saved in the backup folder.
+The comment of an entry that is dropped stays on its own line.
+
+Some things are named in the report and left to you: front matter after a blank
+line or an HTML comment, a second YAML block in a page, a `metadata-files:`
+entry that names old filters, an explicit `.lua` path into an old folder, a
+flow list over several lines, a list read from an include, a `"filters":` key
+written with quotes, a notebook, and `_extensions/<owner>/<component>` folders
+below the project root (`unit/_extensions/...`). When any of these remain, the
+script does the safe work first and then exits with status 3 (the summary says
+so); with `--dry-run` it exits 0.
+
+`--dry-run` shows what would change without changing it. `--check` changes
+nothing and exits with status 1 while anything is left to move, rewrite or fix by
+hand (with `--filters`, also while old names remain in `filters:`), for a
+course's CI. Items that need your hands, such as a nested install, are named
+and not changed by the script: move or edit them yourself. Run the script again at any time: with nothing left to do it says
+so and does nothing. If a move fails halfway (a file held open on Windows), the
+script stops, names what moved, the backup folder and the `--undo` command, and
+exits with status 1.
+
+If the project commits `_extensions/` to Git, commit the removal of the old
+folders and the new package folders (`git add -A _extensions`). The backup
+folder is a dot-folder that Quarto ignores; add `.ctm-migration-backup/` to
+`.gitignore` unless you want to keep it in the repository (the script never
+edits `.gitignore`).
+
+New projects load CTM Assessment: install the package and list
+`filters: [ctm-assessment]`. Installing and loading pyodide-interaktiv,
+math-exercise or py-exercise directly is kept only for existing (legacy)
+projects. Such a project may keep its separately added copies and need none of
+this. Left next to the package they do not conflict, but a page that names
+`Erasmus-CTM/pyodide-interaktiv` stops with "This page combines two CTM
+installations" as soon as the two ctm-libs versions differ; the migration
+removes that situation.
+
 ## Feedback setup
 
 For feedback directly on the page, follow the [connection guide](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/installation.md#provider-settings-and-data-sent). Without a connection, Feedback prepares a message to copy into an AI chat.
