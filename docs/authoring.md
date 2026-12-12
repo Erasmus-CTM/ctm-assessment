@@ -32,13 +32,36 @@ the `.xml` file next to the page and name the question.
 ```
 ````
 
-The answer is checked in the browser by Maxima, as in Moodle (`cas: maxima`,
-the default for online pages since 1.0), or by SymPy (`cas: sympy`).
+The answer is checked in the browser by Maxima, with the STACK Maxima library
+(`cas: maxima`, the default for online pages since 1.0), or by SymPy
+(`cas: sympy`).
 Building a page with Maxima questions needs the STACK runtime staged once;
 the [ctm-stack documentation](https://github.com/Erasmus-CTM/ctm-stack#readme)
 gives the command, the supported question features and the variant review.
 STACK questions need the online build: an offline or exam build stops at a page
 that has one.
+
+### Where the browser's Maxima comes from
+
+The Maxima in the browser is the `runtime-v3` release of
+[Erasmus-CTM/stack-wasm-maxima](https://github.com/Erasmus-CTM/stack-wasm-maxima).
+Its Maxima and ECL are M. Gerbershagen's Emscripten port, taken at the commits
+that the repository's `runtime/build/pins.json` records:
+
+- Maxima: `gitlab.com/mgerbershagen/maxima` at
+  `813903d33f5ccca09cbe3086dbfe5e228521da52` (version
+  `branch_5_49_base_90_g813903d33`);
+- ECL: `gitlab.com/mgerbershagen/ecl` at
+  `e4bdb2e5b1e444e1773032a53650773848f4d6cd` (version `26.3.27`);
+- built with Emscripten 4.0.10.
+
+The build adds one declared overlay to the port's ECL: in `src/c/alloc_2.d` the
+calls into the garbage collector's root scanning use `GC_push_all_eager`
+(`runtime/build/ECL-ROOT-OVERLAY.md` in that repository describes it). The STACK
+Maxima library on top of it is unchanged at the STACK commit that ctm-stack pins
+(`native/stack-pin.json`). This page does not say how the port differs from the
+official Maxima and ECL sources; the pins name the port, not the official
+releases.
 
 ## Make the first attempt worthwhile
 

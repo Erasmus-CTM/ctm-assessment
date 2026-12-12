@@ -241,6 +241,39 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   expected-difference entries accept a changed verdict only when they name
   the case or carry a witness.
 
+- **Publication stops on a stale pin (audit finding F01):**
+  `tools/ci/check-component-pins.py --require-heads` fails when a component of
+  `integration/feedback/repos.json` owned by Erasmus-CTM is not the head of its
+  branch, or when a head cannot be read. The publish job of `examples-pages.yml`
+  runs it on `main` before it builds the package; pull requests and branches
+  are not stopped. `release.yml` runs it as its first command. `--heads` only
+  reports. An entry of `repos.json` may carry
+  `"lags-head": {"head": "<sha>", "reason": "..."}` (a recorded decision to stay
+  behind): it holds only while the live branch head is that recorded commit, so
+  a later commit fails the check again, and the reason is reported on every run.
+  The check compares the owner without regard to case and requires `main` (for
+  pyodide-interaktiv its integration branch) whatever the checked file names. The P13 complete lock is re-pinned with the package
+  until AC confirms a release of the exam site. The
+  release rule is in
+  `docs/development/ci-policy.md` and the runbook.
+- **The nightly "Track component branches" run works again:** it failed every
+  night since 6 December at "Install Chromium", because `ubuntu-latest` moved to
+  a release that Playwright 1.55 does not support. The jobs that install
+  Chromium (`track-components`, `weekly`, `offline-browser`, `measure-loading`,
+  `release`) now run on `ubuntu-24.04`, and a policy test requires it.
+- **Moving a project: temporary file (audit finding F07):** `migrate-project.py`
+  writes a rewritten page through a temporary file that is created new in the
+  page's folder (`tempfile.mkstemp`), so a link or a file that is already named
+  `<page>.ctm-migrate.tmp` is neither followed nor overwritten, and `--undo`
+  keeps working. Just before the rename the target must still be a regular file,
+  not a link, inside the project. The temporary file is removed on every error.
+- **Maxima and ECL named precisely (audit finding F10):** the authoring guide
+  says that the browser's Maxima and ECL are M. Gerbershagen's Emscripten port
+  at the commits recorded by stack-wasm-maxima's `runtime/build/pins.json`, with
+  the declared ECL overlay, and that the STACK Maxima library is unchanged at
+  its pin. The audit text of October no longer quotes another implementation's
+  handling of variable names (audit finding F08).
+
 ## 0.13.0
 
 Shared saved answers, progress and quizzes across maths and Python exercises, with page and course deletion and a device saving switch. Restoring an answer never runs Python or checks it automatically. Changed exercises retain the old answer as read-only history and mark old scores outdated.

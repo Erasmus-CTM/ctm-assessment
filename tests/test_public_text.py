@@ -1,0 +1,91 @@
+"""Public text says only what this code does, and names where the browser's Maxima comes from.
+
+Documentation, the CHANGELOG and the README are checked for two things the project's rules ask for:
+text removed under finding F08 does not come back, and the source of Maxima and ECL is precise.
+
+The removed text is not kept here. REMOVED_SHINGLES holds the SHA-256 of every run of SHINGLE
+consecutive words (lower case, letters and digits only) of the removed passages, so a copy of
+them in any file, however it is wrapped or marked up, is found without this file repeating them.
+"""
+import hashlib
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TEXTS = [ROOT / 'README.md', ROOT / 'CHANGELOG.md', *sorted((ROOT / 'docs').rglob('*.md'))]
+
+SHINGLE = 6
+REMOVED_SHINGLES = frozenset((
+    '04ee031736062c160d53eaa2b707118eb66a8f7603468cb2fa09aeef7e906a94',
+    '068f67ae18353f2eaec1da0c7361d8af262ea2ea4be53d1bf262d7eaf4e17e90',
+    '08b7aa74afded7d21d417e623f41da84a91cba82eb16325016b61030c24e7595',
+    '131c3be052228182a989e1b2fc0bc79e41c36c9456348ed60713f37d878dc463',
+    '1327aa56eaa1978324582fbc6c42714721e4118eed968e5d14a6baa485137f38',
+    '136a6eb7f5368fa4a2ae6d52d2144edbd3b852f1c9dcb7256b7ee776c40a4509',
+    '23015dd10f30990480af9f13c1f7c29ef2afb7ef0566fd4c8b8cb0fd540ec3d2',
+    '2d55654974491398d48db7944fcc0bebceecd772c9f7321f1e30490b6d4038ad',
+    '36e068ced5dfc76fe21412e97be8e2e4b1810b7ac36e1960bc2a55c530ddb3bf',
+    '4016c88e230795e302fe5a1be4b39b6a353b29952fc41aef3ad2954b8cd0e45c',
+    '50d82bccf02b302412abdc10bd35bf64fa0b2bff51ad4fda39cfd46781f76c95',
+    '53d732284a2bf78fb5178b57a32dbe4daa7add0409e637c2201fc1cc1cce3475',
+    '565ce59794566f14153bdb014dc2fab0475057cd8edeff70a51f02c7a0996b32',
+    '5b019f476e3508975188b1f12fea02600c698615128f0c011cfc377ce663ea1f',
+    '670a698d9f463cdb53da948da8effcd868da029c114396272c3c94bf30358fd0',
+    '6a147336bf9ad8e00f3de98e3ad9ed702e35a224ee9f5465f172b0180c9ccdbf',
+    '7363c2379c5f7cf5715c2db5387bfe8b07c3f7f41573b10c7f7ee4829d5ee062',
+    '8404593f52cfa4bf16ea160157b64275c544685f644c1fe18d39a73c0e38c8b5',
+    '8521cead2cdd55f1773e862965370764ae2b243f67e7caa18f2fe54ae5040dcf',
+    '9404f0205f340a2065e3e58f7e75ce8ca61960a411870b2df18ec7ec76bce650',
+    '97e2a6d74c405549372584a9d5320f959325fa04d80af30c7cea2d631897030d',
+    'a0d9d292e668dea0c09f95a8ee902bd813ec114d7d80bdd44287769e62b52633',
+    'b84585d4876a8b4203fbeca315d636856f20ff443ab69b175a386dc8603ea8ae',
+    'c5e91ca03014c25e08cf9d00951a682cf3a33df8ee8e98e6faa3567cd9a495fc',
+    'd435dbe109ee649cf54afa5817087bb6138c91dd1d7f82c95871a719e6ff1461',
+    'e17ca756257c4541f65916ee946c1488d89115e38b5b3441a43343553b217e49',
+    'f6c841631ff3a3ba01049c5ac21354adb21fafc7a98e60c6beb04859a2b3a824',
+))
+
+
+def shingles(text):
+    words = re.findall(r'[a-z0-9]+', text.lower())
+    for start in range(len(words) - SHINGLE + 1):
+        yield start, hashlib.sha256(' '.join(words[start:start + SHINGLE]).encode()).hexdigest()
+
+
+class PublicText(unittest.TestCase):
+    def test_text_removed_under_f08_does_not_come_back(self):
+        found = []
+        for path in TEXTS:
+            for start, digest in shingles(path.read_text(encoding='utf-8')):
+                if digest in REMOVED_SHINGLES:
+                    found.append(f'{path.relative_to(ROOT)}: removed text, word {start}')
+        self.assertEqual(found, [])
+
+    def test_the_detector_finds_a_run_of_removed_words(self):
+        # A passage built from the first hashed run is not stored; check the mechanism on a known digest.
+        words = 'one two three four five six seven'
+        digests = {digest for _, digest in shingles(words)}
+        self.assertEqual(len(digests), 2)
+        self.assertEqual(digests, {hashlib.sha256(b'one two three four five six').hexdigest(),
+                                   hashlib.sha256(b'two three four five six seven').hexdigest()})
+        self.assertEqual(list(shingles('too few words')), [])
+
+    def test_the_authoring_guide_names_the_source_of_maxima_and_ecl(self):
+        text = (ROOT / 'docs/authoring.md').read_text(encoding='utf-8')
+        for needed in ('gitlab.com/mgerbershagen/maxima', 'gitlab.com/mgerbershagen/ecl', 'Emscripten port',
+                       '813903d33f5ccca09cbe3086dbfe5e228521da52', 'e4bdb2e5b1e444e1773032a53650773848f4d6cd',
+                       'alloc_2.d', 'runtime/build/pins.json'):
+            self.assertIn(needed, text)
+
+    def test_no_text_calls_the_browsers_maxima_unchanged_or_upstream(self):
+        found = []
+        for path in TEXTS:
+            for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+                if re.search(r'\b(maxima|ecl)\b', line, re.I) and re.search(r'\b(runs unchanged|unchanged upstream|upstream (maxima|ecl)|official upstream)\b', line, re.I):
+                    found.append(f'{path.relative_to(ROOT)}:{number}')
+        self.assertEqual(found, [])
+
+
+if __name__ == '__main__':
+    unittest.main()

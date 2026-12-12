@@ -4,7 +4,10 @@ name: Release
 # name the package version (_extensions/ctm-assessment/_extension.yml), every
 # component must be pinned by a commit that carries its own release tag, the
 # components' CI pins must agree with the package's and the CHANGELOG section
-# must name every pin (scripts/release-check.py --remote). The
+# must name every pin (scripts/release-check.py --remote). Before any of that
+# every shipped component must be the head of its branch
+# (tools/ci/check-component-pins.py --require-heads), or carry a recorded
+# `lags-head` exception for exactly that head. The
 # package is built from those pins, tested like a pull request (including the
 # browser tests), and published as a GitHub release with the archive and its
 # record and the release manifest (component tags); the notes are the
@@ -26,13 +29,15 @@ concurrency:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Every shipped component is the head of its branch
+        run: python3 tools/ci/check-component-pins.py --require-heads
       - name: The tag names the package version; every component is pinned
         run: python scripts/release-check.py --tag "$GITHUB_REF_NAME" --notes "$RUNNER_TEMP/notes.md" --remote --manifest "$RUNNER_TEMP/release-manifest.json"
       - uses: actions/setup-node@v7

@@ -31,6 +31,43 @@ must stay stable. This policy does not authorize changing or deploying that main
   `scripts/setup-feedback-integration.py` or `scripts/test-package.py` also
   builds the package and runs every component's tests (`--test`, about 15
   minutes). The browser tail stays manual.
+- **Release rule for the published package:** the publish job of
+  `examples-pages.yml` (the `build` job on `main`, which builds the published
+  `ctm-assessment.tar.gz` and `.zip`) runs
+  `python3 tools/ci/check-component-pins.py --require-heads` before it builds
+  anything. It stops the publication when a component of `repos.json` that
+  belongs to Erasmus-CTM is not the head of its branch (`main`; for
+  pyodide-interaktiv the integration branch that `repos.json` names), and when
+  a head cannot be read. A component fix that is merged therefore reaches the
+  published package only through a re-pin, and a pin that lags its branch is
+  visible as a failed publication, not as a warning nobody reads. Pull requests
+  and branches are not stopped. A component that stays behind its head by a
+  recorded decision carries `"lags-head": {"head": "<sha>", "reason": "..."}` in
+  its `repos.json` entry. The exception is bound to a head: it holds only while
+  the live head of the branch is that recorded commit, so a later commit (a
+  security fix, say) fails the check again until the pin moves or the exception
+  is renewed for the new head. Each exception needs a written, non-empty reason;
+  it is printed as a warning on every run and does not stop the publication. The
+  check does not trust the branch named in the file it checks: every component
+  must name `main` (pyodide-interaktiv: its integration branch), the list is in
+  the script, and the owner is compared without regard to case. `release.yml`
+  runs the same check as its first command, before the release check, the build
+  and the publication. The P13 complete
+  lock (`integration/p13-complete-assets.json`) follows the package's pins and
+  needs no separate gate: the exam site has no release yet, so on AC's
+  instruction the lock is re-pinned with ctm-libs and pyodide-interaktiv
+  (regenerated with `p13-lock-review.yml`) until AC confirms a release. From
+  that release on, a change of the lock is a reviewed change again. JSXGraph, which another owner maintains, is pinned by its
+  reviewed lock and is not compared. The component CI pin
+  comparison (`--strict`) is a separate check and stays a warning in ordinary CI.
+  A re-pin that changes ctm-libs or pyodide-interaktiv also needs the P13
+  complete lock to be regenerated (`integration/p13-complete-assets.json`); after
+  AC confirms a release of the exam site, that change is reviewed and approved
+  again.
+- **Runner image:** jobs that install Chromium with Playwright run on
+  `ubuntu-24.04`. `ubuntu-latest` moved to a release that Playwright 1.55 does
+  not support, and the nightly run's "Install Chromium" step failed on it every
+  night. A job that installs Chromium on a floating label fails the policy test.
 - **Nightly at 02:30 UTC, warnings only:** `track-components.yml` builds and
   tests against the component branch tips (`--follow-branches --test` and the
   browser tabs, about 25 minutes) and reports component CI pins that differ

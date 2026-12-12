@@ -72,6 +72,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 INSTALL = 'quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip'
@@ -853,7 +854,7 @@ def undo(root, stamp, dry):
             entry['undone'] = True
             save_record(backup, record)
         for entry in restores:
-            write_atomic(root / entry['path'], (backup / 'files' / entry['path']).read_bytes())
+            write_atomic(root / entry['path'], (backup / 'files' / entry['path']).read_bytes(), root)
             entry['undone'] = True
             save_record(backup, record)
     except OSError as error:
@@ -876,15 +877,27 @@ def undo(root, stamp, dry):
     return 0
 
 
-def write_atomic(path, data):
-    """Replace a file's bytes without ever leaving it half written (or a temporary file behind)."""
-    temporary = path.with_name(path.name + '.ctm-migrate.tmp')
+def write_atomic(path, data, root):
+    """Replace a file's bytes without ever leaving it half written (or a temporary file behind).
+
+    The target is checked first (a regular file, not a link, inside the project `root`), so no
+    temporary file is ever created outside the project. The temporary file is created new
+    (O_CREAT|O_EXCL, a name no other file has) in the file's own folder, so an existing file or link
+    of any name is never written to. Just before the rename the target is checked again."""
+    def check():
+        if path.is_symlink() or not path.is_file() or not inside(path, root):
+            raise OSError(f'{path.name}: not a regular file inside the project (a symbolic link?); not replaced')
+    check()
+    descriptor, name = tempfile.mkstemp(prefix=path.name + '.', suffix='.ctm-migrate.tmp', dir=str(path.parent))
+    temporary = Path(name)
     try:
-        temporary.write_bytes(data)
+        with os.fdopen(descriptor, 'wb') as out:
+            out.write(data)
         try:
             shutil.copymode(path, temporary)
         except OSError:
             pass
+        check()
         os.replace(temporary, path)
     except BaseException:
         try:
@@ -1012,7 +1025,7 @@ def main(argv=None):
             for (path, data, _), entry in zip(rewrites, record['rewritten']):
                 entry['started'] = True
                 save_record(backup, record)
-                write_atomic(path, data)
+                write_atomic(path, data, root)
                 entry['done'] = True
                 save_record(backup, record)
             record['state'] = 'done'

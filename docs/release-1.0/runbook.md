@@ -56,14 +56,22 @@ umbrella re-pins once, to the tags; the lock is approved once (internal audit of
    python scripts/setup-feedback-integration.py --test --browser
    ```
 
-   Check that every component CI pin agrees with the package:
+   Check that every component CI pin agrees with the package, and that every pin is the head of its branch (the
+   publish job of `examples-pages.yml` refuses to publish otherwise; see `docs/development/ci-policy.md`):
 
    ```bash
-   python tools/ci/check-component-pins.py --strict
+   python tools/ci/check-component-pins.py --strict --require-heads
    ```
+
+   When a component has moved and the package cannot re-pin at once, record the expected path in its `repos.json`
+   entry: `"lags-head": {"head": "<the head commit that was reviewed>", "reason": "<why the pin stays behind>"}`.
+   The exception holds only while the branch head is that commit; any later commit on the branch fails the check
+   again, and the reason is printed on every run. `release.yml` runs the same check first.
 5. **P13 lock (AC), once:** `p13-lock-review.yml` produces the unapproved lock diff for the new ctm-libs and
    pyodide-interaktiv commits. The worker files changed (WebKit stop probe, interrupt buffer), so review them as well
    as the vendor subsets. Record the receipt (`integration/p13-complete-assets.json`, `docs/exam-site-zip.md`).
+   Until AC confirms a release of the exam site, the lock is only re-pinned together with the package (regenerate it
+   with `p13-lock-review.yml`); no separate approval step is needed or gated.
 6. **Replace the expiring baseline** before 2027-01-24 (M16). `exam-site-zip.yml` downloads the #80 baseline
    artifact of run 40389684095. The A5 dry run showed that `build-p13-assets.py` reproduces the approved lock from
    upstream without it. Commit the complete lock metadata, or re-approve a baseline from a fresh run.

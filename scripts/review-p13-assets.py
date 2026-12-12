@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an UNAPPROVED P13 lock and exact diff; never change approval receipts."""
+"""Build a proposed P13 lock and exact diff for the current pins; never change the receipt."""
 import argparse
 import difflib
 import json
@@ -62,7 +62,7 @@ def main():
     if a.inventory(carried)!=lock['files']:
         raise a.AssetError('Carried bytes differ from proposed lock')
     oldfiles,newfiles=old['files'],lock['files']
-    summary={'status':'UNAPPROVED: requires AC approval before updating receipt or final ZIP acceptance',
+    summary={'status':'PROPOSED: the receipt is re-pinned from this lock together with the components until AC confirms a release of the exam site; this script does not change it',
         'approved_sha256':APPROVED,'proposed_sha256':a.digest(raw),
         'approved_files':len(oldfiles),'proposed_files':len(newfiles),
         'added_files':sorted(newfiles.keys()-oldfiles.keys()),'removed_files':sorted(oldfiles.keys()-newfiles.keys()),
