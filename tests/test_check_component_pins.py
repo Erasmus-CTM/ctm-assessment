@@ -105,43 +105,114 @@ class BranchHeads(unittest.TestCase):
         self.assertIsNone(self.ls_remote(error=pins.subprocess.TimeoutExpired('git', 120))[0])
         self.assertIsNone(self.ls_remote(error=OSError('no git'))[0])
 
-    def lagging(self, reason):
+    D, BRANCH_TABLE = 'd' * 40, {('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
+                                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
+
+    def lagging(self, reason, head='d' * 40):
+        """A package whose ctm-stack carries a lags-head exception recorded for `head`."""
         package = json.loads(json.dumps(HEAD_PACKAGE))
-        package['ctm-stack']['lags-head'] = reason
+        package['ctm-stack']['lags-head'] = {'head': head, 'reason': reason}
         return package
 
-    def test_a_recorded_reason_makes_a_pin_behind_its_head_a_notice_not_a_failure(self):
-        table = {('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
-                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
-        self.assertEqual(pins.behind_heads(self.lagging('the P13 lock names it'), self.heads(table)),
-                         ([], [('ctm-stack', 'a' * 40, 'd' * 40, 'the P13 lock names it')]))
+    def test_a_recorded_exception_makes_a_pin_behind_its_recorded_head_a_notice_not_a_failure(self):
+        self.assertEqual(pins.behind_heads(self.lagging('the lock names it'), self.heads(self.BRANCH_TABLE)),
+                         ([], [('ctm-stack', 'a' * 40, 'd' * 40, 'the lock names it')]))
 
-    def test_an_empty_or_unreadable_reason_does_not_excuse_a_pin(self):
-        table = {('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
-                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
-        for reason in ('', '   ', None, True, ['x']):
-            self.assertEqual(pins.behind_heads(self.lagging(reason), self.heads(table))[0],
-                             [('ctm-stack', 'main', 'a' * 40, 'd' * 40)], repr(reason))
+    def test_a_new_commit_on_the_branch_fails_despite_the_exception(self):
+        table = {**self.BRANCH_TABLE, ('Erasmus-CTM/ctm-stack', 'main'): 'e' * 40}
+        behind, allowed = pins.behind_heads(self.lagging('the lock names it'), self.heads(table))
+        self.assertEqual(allowed, [])
+        self.assertEqual(len(behind), 1)
+        self.assertEqual(behind[0][:4], ('ctm-stack', 'main', 'a' * 40, 'e' * 40))
+        self.assertIn('recorded for the head ' + 'd' * 12, behind[0][4])
+        self.assertIn('is now ' + 'e' * 12, behind[0][4])
+        self.assertIn('recorded for the head', pins.head_line(*behind[0]))
+
+    def test_an_exception_without_a_head_or_with_the_wrong_shape_excuses_nothing(self):
+        for lag in ({'reason': 'x'}, {'head': 'd' * 40}, {'head': 'd' * 40, 'reason': ''},
+                    {'head': 'd' * 40, 'reason': '   '}, {'head': 'd' * 40, 'reason': None},
+                    {'head': 'd' * 40, 'reason': True}, {'head': None, 'reason': 'x'},
+                    {'head': ['d' * 40], 'reason': 'x'}, {'head': 'd' * 12, 'reason': 'x'},
+                    'a reason as plain text', '', None, True, ['x'], {}):
+            package = json.loads(json.dumps(HEAD_PACKAGE))
+            package['ctm-stack']['lags-head'] = lag
+            behind, allowed = pins.behind_heads(package, self.heads(self.BRANCH_TABLE))
+            self.assertEqual((allowed, [item[0] for item in behind]), ([], ['ctm-stack']), repr(lag))
 
     def test_a_reason_does_not_excuse_a_head_that_could_not_be_read(self):
-        behind, allowed = pins.behind_heads(self.lagging('the P13 lock names it'), lambda repository, branch: None)
+        behind, allowed = pins.behind_heads(self.lagging('the lock names it'), lambda repository, branch: None)
         self.assertEqual(allowed, [])
         self.assertEqual(sorted(item[0] for item in behind), ['ctm-stack', 'pyodide-interaktiv'])
 
     def test_main_reports_a_recorded_lag_and_exits_0_with_require_heads(self):
-        table = {('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
-                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
         with tempfile.TemporaryDirectory() as temp:
             repos = Path(temp) / 'repos.json'
-            repos.write_text(json.dumps({'repositories': self.lagging('the P13 lock names it')}))
+            repos.write_text(json.dumps({'repositories': self.lagging('the lock names it')}))
+            out = io.StringIO()
+            with mock.patch.object(pins, 'read_files', return_value={}), \
+                    mock.patch.object(pins, 'branch_head', side_effect=self.heads(self.BRANCH_TABLE)), \
+                    contextlib.redirect_stdout(out):
+                code = pins.main(['--repos', str(repos), '--require-heads'])
+        self.assertEqual(code, 0)
+        self.assertIn('::warning title=Shipped component is behind its branch head (recorded in repos.json)', out.getvalue())
+        self.assertIn('the lock names it', out.getvalue())
+
+    def test_main_fails_once_the_branch_has_moved_past_the_recorded_head(self):
+        table = {**self.BRANCH_TABLE, ('Erasmus-CTM/ctm-stack', 'main'): 'e' * 40}
+        with tempfile.TemporaryDirectory() as temp:
+            repos = Path(temp) / 'repos.json'
+            repos.write_text(json.dumps({'repositories': self.lagging('the lock names it')}))
             out = io.StringIO()
             with mock.patch.object(pins, 'read_files', return_value={}), \
                     mock.patch.object(pins, 'branch_head', side_effect=self.heads(table)), \
                     contextlib.redirect_stdout(out):
                 code = pins.main(['--repos', str(repos), '--require-heads'])
-        self.assertEqual(code, 0)
-        self.assertIn('::warning title=Shipped component is behind its branch head (recorded in repos.json)', out.getvalue())
-        self.assertIn('the P13 lock names it', out.getvalue())
+        self.assertEqual(code, 1)
+        self.assertIn('::error', out.getvalue())
+        self.assertIn('recorded for the head', out.getvalue())
+
+    def test_the_owner_is_compared_without_regard_to_case(self):
+        package = json.loads(json.dumps(HEAD_PACKAGE))
+        package['ctm-stack']['repository'] = 'erasmus-ctm/ctm-stack'
+        package['ctm-stack']['commit'] = '9' * 40
+        asked = []
+
+        def head(repository, branch):
+            asked.append((repository, branch))
+            return {'Erasmus-CTM/ctm-stack': 'a' * 40}.get(repository) or 'b' * 40
+        behind, _ = pins.behind_heads(package, head)
+        self.assertEqual([item[:4] for item in behind], [('ctm-stack', 'main', '9' * 40, 'a' * 40)])
+        self.assertIn(('Erasmus-CTM/ctm-stack', 'main'), asked)
+
+    def test_a_branch_swapped_in_the_checked_file_is_refused(self):
+        for name, swapped in (('ctm-stack', 'some-branch'), ('ctm-stack', ''), ('ctm-stack', None),
+                              ('pyodide-interaktiv', 'main'), ('pyodide-interaktiv', 'feature/other')):
+            package = json.loads(json.dumps(HEAD_PACKAGE))
+            package[name]['branch'] = swapped
+            # The swapped branch would look current: every branch's head is the pinned commit.
+            behind, allowed = pins.behind_heads(package, lambda repository, branch: package[repository.split('/')[1]]['commit'])
+            self.assertEqual((allowed, [item[0] for item in behind]), ([], [name]), repr((name, swapped)))
+            self.assertIn('is not verified', pins.head_line(*behind[0]))
+
+    def test_a_branch_swap_and_a_lower_case_owner_together_still_fail_through_main(self):
+        package = json.loads(json.dumps(HEAD_PACKAGE))
+        package['ctm-stack'].update(branch='stale-branch', repository='erasmus-ctm/ctm-stack')
+        with tempfile.TemporaryDirectory() as temp:
+            repos = Path(temp) / 'repos.json'
+            repos.write_text(json.dumps({'repositories': package}))
+            with mock.patch.object(pins, 'read_files', return_value={}), \
+                    mock.patch.object(pins, 'branch_head', side_effect=self.heads({
+                        ('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
+                        ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40})), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(pins.main(['--repos', str(repos), '--require-heads']), 1)
+
+    def test_other_owners_are_still_not_compared(self):
+        package = json.loads(json.dumps(HEAD_PACKAGE))
+        package['ctm-stack']['repository'] = 'someone-else/ctm-stack'
+        package['ctm-stack']['branch'] = 'whatever'
+        behind, _ = pins.behind_heads(package, lambda repository, branch: 'b' * 40 if 'pyodide' in repository else None)
+        self.assertEqual(behind, [])
 
     def run_main(self, flags, table):
         with tempfile.TemporaryDirectory() as temp:
@@ -188,7 +259,7 @@ class BranchHeads(unittest.TestCase):
         repos = json.loads((Path(__file__).resolve().parents[1] / 'integration/feedback/repos.json').read_text())['repositories']
         for name, entry in repos.items():
             if entry.get('commit') and entry['repository'].startswith(pins.OWNER):
-                self.assertTrue(entry.get('branch'), name)
+                self.assertEqual(entry.get('branch'), pins.INTEGRATION_BRANCHES.get(name, 'main'), name)
 
 
 if __name__ == '__main__':

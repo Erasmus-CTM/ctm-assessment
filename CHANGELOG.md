@@ -246,9 +246,13 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   `integration/feedback/repos.json` owned by Erasmus-CTM is not the head of its
   branch, or when a head cannot be read. The publish job of `examples-pages.yml`
   runs it on `main` before it builds the package; pull requests and branches
-  are not stopped. `--heads` only reports. An entry of `repos.json` with a
-  `lags-head` reason (a recorded decision to stay behind) is reported on every
-  run and does not stop it. The P13 complete lock is re-pinned with the package
+  are not stopped. `release.yml` runs it as its first command. `--heads` only
+  reports. An entry of `repos.json` may carry
+  `"lags-head": {"head": "<sha>", "reason": "..."}` (a recorded decision to stay
+  behind): it holds only while the live branch head is that recorded commit, so
+  a later commit fails the check again, and the reason is reported on every run.
+  The check compares the owner without regard to case and requires `main` (for
+  pyodide-interaktiv its integration branch) whatever the checked file names. The P13 complete lock is re-pinned with the package
   until AC confirms a release of the exam site. The
   release rule is in
   `docs/development/ci-policy.md` and the runbook.

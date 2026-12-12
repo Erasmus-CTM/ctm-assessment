@@ -20,9 +20,16 @@ ships a component older than its reviewed branch, which is how a published
 package once kept a ctm-stack without its security fixes. --require-heads
 (implies --heads) exits 1 on such a pin or when a head cannot be read: it is
 the check that the publish job of examples-pages.yml runs before it builds the
-package that is published. A component that is behind its head by a recorded
-decision carries a `lags-head` reason in repos.json (for example, the AC-approved
-P13 lock names an older commit); that is reported on every run and does not fail.
+package that is published (and by release.yml before it publishes). A
+component that has to stay behind its head for a recorded reason carries
+`"lags-head": {"head": "<the head commit that was reviewed>", "reason": "..."}` in
+repos.json. The exception holds only while the live head of the branch is that
+recorded commit: a later commit on the branch (a security fix, say) makes the
+check fail until the pin moves or the exception is renewed for the new head. An
+excused lag is reported on every run and does not fail. The reason must be
+non-empty text. The check does not trust the branch named in the file it checks:
+every Erasmus-CTM component must name `main`, except the components in
+INTEGRATION_BRANCHES, and the owner is compared without regard to case.
 Repositories of other owners (JSXGraph) are pinned by their own reviewed lock and
 are not compared.
 """
@@ -68,6 +75,9 @@ def differences(packaged, component, files):
 
 
 OWNER = 'Erasmus-CTM/'
+# The branch each Erasmus-CTM component is compared with: main, except where its
+# documented integration branch is another. Kept here, not read from the file that is checked.
+INTEGRATION_BRANCHES = {'pyodide-interaktiv': 'feature/shared-feedback-integration'}
 
 
 def branch_head(repository, branch):
@@ -83,30 +93,58 @@ def branch_head(repository, branch):
     return fields[0]
 
 
+def recorded_lag(entry, head):
+    """The reason of a `lags-head` exception that holds for this live head, else None.
+
+    The exception is {"head": "<commit>", "reason": "<text>"}; it excuses the lag only while the branch
+    head is exactly the recorded commit, so any later commit on the branch fails the check again."""
+    lag = entry.get('lags-head')
+    if not isinstance(lag, dict) or not isinstance(head, str) or not head:
+        return None
+    reason, recorded = lag.get('reason'), lag.get('head')
+    if isinstance(reason, str) and reason.strip() and isinstance(recorded, str) and recorded == head:
+        return reason.strip()
+    return None
+
+
 def behind_heads(packaged, head_of=None):
     """([(component, branch, pinned commit, head or None)], [(component, pinned, head, reason)]).
 
     The first list: every Erasmus-CTM component whose pin is not the head of its branch (head None: the
-    branch could not be read, which counts as not verified). The second: components that are behind their
-    head and carry a `lags-head` reason in repos.json; they are reported, never failed, because the
-    reason is a recorded decision (for example the AC-approved P13 lock names an older commit)."""
+    branch could not be read, which counts as not verified) and every component whose entry names a branch
+    other than the one this script expects (branch `main`, or the one in INTEGRATION_BRANCHES); the branch
+    compared is always the expected one. The second: components behind their head that carry a `lags-head`
+    exception recorded for exactly that head; they are reported, never failed."""
     head_of = head_of or branch_head
     behind, allowed = [], []
     for name, entry in sorted(packaged.items()):
-        if name == 'ctm-assessment' or not entry.get('commit') or not entry['repository'].startswith(OWNER):
+        if name == 'ctm-assessment' or not entry.get('commit') or not str(entry.get('repository', '')).lower().startswith(OWNER.lower()):
             continue
-        head = head_of(entry['repository'], entry['branch'])
+        branch = INTEGRATION_BRANCHES.get(name, 'main')
+        if entry.get('branch') != branch:
+            behind.append((name, branch, entry['commit'], None,
+                           f'repos.json names the branch {entry.get("branch")!r}, not {branch}; the pin is not verified'))
+            continue
+        repository = OWNER + entry['repository'][len(OWNER):]
+        head = head_of(repository, branch)
         if head == entry['commit']:
             continue
-        reason = entry.get('lags-head')
-        if head is not None and isinstance(reason, str) and reason.strip():
-            allowed.append((name, entry['commit'], head, reason.strip()))
+        reason = recorded_lag(entry, head)
+        if reason is not None:
+            allowed.append((name, entry['commit'], head, reason))
         else:
-            behind.append((name, entry['branch'], entry['commit'], head))
+            lag = entry.get('lags-head')
+            if head is not None and isinstance(lag, dict) and isinstance(lag.get('head'), str) and lag['head'] != head:
+                behind.append((name, branch, entry['commit'], head,
+                               f'the lags-head exception is recorded for the head {lag["head"][:12]}, but the head of {branch} is now {head[:12]}'))
+            else:
+                behind.append((name, branch, entry['commit'], head))
     return behind, allowed
 
 
-def head_line(name, branch, pinned, head):
+def head_line(name, branch, pinned, head, note=''):
+    if note:
+        return f'{name} pins {pinned[:12]}: {note}'
     if head is None:
         return f'{name}: the head of {branch} could not be read; the pin {pinned[:12]} is not verified'
     return f'{name} pins {pinned[:12]}; the head of {branch} is {head[:12]}'

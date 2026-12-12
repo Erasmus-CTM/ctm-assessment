@@ -149,6 +149,19 @@ test('publication stops before the build when a shipped component is behind the 
   assert.ok(!JSON.stringify(workflow.jobs.build.steps.filter(step => step !== gate)).includes('--require-heads'));
 });
 
+test('a release stops before it is built or published when a shipped component is behind its head', () => {
+  const steps = load('release.yml').jobs.release.steps;
+  const gate = steps.find(step => step.run === 'python3 tools/ci/check-component-pins.py --require-heads');
+  assert.ok(gate, 'release.yml runs the head check');
+  assert.equal(gate.if, undefined, 'the head check is unconditional');
+  assert.equal(gate['continue-on-error'], undefined, 'a failed head check stops the release');
+  // The first step that runs anything of the repository's own, ahead of the release check, the build and the publication.
+  const firstOwn = steps.findIndex(step => /release-check|setup-feedback-integration|gh release|npm /.test(String(step.run || '')));
+  assert.ok(steps.indexOf(gate) < firstOwn);
+  assert.equal(steps.filter(step => step.run !== undefined).indexOf(gate), 0, 'the first step that runs a command');
+  assert.ok(steps.indexOf(gate) < steps.findIndex(step => /gh release create/.test(String(step.run || ''))));
+});
+
 test('a job that installs Chromium with Playwright runs on a pinned Ubuntu release', () => {
   // ubuntu-latest moved to a release Playwright 1.55 does not support: "Install Chromium" failed in every nightly run.
   for (const file of fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(x => /\.ya?ml$/.test(x))) {

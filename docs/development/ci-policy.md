@@ -42,10 +42,17 @@ must stay stable. This policy does not authorize changing or deploying that main
   published package only through a re-pin, and a pin that lags its branch is
   visible as a failed publication, not as a warning nobody reads. Pull requests
   and branches are not stopped. A component that stays behind its head by a
-  recorded decision carries a `lags-head` reason in its `repos.json` entry (for
-  example, a newer commit that waits for a review of its own); each exception
-  needs a written reason, it is printed as a warning on every run and does not
-  stop the publication, and an empty reason excuses nothing. The P13 complete
+  recorded decision carries `"lags-head": {"head": "<sha>", "reason": "..."}` in
+  its `repos.json` entry. The exception is bound to a head: it holds only while
+  the live head of the branch is that recorded commit, so a later commit (a
+  security fix, say) fails the check again until the pin moves or the exception
+  is renewed for the new head. Each exception needs a written, non-empty reason;
+  it is printed as a warning on every run and does not stop the publication. The
+  check does not trust the branch named in the file it checks: every component
+  must name `main` (pyodide-interaktiv: its integration branch), the list is in
+  the script, and the owner is compared without regard to case. `release.yml`
+  runs the same check as its first command, before the release check, the build
+  and the publication. The P13 complete
   lock (`integration/p13-complete-assets.json`) follows the package's pins and
   needs no separate gate: the exam site has no release yet, so on AC's
   instruction the lock is re-pinned with ctm-libs and pyodide-interaktiv
@@ -54,8 +61,9 @@ must stay stable. This policy does not authorize changing or deploying that main
   reviewed lock and is not compared. The component CI pin
   comparison (`--strict`) is a separate check and stays a warning in ordinary CI.
   A re-pin that changes ctm-libs or pyodide-interaktiv also needs the P13
-  complete lock to be reviewed and approved again
-  (`integration/p13-complete-assets.json`).
+  complete lock to be regenerated (`integration/p13-complete-assets.json`); after
+  AC confirms a release of the exam site, that change is reviewed and approved
+  again.
 - **Runner image:** jobs that install Chromium with Playwright run on
   `ubuntu-24.04`. `ubuntu-latest` moved to a release that Playwright 1.55 does
   not support, and the nightly run's "Install Chromium" step failed on it every
