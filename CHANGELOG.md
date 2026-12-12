@@ -10,10 +10,14 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   `guardTree`). `integration/feedback/repos.json` now pins ctm-stack `192b078`,
   ctm-checkers `4090d65`, ctm-libs `075658f`, math-exercise `94883be`,
   py-exercise `f8619ce` (all `main` heads) and pyodide-interaktiv `966d5c6`
-  (head of `feature/shared-feedback-integration`). The P13 complete lock
-  (`integration/p13-complete-assets.json`) names ctm-libs `3916076` and
-  pyodide-interaktiv `239036f`: the exam-site ZIP workflow stops until that
-  lock is reviewed again and approved, and the receipt is updated.
+  (head of `feature/shared-feedback-integration`). The P13 complete lock of
+  the exam site (`integration/p13-complete-assets.json`) is regenerated for
+  ctm-libs `075658f` and pyodide-interaktiv `966d5c6` with
+  `p13-lock-review.yml` (3,230 files, `d95d51b2…`; same shape as the
+  6 December lock: only the commit-named paths, `manifest.json` and
+  `THIRD-PARTY-NOTICES.md` change). The exam site has no release yet, so on
+  AC's instruction the lock is re-pinned with the package until AC confirms a
+  release.
 
 - **Moving a project to the package:** `python3
   _extensions/ctm-assessment/migrate-project.py` (`py ...` on Windows; shipped
