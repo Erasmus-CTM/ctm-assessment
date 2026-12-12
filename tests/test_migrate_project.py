@@ -582,8 +582,8 @@ class UndoBookkeeping(unittest.TestCase):
     def test_ctrl_c_while_a_page_is_written_is_undone_too(self):
         real, calls = migrate.write_atomic, [0]
 
-        def write_then_interrupt(path, data):
-            real(path, data)
+        def write_then_interrupt(path, data, root):
+            real(path, data, root)
             calls[0] += 1
             raise KeyboardInterrupt
         with mock.patch.object(migrate, 'write_atomic', write_then_interrupt):
@@ -905,6 +905,152 @@ class PartialFailure(unittest.TestCase):
         self.assertIn('Rewritten so far: a.qmd', err)
         self.assertEqual(run(self.root, '--undo')[0], 0)
         self.assertEqual(without_backup(self.root), before)
+
+
+@unittest.skipUnless(hasattr(os, 'symlink'), 'needs symbolic links')
+class TemporaryName(unittest.TestCase):
+    """A page is rewritten through a temporary file that is created new: nothing already on disk is
+    written to, replaced or consumed, whatever its name, and a target that changed is not replaced."""
+
+    PAGE = '---\ntitle: T\nfilters:\n  - Erasmus-CTM/math-exercise\n---\n\nText.\n'
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        if not can_link(self.temp.name):
+            self.skipTest('cannot make symbolic links here')
+        self.base = Path(self.temp.name)
+        self.root = make_project(self.base / 'course')
+        write(self.root / 'index.qmd', self.PAGE)
+        self.outside = self.base / 'outside'
+        write(self.outside / 'victim.txt', 'not part of the project\n')
+
+    def test_a_link_in_the_place_of_the_old_fixed_name_is_not_followed_and_undo_works(self):
+        trap = self.root / 'index.qmd.ctm-migrate.tmp'
+        trap.symlink_to(self.outside / 'victim.txt')
+        before = snapshot(self.outside)
+        code, out, err = run(self.root, '--filters')
+        self.assertEqual((code, err), (0, ''), out)
+        self.assertEqual(snapshot(self.outside), before)
+        self.assertEqual((self.outside / 'victim.txt').read_text(), 'not part of the project\n')
+        self.assertTrue(trap.is_symlink())
+        self.assertEqual(os.readlink(trap), str(self.outside / 'victim.txt'))
+        page = self.root / 'index.qmd'
+        self.assertFalse(page.is_symlink())
+        self.assertIn('ctm-assessment', page.read_text())
+        code, out, err = run(self.root, '--undo')
+        self.assertEqual((code, err), (0, ''), out)
+        self.assertEqual(page.read_text(), self.PAGE)
+        self.assertFalse(page.is_symlink())
+        self.assertEqual(snapshot(self.outside), before)
+
+    def test_a_users_file_with_the_old_temporary_name_is_kept_and_undo_works(self):
+        mine = self.root / '_quarto.yml.ctm-migrate.tmp'
+        write(mine, 'my notes, keep\n')
+        write(self.root / '_quarto.yml', 'project:\n  type: default\nfilters:\n  - Erasmus-CTM/py-exercise\n')
+        original = (self.root / '_quarto.yml').read_text()
+        code, out, err = run(self.root, '--filters')
+        self.assertEqual((code, err), (0, ''), out)
+        self.assertEqual(mine.read_text(), 'my notes, keep\n')
+        self.assertIn('ctm-assessment', (self.root / '_quarto.yml').read_text())
+        code, out, err = run(self.root, '--undo')
+        self.assertEqual((code, err), (0, ''), out)
+        self.assertEqual((self.root / '_quarto.yml').read_text(), original)
+        self.assertEqual(mine.read_text(), 'my notes, keep\n')
+
+    def test_the_temporary_file_is_new_and_leaves_no_trace(self):
+        seen = []
+        real = os.replace
+
+        def replace(source, target):
+            seen.append(Path(source))
+            return real(source, target)
+        with mock.patch.object(migrate.os, 'replace', replace):
+            self.assertEqual(run(self.root, '--filters')[0], 0)
+        self.assertTrue(seen)
+        for source in seen:
+            self.assertNotEqual(source.name, 'index.qmd.ctm-migrate.tmp')
+            self.assertTrue(source.name.endswith('.ctm-migrate.tmp'))
+        self.assertEqual(list(self.root.rglob('*.ctm-migrate.tmp')), [])
+
+    def test_a_target_that_became_a_link_before_the_rename_is_not_replaced(self):
+        page = self.root / 'index.qmd'
+        real = shutil.copymode
+
+        def copymode_then_swap(source, target):
+            real(source, target)
+            page.unlink()
+            page.symlink_to(self.outside / 'victim.txt')
+        with mock.patch.object(migrate.shutil, 'copymode', copymode_then_swap):
+            with self.assertRaises(OSError):
+                migrate.write_atomic(page, b'rewritten\n', self.root)
+        self.assertTrue(page.is_symlink())
+        self.assertEqual((self.outside / 'victim.txt').read_text(), 'not part of the project\n')
+        self.assertEqual(list(self.root.glob('*.ctm-migrate.tmp')), [])
+
+    def test_a_target_that_became_a_link_to_a_file_inside_the_project_is_not_replaced_either(self):
+        page = self.root / 'index.qmd'
+        other = self.root / 'other.qmd'
+        write(other, 'another page\n')
+        real = shutil.copymode
+
+        def copymode_then_swap(source, target):
+            real(source, target)
+            page.unlink()
+            page.symlink_to(other)
+        with mock.patch.object(migrate.shutil, 'copymode', copymode_then_swap):
+            with self.assertRaises(OSError):
+                migrate.write_atomic(page, b'rewritten\n', self.root)
+        self.assertTrue(page.is_symlink())
+        self.assertEqual(other.read_text(), 'another page\n')
+        self.assertEqual(list(self.root.glob('*.ctm-migrate.tmp')), [])
+
+    def test_a_target_that_vanished_before_the_rename_is_not_created(self):
+        page = self.root / 'index.qmd'
+        real = shutil.copymode
+
+        def copymode_then_remove(source, target):
+            real(source, target)
+            page.unlink()
+        with mock.patch.object(migrate.shutil, 'copymode', copymode_then_remove):
+            with self.assertRaises(OSError):
+                migrate.write_atomic(page, b'rewritten\n', self.root)
+        self.assertFalse(page.exists() or page.is_symlink())
+        self.assertEqual(list(self.root.glob('*.ctm-migrate.tmp')), [])
+
+    def test_a_target_that_resolves_outside_the_project_is_not_replaced(self):
+        (self.root / 'linked').symlink_to(self.outside, target_is_directory=True)
+        with self.assertRaises(OSError):
+            migrate.write_atomic(self.root / 'linked' / 'victim.txt', b'rewritten\n', self.root)
+        self.assertEqual((self.outside / 'victim.txt').read_text(), 'not part of the project\n')
+        self.assertEqual(list(self.outside.glob('*.ctm-migrate.tmp')), [])
+
+    def test_a_target_that_is_not_a_regular_file_is_not_replaced(self):
+        folder = self.root / 'folder.qmd'
+        folder.mkdir()
+        with self.assertRaises(OSError):
+            migrate.write_atomic(folder, b'rewritten\n', self.root)
+        self.assertTrue(folder.is_dir())
+        self.assertEqual(list(self.root.glob('*.ctm-migrate.tmp')), [])
+
+    def test_a_failed_write_of_the_bytes_leaves_no_temporary_file(self):
+        page = self.root / 'index.qmd'
+
+        class Broken:
+            def __len__(self):
+                return 1
+
+        with self.assertRaises(Exception):
+            migrate.write_atomic(page, Broken(), self.root)
+        self.assertEqual(page.read_text(), self.PAGE)
+        self.assertEqual(list(self.root.glob('*.ctm-migrate.tmp')), [])
+
+    def test_a_failed_rename_leaves_no_temporary_file_and_the_page_unchanged(self):
+        with mock.patch.object(migrate.os, 'replace', side_effect=PermissionError(13, 'Access is denied')):
+            with self.assertRaises(PermissionError):
+                migrate.write_atomic(self.root / 'index.qmd', b'rewritten\n', self.root)
+        self.assertEqual((self.root / 'index.qmd').read_text(), self.PAGE)
+        self.assertEqual(list(self.root.glob('*.ctm-migrate.tmp')), [])
 
 
 class Modes(unittest.TestCase):
@@ -1406,7 +1552,7 @@ class Sources(unittest.TestCase):
         tree = ast.parse(source, feature_version=(3, 9))
         modules = {alias.name.split('.')[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
         modules |= {node.module.split('.')[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-        self.assertFalse(modules - {'argparse', 'datetime', 'hashlib', 'json', 'os', 're', 'shutil', 'sys', 'pathlib', '__future__'}, modules)
+        self.assertFalse(modules - {'argparse', 'datetime', 'hashlib', 'json', 'os', 're', 'shutil', 'sys', 'tempfile', 'pathlib', '__future__'}, modules)
 
     def test_the_script_is_part_of_the_package_folder(self):
         # The package build copies _extensions/ctm-assessment whole; it must stay a plain file next to the manifest.
