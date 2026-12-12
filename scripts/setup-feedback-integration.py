@@ -320,6 +320,38 @@ def followed_revision(name, spec):
     return tip, False
 
 
+COI_COPYRIGHT = 'Copyright (c) 2021 Guido Zuidhof'
+
+
+def ship_licence_notices(extensions_root, sources, extensions, hashes):
+    """Licence notices travel with the package (`quarto add` installs only _extensions/): each repository's
+    licence, and its NOTICE, when its main extension folder has none of its own (the package's own NOTICE
+    included), in ctm-assessment/licenses/. A ctm-libs without the licence text of coi-serviceworker.js gets
+    the copy that integration/assets-licences/ keeps (the MIT text with Guido Zuidhof's copyright line)."""
+    notices = extensions_root / 'ctm-assessment' / 'licenses'
+
+    def add(source_file, name):
+        notices.mkdir(exist_ok=True)
+        shutil.copy2(source_file, notices / name)
+        hashes['ctm-assessment'][f'licenses/{name}'] = hashlib.sha256((notices / name).read_bytes()).hexdigest()
+
+    for name, source in sources.items():
+        own = [p for p in (extensions_root / extensions[name][0]).iterdir() if p.is_file()]
+        if not any(p.name.upper().startswith(('LICENSE', 'COPYING')) for p in own):
+            found = sorted(p for p in source.iterdir() if p.is_file() and p.name.upper().startswith(('LICENSE', 'COPYING')))
+            if not found:
+                raise SystemExit(f'{name} has no licence file to ship with the package.')
+            add(found[0], f'{name}.txt')
+        if not any(p.name.upper().startswith('NOTICE') for p in own) and (source / 'NOTICE').is_file():
+            add(source / 'NOTICE', f'{name}-NOTICE.txt')
+    libs = extensions_root / 'ctm-libs'
+    if (libs / 'runtime' / 'coi-serviceworker.js').is_file() and not any(
+            COI_COPYRIGHT in text and 'Permission is hereby granted' in text
+            for text in (p.read_text(encoding='utf-8', errors='replace') for p in sorted(extensions_root.rglob('*'))
+                         if p.is_file() and p.suffix in ('', '.txt', '.LICENSE') and p.stat().st_size < 100000)):
+        add(ROOT / 'integration' / 'assets-licences' / 'coi-serviceworker-MIT.txt', 'coi-serviceworker-MIT.txt')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', type=Path, default=ROOT / '.feedback-workspace')
@@ -490,19 +522,7 @@ def main():
         pinned_libs = snapshot(config['repositories']['ctm-libs']['repository'], libs_pin, cache)
     check_shared_files(config, sources, extensions, hashes, pinned_libs)
     check_one_home(extensions, extensions_root)
-    # Licence notices travel with the package (`quarto add` installs only
-    # _extensions/): each repository's licence, when its main extension folder
-    # has none of its own.
-    licence_notices = extensions_root / 'ctm-assessment' / 'licenses'
-    for name, source in sources.items():
-        if any(p.is_file() and p.name.upper().startswith(('LICENSE', 'COPYING')) for p in (extensions_root / extensions[name][0]).iterdir()):
-            continue
-        found = sorted(p for p in source.iterdir() if p.is_file() and p.name.upper().startswith(('LICENSE', 'COPYING')))
-        if not found:
-            raise SystemExit(f'{name} has no licence file to ship with the package.')
-        licence_notices.mkdir(exist_ok=True)
-        shutil.copy2(found[0], licence_notices / f'{name}.txt')
-        hashes['ctm-assessment'][f'licenses/{name}.txt'] = hashlib.sha256((licence_notices / f'{name}.txt').read_bytes()).hexdigest()
+    ship_licence_notices(extensions_root, sources, extensions, hashes)
     # One source per component: no repository may ship another component's
     # extension (a vendored copy would silently diverge from the pinned one).
     owned = {folder for folders in extensions.values() for folder in folders}

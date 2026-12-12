@@ -255,6 +255,21 @@ Answer: _[].
         own = extensions / spec['extensions'][0]
         notice = (extensions / 'ctm-assessment' / 'licenses' / (name + '.txt')).is_file()
         assert notice or any(p.name.upper().startswith(('LICENSE', 'COPYING')) for p in own.iterdir() if p.is_file()), name + ' licence not installed'
+    # `quarto add` installs only _extensions/: the package's own NOTICE, the NOTICE of each component, and the licence
+    # text of coi-serviceworker.js (MIT, Guido Zuidhof) are inside it, and the record names what was copied.
+    licences = extensions / 'ctm-assessment' / 'licenses'
+    own_notice = licences / 'ctm-assessment-NOTICE.txt'
+    assert own_notice.is_file() and 'notices of derived and vendored material' in own_notice.read_text(encoding='utf-8'), 'the package NOTICE is not installed'
+    assert record['extension_sha256']['ctm-assessment']['licenses/ctm-assessment-NOTICE.txt'] == hashlib.sha256(own_notice.read_bytes()).hexdigest()
+    for name, spec in record['repositories'].items():
+        folder = extensions / spec['extensions'][0] if spec.get('extensions') else None
+        if folder and folder.is_dir() and not any(p.name.upper().startswith('NOTICE') for p in folder.iterdir()) and (licences / (name + '-NOTICE.txt')).is_file():
+            assert record['extension_sha256']['ctm-assessment']['licenses/' + name + '-NOTICE.txt'] == hashlib.sha256((licences / (name + '-NOTICE.txt')).read_bytes()).hexdigest(), name
+    if (extensions / 'ctm-libs' / 'runtime' / 'coi-serviceworker.js').is_file():
+        coi_texts = [p for p in extensions.rglob('*') if p.is_file() and p.suffix in ('', '.txt', '.LICENSE') and p.stat().st_size < 100000
+                     and 'Copyright (c) 2021 Guido Zuidhof' in p.read_text(encoding='utf-8', errors='replace')
+                     and 'Permission is hereby granted' in p.read_text(encoding='utf-8', errors='replace')]
+        assert coi_texts, 'coi-serviceworker.js is installed without the licence text of its upstream (MIT, Guido Zuidhof)'
     # Standalone copies may be older or newer than the package: an old
     # standalone ai-feedback 0.8.1 and a newer ctm-libs under Erasmus-CTM/ are
     # ignored; the page uses the package's ctm-libs.

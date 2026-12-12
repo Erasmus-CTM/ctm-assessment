@@ -7,6 +7,14 @@
   gzuidhof/coi-serviceworker among them), the components with the notices they hold (ports of STACK's proof libraries in ctm-checkers; the
   upstream AGPL-3.0-or-later notice of coatless-quarto/pyodide in pyodide-interaktiv), and the npm and Python archives. `tests/notices.test.cjs` keeps it in step.
 
+- **The package carries its notices inside `_extensions/`** (`quarto add` installs nothing else). The builder
+  (`ship_licence_notices` in `scripts/setup-feedback-integration.py`) adds this repository's `NOTICE` as
+  `_extensions/ctm-assessment/licenses/ctm-assessment-NOTICE.txt`, the `NOTICE` of each component whose extension folder holds none, and, while the
+  pinned ctm-libs lacks it, the MIT text of coi-serviceworker.js (Guido Zuidhof) from `integration/assets-licences/`; the record
+  (`resolved-repos.json`) hashes them like the other files. `scripts/test-package.py` checks them in the installed course, and
+  `tests/test_licence_notices.py` the builder step. The licence texts that the components keep inside their own extension folders
+  (ctm-libs, ctm-checkers, pyodide-interaktiv: their open PRs) arrive with the next pin of each.
+
 Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
 
 - **The package ships the reviewed components (audit finding F01):** the

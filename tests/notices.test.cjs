@@ -32,3 +32,10 @@ test('the coi-serviceworker text is MIT with its copyright line, and NOTICE and 
   assert.ok(notice.includes('Copyright (C) 2023 Chris Sangwin') && notice.includes('Copyright (C) 2023-2026 James J Balamuta'));
   assert.ok(read('docs/acknowledgements.md').includes('NOTICE'));
 });
+
+test('the package ships this NOTICE: the builder step exists, the installed-course test checks it, and NOTICE says where', () => {
+  assert.ok(read('scripts/setup-feedback-integration.py').includes('def ship_licence_notices('));
+  assert.ok(read('scripts/setup-feedback-integration.py').includes("add(source / 'NOTICE', f'{name}-NOTICE.txt')"));
+  assert.ok(read('scripts/test-package.py').includes('ctm-assessment-NOTICE.txt'));
+  assert.ok(notice.includes('ship_licence_notices') && notice.includes('ctm-assessment-NOTICE.txt'));
+});
