@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`NOTICE`** (no behaviour change) lists what the package and the offline exam site carry from other projects: the licence texts of
+  `integration/assets-licences/` with upstream file, copyright line and Git blob (the MIT text and copyright line of
+  gzuidhof/coi-serviceworker among them), the components with the notices they hold (ports of STACK's proof libraries in ctm-checkers; the
+  upstream AGPL-3.0-or-later notice of coatless-quarto/pyodide in pyodide-interaktiv), and the npm and Python archives. `tests/notices.test.cjs` keeps it in step.
+
 Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
 
 - **The package ships the reviewed components (audit finding F01):** the
