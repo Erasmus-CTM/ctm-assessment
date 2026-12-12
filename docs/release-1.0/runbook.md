@@ -56,10 +56,11 @@ umbrella re-pins once, to the tags; the lock is approved once (internal audit of
    python scripts/setup-feedback-integration.py --test --browser
    ```
 
-   Check that every component CI pin agrees with the package:
+   Check that every component CI pin agrees with the package, and that every pin is the head of its branch (the
+   publish job of `examples-pages.yml` refuses to publish otherwise; see `docs/development/ci-policy.md`):
 
    ```bash
-   python tools/ci/check-component-pins.py --strict
+   python tools/ci/check-component-pins.py --strict --require-heads
    ```
 5. **P13 lock (AC), once:** `p13-lock-review.yml` produces the unapproved lock diff for the new ctm-libs and
    pyodide-interaktiv commits. The worker files changed (WebKit stop probe, interrupt buffer), so review them as well

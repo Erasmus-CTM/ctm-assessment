@@ -31,6 +31,26 @@ must stay stable. This policy does not authorize changing or deploying that main
   `scripts/setup-feedback-integration.py` or `scripts/test-package.py` also
   builds the package and runs every component's tests (`--test`, about 15
   minutes). The browser tail stays manual.
+- **Release rule for the published package:** the publish job of
+  `examples-pages.yml` (the `build` job on `main`, which builds the published
+  `ctm-assessment.tar.gz` and `.zip`) runs
+  `python3 tools/ci/check-component-pins.py --require-heads` before it builds
+  anything. It stops the publication when a component of `repos.json` that
+  belongs to Erasmus-CTM is not the head of its branch (`main`; for
+  pyodide-interaktiv the integration branch that `repos.json` names), and when
+  a head cannot be read. A component fix that is merged therefore reaches the
+  published package only through a re-pin, and a pin that lags its branch is
+  visible as a failed publication, not as a warning nobody reads. Pull requests
+  and branches are not stopped. JSXGraph, which another owner maintains, is
+  pinned by its reviewed lock and is not compared. The component CI pin
+  comparison (`--strict`) is a separate check and stays a warning in ordinary CI.
+  A re-pin that changes ctm-libs or pyodide-interaktiv also needs the P13
+  complete lock to be reviewed and approved again
+  (`integration/p13-complete-assets.json`).
+- **Runner image:** jobs that install Chromium with Playwright run on
+  `ubuntu-24.04`. `ubuntu-latest` moved to a release that Playwright 1.55 does
+  not support, and the nightly run's "Install Chromium" step failed on it every
+  night. A job that installs Chromium on a floating label fails the policy test.
 - **Nightly at 02:30 UTC, warnings only:** `track-components.yml` builds and
   tests against the component branch tips (`--follow-branches --test` and the
   browser tabs, about 25 minutes) and reports component CI pins that differ

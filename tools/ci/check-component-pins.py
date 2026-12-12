@@ -12,6 +12,16 @@ package, and are not compared.
 
 Warnings only (exit 0); --strict exits 1 on a difference. Needs git and
 network access to GitHub.
+
+--heads also compares each Erasmus-CTM component's pin with the head of the
+branch that repos.json names for it (main; for pyodide-interaktiv the
+documented integration branch). A pin that is not that head means the package
+ships a component older than its reviewed branch, which is how a published
+package once kept a ctm-stack without its security fixes. --require-heads
+(implies --heads) exits 1 on such a pin or when a head cannot be read: it is
+the check that the publish job of examples-pages.yml runs before it builds the
+package that is published. Repositories of other owners (JSXGraph) are pinned
+by their own reviewed lock and are not compared.
 """
 import argparse
 import json
@@ -54,6 +64,42 @@ def differences(packaged, component, files):
     return result
 
 
+OWNER = 'Erasmus-CTM/'
+
+
+def branch_head(repository, branch):
+    """The commit at the head of a branch on GitHub, or None when it cannot be read."""
+    try:
+        shown = subprocess.run(['git', 'ls-remote', f'https://github.com/{repository}.git', f'refs/heads/{branch}'],
+                               capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    fields = shown.stdout.split()
+    if shown.returncode != 0 or len(fields) != 2 or fields[1] != f'refs/heads/{branch}':
+        return None
+    return fields[0]
+
+
+def behind_heads(packaged, head_of=None):
+    """[(component, branch, pinned commit, head or None)] for every Erasmus-CTM component whose pin is
+    not the head of its branch (head None: the branch could not be read, which counts as not verified)."""
+    head_of = head_of or branch_head
+    result = []
+    for name, entry in sorted(packaged.items()):
+        if name == 'ctm-assessment' or not entry.get('commit') or not entry['repository'].startswith(OWNER):
+            continue
+        head = head_of(entry['repository'], entry['branch'])
+        if head != entry['commit']:
+            result.append((name, entry['branch'], entry['commit'], head))
+    return result
+
+
+def head_line(name, branch, pinned, head):
+    if head is None:
+        return f'{name}: the head of {branch} could not be read; the pin {pinned[:12]} is not verified'
+    return f'{name} pins {pinned[:12]}; the head of {branch} is {head[:12]}'
+
+
 def read_files(repository, commit, workdir):
     folder = Path(workdir) / repository.replace('/', '-')
     git = ['git', '-C', str(folder)]
@@ -68,11 +114,13 @@ def read_files(repository, commit, workdir):
     return files
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--repos', default=ROOT / 'integration' / 'feedback' / 'repos.json', type=Path)
-    parser.add_argument('--strict', action='store_true', help='exit 1 when a pin differs')
-    args = parser.parse_args()
+    parser.add_argument('--strict', action='store_true', help='exit 1 when a component CI pin differs from repos.json')
+    parser.add_argument('--heads', action='store_true', help='also report a pin that is not the head of its branch (warnings)')
+    parser.add_argument('--require-heads', action='store_true', help='--heads, and exit 1 on such a pin or an unreadable head')
+    args = parser.parse_args(argv)
     packaged = json.loads(args.repos.read_text())['repositories']
     found = []
     with tempfile.TemporaryDirectory(prefix='ctm-pins-') as workdir:
@@ -85,13 +133,21 @@ def main():
              for component, path, dependency, commit, expected in found]
     for line in lines:
         print('::warning title=Component pin differs from repos.json::' + line)
-    summary = '\n'.join(['## Component CI pins against repos.json', '']
-                        + ([f'- {line}' for line in lines] or ['Every component CI pin equals the package.']))
+    summary = ['## Component CI pins against repos.json', ''] + ([f'- {line}' for line in lines] or ['Every component CI pin equals the package.'])
+    stale = []
+    if args.heads or args.require_heads:
+        stale = behind_heads(packaged)
+        marker = '::error' if args.require_heads else '::warning'
+        for item in stale:
+            print(f'{marker} title=Shipped component is not the head of its branch::' + head_line(*item))
+        summary += ['', '## Shipped components against the heads of their branches', ''] \
+            + ([f'- {head_line(*item)}' for item in stale] or ['Every Erasmus-CTM component pin is the head of its branch.'])
+    summary = '\n'.join(summary)
     print(summary)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
             out.write(summary + '\n')
-    return 1 if args.strict and found else 0
+    return 1 if (args.strict and found) or (args.require_heads and stale) else 0
 
 
 if __name__ == '__main__':

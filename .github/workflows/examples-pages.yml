@@ -73,6 +73,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
+      # The release rule (docs/release-1.0/runbook.md): what is published is built from
+      # components that are the heads of their reviewed branches. A pin behind its head,
+      # or a head that cannot be read, stops the publication before anything is built.
+      - name: Refuse to publish a package that ships a component behind its branch head
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: python3 tools/ci/check-component-pins.py --require-heads
       - name: Select explicit review dependencies (main keeps normal defaults)
         id: review
         env:

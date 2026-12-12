@@ -128,6 +128,37 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.ok(workflow.jobs.source.steps.some(step => step.run === "python -m unittest discover -s tests -p 'test_*.py'"));
 });
 
+test('publication stops before the build when a shipped component is behind the head of its branch', () => {
+  const workflow = load('examples-pages.yml');
+  const steps = workflow.jobs.build.steps;
+  const names = steps.map(step => step.name);
+  const gate = steps.find(step => step.run === 'python3 tools/ci/check-component-pins.py --require-heads');
+  assert.ok(gate, 'the head check runs in the job that builds the published package');
+  assert.ok(names.indexOf(gate.name) < names.indexOf('Render and exercise the examples'), 'before anything is built');
+  assert.ok(names.indexOf(gate.name) < names.indexOf('Select explicit review dependencies (main keeps normal defaults)'));
+  // It runs exactly when the build is published (the deploy job's own condition), and nowhere else.
+  const publishes = (event, ref) => Boolean(value(workflow.jobs.deploy.if, {
+    github: {event_name: event, ref}, needs: {build: {result: 'success'}}, cancelled: () => false}));
+  const gated = (event, ref) => Boolean(value(gate.if, {github: {event_name: event, ref}}));
+  for (const [event, ref] of [['push', 'refs/heads/main'], ['workflow_dispatch', 'refs/heads/main'], ['push', 'refs/heads/feature/x'],
+    ['pull_request', 'refs/pull/1/merge'], ['workflow_dispatch', 'refs/heads/feature/x']]) {
+    assert.equal(gated(event, ref), publishes(event, ref), `${event} ${ref}`);
+  }
+  assert.equal(gated('push', 'refs/heads/main'), true);
+  assert.equal(gated('pull_request', 'refs/pull/1/merge'), false);
+  assert.ok(!JSON.stringify(workflow.jobs.build.steps.filter(step => step !== gate)).includes('--require-heads'));
+});
+
+test('a job that installs Chromium with Playwright runs on a pinned Ubuntu release', () => {
+  // ubuntu-latest moved to a release Playwright 1.55 does not support: "Install Chromium" failed in every nightly run.
+  for (const file of fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(x => /\.ya?ml$/.test(x))) {
+    for (const [name, job] of Object.entries(load(file).jobs)) {
+      if (!(job.steps || []).some(step => /playwright install/.test(String(step.run || '')))) continue;
+      assert.match(String(job['runs-on']), /^ubuntu-24\.04$|^\$\{\{ matrix\./, `${file} ${name} runs on ${job['runs-on']}`);
+    }
+  }
+});
+
 test('nightly branch-tip tracking runs without confirmation, warns only and never deploys', () => {
   const workflow = checkGuard('track-components.yml');
   assert.deepEqual(Object.keys(workflow.on).sort(), ['schedule', 'workflow_dispatch']);
