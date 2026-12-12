@@ -306,6 +306,34 @@ assert answer() == 2
         if page == 'mixed.qmd':
             assert result.returncode != 0 and 'needs ctm-checkers' in result.stderr and INSTALL in result.stderr, result.stderr
     shutil.move(away, extensions / 'ctm-checkers')
+    # The migration command ships with the package and moves the separately
+    # added copies (still in Erasmus-CTM/ here) aside: a page that names an
+    # owner-prefixed filter then builds after `--filters`, with the package only.
+    migrate = extensions / 'ctm-assessment' / 'migrate-project.py'
+    assert migrate.is_file(), 'the package must install migrate-project.py'
+    assert record['extension_sha256']['ctm-assessment']['migrate-project.py'] == hashlib.sha256(migrate.read_bytes()).hexdigest(), \
+        'resolved-repos.json must record the installed migrate-project.py'
+    def migrate_project(*flags):
+        return subprocess.run([sys.executable, str(migrate), '--project', str(course), *flags], capture_output=True, text=True)
+    (course / '_quarto.yml').write_text('project:\n  type: default\n  render: [mixed.qmd]\nfilters: [Erasmus-CTM/math-exercise, Erasmus-CTM/py-exercise]\n')
+    folders = lambda: sorted(str(p.relative_to(extensions)) for p in extensions.rglob('_extension.yml'))  # noqa: E731
+    installed_before = folders()
+    checked = migrate_project('--check')
+    assert checked.returncode == 1 and 'Erasmus-CTM/math-exercise' in checked.stdout, checked.stdout + checked.stderr
+    assert migrate_project('--dry-run', '--filters').returncode == 0 and folders() == installed_before, 'a dry run must change nothing'
+    moved = migrate_project('--filters')
+    assert moved.returncode == 0, moved.stdout + moved.stderr
+    assert not (extensions / 'Erasmus-CTM').exists(), 'the old copies must be moved away'
+    assert (course / '_quarto.yml').read_text().endswith('filters: [ctm-assessment]\n'), (course / '_quarto.yml').read_text()
+    backup, = (course / '.ctm-migration-backup').iterdir()
+    assert (backup / '_extensions/Erasmus-CTM/ai-feedback/_extension.yml').is_file()
+    assert set(folders()) == {name for name in installed_before if not name.startswith('Erasmus-CTM/')}, 'only the old copies may disappear'
+    assert migrate_project('--check', '--filters').returncode == 0
+    render(course)  # builds with the package alone
+    assert 'math-exercise-cell' in (course / 'mixed.html').read_text()
+    assert 'Nothing to do' in migrate_project('--filters').stdout, 'a second run does nothing'
+    shutil.copytree(backup / '_extensions' / 'Erasmus-CTM', extensions / 'Erasmus-CTM')  # the next checks need them back
+    shutil.rmtree(course / '.ctm-migration-backup')
     # Without ctm-libs, a component stops with the install command (decision 3).
     shutil.rmtree(extensions / 'Erasmus-CTM')
     shutil.rmtree(extensions / 'ctm-libs')
@@ -327,7 +355,7 @@ if archive_zip is not None:
                 (target / '_quarto.yml').write_text('project:\n  type: default\n')
                 subprocess.run(['quarto', 'add', str(source), '--no-prompt'], cwd=target, check=True)
             assert installed(Path(tar_dir)) == installed(Path(zip_dir)), 'the ZIP installs other files than the .tar.gz'
-print('Installable archive passed: all five components render from a fresh course with one copy of each script, no ai-feedback folder, '
+print('Installable archive passed: migrate-project.py moves separately added copies aside and rewrites their filters; all five components render from a fresh course with one copy of each script, no ai-feedback folder, '
       'also next to standalone copies (an old ai-feedback 0.8.1, a newer ctm-libs, a standalone pyodide-interaktiv); '
       'an old ai-feedback listed with the package stops; '
       'without ctm-libs a component stops with the install command; JSXGraph release line and licence notices; '
