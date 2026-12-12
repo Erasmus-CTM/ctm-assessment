@@ -7,15 +7,17 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
 - **The package ships the reviewed components (audit finding F01):** the
   published package pinned ctm-stack `5a38834`, which is 140 commits behind
   `main` and lacks the TeX and HTML defences (`UNSAFE_TEX`, `neutraliseTeX`,
-  `guardTree`). `integration/feedback/repos.json` now pins ctm-stack `192b078`
-  and ctm-checkers `4090d65` (both `main` heads), and py-exercise `f8619ce`
-  (the `main` head; its files equal the earlier pin). ctm-libs `3916076`,
-  pyodide-interaktiv `239036f` and math-exercise `e8ba6ba` stay: the first two
-  are named by the AC-approved P13 complete lock, and math-exercise's newer
-  `main` needs ctm-libs `075658f`. Each stays behind its branch head on
-  purpose and says so in `lags-head`. A ctm-stack card with a drag-and-drop
-  (parsons) input stops the build with "Update CTM Assessment" until ctm-libs
-  moves.
+  `guardTree`). `integration/feedback/repos.json` now pins ctm-stack `192b078`,
+  ctm-checkers `4090d65`, ctm-libs `075658f`, math-exercise `94883be`,
+  py-exercise `f8619ce` (all `main` heads) and pyodide-interaktiv `966d5c6`
+  (head of `feature/shared-feedback-integration`). The P13 complete lock of
+  the exam site (`integration/p13-complete-assets.json`) is regenerated for
+  ctm-libs `075658f` and pyodide-interaktiv `966d5c6` with
+  `p13-lock-review.yml` (3,230 files, `d95d51b2…`; same shape as the
+  6 December lock: only the commit-named paths, `manifest.json` and
+  `THIRD-PARTY-NOTICES.md` change). The exam site has no release yet, so on
+  AC's instruction the lock is re-pinned with the package until AC confirms a
+  release.
 
 - **Moving a project to the package:** `python3
   _extensions/ctm-assessment/migrate-project.py` (`py ...` on Windows; shipped
