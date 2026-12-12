@@ -43,9 +43,14 @@ must stay stable. This policy does not authorize changing or deploying that main
   visible as a failed publication, not as a warning nobody reads. Pull requests
   and branches are not stopped. A component that stays behind its head by a
   recorded decision carries a `lags-head` reason in its `repos.json` entry (for
-  example, the AC-approved P13 lock names an older ctm-libs); it is printed as a
-  warning on every run and does not stop the publication, and an empty reason
-  excuses nothing. JSXGraph, which another owner maintains, is pinned by its
+  example, a newer commit that waits for a review of its own); each exception
+  needs a written reason, it is printed as a warning on every run and does not
+  stop the publication, and an empty reason excuses nothing. The P13 complete
+  lock (`integration/p13-complete-assets.json`) follows the package's pins and
+  needs no separate gate: the exam site has no release yet, so on AC's
+  instruction the lock is re-pinned with ctm-libs and pyodide-interaktiv
+  (regenerated with `p13-lock-review.yml`) until AC confirms a release. From
+  that release on, a change of the lock is a reviewed change again. JSXGraph, which another owner maintains, is pinned by its
   reviewed lock and is not compared. The component CI pin
   comparison (`--strict`) is a separate check and stays a warning in ordinary CI.
   A re-pin that changes ctm-libs or pyodide-interaktiv also needs the P13

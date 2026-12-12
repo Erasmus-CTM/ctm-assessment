@@ -65,6 +65,8 @@ umbrella re-pins once, to the tags; the lock is approved once (internal audit of
 5. **P13 lock (AC), once:** `p13-lock-review.yml` produces the unapproved lock diff for the new ctm-libs and
    pyodide-interaktiv commits. The worker files changed (WebKit stop probe, interrupt buffer), so review them as well
    as the vendor subsets. Record the receipt (`integration/p13-complete-assets.json`, `docs/exam-site-zip.md`).
+   Until AC confirms a release of the exam site, the lock is only re-pinned together with the package (regenerate it
+   with `p13-lock-review.yml`); no separate approval step is needed or gated.
 6. **Replace the expiring baseline** before 2027-01-24 (M16). `exam-site-zip.yml` downloads the #80 baseline
    artifact of run 40389684095. The A5 dry run showed that `build-p13-assets.py` reproduces the approved lock from
    upstream without it. Commit the complete lock metadata, or re-approve a baseline from a fresh run.
