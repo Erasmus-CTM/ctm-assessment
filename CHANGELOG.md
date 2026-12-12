@@ -4,6 +4,19 @@
 
 Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
 
+- **Moving a project to the package:** `python
+  _extensions/ctm-assessment/migrate-project.py` (shipped with the package;
+  Python 3.9 or later, standard library only) moves the separately added
+  copies of the components (`_extensions/<owner>/ctm-libs`, `ai-feedback`,
+  `math-exercise`, `py-exercise`, `pyodide-interaktiv`, `ctm-stack`,
+  `stack-sympy`, `ctm-checkers`, an old `_extensions/ai-feedback`, a leftover
+  `_extensions/jsxgraph/jsxgraph`) into `.ctm-migration-backup/<UTC time>/`.
+  It deletes nothing and leaves the package's own folders and other
+  extensions alone. `--filters` also replaces the old component names in
+  `filters:` (page front matter, `_quarto.yml`, `_quarto-*.yml`,
+  `_metadata.yml`) by one `ctm-assessment`, editing only the filter lines;
+  `--dry-run` reports only; `--check` exits 1 while old installs remain (for
+  CI). See [Moving a project](docs/installation.md#moving-a-project-to-ctm-assessment).
 - **JSXGraph from upstream:** the package pins jsxgraph/jsxgraph-quarto
   5cd0d1e (`main`), upstream's merge of the fixes proposed from the fork
   (upstream #2). Its tree equals the fork pin 49a1c7d, so no shipped byte
