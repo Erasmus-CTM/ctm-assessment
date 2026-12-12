@@ -231,7 +231,10 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   `integration/feedback/repos.json` owned by Erasmus-CTM is not the head of its
   branch, or when a head cannot be read. The publish job of `examples-pages.yml`
   runs it on `main` before it builds the package; pull requests and branches
-  are not stopped. `--heads` only reports. The release rule is in
+  are not stopped. `--heads` only reports. An entry of `repos.json` with a
+  `lags-head` reason (a recorded decision to stay behind, such as the P13 lock
+  naming an older commit) is reported on every run and does not stop it. The
+  release rule is in
   `docs/development/ci-policy.md` and the runbook.
 - **The nightly "Track component branches" run works again:** it failed every
   night since 6 December at "Install Chromium", because `ubuntu-latest` moved to

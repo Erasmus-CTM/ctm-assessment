@@ -41,8 +41,12 @@ must stay stable. This policy does not authorize changing or deploying that main
   a head cannot be read. A component fix that is merged therefore reaches the
   published package only through a re-pin, and a pin that lags its branch is
   visible as a failed publication, not as a warning nobody reads. Pull requests
-  and branches are not stopped. JSXGraph, which another owner maintains, is
-  pinned by its reviewed lock and is not compared. The component CI pin
+  and branches are not stopped. A component that stays behind its head by a
+  recorded decision carries a `lags-head` reason in its `repos.json` entry (for
+  example, the AC-approved P13 lock names an older ctm-libs); it is printed as a
+  warning on every run and does not stop the publication, and an empty reason
+  excuses nothing. JSXGraph, which another owner maintains, is pinned by its
+  reviewed lock and is not compared. The component CI pin
   comparison (`--strict`) is a separate check and stays a warning in ordinary CI.
   A re-pin that changes ctm-libs or pyodide-interaktiv also needs the P13
   complete lock to be reviewed and approved again

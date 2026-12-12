@@ -20,8 +20,11 @@ ships a component older than its reviewed branch, which is how a published
 package once kept a ctm-stack without its security fixes. --require-heads
 (implies --heads) exits 1 on such a pin or when a head cannot be read: it is
 the check that the publish job of examples-pages.yml runs before it builds the
-package that is published. Repositories of other owners (JSXGraph) are pinned
-by their own reviewed lock and are not compared.
+package that is published. A component that is behind its head by a recorded
+decision carries a `lags-head` reason in repos.json (for example, the AC-approved
+P13 lock names an older commit); that is reported on every run and does not fail.
+Repositories of other owners (JSXGraph) are pinned by their own reviewed lock and
+are not compared.
 """
 import argparse
 import json
@@ -81,17 +84,26 @@ def branch_head(repository, branch):
 
 
 def behind_heads(packaged, head_of=None):
-    """[(component, branch, pinned commit, head or None)] for every Erasmus-CTM component whose pin is
-    not the head of its branch (head None: the branch could not be read, which counts as not verified)."""
+    """([(component, branch, pinned commit, head or None)], [(component, pinned, head, reason)]).
+
+    The first list: every Erasmus-CTM component whose pin is not the head of its branch (head None: the
+    branch could not be read, which counts as not verified). The second: components that are behind their
+    head and carry a `lags-head` reason in repos.json; they are reported, never failed, because the
+    reason is a recorded decision (for example the AC-approved P13 lock names an older commit)."""
     head_of = head_of or branch_head
-    result = []
+    behind, allowed = [], []
     for name, entry in sorted(packaged.items()):
         if name == 'ctm-assessment' or not entry.get('commit') or not entry['repository'].startswith(OWNER):
             continue
         head = head_of(entry['repository'], entry['branch'])
-        if head != entry['commit']:
-            result.append((name, entry['branch'], entry['commit'], head))
-    return result
+        if head == entry['commit']:
+            continue
+        reason = entry.get('lags-head')
+        if head is not None and isinstance(reason, str) and reason.strip():
+            allowed.append((name, entry['commit'], head, reason.strip()))
+        else:
+            behind.append((name, entry['branch'], entry['commit'], head))
+    return behind, allowed
 
 
 def head_line(name, branch, pinned, head):
@@ -136,12 +148,16 @@ def main(argv=None):
     summary = ['## Component CI pins against repos.json', ''] + ([f'- {line}' for line in lines] or ['Every component CI pin equals the package.'])
     stale = []
     if args.heads or args.require_heads:
-        stale = behind_heads(packaged)
+        stale, allowed = behind_heads(packaged)
         marker = '::error' if args.require_heads else '::warning'
         for item in stale:
             print(f'{marker} title=Shipped component is not the head of its branch::' + head_line(*item))
+        for name, pinned, head, reason in allowed:
+            print(f'::warning title=Shipped component is behind its branch head (recorded in repos.json)::{name} pins {pinned[:12]}; the head is {head[:12]}: {reason}')
         summary += ['', '## Shipped components against the heads of their branches', ''] \
-            + ([f'- {head_line(*item)}' for item in stale] or ['Every Erasmus-CTM component pin is the head of its branch.'])
+            + ([f'- {head_line(*item)}' for item in stale]
+               + [f'- {name} pins {pinned[:12]}, behind the head {head[:12]} by decision (`lags-head`): {reason}' for name, pinned, head, reason in allowed]
+               or ['Every Erasmus-CTM component pin is the head of its branch.'])
     summary = '\n'.join(summary)
     print(summary)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
