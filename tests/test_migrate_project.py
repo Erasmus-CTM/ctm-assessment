@@ -1025,6 +1025,25 @@ class TemporaryName(unittest.TestCase):
         self.assertEqual((self.outside / 'victim.txt').read_text(), 'not part of the project\n')
         self.assertEqual(list(self.outside.glob('*.ctm-migrate.tmp')), [])
 
+    def test_no_temporary_file_is_created_for_a_target_that_is_not_in_the_project(self):
+        (self.root / 'linked').symlink_to(self.outside, target_is_directory=True)
+        (self.root / 'direct.qmd').symlink_to(self.outside / 'victim.txt')
+        (self.root / 'missing.qmd').write_text('x')
+        (self.root / 'missing.qmd').unlink()
+        created = []
+        before = snapshot(self.outside)
+        real = migrate.tempfile.mkstemp
+
+        def record(*args, **kwargs):
+            created.append(kwargs.get('dir'))
+            return real(*args, **kwargs)
+        with mock.patch.object(migrate.tempfile, 'mkstemp', side_effect=record):
+            for target in (self.root / 'linked' / 'victim.txt', self.root / 'direct.qmd', self.root / 'missing.qmd'):
+                with self.assertRaises(OSError):
+                    migrate.write_atomic(target, b'rewritten\n', self.root)
+        self.assertEqual(created, [], 'a temporary file was created before the target was checked')
+        self.assertEqual(snapshot(self.outside), before)
+
     def test_a_target_that_is_not_a_regular_file_is_not_replaced(self):
         folder = self.root / 'folder.qmd'
         folder.mkdir()

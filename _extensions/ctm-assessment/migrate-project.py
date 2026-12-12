@@ -880,9 +880,14 @@ def undo(root, stamp, dry):
 def write_atomic(path, data, root):
     """Replace a file's bytes without ever leaving it half written (or a temporary file behind).
 
-    The temporary file is created new (O_CREAT|O_EXCL, a name no other file has) in the file's own
-    folder, so an existing file or link of any name is never written to. Just before the rename the
-    target is checked again: a regular file, not a link, inside the project `root`."""
+    The target is checked first (a regular file, not a link, inside the project `root`), so no
+    temporary file is ever created outside the project. The temporary file is created new
+    (O_CREAT|O_EXCL, a name no other file has) in the file's own folder, so an existing file or link
+    of any name is never written to. Just before the rename the target is checked again."""
+    def check():
+        if path.is_symlink() or not path.is_file() or not inside(path, root):
+            raise OSError(f'{path.name}: not a regular file inside the project (a symbolic link?); not replaced')
+    check()
     descriptor, name = tempfile.mkstemp(prefix=path.name + '.', suffix='.ctm-migrate.tmp', dir=str(path.parent))
     temporary = Path(name)
     try:
@@ -892,8 +897,7 @@ def write_atomic(path, data, root):
             shutil.copymode(path, temporary)
         except OSError:
             pass
-        if path.is_symlink() or not path.is_file() or not inside(path, root):
-            raise OSError(f'{path.name}: no longer a regular file inside the project (a symbolic link?); not replaced')
+        check()
         os.replace(temporary, path)
     except BaseException:
         try:
