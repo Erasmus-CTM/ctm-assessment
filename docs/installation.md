@@ -55,7 +55,9 @@ renders. From CTM Assessment 1.0 they use Maxima by default: the build needs
 Node 22 or 24, Python 3.12 (or a recent 3.9–3.11 patch release) and the STACK
 runtime staged once in the project
 (`python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native`;
-see the [ctm-stack documentation](https://github.com/Erasmus-CTM/ctm-stack#readme)).
+see the [ctm-stack documentation](https://github.com/Erasmus-CTM/ctm-stack#readme);
+the [authoring guide](authoring.md#where-the-browsers-maxima-comes-from) says
+where the runtime's Maxima and ECL come from).
 `cas: sympy` (on a question, or `stack: cas: sympy` for the project) keeps the
 SymPy backend, for which the Python that Quarto uses needs SymPy 1.13.3
 (`python -m pip install 'sympy==1.13.3'`). A course whose variants were
