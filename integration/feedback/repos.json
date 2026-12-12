@@ -4,7 +4,8 @@
     "ctm-libs": {
       "repository": "Erasmus-CTM/ctm-libs",
       "branch": "main",
-      "commit": "075658fb2827aff5ea76df8233390993bf72cea1",
+      "commit": "3916076ca7fd5aa919f0059ff317255925aaf3d3",
+      "lags-head": "The AC-approved P13 lock (integration/p13-complete-assets.json) names 3916076; main is 075658f. Moves with the lock review.",
       "extensions": [
         "ctm-libs"
       ]
@@ -17,7 +18,8 @@
     "math-exercise": {
       "repository": "Erasmus-CTM/math-exercise",
       "branch": "main",
-      "commit": "94883bee97453486a7734d4310e5983a388ad53a"
+      "commit": "e8ba6baf4baa90744a2a5b78d5346950d12c792d",
+      "lags-head": "main 94883be adds the drag-and-drop input and its tests need ctm-libs 075658f or later; the package keeps ctm-libs 3916076 until the P13 lock review."
     },
     "ctm-checkers": {
       "repository": "Erasmus-CTM/ctm-checkers",
@@ -27,7 +29,8 @@
     "pyodide-interaktiv": {
       "repository": "Erasmus-CTM/pyodide-interaktiv",
       "branch": "feature/shared-feedback-integration",
-      "commit": "966d5c6162fe0786dc1932d068acbc438f56d6a0",
+      "commit": "239036f71f1f052e53a90553150bb6db2bd25ba7",
+      "lags-head": "The AC-approved P13 lock names 239036f; the branch head is 966d5c6. Moves with the lock review.",
       "ships-copies": [
         "ai-feedback",
         "ctm-libs"
