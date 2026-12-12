@@ -288,7 +288,9 @@ project that holds it. Python 3.9 or later; nothing to install.
 every rewritten file. It takes the newest backup, or `--undo <UTC time>` a named
 one, and works even when the package is no longer installed. It never overwrites:
 if a folder it would restore exists again, or a page was changed or deleted since,
-it says so and changes nothing. If it is interrupted or fails halfway, run it
+it says so and changes nothing. For a deleted page it names the way on: copy the
+saved original from `<backup>/files/<path>` back to `<path>`, then run `--undo`
+again. If it is interrupted or fails halfway, run it
 again: it records each item it restores and carries on. A damaged `manifest.json`
 is an error (exit 1), not "nothing to undo".
 
@@ -306,8 +308,9 @@ what would break or rest on that fallback, in page front matter, `_quarto.yml`,
   old one is gone.
 - `<owner>/<component>` becomes `<component>`, but only when
   `_extensions/<owner>/<component>` is among the folders being moved or does not
-  exist, and no file or folder of that name sits next to the page or in the
-  project (an executable filter such as `filters/math-exercise`). Otherwise the
+  exist, and no file of that name sits next to the page or in the
+  project (an executable filter such as `filters/math-exercise`; a folder of that
+  name, such as a content section `ai-feedback/`, does not count). Otherwise the
   entry is left and named. The same rule applies to `--filters`.
 
 Plain names (`filters: [pyodide-interaktiv, math-exercise]`) are not touched:

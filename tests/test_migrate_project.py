@@ -516,6 +516,25 @@ class UndoBookkeeping(unittest.TestCase):
         self.assertEqual(run(self.root, '--undo')[0], 0)
         self.assertEqual(without_backup(self.root), self.before)
 
+    def test_the_refusal_says_how_to_continue_and_the_advice_works(self):
+        run(self.root)
+        backup, = backups(self.root)
+        shutil.rmtree(str(self.root / 'Qmd'))
+        before = snapshot(self.root)
+        code, _, err = run(self.root, '--undo')
+        self.assertEqual(code, 1)
+        advice = f'copy the saved original from .ctm-migration-backup/{backup.name}/files/Qmd/deep.qmd back to Qmd/deep.qmd'
+        self.assertIn(advice, err)
+        self.assertIn('then run', err)
+        self.assertIn('--undo ' + backup.name + ' again', err)
+        self.assertEqual(snapshot(self.root), before)
+        # Follow it: create the folder, copy the saved original back, undo again.
+        (self.root / 'Qmd').mkdir()
+        shutil.copy(str(backup / 'files/Qmd/deep.qmd'), str(self.root / 'Qmd/deep.qmd'))
+        code, out, err = run(self.root, '--undo', backup.name)
+        self.assertEqual((code, err), (0, ''), out)
+        self.assertEqual(without_backup(self.root), self.before)
+
     def test_a_second_undo_resumes_where_the_first_stopped(self):
         run(self.root, '--filters')
         with mock.patch.object(migrate.shutil, 'move', self.count_calls(shutil.move, 3)):
@@ -691,9 +710,37 @@ class PrefixedEntries(unittest.TestCase):
             self.assertEqual((self.root / 'page.qmd').read_text(), page)
             self.assertEqual((self.root / 'Qmd/local.qmd').read_text(), local)
             self.assertIn('filters/math-exercise is left in the list', out)
-            self.assertIn('a file or folder filters/math-exercise exists', out)
+            self.assertIn('a file filters/math-exercise exists', out)
             self.assertIn('Qmd/local.qmd', out)
             self.assertEqual(run(self.root, '--check', *flags)[0], 1)
+
+    def test_only_a_file_blocks_a_folder_of_that_name_does_not(self):  # D1
+        (self.root / 'ai-feedback').mkdir()
+        write(self.root / 'ai-feedback/notes.qmd', 'A content section.\n')
+        (self.root / 'Qmd').mkdir()
+        (self.root / 'Qmd/ai-feedback').mkdir()
+        write(self.root / 'p.qmd', '---\nfilters: [pyodide-interaktiv, ai-feedback]\n---\n')
+        write(self.root / 'Qmd/q.qmd', '---\nfilters: [Erasmus-CTM/pyodide-interaktiv]\n---\n')
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertEqual((self.root / 'p.qmd').read_text(), '---\nfilters: [pyodide-interaktiv, ctm-libs]\n---\n')
+        self.assertTrue((self.root / 'ai-feedback/notes.qmd').is_file())
+
+    @unittest.skipUnless(hasattr(os, 'symlink'), 'needs symbolic links')
+    def test_a_regular_file_and_a_link_to_a_file_block(self):
+        write(self.root / 'real-file', '#!/bin/sh\ncat\n')
+        try:
+            (self.root / 'ai-feedback').symlink_to(self.root / 'real-file')
+        except (OSError, NotImplementedError):
+            self.skipTest('cannot make symbolic links here')
+        write(self.root / 'filters/math-exercise', '#!/bin/sh\ncat\n')
+        page = '---\nfilters: [ai-feedback, filters/math-exercise]\n---\n'
+        write(self.root / 'p.qmd', page)
+        code, out, _ = run(self.root)
+        self.assertEqual(code, 3, out)
+        self.assertEqual((self.root / 'p.qmd').read_text(), page)
+        self.assertIn('a file ai-feedback exists', out)
+        self.assertIn('a file filters/math-exercise exists', out)
 
     def test_a_third_party_folder_that_stays_is_left(self):  # K2
         extension(self.root / '_extensions/acme/math-exercise', 'math-exercise', author='Acme University')

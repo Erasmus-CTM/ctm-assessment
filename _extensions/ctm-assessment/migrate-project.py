@@ -36,9 +36,9 @@ page front matter, `_quarto.yml`, `_quarto-*.yml` and `_metadata.yml`:
     ships (Quarto finds these by their name alone, so they only rely on that).
 
 An entry is rewritten only when `_extensions/<owner>/<component>` is among the
-folders being moved or does not exist, and no file or folder of that name sits
-next to the page or in the project (`filters/math-exercise` may be an executable
-filter). Otherwise it is left and reported, with `--filters` too.
+folders being moved or does not exist, and no file of that name sits next to
+the page or in the project (`filters/math-exercise` may be an executable filter;
+a folder of that name does not count). Otherwise it is left and reported, with `--filters` too.
 
 `--filters` goes further and replaces every CTM component name, with or
 without an owner prefix, by ONE `ctm-assessment`, at the place of the first
@@ -115,8 +115,8 @@ class Policy:
         """Why an entry that names `<prefix>/<component>` (or the retired `ai-feedback`) must stay as it is, or None.
 
         It may be rewritten only when `_extensions/<prefix>/<component>` is among the folders being moved or
-        does not exist, and no file or folder of that name sits next to the page or in the project (an
-        executable filter such as `filters/math-exercise`). Without a project the rule cannot be checked."""
+        does not exist, and no file of that name sits next to the page or in the project (an
+        executable filter such as `filters/math-exercise`; a folder of that name does not count). Without a project the rule cannot be checked."""
         if self.root is None:
             return None
         parts = unquote(text).split('/')
@@ -124,8 +124,10 @@ class Policy:
             return None  # a plain name is the extension's own
         relative = '/'.join(parts)
         for folder in (Path(base) if base is not None else None, self.root):
-            if folder is not None and os.path.lexists(folder / relative):
-                return f'a file or folder {relative} exists next to the page or in the project'
+            # Quarto takes a path as a filter only when it is a file (a link to a file counts);
+            # a folder of that name, such as a content section `ai-feedback/`, does not get in its way.
+            if folder is not None and (folder / relative).is_file():
+                return f'a file {relative} exists next to the page or in the project'
         extension = '_extensions/' + relative
         if os.path.lexists(self.root / extension) and extension not in self.moving:
             return f'{extension} is not moved and stays'
@@ -819,7 +821,9 @@ def undo(root, stamp, dry):
         if not inside(target, root) or not inside(source, backup):
             problems.append(f'{rel}: resolves outside the project or the backup (a symbolic link?)')
         elif target.is_symlink() or not target.is_file():
-            problems.append(f'{rel}: missing in the project; there is nothing to restore it over')
+            problems.append(f'{rel}: missing in the project, so there is nothing to restore it over. To continue, copy the saved '
+                            f'original from {BACKUP}/{backup.name}/files/{rel} back to {rel} (create its folder first if that is gone), '
+                            f'then run {undo_command(backup.name)} again')
         else:
             current = sha(target.read_bytes())
             if current == entry['original_sha256']:
