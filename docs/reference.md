@@ -275,13 +275,17 @@ Quarto metadata; never put keys in the project (a key there stops the render):
 ```yaml
 ai-feedback:
   mode: copy
-  storage: local
+  storage: local   # optional; without it the settings stay in the browser tab
   base-url: https://your-institution.example/v1
   model: your-model-id
 ```
 
-Local storage shares settings across pages on the same origin. Session storage
-limits them to a browser tab. Users can edit settings and explicitly import old
+Without `storage:` (with the ctm-libs of the audit part 2 fixes, F13) the settings, the
+personal key included, stay in the browser tab (session storage); `storage: local` keeps them on the device, shared across pages on
+the same origin, and is an explicit choice. A configuration that an earlier version
+saved in local storage stays there and is still read: nothing moves or deletes it
+automatically. It goes when the learner saves the dialog with **This tab**, or by
+clearing the site's data; on a shared machine clear it by hand. Users can edit settings and explicitly import old
 consumer settings. The chosen provider must allow browser CORS access; network
 or VPN requirements remain the institution's responsibility.
 

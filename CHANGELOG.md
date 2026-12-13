@@ -4,6 +4,15 @@
 
 Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
 
+- **Exam docs say what is not tamper-proof (audit finding F12):** `docs/exam-site-zip.md` and `docs/exam-seb.md`
+  state that math-exercise and py-exercise are practice tools, that learner code shares their interpreter, and that
+  their verdicts, shown or exported, are not exam evidence; the exam IDE is pyodide-interaktiv. The wording of the
+  export (`CTMStore.exportItems`) is unchanged.
+  The page also says that pyodide-interaktiv windows are not guarded (their cells share state and are not reset
+  between cells, and that state can reach later checks on the page) and that the guard around a py-exercise run
+  protects against accidents only. The AI-feedback key is kept in the tab by default; a key that an earlier version
+  saved on the device stays until the learner saves the settings dialog with "This tab" (`docs/reference.md`).
+
 - **The package ships the reviewed components (audit finding F01):** the
   published package pinned ctm-stack `5a38834`, which is 140 commits behind
   `main` and lacks the TeX and HTML defences (`UNSAFE_TEX`, `neutraliseTeX`,

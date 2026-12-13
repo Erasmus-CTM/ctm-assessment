@@ -56,7 +56,9 @@ LAN server and once against the HTTPS server with headers. Record the results in
    waiting prompt. On plain HTTP, the page explains that input is not available.
 5. On **Second window**, run `import numpy as np; print(np.array([20, 22]).sum())`.
 6. On **Exercises**, answer `1` in the first exercise and `3.14` in the second, and select **Check** on each: both
-   are correct. Select **Check** on the Python exercise without changes: it reports failing tests.
+   are correct. Select **Check** on the Python exercise without changes: it reports failing tests. This only
+   shows that the checkers run offline in this browser; their verdicts are practice feedback, not exam evidence
+   (see [What is and is not tamper-proof](exam-site-zip.md#what-is-and-is-not-tamper-proof)).
 7. Copy code and output, open **Export my answers**, select **Copy all** and paste into the real exam answer field
    in the configured SEB window.
 8. Quit SEB with the configured quit method.
