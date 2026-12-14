@@ -39,3 +39,14 @@ test('the package ships this NOTICE: the builder step exists, the installed-cour
   assert.ok(read('scripts/test-package.py').includes('ctm-assessment-NOTICE.txt'));
   assert.ok(notice.includes('ship_licence_notices') && notice.includes('ctm-assessment-NOTICE.txt'));
 });
+
+test('the qs and MIT texts of the Anthropic SDK are kept, named in NOTICE, and the builder and the installed-course test know them', () => {
+  const qs = read('integration/assets-licences/anthropic-sdk-qs-BSD-3-Clause.txt');
+  assert.ok(qs.includes('BSD 3-Clause License') && qs.includes('Copyright (c) 2014, Nathan LaFreniere and other') && qs.includes('Redistributions in binary form must reproduce'));
+  const mit = read('integration/assets-licences/anthropic-sdk-MIT.txt');
+  assert.ok(mit.includes('MIT License below still applies') && mit.includes('Copyright 2023 Anthropic, PBC.') && mit.includes('Permission is hereby granted'));
+  assert.ok(notice.includes('"Copyright (c) 2014, Nathan LaFreniere and other contributors"') && notice.includes('BSD-3-Clause'));
+  const builder = read('scripts/setup-feedback-integration.py');
+  assert.ok(builder.includes("'anthropic-sdk-qs-BSD-3-Clause.txt'") && builder.includes("'anthropic-sdk-MIT.txt'"));
+  assert.ok(read('scripts/test-package.py').includes('Nathan LaFreniere'));
+});

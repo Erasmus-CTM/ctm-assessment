@@ -270,6 +270,13 @@ Answer: _[].
                      and 'Copyright (c) 2021 Guido Zuidhof' in p.read_text(encoding='utf-8', errors='replace')
                      and 'Permission is hereby granted' in p.read_text(encoding='utf-8', errors='replace')]
         assert coi_texts, 'coi-serviceworker.js is installed without the licence text of its upstream (MIT, Guido Zuidhof)'
+    if (extensions / 'ctm-libs' / 'feedback' / 'anthropic-sdk.js').is_file():
+        # The SDK bundle holds the SDK's own copy of qs (BSD-3-Clause) and the SDK has a LICENSE-MIT for its earlier versions.
+        for words in (('Copyright (c) 2014, Nathan LaFreniere and other', 'Redistributions in binary form must reproduce'),
+                      ('MIT License below still applies', 'Permission is hereby granted')):
+            assert any(all(word in p.read_text(encoding='utf-8', errors='replace') for word in words) for p in extensions.rglob('*')
+                       if p.is_file() and p.suffix in ('', '.txt', '.LICENSE') and p.stat().st_size < 100000), \
+                'anthropic-sdk.js is installed without the licence text ' + words[0]
     # Standalone copies may be older or newer than the package: an old
     # standalone ai-feedback 0.8.1 and a newer ctm-libs under Erasmus-CTM/ are
     # ignored; the page uses the package's ctm-libs.

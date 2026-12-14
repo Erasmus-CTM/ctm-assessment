@@ -14,8 +14,24 @@
   (`resolved-repos.json`) hashes them like the other files. `scripts/test-package.py` checks them in the installed course, and
   `tests/test_licence_notices.py` the builder step. The licence texts that the components keep inside their own extension folders
   (ctm-libs, ctm-checkers, pyodide-interaktiv: their open PRs) arrive with the next pin of each.
+  Review fix: the SDK bundle `feedback/anthropic-sdk.js` of ctm-libs holds the SDK's own copy of `qs` (BSD-3-Clause, "Copyright (c) 2014, Nathan
+  LaFreniere and other contributors") and the SDK has a `LICENSE-MIT`; `NOTICE` lists them, `integration/assets-licences/` keeps both texts
+  (`anthropic-sdk-qs-BSD-3-Clause.txt`, `anthropic-sdk-MIT.txt`) and the builder adds them to the package while the pinned ctm-libs lacks them,
+  as it does for the coi-serviceworker text (`EXTRA_LICENCE_TEXTS`; `scripts/test-package.py` checks them in the installed course). Once
+  `repos.json` pins a ctm-libs that holds them in its `LICENSES/` (and the extension folders of the other components hold their `LICENSE`),
+  the three `EXTRA_LICENCE_TEXTS` entries of the builder and the two SDK texts in `integration/assets-licences/` can be dropped (the coi-serviceworker
+  text stays there: the offline exam site ships it from that file, see `scripts/p13_assets.py`).
 
 Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
+
+- **Exam docs say what is not tamper-proof (audit finding F12):** `docs/exam-site-zip.md` and `docs/exam-seb.md`
+  state that math-exercise and py-exercise are practice tools, that learner code shares their interpreter, and that
+  their verdicts, shown or exported, are not exam evidence; the exam IDE is pyodide-interaktiv. The wording of the
+  export (`CTMStore.exportItems`) is unchanged.
+  The page also says that pyodide-interaktiv windows are not guarded (their cells share state and are not reset
+  between cells, and that state can reach later checks on the page) and that the guard around a py-exercise run
+  protects against accidents only. The AI-feedback key is kept in the tab by default; a key that an earlier version
+  saved on the device stays until the learner saves the settings dialog with "This tab" (`docs/reference.md`).
 
 - **The package ships the reviewed components (audit finding F01):** the
   published package pinned ctm-stack `5a38834`, which is 140 commits behind

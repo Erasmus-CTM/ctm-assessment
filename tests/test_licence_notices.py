@@ -12,6 +12,9 @@ setup = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(setup)
 
 MIT = (ROOT / 'integration/assets-licences/coi-serviceworker-MIT.txt').read_text(encoding='utf-8')
+QS = (ROOT / 'integration/assets-licences/anthropic-sdk-qs-BSD-3-Clause.txt').read_text(encoding='utf-8')
+SDK_MIT = (ROOT / 'integration/assets-licences/anthropic-sdk-MIT.txt').read_text(encoding='utf-8')
+SDK = ('feedback/anthropic-sdk.js', '/* @anthropic-ai/sdk */')
 
 
 def write(path, text='x'):
@@ -70,6 +73,35 @@ class ShipLicenceNotices(unittest.TestCase):
         root, sources, extensions, hashes = self.package(libs_extra=[('NOTICE', 'Copyright (c) 2021 Guido Zuidhof')])
         setup.ship_licence_notices(root, sources, extensions, hashes)
         self.assertTrue((root / 'ctm-assessment' / 'licenses' / 'coi-serviceworker-MIT.txt').is_file())
+
+    def test_the_sdk_bundle_without_the_texts_of_qs_and_of_the_sdk_mit_licence_gets_them(self):
+        root, sources, extensions, hashes = self.package(libs_extra=[SDK, ('LICENSES/coi-serviceworker-MIT.txt', MIT)])
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        licences = root / 'ctm-assessment' / 'licenses'
+        qs = (licences / 'anthropic-sdk-qs-BSD-3-Clause.txt').read_text(encoding='utf-8')
+        self.assertIn('Copyright (c) 2014, Nathan LaFreniere and other', qs)
+        self.assertIn('Redistributions in binary form must reproduce', qs)
+        self.assertIn('MIT License below still applies', (licences / 'anthropic-sdk-MIT.txt').read_text(encoding='utf-8'))
+        for name in ('anthropic-sdk-qs-BSD-3-Clause.txt', 'anthropic-sdk-MIT.txt'):
+            self.assertEqual(hashes['ctm-assessment']['licenses/' + name], hashlib.sha256((licences / name).read_bytes()).hexdigest())
+
+    def test_a_ctm_libs_that_ships_those_texts_gets_no_copy_and_without_the_bundle_none_is_needed(self):
+        root, sources, extensions, hashes = self.package(libs_extra=[SDK, ('LICENSES/coi-serviceworker-MIT.txt', MIT),
+                                                                     ('LICENSES/anthropic-sdk-qs-BSD-3-Clause.txt', QS), ('LICENSES/anthropic-sdk-MIT.txt', SDK_MIT)])
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        self.assertEqual(sorted(p.name for p in (root / 'ctm-assessment' / 'licenses').iterdir()),
+                         ['ctm-assessment-NOTICE.txt', 'ctm-assessment.txt', 'ctm-libs-NOTICE.txt', 'ctm-libs.txt'])
+        root, sources, extensions, hashes = self.package()
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        self.assertFalse((root / 'ctm-assessment' / 'licenses' / 'anthropic-sdk-qs-BSD-3-Clause.txt').exists())
+        self.assertFalse((root / 'ctm-assessment' / 'licenses' / 'anthropic-sdk-MIT.txt').exists())
+
+    def test_one_of_the_two_sdk_texts_present_does_not_stand_for_the_other(self):
+        root, sources, extensions, hashes = self.package(libs_extra=[SDK, ('LICENSES/anthropic-sdk-qs-BSD-3-Clause.txt', QS)])
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        licences = root / 'ctm-assessment' / 'licenses'
+        self.assertFalse((licences / 'anthropic-sdk-qs-BSD-3-Clause.txt').exists())
+        self.assertTrue((licences / 'anthropic-sdk-MIT.txt').is_file())
 
     def test_a_repository_without_a_licence_file_stops_the_build(self):
         root, sources, extensions, hashes = self.package()

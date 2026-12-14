@@ -2,7 +2,9 @@
 
 This website contains two Python IDE pages using the existing
 pyodide-interaktiv windows and the shared page worker, and an **Exercises**
-page with a math-exercise and a py-exercise graded on the same worker. P13
+page with two math-exercises and a py-exercise, graded on the same worker (a
+technical check that the checkers run offline; its verdicts are not exam
+evidence, see [What is and is not tamper-proof](#what-is-and-is-not-tamper-proof), at the end of this page). P13
 adapts those windows; editing, saved answers, copy and export remain
 available. It carries the complete verified asset bundle. JSXGraph boards and
 STACK questions are online only: a local or exam render of a page with either
@@ -85,3 +87,38 @@ This paragraph is included in the ZIP as `README-IT.txt`:
 <!-- IT -->
 Check the ZIP against SHA256SUMS (sha256sum -c SHA256SUMS). Extract every file in this ZIP into the webserver directory where the Python site should appear. Keep index.html, site_libs, _ctm-assets and the other supplied files together; do not rename or flatten their folders. Any static web server works. For the recommended isolation headers either configure them (docs/exam-server.md in CTM Assessment) or run the included server, which needs only Python 3.12 or newer: python3 serve.py <directory> --bind 0.0.0.0 --port 8443 --cert <certificate.pem> --key <key.pem>. Open the site's web address using the approved SEB configuration on Windows, macOS or iOS after its manual acceptance check (docs/exam-seb.md). Chrome/Edge can also open the site. No Quarto, Node or package installation is needed on the webserver. Plain HTTP supports Run and Stop; Stop restarts Python and resets its variables. Interactive input and cooperative interruption require a secure page with isolation headers and browser support. Copy and paste text into the exam answer window as usual; its SEB policy must permit this. Your code and saved answers stay in that browser. External internet access is not required.
 <!-- /IT -->
+
+## What is and is not tamper-proof
+
+The exam IDE is pyodide-interaktiv: the learner writes and runs code, and the hand-in is the text that
+the learner copies into the exam's answer field. What the examiner reads is that text, which the examiner
+grades; no checker's verdict is part of the evidence.
+
+**math-exercise and py-exercise are practice tools, not exam tools.** Their grading runs in the learner's own
+browser, in the one Python interpreter of the page, the interpreter that also runs the learner's code
+(pyodide-interaktiv's windows and py-exercise). The page, the tests and the checkers are readable and
+changeable by the learner:
+
+- Learner code can patch the checkers on purpose, including the guard that undoes the accidents of normal work
+  (below). A program typed into a py-exercise editor or a pyodide-interaktiv window of the page and run can make later
+  checks on the page (a math-exercise answer, a drag-and-drop arrangement, other py-exercises) report "Correct", and
+  the saved result and the line "Last checked …: Correct (100 %)" of **Export my answers** show it. Safe Exam Browser
+  does not prevent this: no developer tools are needed.
+- The tests of a py-exercise run next to the learner's code, so the learner can always make their own tests pass.
+- A py-exercise run goes through a guard that puts back what ordinary work changes (a changed builtin, a file, a
+  patched `math.pi`, a seeded random generator), so that normal work in one exercise does not disturb another. That
+  protects against accidents, never against a learner who tries.
+- **pyodide-interaktiv windows are not guarded.** Their cells share state with one another (notebook semantics:
+  names, imports, patched modules, a changed recursion limit) and are not reset between cells. What a cell changes
+  stays, and it can reach later checks on the same page: a py-exercise or a math-exercise check that runs after it
+  sees it. Stop (restarts Python) and a page reload give a fresh interpreter.
+- Saved answers, results and settings live in the browser's storage of the learner's machine, and the learner
+  can change them there.
+
+So: **do not use a verdict of math-exercise or py-exercise, shown on the page or exported, as exam evidence.**
+Grade the hand-in text. The **Exercises** page of this website is a check that the checkers run offline
+(`tools/offline-ide-exercises.mjs`); leave it out of the navigation of a real exam if the exam does not need it.
+
+What does hold in an exam build (`ctm-assessment: exam: true`, output mode `exam`): returned HTML is shown as
+literal text and runs no script, there is no AI feedback, and a learner's Python runs in a worker, never as script of
+the page.
