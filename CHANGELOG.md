@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The authoring guide names the runtime that ships, and the pins follow ctm-stack and math-exercise** (no behaviour change). `docs/authoring.md` ("Where the browser's Maxima
+  comes from") said `runtime-v3`, Maxima 5.49 and ECL 26.3.27. It now says `runtime-v4`: Maxima `5.50.0_88_g81ab11aba` (`81ab11abad30`), ECL `26.5.5` (`b32625bd`), Emscripten 4.0.10,
+  and the ECL overlay in `src/c/alloc_2.d` (the fix for issue 860 of the ECL project). The docstring of `stage_stack_native` and the help of `--stack-native` in
+  `scripts/setup-feedback-integration.py` no longer name a runtime tag: they say the release that ctm-stack's `native/release.json` names. `tests/test_public_text.py` fails when the guide
+  names another runtime than `tests/fixtures/ctm-stack-runtime.json`, and when ctm-stack is re-pinned without that file following (the release record is not in this repository; the fixture
+  holds what ctm-stack's `native/release.json` and the release record name at the pinned commit). `integration/feedback/repos.json` pins ctm-stack `77d4221` and math-exercise `5cb399f`
+  (`--update-pins --only ctm-stack,math-exercise`), both merged mains. The P13 lock pins only ctm-libs and pyodide-interaktiv and is unchanged.
 - **`NOTICE`** (no behaviour change) lists what the package and the offline exam site carry from other projects: the licence texts of
   `integration/assets-licences/` with upstream file, copyright line and Git blob (the MIT text and copyright line of
   gzuidhof/coi-serviceworker among them), the components with the notices they hold (ports of STACK's proof libraries in ctm-checkers; the

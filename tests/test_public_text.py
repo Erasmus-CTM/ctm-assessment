@@ -8,6 +8,7 @@ consecutive words (lower case, letters and digits only) of the removed passages,
 them in any file, however it is wrapped or marked up, is found without this file repeating them.
 """
 import hashlib
+import json
 import re
 import unittest
 from pathlib import Path
@@ -74,9 +75,29 @@ class PublicText(unittest.TestCase):
     def test_the_authoring_guide_names_the_source_of_maxima_and_ecl(self):
         text = (ROOT / 'docs/authoring.md').read_text(encoding='utf-8')
         for needed in ('gitlab.com/mgerbershagen/maxima', 'gitlab.com/mgerbershagen/ecl', 'Emscripten port',
-                       '813903d33f5ccca09cbe3086dbfe5e228521da52', 'e4bdb2e5b1e444e1773032a53650773848f4d6cd',
                        'alloc_2.d', 'runtime/build/pins.json'):
             self.assertIn(needed, text)
+
+    def test_the_authoring_guide_names_the_runtime_that_the_pinned_ctm_stack_ships(self):
+        # The release record is not in this repository. tests/fixtures/ctm-stack-runtime.json holds what ctm-stack's native/release.json and the
+        # stack-wasm-maxima release record name at the pinned ctm-stack commit; the first check makes a re-pin of ctm-stack update it.
+        fixture = json.loads((ROOT / 'tests/fixtures/ctm-stack-runtime.json').read_text(encoding='utf-8'))
+        pins = json.loads((ROOT / 'integration/feedback/repos.json').read_text(encoding='utf-8'))
+        self.assertEqual(fixture['ctm-stack-commit'], pins['repositories']['ctm-stack']['commit'],
+                         'ctm-stack was re-pinned: update tests/fixtures/ctm-stack-runtime.json from its native/release.json and release record, then docs/authoring.md')
+        text = (ROOT / 'docs/authoring.md').read_text(encoding='utf-8')
+        section = text[text.index("### Where the browser's Maxima comes from"):]
+        section = section[:section.index('\n## ')]
+        self.assertIn('`%s`' % fixture['tag'], section)
+        for needed in (fixture['maxima']['commit'], fixture['maxima']['version'], fixture['ecl']['commit'], fixture['ecl']['version'],
+                       'Emscripten ' + fixture['emscripten'], fixture['record']):
+            self.assertIn(needed, section)
+        # no other runtime tag, and no version of an earlier runtime, describes the current one
+        self.assertEqual(set(re.findall(r'runtime-v\d+', section)), {fixture['tag']})
+        for old in ('813903d33', '5.49', 'e4bdb2e5b', '26.3.27'):
+            self.assertNotIn(old, section)
+        for path in (ROOT / 'scripts/setup-feedback-integration.py',):
+            self.assertNotIn('runtime-v3', path.read_text(encoding='utf-8'))
 
     def test_no_text_calls_the_browsers_maxima_unchanged_or_upstream(self):
         found = []
