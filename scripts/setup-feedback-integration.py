@@ -166,7 +166,7 @@ def extension_folders(config):
 
 
 def stage_stack_native(extensions_root, workspace, given=None):
-    """The staged Maxima runtime (runtime-v3) that the tests' native STACK cards
+    """The staged Maxima runtime (the release that ctm-stack's native/release.json names) that the tests' native STACK cards
     use, or None when the packaged ctm-stack has no native staging. Since 1.0
     `cas: maxima` is the online default (plan D4); ctm-stack's own
     stage-native.py verifies the release record, archive and STACK source. A
@@ -387,7 +387,7 @@ def main():
     parser.add_argument('--check-pins', action='store_true', help='Check that every pin is a commit of its branch (after a stacked set merged: each pin is on its dependency\'s main) and stop')
     parser.add_argument('--only', metavar='NAME[,NAME]', help='With --update-pins: re-pin only these repositories (others, such as the JSXGraph fork pin, stay as they are)')
     parser.add_argument('--ref', action='append', default=[], metavar='NAME=BRANCH', help='Use a review branch for a dependency without changing normal build defaults')
-    parser.add_argument('--stack-native', type=Path, help='A staged runtime-v3 package for the tests\' Maxima STACK cards (default: CTM_STACK_NATIVE_PACKAGE, else staged with ctm-stack\'s stage-native.py --download into the workspace)')
+    parser.add_argument('--stack-native', type=Path, help='A staged runtime package (the release that ctm-stack\'s native/release.json names) for the tests\' Maxima STACK cards (default: CTM_STACK_NATIVE_PACKAGE, else staged with ctm-stack\'s stage-native.py --download into the workspace)')
     parser.add_argument('--review-refs', default='{}', help='Explicit JSON dependency SHA map for coordinated review builds; normal defaults stay unchanged')
     parser.add_argument('--source', action='append', default=[], metavar='NAME=PATH', help='Use a local Git checkout for a repository; record SHA and dirty files')
     parser.add_argument('--package-only', action='store_true', help='Build the installable package only, without rendering the example site (course installs; used by install-project.py)')

@@ -43,21 +43,24 @@ that has one.
 
 ### Where the browser's Maxima comes from
 
-The Maxima in the browser is the `runtime-v3` release of
-[Erasmus-CTM/stack-wasm-maxima](https://github.com/Erasmus-CTM/stack-wasm-maxima).
-Its Maxima and ECL are M. Gerbershagen's Emscripten port, taken at the commits
-that the repository's `runtime/build/pins.json` records:
+The Maxima in the browser is the `runtime-v4` release of
+[Erasmus-CTM/stack-wasm-maxima](https://github.com/Erasmus-CTM/stack-wasm-maxima),
+the release that ctm-stack's `native/release.json` names. Its Maxima and ECL are
+M. Gerbershagen's Emscripten port, taken at the commits that the release record
+`maxima-runtime-v4.json` records:
 
 - Maxima: `gitlab.com/mgerbershagen/maxima` at
-  `813903d33f5ccca09cbe3086dbfe5e228521da52` (version
-  `branch_5_49_base_90_g813903d33`);
+  `81ab11abad30e2888be76083c4c533f71a7d0752` (version
+  `5.50.0_88_g81ab11aba`);
 - ECL: `gitlab.com/mgerbershagen/ecl` at
-  `e4bdb2e5b1e444e1773032a53650773848f4d6cd` (version `26.3.27`);
+  `b32625bd4044b14eb73ddd32b01dd05359163f25` (version `26.5.5`);
 - built with Emscripten 4.0.10.
 
-The build adds one declared overlay to the port's ECL: in `src/c/alloc_2.d` the
-calls into the garbage collector's root scanning use `GC_push_all_eager`
-(`runtime/build/ECL-ROOT-OVERLAY.md` in that repository describes it). The STACK
+The build adds one declared overlay to the port's ECL: in `src/c/alloc_2.d` it
+backports the fix for issue 860 of the ECL project (the garbage collector's root
+scanning pushes with `GC_push_all_eager` on a build without threads;
+`runtime/build/ECL-ROOT-OVERLAY.md` in that repository describes it, and
+`runtime/build/pins.json` records the pins). The STACK
 Maxima library on top of it is unchanged at the STACK commit that ctm-stack pins
 (`native/stack-pin.json`). This page does not say how the port differs from the
 official Maxima and ECL sources; the pins name the port, not the official
