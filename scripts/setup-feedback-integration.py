@@ -322,25 +322,20 @@ def followed_revision(name, spec):
 
 COI_COPYRIGHT = 'Copyright (c) 2021 Guido Zuidhof'
 
-# Licence texts that a ctm-libs of the pinned commit may lack while the component that needs them is in it (until the
-# pins move to a ctm-libs that ships them in its LICENSES/): (file that needs the text, name of the copy kept in
-# integration/assets-licences/, words that a shipped text must hold).
+# Licence texts that a ctm-libs may lack while the component that needs them is in it: (file that needs the text, name of the
+# copy kept in integration/assets-licences/, words that a shipped text must hold). Only coi-serviceworker's remains: the pinned
+# ctm-libs ships the texts of the Anthropic SDK bundle in its LICENSES/ (the offline exam site uses this copy of the coi text too,
+# scripts/p13_assets.py).
 EXTRA_LICENCE_TEXTS = (
     ('runtime/coi-serviceworker.js', 'coi-serviceworker-MIT.txt', (COI_COPYRIGHT, 'Permission is hereby granted')),
-    # The browser bundle of the Anthropic SDK holds the SDK's own copy of qs (BSD-3-Clause) and the SDK carries a LICENSE-MIT.
-    ('feedback/anthropic-sdk.js', 'anthropic-sdk-qs-BSD-3-Clause.txt',
-     ('Copyright (c) 2014, Nathan LaFreniere and other', 'Redistributions in binary form must reproduce')),
-    ('feedback/anthropic-sdk.js', 'anthropic-sdk-MIT.txt', ('MIT License below still applies', 'Permission is hereby granted')),
-    ('feedback/anthropic-sdk.js', 'anthropic-sdk-partial-json-parser-MIT.txt', ('Copyright (c) 2017 indgov', 'Permission is hereby granted')),
-    ('feedback/anthropic-sdk.js', 'anthropic-sdk-host-environment-MIT.txt', ('Copyright (c) 2015 James Messinger', 'Permission is hereby granted')),
 )
 
 
 def ship_licence_notices(extensions_root, sources, extensions, hashes):
     """Licence notices travel with the package (`quarto add` installs only _extensions/): each repository's
     licence, and its NOTICE, when its main extension folder has none of its own (the package's own NOTICE
-    included), in ctm-assessment/licenses/. A ctm-libs without the licence text of coi-serviceworker.js, or of
-    the qs and the MIT licence of the Anthropic SDK bundle, gets the copy that integration/assets-licences/ keeps."""
+    included), in ctm-assessment/licenses/. A ctm-libs without the licence text of coi-serviceworker.js gets the copy
+    that integration/assets-licences/ keeps."""
     notices = extensions_root / 'ctm-assessment' / 'licenses'
 
     def add(source_file, name):
@@ -370,13 +365,15 @@ def ship_licence_notices(extensions_root, sources, extensions, hashes):
 
 def licence_texts(extensions_root):
     """The texts of the licence files below `extensions_root`: files named LICENSE* or COPYING*, files in a LICENSES/ folder, and the vendored
-    `*.LICENSE` files. A NOTICE, a README or a script that quotes a copyright line is not a licence text."""
+    `*.LICENSE` files. A NOTICE (also the `*-NOTICE.txt` copies in ctm-assessment/licenses/), a README or a script that quotes a copyright line is not a licence text."""
     found = []
     for path in sorted(extensions_root.rglob('*')):
         if not path.is_file() or path.stat().st_size >= 100000:
             continue
         name = path.name.upper()
         relative = path.relative_to(extensions_root).parts
+        if name.endswith('-NOTICE.TXT'):
+            continue    # a component's NOTICE copied into ctm-assessment/licenses/ is a notice, not a licence text, though its folder is called licenses
         if name.startswith(('LICENSE', 'COPYING')) or name.endswith('.LICENSE') or any(part.upper() == 'LICENSES' for part in relative[:-1]):
             found.append(path.read_text(encoding='utf-8', errors='replace'))
     return found
@@ -606,6 +603,10 @@ def main():
         checker_manifest = json.loads((checker_extension / 'checkers.json').read_text())
         env['CTM_CHECKERS_WHEEL'] = str(checker_extension / checker_manifest['wheel'])
         env['CTM_VARIANTS_NATIVE'] = str(checker_extension / 'native-authoring')
+        # math-exercise's equivalence tests render pages with ::: {.equiv} cells, which need ctm-stack (helpers/ctm-stack.mjs reads this).
+        env['CTM_STACK_EXTENSION'] = str(extensions_root / 'ctm-stack')
+        # py-exercise's tests/test_normal_work.py grades a checker call through ctm_checkers.browser: it reads the checkers' src folder from here.
+        env['CTM_CHECKERS_SRC'] = str(sources['ctm-checkers'] / 'src')
         stack_native = stage_stack_native(extensions_root, workspace, args.stack_native)
         if stack_native:
             env['CTM_STACK_NATIVE_PACKAGE'] = str(stack_native)
