@@ -265,18 +265,22 @@ Answer: _[].
         folder = extensions / spec['extensions'][0] if spec.get('extensions') else None
         if folder and folder.is_dir() and not any(p.name.upper().startswith('NOTICE') for p in folder.iterdir()) and (licences / (name + '-NOTICE.txt')).is_file():
             assert record['extension_sha256']['ctm-assessment']['licenses/' + name + '-NOTICE.txt'] == hashlib.sha256((licences / (name + '-NOTICE.txt')).read_bytes()).hexdigest(), name
-    if (extensions / 'ctm-libs' / 'runtime' / 'coi-serviceworker.js').is_file():
-        coi_texts = [p for p in extensions.rglob('*') if p.is_file() and p.suffix in ('', '.txt', '.LICENSE') and p.stat().st_size < 100000
-                     and 'Copyright (c) 2021 Guido Zuidhof' in p.read_text(encoding='utf-8', errors='replace')
-                     and 'Permission is hereby granted' in p.read_text(encoding='utf-8', errors='replace')]
-        assert coi_texts, 'coi-serviceworker.js is installed without the licence text of its upstream (MIT, Guido Zuidhof)'
-    if (extensions / 'ctm-libs' / 'feedback' / 'anthropic-sdk.js').is_file():
-        # The SDK bundle holds the SDK's own copy of qs (BSD-3-Clause) and the SDK has a LICENSE-MIT for its earlier versions.
-        for words in (('Copyright (c) 2014, Nathan LaFreniere and other', 'Redistributions in binary form must reproduce'),
-                      ('MIT License below still applies', 'Permission is hereby granted')):
-            assert any(all(word in p.read_text(encoding='utf-8', errors='replace') for word in words) for p in extensions.rglob('*')
-                       if p.is_file() and p.suffix in ('', '.txt', '.LICENSE') and p.stat().st_size < 100000), \
-                'anthropic-sdk.js is installed without the licence text ' + words[0]
+    def licence_texts():
+        """Only licence files count: LICENSE*, COPYING*, *.LICENSE and anything in a LICENSES/ (or licenses/) folder."""
+        for p in sorted(extensions.rglob('*')):
+            if p.is_file() and p.stat().st_size < 100000 and (p.name.upper().startswith(('LICENSE', 'COPYING')) or p.name.upper().endswith('.LICENSE')
+                                                              or any(part.upper() == 'LICENSES' for part in p.relative_to(extensions).parts[:-1])):
+                yield p.read_text(encoding='utf-8', errors='replace')
+    needs_texts = [(('Copyright (c) 2021 Guido Zuidhof', 'Permission is hereby granted'), 'runtime/coi-serviceworker.js', 'coi-serviceworker.js (MIT, Guido Zuidhof)')]
+    needs_texts += [(words, 'feedback/anthropic-sdk.js', 'anthropic-sdk.js: ' + words[0]) for words in (
+        # The SDK bundle holds the SDK's own copy of qs (BSD-3-Clause), the SDK's LICENSE-MIT, the vendored partial-json-parser and the code modified from host-environment.
+        ('Copyright (c) 2014, Nathan LaFreniere and other', 'Redistributions in binary form must reproduce'),
+        ('MIT License below still applies', 'Permission is hereby granted'),
+        ('Copyright (c) 2017 indgov', 'Permission is hereby granted'),
+        ('Copyright (c) 2015 James Messinger', 'Permission is hereby granted'))]
+    for words, needs, what in needs_texts:
+        if (extensions / 'ctm-libs' / needs).is_file():
+            assert any(all(word in text for word in words) for text in licence_texts()), what + ' is installed without its licence text'
     # Standalone copies may be older or newer than the package: an old
     # standalone ai-feedback 0.8.1 and a newer ctm-libs under Erasmus-CTM/ are
     # ignored; the page uses the package's ctm-libs.

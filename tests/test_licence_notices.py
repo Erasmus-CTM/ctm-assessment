@@ -15,6 +15,8 @@ MIT = (ROOT / 'integration/assets-licences/coi-serviceworker-MIT.txt').read_text
 QS = (ROOT / 'integration/assets-licences/anthropic-sdk-qs-BSD-3-Clause.txt').read_text(encoding='utf-8')
 SDK_MIT = (ROOT / 'integration/assets-licences/anthropic-sdk-MIT.txt').read_text(encoding='utf-8')
 SDK = ('feedback/anthropic-sdk.js', '/* @anthropic-ai/sdk */')
+PJP = (ROOT / 'integration/assets-licences/anthropic-sdk-partial-json-parser-MIT.txt').read_text(encoding='utf-8')
+HOST = (ROOT / 'integration/assets-licences/anthropic-sdk-host-environment-MIT.txt').read_text(encoding='utf-8')
 
 
 def write(path, text='x'):
@@ -87,7 +89,8 @@ class ShipLicenceNotices(unittest.TestCase):
 
     def test_a_ctm_libs_that_ships_those_texts_gets_no_copy_and_without_the_bundle_none_is_needed(self):
         root, sources, extensions, hashes = self.package(libs_extra=[SDK, ('LICENSES/coi-serviceworker-MIT.txt', MIT),
-                                                                     ('LICENSES/anthropic-sdk-qs-BSD-3-Clause.txt', QS), ('LICENSES/anthropic-sdk-MIT.txt', SDK_MIT)])
+                                                                     ('LICENSES/anthropic-sdk-qs-BSD-3-Clause.txt', QS), ('LICENSES/anthropic-sdk-MIT.txt', SDK_MIT),
+                                                                     ('LICENSES/anthropic-sdk-partial-json-parser-MIT.txt', PJP), ('LICENSES/anthropic-sdk-host-environment-MIT.txt', HOST)])
         setup.ship_licence_notices(root, sources, extensions, hashes)
         self.assertEqual(sorted(p.name for p in (root / 'ctm-assessment' / 'licenses').iterdir()),
                          ['ctm-assessment-NOTICE.txt', 'ctm-assessment.txt', 'ctm-libs-NOTICE.txt', 'ctm-libs.txt'])
@@ -102,6 +105,24 @@ class ShipLicenceNotices(unittest.TestCase):
         licences = root / 'ctm-assessment' / 'licenses'
         self.assertFalse((licences / 'anthropic-sdk-qs-BSD-3-Clause.txt').exists())
         self.assertTrue((licences / 'anthropic-sdk-MIT.txt').is_file())
+
+    def test_the_vendored_partial_json_parser_and_host_environment_texts_are_added_when_missing(self):
+        root, sources, extensions, hashes = self.package(libs_extra=[SDK])
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        licences = root / 'ctm-assessment' / 'licenses'
+        self.assertIn('Copyright (c) 2017 indgov', (licences / 'anthropic-sdk-partial-json-parser-MIT.txt').read_text(encoding='utf-8'))
+        self.assertIn('Copyright (c) 2015 James Messinger', (licences / 'anthropic-sdk-host-environment-MIT.txt').read_text(encoding='utf-8'))
+
+    def test_only_licence_files_count_as_a_licence_text_not_a_script_or_a_readme_that_quotes_the_words(self):
+        quoting = 'Copyright (c) 2021 Guido Zuidhof Permission is hereby granted'
+        for relative in ('README.md', 'lua/quote.lua', 'notes/coi.txt', 'NOTICE', 'feedback/anthropic-sdk.js'):
+            root, sources, extensions, hashes = self.package(libs_extra=[(relative, quoting)])
+            setup.ship_licence_notices(root, sources, extensions, hashes)
+            self.assertTrue((root / 'ctm-assessment' / 'licenses' / 'coi-serviceworker-MIT.txt').is_file(), relative)
+        for relative in ('LICENSE', 'LICENSES/x.txt', 'ui/vendor/x.LICENSE', 'COPYING.txt'):
+            root, sources, extensions, hashes = self.package(libs_extra=[(relative, quoting)])
+            setup.ship_licence_notices(root, sources, extensions, hashes)
+            self.assertFalse((root / 'ctm-assessment' / 'licenses' / 'coi-serviceworker-MIT.txt').exists(), relative)
 
     def test_a_repository_without_a_licence_file_stops_the_build(self):
         root, sources, extensions, hashes = self.package()

@@ -46,7 +46,11 @@ test('the qs and MIT texts of the Anthropic SDK are kept, named in NOTICE, and t
   const mit = read('integration/assets-licences/anthropic-sdk-MIT.txt');
   assert.ok(mit.includes('MIT License below still applies') && mit.includes('Copyright 2023 Anthropic, PBC.') && mit.includes('Permission is hereby granted'));
   assert.ok(notice.includes('"Copyright (c) 2014, Nathan LaFreniere and other contributors"') && notice.includes('BSD-3-Clause'));
+  assert.ok(read('integration/assets-licences/anthropic-sdk-partial-json-parser-MIT.txt').includes('Copyright (c) 2017 indgov'));
+  assert.ok(read('integration/assets-licences/anthropic-sdk-host-environment-MIT.txt').includes('Copyright (c) 2015 James Messinger'));
+  assert.ok(notice.includes('"Copyright (c) 2017 indgov"') && notice.includes('ISC') && notice.includes('JS-DevTools/host-environment'));
   const builder = read('scripts/setup-feedback-integration.py');
-  assert.ok(builder.includes("'anthropic-sdk-qs-BSD-3-Clause.txt'") && builder.includes("'anthropic-sdk-MIT.txt'"));
+
+  assert.ok(builder.includes("'anthropic-sdk-partial-json-parser-MIT.txt'") && builder.includes("'anthropic-sdk-host-environment-MIT.txt'") && builder.includes("'anthropic-sdk-qs-BSD-3-Clause.txt'") && builder.includes("'anthropic-sdk-MIT.txt'"));
   assert.ok(read('scripts/test-package.py').includes('Nathan LaFreniere'));
 });

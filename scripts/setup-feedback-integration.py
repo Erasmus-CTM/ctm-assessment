@@ -331,6 +331,8 @@ EXTRA_LICENCE_TEXTS = (
     ('feedback/anthropic-sdk.js', 'anthropic-sdk-qs-BSD-3-Clause.txt',
      ('Copyright (c) 2014, Nathan LaFreniere and other', 'Redistributions in binary form must reproduce')),
     ('feedback/anthropic-sdk.js', 'anthropic-sdk-MIT.txt', ('MIT License below still applies', 'Permission is hereby granted')),
+    ('feedback/anthropic-sdk.js', 'anthropic-sdk-partial-json-parser-MIT.txt', ('Copyright (c) 2017 indgov', 'Permission is hereby granted')),
+    ('feedback/anthropic-sdk.js', 'anthropic-sdk-host-environment-MIT.txt', ('Copyright (c) 2015 James Messinger', 'Permission is hereby granted')),
 )
 
 
@@ -361,10 +363,23 @@ def ship_licence_notices(extensions_root, sources, extensions, hashes):
         if not (libs / needs).is_file():
             continue
         if texts is None:
-            texts = [p.read_text(encoding='utf-8', errors='replace') for p in sorted(extensions_root.rglob('*'))
-                     if p.is_file() and p.suffix in ('', '.txt', '.LICENSE') and p.stat().st_size < 100000]
+            texts = licence_texts(extensions_root)
         if not any(all(word in text for word in words) for text in texts):
             add(ROOT / 'integration' / 'assets-licences' / kept, kept)
+
+
+def licence_texts(extensions_root):
+    """The texts of the licence files below `extensions_root`: files named LICENSE* or COPYING*, files in a LICENSES/ folder, and the vendored
+    `*.LICENSE` files. A NOTICE, a README or a script that quotes a copyright line is not a licence text."""
+    found = []
+    for path in sorted(extensions_root.rglob('*')):
+        if not path.is_file() or path.stat().st_size >= 100000:
+            continue
+        name = path.name.upper()
+        relative = path.relative_to(extensions_root).parts
+        if name.startswith(('LICENSE', 'COPYING')) or name.endswith('.LICENSE') or any(part.upper() == 'LICENSES' for part in relative[:-1]):
+            found.append(path.read_text(encoding='utf-8', errors='replace'))
+    return found
 
 
 def main():
