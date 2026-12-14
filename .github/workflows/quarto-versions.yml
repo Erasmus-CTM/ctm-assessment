@@ -83,7 +83,7 @@ jobs:
         with:
           python-version: '3.12'
       # Native checks use the SymPy that the browser's Pyodide (0.28.3) ships.
-      - run: python -m pip install sympy==1.13.3 'networkx>=3.4' 'PyYAML>=6'
+      - run: python -m pip install sympy==1.13.3 'networkx>=3.4' 'PyYAML>=6' numpy matplotlib pandas
       - name: Jupyter for Quarto 1.10 and later
         if: matrix.quarto == 'release'
         run: python -m pip install jupyter
