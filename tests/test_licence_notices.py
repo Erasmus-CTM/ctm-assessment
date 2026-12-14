@@ -124,6 +124,16 @@ class ShipLicenceNotices(unittest.TestCase):
             setup.ship_licence_notices(root, sources, extensions, hashes)
             self.assertFalse((root / 'ctm-assessment' / 'licenses' / 'coi-serviceworker-MIT.txt').exists(), relative)
 
+    def test_a_notice_copy_in_the_licenses_folder_is_not_a_licence_text(self):
+        # ctm-libs' NOTICE quotes the copyright line and the permission words; it is shipped as licenses/ctm-libs-NOTICE.txt, which is no licence text.
+        root, sources, extensions, hashes = self.package()
+        (sources['ctm-libs'] / 'NOTICE').write_text('Copyright (c) 2021 Guido Zuidhof Permission is hereby granted', encoding='utf-8')
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        licences = root / 'ctm-assessment' / 'licenses'
+        self.assertTrue((licences / 'ctm-libs-NOTICE.txt').is_file())
+        self.assertTrue((licences / 'coi-serviceworker-MIT.txt').is_file())
+        self.assertEqual([], [t for t in setup.licence_texts(root) if 'Guido Zuidhof Permission' in t])
+
     def test_a_repository_without_a_licence_file_stops_the_build(self):
         root, sources, extensions, hashes = self.package()
         (sources['ctm-libs'] / 'LICENSE').unlink()

@@ -370,13 +370,15 @@ def ship_licence_notices(extensions_root, sources, extensions, hashes):
 
 def licence_texts(extensions_root):
     """The texts of the licence files below `extensions_root`: files named LICENSE* or COPYING*, files in a LICENSES/ folder, and the vendored
-    `*.LICENSE` files. A NOTICE, a README or a script that quotes a copyright line is not a licence text."""
+    `*.LICENSE` files. A NOTICE (also the `*-NOTICE.txt` copies in ctm-assessment/licenses/), a README or a script that quotes a copyright line is not a licence text."""
     found = []
     for path in sorted(extensions_root.rglob('*')):
         if not path.is_file() or path.stat().st_size >= 100000:
             continue
         name = path.name.upper()
         relative = path.relative_to(extensions_root).parts
+        if name.endswith('-NOTICE.TXT'):
+            continue    # a component's NOTICE copied into ctm-assessment/licenses/ is a notice, not a licence text, though its folder is called licenses
         if name.startswith(('LICENSE', 'COPYING')) or name.endswith('.LICENSE') or any(part.upper() == 'LICENSES' for part in relative[:-1]):
             found.append(path.read_text(encoding='utf-8', errors='replace'))
     return found

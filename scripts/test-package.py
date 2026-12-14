@@ -266,9 +266,9 @@ Answer: _[].
         if folder and folder.is_dir() and not any(p.name.upper().startswith('NOTICE') for p in folder.iterdir()) and (licences / (name + '-NOTICE.txt')).is_file():
             assert record['extension_sha256']['ctm-assessment']['licenses/' + name + '-NOTICE.txt'] == hashlib.sha256((licences / (name + '-NOTICE.txt')).read_bytes()).hexdigest(), name
     def licence_texts():
-        """Only licence files count: LICENSE*, COPYING*, *.LICENSE and anything in a LICENSES/ (or licenses/) folder."""
+        """Only licence files count: LICENSE*, COPYING*, *.LICENSE and anything in a LICENSES/ (or licenses/) folder, except the `*-NOTICE.txt` copies of component NOTICEs."""
         for p in sorted(extensions.rglob('*')):
-            if p.is_file() and p.stat().st_size < 100000 and (p.name.upper().startswith(('LICENSE', 'COPYING')) or p.name.upper().endswith('.LICENSE')
+            if p.is_file() and p.stat().st_size < 100000 and not p.name.upper().endswith('-NOTICE.TXT') and (p.name.upper().startswith(('LICENSE', 'COPYING')) or p.name.upper().endswith('.LICENSE')
                                                               or any(part.upper() == 'LICENSES' for part in p.relative_to(extensions).parts[:-1])):
                 yield p.read_text(encoding='utf-8', errors='replace')
     needs_texts = [(('Copyright (c) 2021 Guido Zuidhof', 'Permission is hereby granted'), 'runtime/coi-serviceworker.js', 'coi-serviceworker.js (MIT, Guido Zuidhof)')]
