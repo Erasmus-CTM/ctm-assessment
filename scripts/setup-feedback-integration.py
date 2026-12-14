@@ -605,6 +605,8 @@ def main():
         env['CTM_VARIANTS_NATIVE'] = str(checker_extension / 'native-authoring')
         # math-exercise's equivalence tests render pages with ::: {.equiv} cells, which need ctm-stack (helpers/ctm-stack.mjs reads this).
         env['CTM_STACK_EXTENSION'] = str(extensions_root / 'ctm-stack')
+        # py-exercise's tests/test_normal_work.py grades a checker call through ctm_checkers.browser: it reads the checkers' src folder from here.
+        env['CTM_CHECKERS_SRC'] = str(sources['ctm-checkers'] / 'src')
         stack_native = stage_stack_native(extensions_root, workspace, args.stack_native)
         if stack_native:
             env['CTM_STACK_NATIVE_PACKAGE'] = str(stack_native)
