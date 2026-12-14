@@ -1,0 +1,152 @@
+ctm-assessment: notices of derived and vendored material
+========================================================
+
+ctm-assessment (the CTM Assessment umbrella: the Quarto extension that ties the
+components together, the release tooling and the integration tests) is licensed
+AGPL-3.0-or-later (LICENSE).
+
+This repository stores no third-party source file except the licence texts in
+integration/assets-licences/. What is listed below is what the CTM Assessment
+package and the offline exam site carry when they are built: the upstream
+project, the exact upstream file or package, the copyright line, the licence
+statement and the pin. Each component keeps its own NOTICE with the same
+information for the files it holds.
+
+1. Licence texts kept in this repository (integration/assets-licences/)
+----------------------------------------------------------------------
+
+integration/assets-licences/provenance.json binds each text to its upstream source,
+Git blob and the files it applies to. The copyright lines are those of the texts.
+
+integration/assets-licences/cpython.txt
+  Upstream: https://github.com/python/cpython/blob/v3.13.2/LICENSE (Git blob 14603b95c2e23b5a4cd6ff93f50348d1817f7638)
+  Licence: PSF-2.0. Copyright: "Copyright (c) 2001-2024 Python Software Foundation; All Rights Reserved" (PSF notice in the text).
+  Applies to: python_stdlib.zip, pyodide.asm.wasm.
+  Version basis: https://github.com/pyodide/pyodide/blob/0.28.3/Makefile.envs.
+
+integration/assets-licences/emscripten.txt
+  Upstream: https://github.com/emscripten-core/emscripten/blob/4.0.9/LICENSE (Git blob 70cabe388d27da221bd769c50b427a35354f4f1d)
+  Licence: MIT OR UIUC. Copyright: "Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file.".
+  Applies to: pyodide.asm.js, pyodide.asm.wasm.
+  Version basis: https://github.com/pyodide/pyodide/blob/0.28.3/Makefile.envs.
+
+integration/assets-licences/pyodide.txt
+  Upstream: https://github.com/pyodide/pyodide/blob/0.28.3/LICENSE (Git blob a612ad9813b006ce81d1ee438dd784da99a54007)
+  Licence: MPL-2.0. Copyright: no copyright line in the text (Mozilla Public License Version 2.0).
+  Applies to: pyodide.js, pyodide.mjs, pyodide.asm.js, pyodide.asm.wasm.
+
+integration/assets-licences/openblas.txt
+  Upstream: https://github.com/OpenMathLib/OpenBLAS/blob/v0.3.26/LICENSE (Git blob 22745000fc9132da66655b83e0a1659155db4f51)
+  Licence: BSD-3-Clause. Copyright: "Copyright (c) 2011-2014, The OpenBLAS Project".
+  Applies to: libopenblas-0.3.26.zip.
+  Version basis: verified Pyodide0.28.3 pyodide-lock.json package libopenblas0.3.26.
+
+integration/assets-licences/openssl.txt
+  Upstream: https://github.com/openssl/openssl/blob/OpenSSL_1_1_1w/LICENSE (Git blob 9601ab43575f9719ca6d2731580ec31ca5dfb0e7)
+  Licence: OpenSSL. Copyright: "Copyright (c) 1998-2019 The OpenSSL Project.  All rights reserved." and "Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)".
+  Applies to: libopenssl-1.1.1w.zip.
+  Version basis: verified Pyodide0.28.3 pyodide-lock.json package libopenssl1.1.1w.
+
+integration/assets-licences/coi-serviceworker-MIT.txt
+  Upstream: gzuidhof/coi-serviceworker, https://github.com/gzuidhof/coi-serviceworker, file LICENSE
+  (Git blob 4932a51208be9921237d2105082f105fee6a1833, as scripts/p13_assets.py binds it; upstream
+  commit 7b1d2a092d0d2dd2b7270b6f12f13605de26f214 has the same text, checked 2026-12-12).
+  Licence: MIT. Copyright: "Copyright (c) 2021 Guido Zuidhof".
+  Applies to: coi-serviceworker.js, "Based on: https://github.com/gzuidhof/coi-serviceworker
+  (MIT license)", as carried by ctm-libs (runtime/coi-serviceworker.js) and pyodide-interaktiv.
+  The offline exam site ships the text as application/coi-serviceworker/LICENSE-MIT.txt.
+
+integration/assets-licences/anthropic-sdk-qs-BSD-3-Clause.txt, integration/assets-licences/anthropic-sdk-MIT.txt,
+integration/assets-licences/anthropic-sdk-partial-json-parser-MIT.txt and integration/assets-licences/anthropic-sdk-host-environment-MIT.txt
+  Upstream: @anthropic-ai/sdk 1.16.0 (https://github.com/anthropics/anthropic-sdk-typescript), file src/internal/qs/LICENSE.md (the SDK's own
+  copy of qs, a TypeScript rewrite, neoqs, of https://github.com/ljharb/qs) and file LICENSE-MIT (the MIT License that still applies to the
+  versions before 1.0.0 and to earlier contributions).
+  The partial-json-parser text is the LICENSE of the npm package partial-json-parser 1.2.2 (MIT, "Copyright (c) 2017 indgov"; the package.json of that
+  package says "license": "ISC"), vendored in the SDK's src/_vendor/partial-json-parser; the host-environment text is the LICENSE of the npm package
+  @jsdevtools/host-environment 2.1.2 (MIT, "Copyright (c) 2015 James Messinger"), from which the SDK's src/internal/detect-platform.ts is modified.
+  Licence: BSD-3-Clause, "Copyright (c) 2014, Nathan LaFreniere and other contributors"; MIT, "Copyright 2023 Anthropic, PBC.".
+  Applies to: ctm-libs' feedback/anthropic-sdk.js (the browser bundle of the SDK). Copies of the texts that ctm-libs keeps in its LICENSES/;
+  the builder adds them to the package while the pinned ctm-libs lacks them.
+
+integration/assets-licences/mathjax-newcm-apache.txt, gust-font-license.txt, lppl-1.3c.txt
+  Upstream: @mathjax/mathjax-newcm-font 4.1.3 (MathJax, https://github.com/mathjax/MathJax/blob/4.1.3/LICENSE) and the
+  GUST Font License (https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt), which refers to the LaTeX Project Public License 1.3c.
+  Licence: Apache-2.0 AND GUST-Font-License (integration/assets-board-licences.json, which holds the evidence).
+  Copyright lines of the font package: "(C) 2019-2021 Antonis Tsolomitis" ("This work is released under the GUST Font
+  License"); "Copyright (c) 2024 MathJax, Inc. (www.mathjax.org)".
+  Applies to: the 105 WOFF2 files of the font that the board build copies (member hashes in that file).
+
+2. Components that the package assembles (not stored here)
+---------------------------------------------------------
+
+integration/feedback/repos.json pins the commit of each component. Their notices come with them:
+- Erasmus-CTM/ctm-libs: coi-serviceworker.js (MIT, Copyright (c) 2021 Guido Zuidhof), Sortable.js (MIT), the packages bundled in anthropic-sdk.js
+  (Apache-2.0, MIT, Unlicense, the SDK's own copy of qs, BSD-3-Clause, "Copyright (c) 2014, Nathan LaFreniere and other contributors", the SDK's
+  vendored partial-json-parser, MIT, "Copyright (c) 2017 indgov" (its package.json says ISC), and the browser detection modified from
+  JS-DevTools/host-environment, MIT, "Copyright (c) 2015 James Messinger"); see its NOTICE.
+- Erasmus-CTM/ctm-checkers: Python ports of STACK's proof.mac, contrib/prooflib.mac and contrib/matchlib.mac (upstream copyright
+  "Copyright (C) 2023 Chris Sangwin" and "Copyright (C) 2024 Salvatore Mercuri"), data and sample questions of STACK
+  (https://github.com/maths/moodle-qtype_stack, commit 33383047af39c204bf4442802a058f8b918b2b1b); see its NOTICE.
+- Erasmus-CTM/ctm-stack: STACK-derived compiler files and a vendored JSXGraph 1.12.2 build; see its native/NOTICE and stack-board/NOTICE.
+- Erasmus-CTM/pyodide-interaktiv: a fork of coatless-quarto/pyodide, which is, since its commit
+  9217dc9b376da1ec093d50d6091ba8d4772820a4, AGPL-3.0-or-later with a Quarto Rendered Output Exception, "Copyright (C) 2023-2026
+  James J Balamuta"; see its NOTICE.
+- Erasmus-CTM/math-exercise and Erasmus-CTM/py-exercise: no vendored third-party file; see their NOTICE.
+- jsxgraph/jsxgraph-quarto, commit 5cd0d1eeb85817922a75155aef135bec4c243a55 (repos.json), file LICENSE: "The MIT License",
+  "Copyright 2026 JSXGraph group, Center for Mobile Learning with Digital Technology, University of Bayreuth, Germany".
+
+Where the package carries them. `quarto add` installs only _extensions/, so the builder
+(scripts/setup-feedback-integration.py, ship_licence_notices) leaves each component's
+extension folder as it is, with the NOTICE and licence texts the component keeps inside it
+(ctm-libs: NOTICE, LICENSE, LICENSES/; ctm-checkers: LICENSE, NOTICE, GPL-3.0-STACK.txt;
+ctm-stack: LICENSE, native/NOTICE, stack-board/; math-exercise and py-exercise: LICENSE;
+pyodide-interaktiv: NOTICE, LICENSE, LICENSES/),
+and adds to _extensions/ctm-assessment/licenses/: this NOTICE (ctm-assessment-NOTICE.txt),
+the repository's LICENSE of each component whose folder has none, the NOTICE of each component
+whose folder has none, and, when the pinned ctm-libs lacks the MIT text of
+coi-serviceworker.js, or the texts of qs, of the SDK's MIT licence, of partial-json-parser and of host-environment for feedback/anthropic-sdk.js, the copy of
+integration/assets-licences/coi-serviceworker-MIT.txt, anthropic-sdk-qs-BSD-3-Clause.txt, anthropic-sdk-MIT.txt, anthropic-sdk-partial-json-parser-MIT.txt and
+anthropic-sdk-host-environment-MIT.txt.
+scripts/test-package.py checks this in the installed course.
+
+3. Archives that the offline package copies
+-------------------------------------------
+
+integration/assets-metadata.json and assets-board-metadata.json pin each archive (URL, integrity or SHA-256) and record the licence that
+the package reports; the package's own licence files stay in the archive. (The Pyodide archive is covered by the Pyodide text of section 1.)
+
+- @fortawesome/fontawesome-free 6.5.1: (CC-BY-4.0 AND OFL-1.1 AND MIT); https://registry.npmjs.org/@fortawesome/fontawesome-free/-/fontawesome-free-6.5.1.tgz
+- katex 0.16.47: MIT; https://registry.npmjs.org/katex/-/katex-0.16.47.tgz
+- mathjax 3.2.2: Apache-2.0; https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz
+- monaco-editor 0.46.0: MIT; https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.46.0.tgz
+- @fontsource/source-sans-pro 5.3.0: OFL-1.1; https://registry.npmjs.org/@fontsource/source-sans-pro/-/source-sans-pro-5.3.0.tgz
+- pyodide 0.28.3: MPL-2.0 for Pyodide itself (section 1); the archive holds the licence texts of its packages; https://github.com/pyodide/pyodide/releases/download/0.28.3/pyodide-0.28.3.tar.bz2
+- jsxgraph 1.14.2: (MIT OR LGPL-3.0-or-later); https://registry.npmjs.org/jsxgraph/-/jsxgraph-1.14.2.tgz
+- mathjax 4.1.3: Apache-2.0; https://registry.npmjs.org/mathjax/-/mathjax-4.1.3.tgz
+- @mathjax/mathjax-newcm-font 4.1.3: Apache-2.0; https://registry.npmjs.org/@mathjax/mathjax-newcm-font/-/mathjax-newcm-font-4.1.3.tgz
+
+4. Python packages that the offline package copies
+--------------------------------------------------
+
+integration/assets-python-licences.json binds each wheel (SHA-256) to its licence file inside the wheel and to the upstream file and Git blob.
+
+- contourpy 1.3.1: BSD-3-Clause; contourpy-1.3.1.dist-info/LICENSE in the wheel; https://github.com/contourpy/contourpy/blob/v1.3.1/LICENSE
+- cycler 0.12.1: BSD-3-Clause; cycler-0.12.1.dist-info/LICENSE in the wheel; https://github.com/matplotlib/cycler/blob/v0.12.1/LICENSE
+- kiwisolver 1.4.8: BSD-3-Clause; kiwisolver-1.4.8.dist-info/licenses/LICENSE in the wheel; https://github.com/nucleic/kiwi/blob/1.4.8/LICENSE
+- matplotlib 3.8.4: PSF-2.0; matplotlib-3.8.4.dist-info/licenses/LICENSE/LICENSE in the wheel; https://github.com/matplotlib/matplotlib/blob/v3.8.4/LICENSE/LICENSE
+- micropip 0.10.1: MPL-2.0; micropip-0.10.1.dist-info/licenses/LICENSE in the wheel; https://github.com/pyodide/micropip/blob/0.10.1/LICENSE
+- mpmath 1.3.0: BSD-3-Clause; mpmath-1.3.0.dist-info/LICENSE in the wheel; https://github.com/mpmath/mpmath/blob/1.3.0/LICENSE
+- networkx 3.4.2: BSD-3-Clause; networkx-3.4.2.dist-info/LICENSE.txt in the wheel; https://github.com/networkx/networkx/blob/networkx-3.4.2/LICENSE.txt
+- numpy 2.2.5: BSD-3-Clause; numpy-2.2.5.dist-info/LICENSE.txt in the wheel; https://github.com/numpy/numpy/blob/v2.2.5/LICENSE.txt
+- packaging 24.2: Apache-2.0 OR BSD-2-Clause; packaging-24.2.dist-info/licenses/LICENSE in the wheel; https://github.com/pypa/packaging/blob/24.2/LICENSE
+- pyparsing 3.2.1: MIT; pyparsing-3.2.1.dist-info/LICENSE in the wheel; https://github.com/pyparsing/pyparsing/blob/3.2.1/LICENSE
+- python-dateutil 2.9.0.post0: BSD-3-Clause; python_dateutil-2.9.0.post0.dist-info/LICENSE in the wheel; https://github.com/dateutil/dateutil/blob/2.9.0.post0/LICENSE
+- scipy 1.14.1: BSD-3-Clause; scipy-1.14.1.dist-info/LICENSE.txt in the wheel; https://github.com/scipy/scipy/blob/v1.14.1/LICENSE.txt
+- setuptools 76.0.0: MIT; setuptools-76.0.0.dist-info/LICENSE in the wheel; https://github.com/pypa/setuptools/blob/v76.0.0/LICENSE
+- sympy 1.13.3: BSD-3-Clause; sympy-1.13.3.dist-info/LICENSE in the wheel; https://github.com/sympy/sympy/blob/sympy-1.13.3/LICENSE
+
+5. Material of the CTM team (not third-party)
+---------------------------------------------
+
+The STACK probe questions of docs/consolidation/stack-sympy-audit-2026-10/ and the course fixtures of integration/step4-course/ were written
+by the CTM team for tests (the step-4 fixture's styles follow the author's course ingmat3a_ntnu, Andrey Chesnokov).

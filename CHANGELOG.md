@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- **`NOTICE`** (no behaviour change) lists what the package and the offline exam site carry from other projects: the licence texts of
+  `integration/assets-licences/` with upstream file, copyright line and Git blob (the MIT text and copyright line of
+  gzuidhof/coi-serviceworker among them), the components with the notices they hold (ports of STACK's proof libraries in ctm-checkers; the
+  upstream AGPL-3.0-or-later notice of coatless-quarto/pyodide in pyodide-interaktiv), and the npm and Python archives. `tests/notices.test.cjs` keeps it in step.
+
+- **The package carries its notices inside `_extensions/`** (`quarto add` installs nothing else). The builder
+  (`ship_licence_notices` in `scripts/setup-feedback-integration.py`) adds this repository's `NOTICE` as
+  `_extensions/ctm-assessment/licenses/ctm-assessment-NOTICE.txt`, the `NOTICE` of each component whose extension folder holds none, and, while the
+  pinned ctm-libs lacks it, the MIT text of coi-serviceworker.js (Guido Zuidhof) from `integration/assets-licences/`; the record
+  (`resolved-repos.json`) hashes them like the other files. `scripts/test-package.py` checks them in the installed course, and
+  `tests/test_licence_notices.py` the builder step. The licence texts that the components keep inside their own extension folders
+  (ctm-libs, ctm-checkers, pyodide-interaktiv: their open PRs) arrive with the next pin of each.
+  Review fix: the SDK bundle `feedback/anthropic-sdk.js` of ctm-libs holds the SDK's own copy of `qs` (BSD-3-Clause, "Copyright (c) 2014, Nathan
+  LaFreniere and other contributors") and the SDK has a `LICENSE-MIT`; `NOTICE` lists them, `integration/assets-licences/` keeps both texts
+  (`anthropic-sdk-qs-BSD-3-Clause.txt`, `anthropic-sdk-MIT.txt`) and the builder adds them to the package while the pinned ctm-libs lacks them,
+  as it does for the coi-serviceworker text (`EXTRA_LICENCE_TEXTS`; `scripts/test-package.py` checks them in the installed course). Once
+  `repos.json` pins a ctm-libs that holds them in its `LICENSES/` (and the extension folders of the other components hold their `LICENSE`),
+  the `EXTRA_LICENCE_TEXTS` entries of the builder and the two SDK texts in `integration/assets-licences/` can be dropped (the coi-serviceworker
+  text stays there: the offline exam site ships it from that file, see `scripts/p13_assets.py`).
+  The SDK bundle also holds the SDK's vendored partial-json-parser (MIT, "Copyright (c) 2017 indgov"; its package.json says ISC) and code modified from
+  host-environment (MIT, "Copyright (c) 2015 James Messinger"): both are listed, kept in `integration/assets-licences/` and added by the builder like the
+  others (five `EXTRA_LICENCE_TEXTS` entries in all, and four SDK texts that can be dropped with them). The builder and `scripts/test-package.py` count a
+  licence text only from `LICENSE*`, `COPYING*`, `*.LICENSE` files and `LICENSES/` folders, not from a file that merely quotes the copyright line
+  (`tests/test_licence_notices.py`).
+
 Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
 
 - **Exam docs say what is not tamper-proof (audit finding F12):** `docs/exam-site-zip.md` and `docs/exam-seb.md`

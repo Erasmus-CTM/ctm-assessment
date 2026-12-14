@@ -255,6 +255,32 @@ Answer: _[].
         own = extensions / spec['extensions'][0]
         notice = (extensions / 'ctm-assessment' / 'licenses' / (name + '.txt')).is_file()
         assert notice or any(p.name.upper().startswith(('LICENSE', 'COPYING')) for p in own.iterdir() if p.is_file()), name + ' licence not installed'
+    # `quarto add` installs only _extensions/: the package's own NOTICE, the NOTICE of each component, and the licence
+    # text of coi-serviceworker.js (MIT, Guido Zuidhof) are inside it, and the record names what was copied.
+    licences = extensions / 'ctm-assessment' / 'licenses'
+    own_notice = licences / 'ctm-assessment-NOTICE.txt'
+    assert own_notice.is_file() and 'notices of derived and vendored material' in own_notice.read_text(encoding='utf-8'), 'the package NOTICE is not installed'
+    assert record['extension_sha256']['ctm-assessment']['licenses/ctm-assessment-NOTICE.txt'] == hashlib.sha256(own_notice.read_bytes()).hexdigest()
+    for name, spec in record['repositories'].items():
+        folder = extensions / spec['extensions'][0] if spec.get('extensions') else None
+        if folder and folder.is_dir() and not any(p.name.upper().startswith('NOTICE') for p in folder.iterdir()) and (licences / (name + '-NOTICE.txt')).is_file():
+            assert record['extension_sha256']['ctm-assessment']['licenses/' + name + '-NOTICE.txt'] == hashlib.sha256((licences / (name + '-NOTICE.txt')).read_bytes()).hexdigest(), name
+    def licence_texts():
+        """Only licence files count: LICENSE*, COPYING*, *.LICENSE and anything in a LICENSES/ (or licenses/) folder."""
+        for p in sorted(extensions.rglob('*')):
+            if p.is_file() and p.stat().st_size < 100000 and (p.name.upper().startswith(('LICENSE', 'COPYING')) or p.name.upper().endswith('.LICENSE')
+                                                              or any(part.upper() == 'LICENSES' for part in p.relative_to(extensions).parts[:-1])):
+                yield p.read_text(encoding='utf-8', errors='replace')
+    needs_texts = [(('Copyright (c) 2021 Guido Zuidhof', 'Permission is hereby granted'), 'runtime/coi-serviceworker.js', 'coi-serviceworker.js (MIT, Guido Zuidhof)')]
+    needs_texts += [(words, 'feedback/anthropic-sdk.js', 'anthropic-sdk.js: ' + words[0]) for words in (
+        # The SDK bundle holds the SDK's own copy of qs (BSD-3-Clause), the SDK's LICENSE-MIT, the vendored partial-json-parser and the code modified from host-environment.
+        ('Copyright (c) 2014, Nathan LaFreniere and other', 'Redistributions in binary form must reproduce'),
+        ('MIT License below still applies', 'Permission is hereby granted'),
+        ('Copyright (c) 2017 indgov', 'Permission is hereby granted'),
+        ('Copyright (c) 2015 James Messinger', 'Permission is hereby granted'))]
+    for words, needs, what in needs_texts:
+        if (extensions / 'ctm-libs' / needs).is_file():
+            assert any(all(word in text for word in words) for text in licence_texts()), what + ' is installed without its licence text'
     # Standalone copies may be older or newer than the package: an old
     # standalone ai-feedback 0.8.1 and a newer ctm-libs under Erasmus-CTM/ are
     # ignored; the page uses the package's ctm-libs.

@@ -12,3 +12,9 @@ AGPL-3.0-or-later. Shared rendering, context and model-policy code originated in
 Erasmus-CTM/math-exercise, with feedback-interface ideas from
 Erasmus-CTM/pyodide-interaktiv, under the same license.
 
+
+## Third-party material
+
+[`NOTICE`](../NOTICE) lists the licence texts kept in `integration/assets-licences/`, the components that
+the package assembles (each with its own NOTICE: ctm-libs, ctm-checkers, ctm-stack, pyodide-interaktiv, math-exercise, py-exercise,
+jsxgraph-quarto) and the archives and Python packages that the offline package copies, with their copyright lines and licences.
