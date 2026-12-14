@@ -26,6 +26,9 @@
   others (five `EXTRA_LICENCE_TEXTS` entries in all, and four SDK texts that can be dropped with them). The builder and `scripts/test-package.py` count a
   licence text only from `LICENSE*`, `COPYING*`, `*.LICENSE` files and `LICENSES/` folders, not from a file that merely quotes the copyright line
   (`tests/test_licence_notices.py`).
+  Final re-pin: with ctm-libs `3611c3c` (which ships the SDK bundle's four texts in its `LICENSES/`) the four SDK entries of `EXTRA_LICENCE_TEXTS` and the four copies in
+  `integration/assets-licences/` are dropped (the coi-serviceworker entry and text stay: `scripts/p13_assets.py` ships it); the licence scan ignores the
+  `*-NOTICE.txt` copies in `licenses/`; NOTICE names the SDK's borrowed line decoder and ReadableStream polyfill (as ctm-libs' NOTICE does).
 
 Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
 

@@ -40,17 +40,15 @@ test('the package ships this NOTICE: the builder step exists, the installed-cour
   assert.ok(notice.includes('ship_licence_notices') && notice.includes('ctm-assessment-NOTICE.txt'));
 });
 
-test('the qs and MIT texts of the Anthropic SDK are kept, named in NOTICE, and the builder and the installed-course test know them', () => {
-  const qs = read('integration/assets-licences/anthropic-sdk-qs-BSD-3-Clause.txt');
-  assert.ok(qs.includes('BSD 3-Clause License') && qs.includes('Copyright (c) 2014, Nathan LaFreniere and other') && qs.includes('Redistributions in binary form must reproduce'));
-  const mit = read('integration/assets-licences/anthropic-sdk-MIT.txt');
-  assert.ok(mit.includes('MIT License below still applies') && mit.includes('Copyright 2023 Anthropic, PBC.') && mit.includes('Permission is hereby granted'));
+test('the Anthropic SDK bundle\'s texts are ctm-libs\' (no copies here), NOTICE names its vendored code and the two borrowed runtime pieces, and the builder carries only the coi text', () => {
+  const files = fs.readdirSync(path.join(ROOT, 'integration/assets-licences'));
+  assert.deepEqual(files.filter(name => name.startsWith('anthropic-sdk')), []);
   assert.ok(notice.includes('"Copyright (c) 2014, Nathan LaFreniere and other contributors"') && notice.includes('BSD-3-Clause'));
-  assert.ok(read('integration/assets-licences/anthropic-sdk-partial-json-parser-MIT.txt').includes('Copyright (c) 2017 indgov'));
-  assert.ok(read('integration/assets-licences/anthropic-sdk-host-environment-MIT.txt').includes('Copyright (c) 2015 James Messinger'));
   assert.ok(notice.includes('"Copyright (c) 2017 indgov"') && notice.includes('ISC') && notice.includes('JS-DevTools/host-environment'));
+  for (const needle of ['src/internal/decoders/line.ts', "re-implementation of httpx's `LineDecoder`", 'https://github.com/encode/httpx', 'src/internal/shims.ts',
+    'stream-utils.ts', 'MattiasBuelens/web-streams-polyfill', 'pull request 122', 'ships no separate notice'])
+    assert.ok(notice.includes(needle), needle + ' is not in NOTICE');
   const builder = read('scripts/setup-feedback-integration.py');
-
-  assert.ok(builder.includes("'anthropic-sdk-partial-json-parser-MIT.txt'") && builder.includes("'anthropic-sdk-host-environment-MIT.txt'") && builder.includes("'anthropic-sdk-qs-BSD-3-Clause.txt'") && builder.includes("'anthropic-sdk-MIT.txt'"));
+  assert.ok(builder.includes("'coi-serviceworker-MIT.txt'") && !builder.includes("'anthropic-sdk-MIT.txt'") && !builder.includes("'anthropic-sdk-qs-BSD-3-Clause.txt'"));
   assert.ok(read('scripts/test-package.py').includes('Nathan LaFreniere'));
 });
