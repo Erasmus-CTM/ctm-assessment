@@ -603,6 +603,8 @@ def main():
         checker_manifest = json.loads((checker_extension / 'checkers.json').read_text())
         env['CTM_CHECKERS_WHEEL'] = str(checker_extension / checker_manifest['wheel'])
         env['CTM_VARIANTS_NATIVE'] = str(checker_extension / 'native-authoring')
+        # math-exercise's equivalence tests render pages with ::: {.equiv} cells, which need ctm-stack (helpers/ctm-stack.mjs reads this).
+        env['CTM_STACK_EXTENSION'] = str(extensions_root / 'ctm-stack')
         stack_native = stage_stack_native(extensions_root, workspace, args.stack_native)
         if stack_native:
             env['CTM_STACK_NATIVE_PACKAGE'] = str(stack_native)
