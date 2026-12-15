@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Audit, consolidation and release records moved out of the public repository** (documentation only, no behaviour change). `docs/audit-2026-10-16.md`, `docs/audit-2026-10/`, `docs/audit-2026-11/`, `docs/consolidation/` and `docs/release-1.0/` are now kept in the private audit repository; they stay in this repository's git history. Wrong or outdated statements in the guides are fixed: JSXGraph is pinned at the upstream `main` commit (upstream merged pull request #2), `ctm-assessment: exam` is listed, Maxima is the default for STACK questions now, and the notes that refer to the 1.0 release or to earlier package steps are removed.
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose
@@ -10,7 +11,7 @@
   (`tools/ci/weekly-repin.py`; the JSXGraph pin stays), merges `main` into the existing `bot/weekly-repin` (or creates it from `main`), commits and pushes normally (never forced), dispatches `assets-complete-candidate.yml`, `assets-compose.yml`, `exam-site-zip.yml` and `similar-problems.yml` on the branch, and opens or updates one pull request that lists the moved commits. It never merges;
   when ctm-libs or pyodide-interaktiv moved, the body says that the P13 lock must be regenerated with `p13-lock-review.yml`, which stays a manual step. With the repository
   setting "Allow GitHub Actions to create and approve pull requests" off, the job fails with a message that names it. Tests: `tests/ci-policy.test.cjs`,
-  `tests/test_check_component_pins.py`, `tests/test_weekly_repin.py`; docs: `docs/development/ci-policy.md`, `docs/release-1.0/runbook.md`, `docs/development.md`.
+  `tests/test_check_component_pins.py`, `tests/test_weekly_repin.py`; docs: `docs/development/ci-policy.md`, the release runbook, `docs/development.md`.
 - **The authoring guide names the runtime that ships, and the pins follow ctm-stack and math-exercise** (no behaviour change). `docs/authoring.md` ("Where the browser's Maxima
   comes from") said `runtime-v3`, Maxima 5.49 and ECL 26.3.27. It now says `runtime-v4`: Maxima `5.50.0_88_g81ab11aba` (`81ab11abad30`), ECL `26.5.5` (`b32625bd`), Emscripten 4.0.10,
   and the ECL overlay in `src/c/alloc_2.d` (the fix for issue 860 of the ECL project). The docstring of `stage_stack_native` and the help of `--stack-native` in
@@ -50,7 +51,7 @@
   `integration/assets-licences/` are dropped (the coi-serviceworker entry and text stay: `scripts/p13_assets.py` ships it); the licence scan ignores the
   `*-NOTICE.txt` copies in `licenses/`; NOTICE names the SDK's borrowed line decoder and ReadableStream polyfill (as ctm-libs' NOTICE does).
 
-Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
+Towards **1.0.0**:
 
 - **Exam docs say what is not tamper-proof (audit finding F12):** `docs/exam-site-zip.md` and `docs/exam-seb.md`
   state that math-exercise and py-exercise are practice tools, that learner code shares their interpreter, and that
@@ -130,7 +131,7 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   `current-closure-store-d2.yml` (L8, M24).
 - **Components for review** (branches `claude/nice-dirac-uz5r4x`, named by
   this branch's `CTM-Review-Refs` trailer; the package re-pins them when they
-  merge, [runbook](docs/release-1.0/runbook.md)):
+  merge):
   - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic
     (GR-1); learner answers admitted by token, no Python evaluation (A-01/M3).
   - ctm-libs: bounded AI feedback streams with an explicit end (P01, P02);
