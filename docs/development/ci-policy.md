@@ -31,29 +31,65 @@ must stay stable. This policy does not authorize changing or deploying that main
   `scripts/setup-feedback-integration.py` or `scripts/test-package.py` also
   builds the package and runs every component's tests (`--test`, about 15
   minutes). The browser tail stays manual.
-- **Release rule for the published package:** the publish job of
-  `examples-pages.yml` (the `build` job on `main`, which builds the published
-  `ctm-assessment.tar.gz` and `.zip`) runs
-  `python3 tools/ci/check-component-pins.py --require-heads` before it builds
-  anything. It stops the publication when a component of `repos.json` that
+- **Release rule for the published package: the heads are checked at release only.**
+  `release.yml` runs `python3 tools/ci/check-component-pins.py --require-heads`
+  as its first command, before the release check, the build and the
+  publication. It stops the release when a component of `repos.json` that
   belongs to Erasmus-CTM is not the head of its branch (`main`; for
-  pyodide-interaktiv the integration branch that `repos.json` names), and when
-  a head cannot be read. A component fix that is merged therefore reaches the
-  published package only through a re-pin, and a pin that lags its branch is
-  visible as a failed publication, not as a warning nobody reads. Pull requests
-  and branches are not stopped. A component that stays behind its head by a
+  pyodide-interaktiv the integration branch that `repos.json` names), and when a
+  head cannot be read. The everyday publication of the examples site
+  (`examples-pages.yml`, the `build` job on `main`) does not run the check: the
+  examples site may lag behind the component heads between releases, and a
+  component merge never blocks it. Before a release, one `--update-pins` pull
+  request moves every pin (the runbook, step 4); the weekly re-pin below keeps
+  that pull request small. A component that stays behind its head by a
   recorded decision carries `"lags-head": {"head": "<sha>", "reason": "..."}` in
   its `repos.json` entry. The exception is bound to a head: it holds only while
   the live head of the branch is that recorded commit, so a later commit (a
   security fix, say) fails the check again until the pin moves or the exception
   is renewed for the new head. Each exception needs a written, non-empty reason;
-  it is printed as a warning on every run and does not stop the publication. The
+  it is printed as a warning on every run and does not stop the release. The
   check does not trust the branch named in the file it checks: every component
   must name `main` (pyodide-interaktiv: its integration branch), the list is in
-  the script, and the owner is compared without regard to case. `release.yml`
-  runs the same check as its first command, before the release check, the build
-  and the publication. The P13 complete
-  lock (`integration/p13-complete-assets.json`) follows the package's pins and
+  the script, and the owner is compared without regard to case.
+- **Weekly re-pin:** `weekly-repin.yml` (Mondays, 13:17 UTC, and on dispatch)
+  runs `scripts/setup-feedback-integration.py --update-pins` for the
+  Erasmus-CTM components through `tools/ci/weekly-repin.py` (the JSXGraph pin is
+  not touched). History is never rewritten. When `bot/weekly-repin` exists, the
+  job checks it out and merges `main` into it with a normal merge commit (a
+  conflict fails the job with a message that names the branch), runs the
+  update, commits on top and pushes normally; a commit someone pushed there
+  (the regenerated P13 lock) stays. Without the branch it is created from
+  `main`. While the branch differs from `main` the job opens, or updates, one
+  pull request whose body lists every moved commit against `main`, with
+  compare links. It never merges. A push or a pull request made with
+  `GITHUB_TOKEN` starts no `pull_request` checks, so after a push the job
+  dispatches (`gh workflow run <file> --ref bot/weekly-repin`) the pull-request
+  workflows that can be dispatched without a confirmation:
+  `assets-complete-candidate.yml`, `assets-compose.yml`, `exam-site-zip.yml`
+  and `similar-problems.yml`; their check runs attach to the branch head and
+  show on the pull request. `examples-pages.yml` (the re-pin build and tests)
+  needs the broad-campaign confirmation to be dispatched and is not started by
+  the job: close and reopen the pull request, or dispatch it by hand with the
+  confirmation. The job needs `contents: write`, `pull-requests: write` and
+  `actions: write`, and the repository setting "Allow GitHub Actions to create
+  and approve pull requests" (Settings, Actions, General, Workflow
+  permissions); with the setting off it fails with a message that names it,
+  after pushing the branch. When ctm-libs or pyodide-interaktiv moved, the pull
+  request body says that the P13 lock must be regenerated; that stays a
+  reviewed step (dispatch `p13-lock-review.yml` on the branch and commit the
+  lock), and `exam-site-zip.yml` fails on the pull request until the lock
+  matches.
+- **Components do not pin each other.** ctm-libs, ctm-stack, math-exercise and
+  py-exercise test against the current `main` of their Erasmus-CTM dependencies
+  (an unmerged dependency branch through the `CTM-Review-Refs` trailer or the
+  workflow input described in each repository's CI notes) and log the commits they
+  resolved. `check-component-pins.py` compares a component's pin file with
+  `repos.json` only when it still names a commit; a component with no pin file,
+  or one that names `main`, is not reported. Third-party pins (JSXGraph, Pyodide,
+  npm, the runtime release, the STACK commit, the P13 asset lock) stay pinned.
+- **P13 lock:** the complete lock
+  (`integration/p13-complete-assets.json`) follows the package's pins and
   needs no separate gate: the exam site has no release yet, so on AC's
   instruction the lock is re-pinned with ctm-libs and pyodide-interaktiv
   (regenerated with `p13-lock-review.yml`) until AC confirms a release. From

@@ -57,7 +57,8 @@ umbrella re-pins once, to the tags; the lock is approved once (internal audit of
    ```
 
    Check that every component CI pin agrees with the package, and that every pin is the head of its branch (the
-   publish job of `examples-pages.yml` refuses to publish otherwise; see `docs/development/ci-policy.md`):
+   release job (`release.yml`) refuses to release otherwise; the everyday examples-site publication does not check it, and
+   `weekly-repin.yml` keeps a re-pin pull request open meanwhile; see `docs/development/ci-policy.md`):
 
    ```bash
    python tools/ci/check-component-pins.py --strict --require-heads
@@ -66,7 +67,8 @@ umbrella re-pins once, to the tags; the lock is approved once (internal audit of
    When a component has moved and the package cannot re-pin at once, record the expected path in its `repos.json`
    entry: `"lags-head": {"head": "<the head commit that was reviewed>", "reason": "<why the pin stays behind>"}`.
    The exception holds only while the branch head is that commit; any later commit on the branch fails the check
-   again, and the reason is printed on every run. `release.yml` runs the same check first.
+   again, and the reason is printed on every run. `release.yml` runs the same check first. A component CI pin file that
+   names `main` (components no longer pin each other) is not compared.
 5. **P13 lock (AC), once:** `p13-lock-review.yml` produces the unapproved lock diff for the new ctm-libs and
    pyodide-interaktiv commits. The worker files changed (WebKit stop probe, interrupt buffer), so review them as well
    as the vendor subsets. Record the receipt (`integration/p13-complete-assets.json`, `docs/exam-site-zip.md`).
