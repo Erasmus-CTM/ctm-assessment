@@ -36,7 +36,7 @@ permissions:
 # A run is replaced only by a newer run of the same kind on the same pull request. A closed event and a label that is not
 # docs-smoke get their own group, so they never cancel a build, and a build never cancels the removal of a preview.
 concurrency:
-  group: ctm-assessment-docs-${{ github.event_name }}-${{ github.ref }}-${{ github.event.action == 'closed' && 'closed' || (github.event.action == 'labeled' && github.event.label.name) || 'build' }}
+  group: ctm-assessment-docs-${{ github.event_name }}-${{ github.ref }}-${{ github.event.action == 'closed' && 'closed' || (github.event.action == 'labeled' && format('label-{0}', github.event.label.name)) || 'build' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -94,8 +94,9 @@ jobs:
         env:
           CTM_DOCS_REQUIRE_BUILD: '1'
         run: python -m unittest discover -s docs/draft/_tools/tests
+      # Only the tests of the documentation text; the others of this file check the package's own files and have their own workflows.
       - name: Public text (nothing removed comes back), including the generated pages
-        run: python -m unittest discover -s tests -p 'test_public_text.py'
+        run: python -m unittest discover -s tests -p 'test_public_text.py' -k removed_under_f08 -k no_text_calls
       - name: Vale (writing rules, version pinned)
         uses: errata-ai/vale-action@v2
         with:
@@ -143,9 +144,10 @@ jobs:
         run: node docs/draft/_tools/smoke.cjs docs/draft/_site docs/draft/_ctm-stack-native
 
   publish:
-    # main (a push, or a run by hand on main): /docs/. Same-repository pull request: /preview/pr-N/, not for a label.
+    # main (a push, a run by hand, or the nightly run, which is a no-op when nothing changed and so makes sure the first
+    # publish happens even if it ran before the examples job created gh-pages): /docs/. Same-repository pull request: /preview/pr-N/, not for a label.
     # The shared Maxima runtime, in a folder named by its content, is added if it is absent.
-    if: ${{ needs.build.result == 'success' && (((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action != 'labeled' && needs.build.outputs.same_repo == 'true')) }}
+    if: ${{ needs.build.result == 'success' && (((github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action != 'labeled' && needs.build.outputs.same_repo == 'true')) }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -191,9 +193,18 @@ jobs:
         env:
           REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
           PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           PUBLISH="$RUNNER_TEMP/publish-pages.py"
+          # A pull request that closed while this build ran must not get a preview: its removal already ran and found nothing.
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)
+            if [ "$state" != open ]; then
+              echo "::notice::Pull request $PR is $state, so no preview is published."
+              exit 0
+            fi
+          fi
           # The runtime folder is named maxima-<hash of package.json>, the same name that build.py wrote into the pages.
           if [ -d runtime ] && [ -f runtime/package.json ]; then
             python3 "$PUBLISH" --remote "$REMOTE" runtime --source runtime

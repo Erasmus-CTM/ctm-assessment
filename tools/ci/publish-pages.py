@@ -50,6 +50,37 @@ NUMBER = re.compile(r'[0-9]+')
 NOT_FAST_FORWARD = re.compile(r'non-fast-forward|fetch first|\[rejected\]', re.I)
 
 
+def runtime_problem(package):
+    """Why a staged Maxima package may not be published as the shared runtime, or None.
+
+    Every file that package.json lists (runtimeAssets and stackFiles, each with a path and a sha256) must exist and have that
+    hash, because the folder is written once and a wrong copy would break every page that uses it."""
+    import json
+    document = package / 'package.json'
+    if not document.is_file():
+        return 'the source has no package.json'
+    try:
+        spec = json.loads(document.read_bytes())
+    except ValueError as error:
+        return 'package.json is not valid JSON (%s)' % error
+    listed = []
+    for key, folder in (('runtimeAssets', 'runtime'), ('stackFiles', 'stack')):
+        for entry in spec.get(key) or []:
+            name, digest = entry.get('path'), entry.get('sha256')
+            if not isinstance(name, str) or not isinstance(digest, str):
+                return 'an entry of %s has no path or sha256' % key
+            listed.append((folder + '/' + name, digest))
+    if not listed:
+        return 'package.json lists no files'
+    for relative, digest in listed:
+        target = (package / relative).resolve()
+        if package.resolve() not in target.parents or not target.is_file():
+            return '%s is missing' % relative
+        if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+            return '%s does not match the hash in package.json' % relative
+    return None
+
+
 class NoBranch(Exception):
     """gh-pages does not exist yet and this part may not create it."""
 
@@ -204,11 +235,15 @@ def check(options):
         sys.exit('--pr must be a number (digits 0-9 only)')
     if options.name and (not NAME.fullmatch(options.name) or options.name.startswith('.')):
         sys.exit('--name must match [A-Za-z0-9._-]+ and not start with a dot')
+    if options.delete and options.part != 'preview':
+        sys.exit('--delete is only for the preview part')
     if not options.delete:
         if not options.source or not Path(options.source).is_dir():
             sys.exit('--source must be a folder')
-        if options.part == 'runtime' and not (Path(options.source) / 'package.json').is_file():
-            sys.exit('--source must be a staged Maxima package (it has no package.json)')
+        if options.part == 'runtime':
+            problem = runtime_problem(Path(options.source))
+            if problem:
+                sys.exit('The runtime is not published: ' + problem)
 
 
 if __name__ == '__main__':

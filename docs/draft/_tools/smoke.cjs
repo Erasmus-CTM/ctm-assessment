@@ -73,13 +73,16 @@ async function pass(browser, name, isolationHeaders, pageList) {
         // The worker is registered on this first visit; the page reloads itself once the worker is active. If it does not
         // (a page without a script that does that), reload by hand: a second visit is then controlled by the worker.
         const isolated = () => tab.waitForFunction(() => window.crossOriginIsolated === true, null, { timeout: 15000 });
+        let ok = true;
         try { await isolated(); }
         catch (e) {
           await tab.reload({ waitUntil: 'networkidle', timeout: 90000 });
           try { await isolated(); }
-          catch (e2) { problems.push('the page is not cross-origin isolated, even on a second visit, so coi-serviceworker.js did not work'); }
+          catch (e2) { ok = false; problems.push('the page is not cross-origin isolated, even on a second visit, so coi-serviceworker.js did not work'); }
         }
         await tab.waitForLoadState('networkidle');
+        // Errors from the first, not yet isolated load and from the worker's reload do not count: what a reader sees is the isolated page.
+        if (ok) problems.length = 0;
       }
       await tab.waitForTimeout(1500);
     } catch (e) { problems.push('did not load: ' + e.message); }

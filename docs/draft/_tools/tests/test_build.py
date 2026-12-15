@@ -136,12 +136,26 @@ class Workflow(unittest.TestCase):
 
     def test_a_run_by_hand_on_main_publishes_the_docs(self):
         self.assertIn("github.event_name == 'workflow_dispatch'", self.flow['jobs']['publish']['if'])
+        self.assertIn("github.event_name == 'schedule'", self.flow['jobs']['publish']['if'])
         self.assertIn("github.ref == 'refs/heads/main'", self.flow['jobs']['publish']['if'])
 
     def test_a_pull_request_publishes_with_the_script_on_main_and_says_when_it_cannot(self):
         self.assertIn('git show origin/main:tools/ci/publish-pages.py', self.text)
         self.assertIn("main has no tools/ci/publish-pages.py yet", self.text)
         self.assertNotIn('python3 tools/ci/publish-pages.py', self.text)
+
+    def test_a_label_gets_its_own_group_that_cannot_be_build_or_closed(self):
+        self.assertIn("format('label-{0}', github.event.label.name)", self.flow['concurrency']['group'])
+
+    def test_a_preview_is_published_only_while_the_pull_request_is_open(self):
+        text = self.flow['jobs']['publish']['steps']
+        publish = next(step for step in text if step.get('name') == 'Publish')
+        self.assertIn('repos/$GITHUB_REPOSITORY/pulls/$PR', publish['run'])
+        self.assertIn('!= open', publish['run'])
+        self.assertLess(publish['run'].index('!= open'), publish['run'].index('"$PUBLISH" --remote'))
+
+    def test_only_the_docs_text_tests_of_the_public_text_file_run_here(self):
+        self.assertIn("-k removed_under_f08 -k no_text_calls", self.text)
 
     def test_the_cache_key_covers_the_files_that_decide_the_staged_package(self):
         for needed in ('hashFiles(', 'native/release.json', 'native/stack-pin.json', 'native/stack-files.json', 'native/classified-errcatch.lisp',

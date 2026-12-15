@@ -129,12 +129,28 @@ class PageSources(unittest.TestCase):
         for page in site_pages():
             self.assertIsNone(inline.search(page.read_text(encoding='utf-8')), '%s writes an activity inline: move it to _examples/NAME.qmd, include it, and show it with an example-file div' % page.relative_to(PROJECT))
 
-    def test_every_include_of_an_example_activity_is_followed_by_its_file(self):
+    ACTIVITY = re.compile(r'^\s*:{3,}\s*\{[^}]*\.ai-feedback', re.M)
+    INCLUDE = re.compile(r'\{\{<\s*include\s+(?:\.\./)*(_examples/[^\s>]+\.qmd)\s*>\}\}')
+
+    def includes(self):
+        """(page, text, path, has an activity) for every include of an example file."""
         from helpers import site_pages
         for page in site_pages():
             text = page.read_text(encoding='utf-8')
-            for path in re.findall(r'\{\{<\s*include\s+(?:\.\./)*(_examples/[^\s>]+\.qmd)\s*>\}\}', text):
-                self.assertRegex(text, r'\.example-file[^}]*src="%s"' % re.escape(path), '%s includes %s but does not show it' % (page.relative_to(PROJECT), path))
+            for path in self.INCLUDE.findall(text):
+                source = (PROJECT / path).read_text(encoding='utf-8') if (PROJECT / path).is_file() else ''
+                yield page, text, path, bool(self.ACTIVITY.search(source))
+
+    def test_an_included_activity_is_followed_by_its_file(self):
+        # A file with only exercises needs no file div: the filter shows each exercise's source itself.
+        for page, text, path, activity in self.includes():
+            if activity:
+                self.assertRegex(text, r'\.example-file[^}]*src="%s"' % re.escape(path), '%s includes the activity %s but does not show it' % (page.relative_to(PROJECT), path))
+
+    def test_a_file_with_only_exercises_gets_no_file_div_so_no_source_is_shown_twice(self):
+        for page, text, path, activity in self.includes():
+            if not activity:
+                self.assertNotRegex(text, r'\.example-file[^}]*src="%s"' % re.escape(path), '%s shows %s as a file, but its exercises already show their own source' % (page.relative_to(PROJECT), path))
 
 
 if __name__ == '__main__':

@@ -3,6 +3,7 @@ import contextlib
 import hashlib
 import importlib.util
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,13 @@ def load_script():
 
 def git(cwd, *args):
     return subprocess.run(['git', *args], cwd=cwd, check=True, text=True, capture_output=True).stdout.strip()
+
+
+def package_files(extra=None, wasm='w', salt=1):
+    """The files of a small staged package whose package.json lists them with their hashes."""
+    spec = {'salt': salt, 'runtimeAssets': [{'path': 'a.wasm', 'sha256': hashlib.sha256(wasm.encode()).hexdigest()}],
+            'stackFiles': [{'path': 'b/c.mac', 'sha256': hashlib.sha256(b'm').hexdigest()}]}
+    return {'package.json': json.dumps(spec), 'runtime__a.wasm': wasm, 'stack__b__c.mac': 'm', **(extra or {})}
 
 
 class Publish(unittest.TestCase):
@@ -68,7 +76,7 @@ class Publish(unittest.TestCase):
 
     def test_a_preview_and_its_removal_before_the_branch_exists_are_not_errors(self):
         for args in (('preview', '--pr', '3', '--source', str(self.source(**{'index.html': 'x'}))), ('preview', '--pr', '3', '--delete'),
-                     ('runtime', '--source', str(self.source(**{'package.json': '{}'})))):
+                     ('runtime', '--source', str(self.source(**package_files())))):
             done = self.publish(*args)
             self.assertIn('gh-pages does not exist yet', done.stdout)
         self.assertEqual(git(self.remote, 'branch', '--list').strip(), '')
@@ -93,7 +101,7 @@ class Publish(unittest.TestCase):
         for number in ('1x', '', '-1', '\u0663', '1/../2', ' 1'):
             done = self.publish('preview', '--pr', number, '--source', src, check=False)
             self.assertNotEqual(done.returncode, 0, repr(number))
-        package = str(self.source(**{'package.json': '{}'}))
+        package = str(self.source(**package_files()))
         for name in ('..', '.', '../x', 'a/b', 'a b', '.hidden', ''):
             if not name:
                 continue
@@ -105,12 +113,13 @@ class Publish(unittest.TestCase):
         self.root(**{'x__a.html': 'a'})
         self.publish('docs', '--source', str(self.source(**{'index.html': 'docs'})))
         self.publish('preview', '--pr', '7', '--source', str(self.source(**{'index.html': 'p7'})))
-        self.publish('runtime', '--source', str(self.source(**{'package.json': '{"a": 1}', 'a.wasm': 'w'})))
+        self.publish('runtime', '--source', str(self.source(**package_files())))
         # the examples workflow runs again with fewer files: its own files go, the others stay
         self.root(**{'index.html': 'site2'})
         found = self.files()
-        name = 'maxima-' + hashlib.sha256(b'{"a": 1}').hexdigest()[:16]
-        self.assertEqual(found - {'.nojekyll'}, {'.ctm-gh-pages', *ROOT_FILES, 'docs/index.html', 'preview/pr-7/index.html', 'runtime/%s/a.wasm' % name, 'runtime/%s/package.json' % name})
+        name = 'maxima-' + hashlib.sha256(package_files()['package.json'].encode()).hexdigest()[:16]
+        self.assertEqual(found - {'.nojekyll'}, {'.ctm-gh-pages', *ROOT_FILES, 'docs/index.html', 'preview/pr-7/index.html', 'runtime/%s/package.json' % name,
+                                                 'runtime/%s/runtime/a.wasm' % name, 'runtime/%s/stack/b/c.mac' % name})
 
     def test_a_preview_is_deleted_and_only_that_one(self):
         self.root()
@@ -179,15 +188,35 @@ class Publish(unittest.TestCase):
 
     def test_the_runtime_folder_is_named_by_the_hash_of_package_json(self):
         module = load_script()
-        package = self.source(**{'package.json': '{"x": 1}\n'})
-        self.assertEqual(module.runtime_name(package), 'maxima-' + hashlib.sha256(b'{"x": 1}\n').hexdigest()[:16])
+        package = self.source(**package_files())
+        self.assertEqual(module.runtime_name(package), 'maxima-' + hashlib.sha256(package_files()['package.json'].encode()).hexdigest()[:16])
         self.root()
         self.publish('runtime', '--source', str(package))
         self.assertIn('runtime/%s/package.json' % module.runtime_name(package), self.files())
         # a package with other content gets another folder; the first one is kept
-        other = self.source(**{'package.json': '{"x": 2}\n'})
+        other = self.source(**package_files(salt=2))
         self.publish('runtime', '--source', str(other))
         self.assertEqual({f.split('/')[1] for f in self.files() if f.startswith('runtime/')}, {module.runtime_name(package), module.runtime_name(other)})
+
+    def test_a_runtime_whose_files_do_not_match_package_json_is_refused(self):
+        self.root()
+        bad = {'a changed file': package_files(extra={'runtime__a.wasm': 'tampered'}),
+               'a missing file': {k: v for k, v in package_files().items() if k != 'stack__b__c.mac'},
+               'no listed files': {'package.json': '{}'},
+               'not json': {'package.json': 'x'}}
+        for label, files in bad.items():
+            done = self.publish('runtime', '--source', str(self.source(**files)), check=False)
+            self.assertNotEqual(done.returncode, 0, label)
+            self.assertIn('The runtime is not published', done.stderr, label)
+        self.assertFalse([f for f in self.files() if f.startswith('runtime/')])
+
+    def test_delete_is_only_for_a_preview(self):
+        self.root()
+        for part in ('docs', 'runtime', 'root'):
+            done = self.publish(part, '--delete', check=False)
+            self.assertNotEqual(done.returncode, 0, part)
+            self.assertIn('--delete is only for the preview part', done.stderr)
+            self.assertNotIn('Traceback', done.stderr)
 
     def test_the_script_never_forces_or_rewrites(self):
         text = SCRIPT.read_text(encoding='utf-8')
