@@ -471,8 +471,7 @@ Concurrent deploys are serialized. Failed tests prevent deployment.
 The separate **Track component branches** workflow (weekly and on demand) builds
 and tests against the components' branch tips with `--follow-branches`; it never
 deploys. A red run there means `repos.json` cannot be advanced yet. A pin that
-its branch does not contain stays, with a log line: the JSXGraph pin is the
-fork commit of upstream pull request #2, which upstream `main` lacks.
+its branch does not contain stays, with a log line.
 The **Quarto versions** workflow (weekly, on demand, and when it or
 `tab-ids.lua` changes) builds and tests with Quarto 1.8.27 and with the
 current release (the release job may fail without failing the run); its

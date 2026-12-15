@@ -9,7 +9,6 @@ Start with the [authoring guide](authoring.md) to adapt an activity to your teac
 - [Download and edit an example](example-source.md)
 - [Installation and setup](installation.md)
 - [Detailed options and functionality](reference.md)
-- [Similar practice problems](similar-problems.md)
 
 ## For exam IT
 
@@ -31,14 +30,8 @@ Start with the [authoring guide](authoring.md) to adapt an activity to your teac
 
 ## Project records
 
-Dated audits, designs and work logs. They describe decisions and evidence at the time they were written; the guides
-above describe the current package.
+Dated designs and work logs. They describe decisions at the time they were written; the guides
+above describe the current package. Earlier audits, consolidation notes and release plans are kept in the private audit repository and in this repository's git history.
 
-- **Release 1.0.0:** [plan and decisions](consolidation/2026-11-release-1.0-plan.md), [runbook](release-1.0/runbook.md), [review-set test](release-1.0/review-set-test.md), [internal audit of 20 Nov](release-1.0/audit-2026-11-20.md), [branch cleanup](release-1.0/branch-cleanup.md),
-  [freeze manifest](release-1.0/freeze-manifest.json), [finding register](release-1.0/finding-register.md),
-  [offline dry run](release-1.0/a5-offline-dry-run.md)
-- **Audits:** [16 October 2026, public examples](audit-2026-10-16.md);
-  [18 October 2026, pre-release audit](audit-2026-10/README.md);
-  [26 October 2026, independent review of the consolidation](audit-2026-11/README.md)
-- **Consolidation, October 2026:** [work log and step designs](consolidation/README.md)
+- **Similar practice problems:** [design of 23 to 25 October 2026](similar-problems.md)
 - **History:** [migration](history/migration.md), [phase 1](history/phase-1.md)

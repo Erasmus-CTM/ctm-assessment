@@ -1,5 +1,5 @@
 // Step 3 (pyodide-interaktiv 1.9 on ctm-libs' worker) in Chromium, with the
-// package as built (design docs/consolidation/2026-10-step3.md §18.7, T7):
+// package as built (the step 3 design record (kept in the private audit repository) §18.7, T7):
 // - the COI service worker as GitHub Pages serves a site (no COOP/COEP
 //   headers): the file is written once, at the output root, under its
 //   unchanged URL and scope; the page reloads once and is cross-origin
