@@ -1,0 +1,16 @@
+```{math-exercise}
+#| label: try-typing
+#| vars: x
+#| tests:
+#|   - name: a power with ^
+#|     answers: [raw("x^(5/2)")]
+#|     expect: correct
+#|   - name: a power with ** and a root
+#|     answers: [raw("x**2*sqrt(x)")]
+#|     expect: correct
+#|   - name: forgot the brackets around the exponent
+#|     answers: [raw("x^5/2")]
+#|     expect: wrong
+Write $x^2\sqrt{x}$ in the field. Try `x^(5/2)`, `x^2*sqrt(x)` and `x^5/2`.
+$x^2\sqrt{x}=$ __[x^(5/2)]
+```

@@ -1,0 +1,15 @@
+```{math-exercise}
+#| label: all-roots
+#| mode: set
+#| vars: x
+#| partial-credit: true
+#| tests:
+#|   - name: both roots, any order
+#|     answers: ['raw("-2, 2")']
+#|     expect: correct
+#|   - name: only one root
+#|     answers: [raw("2")]
+#|     expect: partial
+#|     score: 0.5
+Solve $x^2=4$. List all solutions, separated by commas: __[2, -2]
+```

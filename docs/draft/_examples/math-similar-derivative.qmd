@@ -1,0 +1,16 @@
+```{math-exercise}
+#| label: derivative-practice
+#| vars: x
+#| similar: true
+#| harder: Introduce a product or chain rule, with small integer coefficients.
+#| simpler: Use a single power function.
+#| same: Change the power and the coefficient. The power rule must be enough.
+#| tests:
+#|   - name: the derivative
+#|     answers: [raw("2x")]
+#|     expect: correct
+#|   - name: forgot to lower the power
+#|     answers: [raw("x")]
+#|     expect: wrong
+Differentiate $f(x)=x^2$. $f'(x)=$ __[2*x]
+```

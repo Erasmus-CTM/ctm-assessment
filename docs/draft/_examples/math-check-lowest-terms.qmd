@@ -1,0 +1,12 @@
+```{math-exercise}
+#| label: lowest-terms
+#| form: lowest_terms
+#| tests:
+#|   - name: reduced fraction
+#|     answers: [raw("3/4")]
+#|     expect: correct
+#|   - name: same value, not reduced
+#|     answers: [raw("6/8")]
+#|     expect: wrong
+Reduce $\frac{6}{8}$: _[3/4]
+```

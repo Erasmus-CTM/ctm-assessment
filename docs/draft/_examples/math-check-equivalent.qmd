@@ -1,0 +1,15 @@
+```{math-exercise}
+#| label: circle-area
+#| tests:
+#|   - name: the exact area
+#|     answers: [raw("9*pi")]
+#|     expect: correct
+#|   - name: written another way
+#|     answers: [raw("3^2*pi")]
+#|     expect: correct
+#|   - name: used the diameter by mistake
+#|     answers: [raw("36*pi")]
+#|     expect: wrong
+Find the area of a circle with radius $3\,\mathrm{cm}$.
+$A=$ __[9*pi] cm²
+```

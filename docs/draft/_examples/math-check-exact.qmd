@@ -1,0 +1,12 @@
+```{math-exercise}
+#| label: exact-fraction
+#| mode: exact
+#| tests:
+#|   - name: reduced
+#|     answers: [raw("3/4")]
+#|     expect: correct
+#|   - name: not reduced
+#|     answers: [raw("6/8")]
+#|     expect: wrong
+Write $\frac{6}{8}$ in lowest terms: _[3/4]
+```

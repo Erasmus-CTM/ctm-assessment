@@ -1,0 +1,13 @@
+```{math-exercise}
+#| label: round-pi
+#| mode: numeric
+#| decplaces: 2
+#| tests:
+#|   - name: rounded correctly
+#|     answers: [raw("3.14")]
+#|     expect: correct
+#|   - name: rounded up by mistake
+#|     answers: [raw("3.15")]
+#|     expect: wrong
+Give $\pi$ to two decimal places: _[pi]
+```

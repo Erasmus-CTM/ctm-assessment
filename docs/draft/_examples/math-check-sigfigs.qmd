@@ -1,0 +1,13 @@
+```{math-exercise}
+#| label: three-figures
+#| mode: numeric
+#| sigfigs: 3
+#| tests:
+#|   - name: three figures
+#|     answers: [raw("0.333")]
+#|     expect: correct
+#|   - name: two figures
+#|     answers: [raw("0.33")]
+#|     expect: wrong
+Give $\frac13$ to three significant figures: _[1/3]
+```

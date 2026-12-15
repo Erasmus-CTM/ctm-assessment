@@ -1,0 +1,13 @@
+```{math-exercise}
+#| label: simplify-fraction
+#| vars: x
+#| reject: (x**2-1)/(x-1)
+#| tests:
+#|   - name: simplified
+#|     answers: [raw("x+1")]
+#|     expect: correct
+#|   - name: typed the question again
+#|     answers: [raw("(x^2-1)/(x-1)")]
+#|     expect: wrong
+Simplify $\dfrac{x^2-1}{x-1}$. The answer is _[x+1]
+```
