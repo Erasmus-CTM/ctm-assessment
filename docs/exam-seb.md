@@ -51,6 +51,11 @@ LAN server and once against the HTTPS server with headers. Record the results in
 2. Run `print(6 * 7)` twice.
 3. Run `while True: pass`, select **Stop**, then run `print("after stop")`. The page stays responsive. On plain
    HTTP, a notice says the variables were reset.
+   CI checks the same for Playwright WebKit on plain HTTP (`tools/p13-webkit-stop.mjs`, job `seb-engine-profile`):
+   eight Stops across a numpy loop, a loop that catches `KeyboardInterrupt` and `while True: pass`; after each, the
+   browser's CPU time must return to idle and the next Run must work. A control run without the self-stop probe did not
+   show a leak on the CI runner, so this check does not prove it would catch the leak. The manual check is still needed for real Safari
+   and SEB.
 4. Run `name = input("Name: "); print(name)`. On HTTPS, enter a value with non-ASCII letters, then stop a second
    waiting prompt. On plain HTTP, the page explains that input is not available.
 5. On **Second window**, run `import numpy as np; print(np.array([20, 22]).sum())`.
