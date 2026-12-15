@@ -1,0 +1,13 @@
+---
+title: "Explore with Python"
+description: "Let students run and change Python code on the page: plots, animations and `input()`, and an exam mode."
+engine: markdown
+---
+
+Let students run and change Python code on the page: plots, animations and `input()`, and an exam mode.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "Explore with Python" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

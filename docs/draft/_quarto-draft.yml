@@ -1,0 +1,4 @@
+# The site published from main at /docs/.
+# Maxima runs from one shared copy of the runtime, published once at /runtime/ (see docs-draft.yml).
+stack:
+  runtime-url: /ctm-assessment/runtime/maxima-runtime-v4/

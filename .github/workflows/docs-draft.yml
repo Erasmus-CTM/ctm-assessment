@@ -1,0 +1,219 @@
+name: Draft documentation
+
+# Builds docs/draft with the package from this same commit. Main publishes it to gh-pages under /docs/;
+# a pull request from this repository publishes a preview under /preview/pr-N/ and the preview is
+# removed when the pull request closes. Pull requests from forks build and test but never publish.
+# All writes to gh-pages go through tools/ci/publish-pages.py, one at a time (the concurrency group).
+# The browser smoke test (live Python, STACK and JSXGraph blocks on real pages) runs nightly and on
+# pull requests that carry the label docs-smoke.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'docs/draft/**'
+      - '_extensions/**'
+      - 'locales/**'
+      - 'assets.json'
+      - 'integration/feedback/repos.json'
+      - 'integration/feedback/jsxgraph-pins.yml'
+      - 'scripts/install-project.py'
+      - 'scripts/setup-feedback-integration.py'
+      - 'tools/ci/publish-pages.py'
+      - 'robots.txt'
+      - '.github/workflows/docs-draft.yml'
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, closed]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ctm-assessment-docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QUARTO: '1.8.27'
+
+jobs:
+  build:
+    if: ${{ github.event.action != 'closed' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      same_repo: ${{ steps.who.outputs.same_repo }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Is this a pull request from this repository?
+        id: who
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ]; then echo same_repo=true >> "$GITHUB_OUTPUT"; else echo same_repo=false >> "$GITHUB_OUTPUT"; fi
+      - name: Select explicit review dependencies (main keeps normal defaults)
+        env:
+          REVIEW_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/ci/review-dependencies.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install sympy==1.13.3 'networkx>=3.4' 'PyYAML>=6'
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: ${{ env.QUARTO }}
+      - name: Install the package from this commit
+        run: python docs/draft/_tools/build.py --install-only
+      - name: Cache the Maxima runtime (keyed on the release record that ctm-stack pins)
+        id: native-key
+        run: echo "key=$(python -c "import json;print(json.load(open('docs/draft/_extensions/ctm-stack/native/release.json'))['recordSha256'])")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: native-cache
+        with:
+          path: docs/draft/_ctm-stack-native
+          key: maxima-runtime-${{ steps.native-key.outputs.key }}
+      - name: Stage the Maxima runtime
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: python docs/draft/_extensions/ctm-stack/stage-native.py --download --output docs/draft/_ctm-stack-native
+      - name: Build the documentation (a CTM filter warning fails the build)
+        env:
+          CTM_STACK_NATIVE_PACKAGE: ${{ github.workspace }}/docs/draft/_ctm-stack-native
+        run: python docs/draft/_tools/build.py --skip-install --profile ${{ github.event_name == 'pull_request' && 'preview' || 'draft' }}
+      - name: Tests of the documentation (the build must exist)
+        env:
+          CTM_DOCS_REQUIRE_BUILD: '1'
+        run: python -m unittest discover -s docs/draft/_tools/tests
+      - name: Vale (writing rules)
+        uses: errata-ai/vale-action@v2
+        with:
+          files: docs/draft
+          fail_on_error: true
+          vale_flags: --config=docs/draft/.vale.ini
+      - name: Internal links (no network)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --root-dir ${{ github.workspace }}/docs/draft/_site 'docs/draft/_site/**/*.html'
+          fail: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-site
+          path: docs/draft/_site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-maxima-runtime
+          path: docs/draft/_ctm-stack-native
+          if-no-files-found: ignore
+
+  smoke:
+    # Live blocks on real pages in a browser. Nightly, by hand, and for a pull request with the label docs-smoke.
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'docs-smoke')) }}
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v7
+        with:
+          name: docs-site
+          path: docs/draft/_site
+      - uses: actions/download-artifact@v7
+        with:
+          name: docs-maxima-runtime
+          path: docs/draft/_ctm-stack-native
+      - run: npx playwright install --with-deps chromium
+      - name: Open every page and report console errors
+        run: node docs/draft/_tools/smoke.cjs docs/draft/_site docs/draft/_ctm-stack-native
+
+  publish:
+    # main: /docs/. Same-repository pull request: /preview/pr-N/. The shared Maxima runtime is added once if it is absent.
+    if: ${{ needs.build.result == 'success' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && needs.build.outputs.same_repo == 'true')) }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      deployments: write
+    concurrency:
+      group: ctm-assessment-gh-pages
+      cancel-in-progress: false
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'docs-preview' || 'github-pages-docs' }}
+      url: ${{ steps.url.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: docs-site
+          path: site
+      - uses: actions/download-artifact@v7
+        with:
+          name: docs-maxima-runtime
+          path: runtime
+        continue-on-error: true
+      - name: Publish
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -e
+          if [ -d runtime ] && [ -n "$(ls -A runtime)" ]; then
+            python3 tools/ci/publish-pages.py --remote "$REMOTE" runtime --name maxima-runtime-v4 --source runtime
+          fi
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            python3 tools/ci/publish-pages.py --remote "$REMOTE" preview --pr "$PR" --source site
+          else
+            python3 tools/ci/publish-pages.py --remote "$REMOTE" docs --source site
+          fi
+      - name: Address of the published pages
+        id: url
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"; name="${GITHUB_REPOSITORY#*/}"
+          if [ "${{ github.event_name }}" = pull_request ]; then path="preview/pr-${{ github.event.pull_request.number }}/"; else path="docs/"; fi
+          url="https://${owner}.github.io/${name}/${path}"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Published: $url (Pages shows it only after the Pages source is gh-pages)" >> "$GITHUB_STEP_SUMMARY"
+
+  remove-preview:
+    # The pull request closed: delete its preview (a same-repository pull request only).
+    if: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: ctm-assessment-gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - name: Delete the preview
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: python3 tools/ci/publish-pages.py --remote "$REMOTE" preview --pr "${{ github.event.pull_request.number }}" --delete
+
+  current-quarto:
+    # Nightly: does the site still build with the newest Quarto? (Quarto 1.11 needs engine: markdown on each page.)
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install sympy==1.13.3 'networkx>=3.4' 'PyYAML>=6'
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: release
+      - run: python docs/draft/_tools/build.py --install-only
+      - name: Stage the Maxima runtime
+        run: python docs/draft/_extensions/ctm-stack/stage-native.py --download --output docs/draft/_ctm-stack-native
+      - env:
+          CTM_STACK_NATIVE_PACKAGE: ${{ github.workspace }}/docs/draft/_ctm-stack-native
+        run: python docs/draft/_tools/build.py --skip-install --profile draft

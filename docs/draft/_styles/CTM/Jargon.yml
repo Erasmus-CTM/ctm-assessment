@@ -1,0 +1,15 @@
+extends: existence
+message: "Internal word '%s'. Say it in plain words (see contributing/writing.qmd, rule 3)."
+level: error
+ignorecase: false
+scope: text
+tokens:
+  - '\bP\d{1,3}\b'
+  - '\bF\d{1,3}\b'
+  - '\bS-\d+\b'
+  - '[Uu]mbrella'
+  - '[Cc]onsumer'
+  - '[Aa]dmission'
+  - '\b[Ss]tep \d+\b'
+  - '\bsince \d+\.\d+'
+  - '\b[0-9a-f]{40}\b'

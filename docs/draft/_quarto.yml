@@ -1,0 +1,73 @@
+# CTM Assessment documentation (draft). Build it with docs/draft/_tools/build.py:
+# it installs the package from the same commit, writes _generated/, and renders.
+# Profiles: draft (the site published at /docs/) and preview (one per pull request).
+project:
+  type: website
+  output-dir: _site
+  # Folders and files that start with _ or . are not pages. Everything else is.
+  # Files that pages embed or link, such as pages/assets/vector-sum.html, are copied as they are.
+  resources:
+    - pages/assets/**
+    - pages/images/**
+website:
+  title: "CTM Assessment"
+  page-navigation: true
+  bread-crumbs: true
+  navbar:
+    background: primary
+    search: true
+    left:
+      - text: "Start"
+        href: start/index.qmd
+      - text: "Math"
+        href: math/index.qmd
+      - text: "Python"
+        href: python/index.qmd
+      - text: "Explore"
+        href: explore/index.qmd
+      - text: "STACK"
+        href: stack/index.qmd
+      - text: "Inputs"
+        href: inputs/index.qmd
+      - text: "Feedback"
+        href: feedback/index.qmd
+      - text: "JSXGraph"
+        href: jsxgraph/index.qmd
+      - text: "Pages"
+        href: pages/index.qmd
+      - text: "Exams"
+        href: exams/index.qmd
+      - text: "Help"
+        href: help/index.qmd
+      - text: "AI agents"
+        href: agents/index.qmd
+    right:
+      # Contributor pages are a separate menu, away from the teacher pages.
+      - text: "For developers"
+        menu:
+          - text: "Overview"
+            href: contributing/index.qmd
+          - text: "Writing style"
+            href: contributing/writing.qmd
+  page-footer:
+    center: |
+      Draft documentation. Text: [CC BY 4.0](/help/licences-and-credits.qmd). Code blocks in examples: [CC0](/help/licences-and-credits.qmd). Software: AGPL-3.0-or-later.
+lang: en
+# Pages list no filters of their own. The first one shows the source under each live example;
+# the second one is the package, exactly as a course uses it.
+filters:
+  - path: _extensions/ctm-assessment/tab-ids.lua
+    at: pre-ast
+  - _filters/example-source.lua
+  - ctm-assessment
+# Quarto 1.11 needs this on the page too (see _tools/tests/test_site.py, which requires it in every page).
+engine: markdown
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true
+    include-in-header: _includes/noindex.html
+    include-before-body: _includes/draft-banner.html
+ctm-assessment:
+  tab-links: true

@@ -151,3 +151,29 @@ jobs:
       - name: Deploy examples
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # The same site, written to the gh-pages branch. Settings -> Pages still serves the deploy job above until
+  # a maintainer switches the source to the gh-pages branch; this job makes sure the branch is ready first.
+  # Three workflows write to that branch (this one: the site root; docs-draft.yml: /docs/ and /preview/), each only
+  # to its own part, one at a time (the concurrency group), with normal pushes (tools/ci/publish-pages.py).
+  publish-gh-pages:
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: ctm-assessment-gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+      - uses: actions/download-artifact@v7
+        with:
+          name: rendered-examples
+          path: site
+      - name: Add robots.txt (the previews under /preview/ are not for search engines)
+        run: cp robots.txt site/robots.txt
+      - name: Publish the site root to gh-pages
+        run: python3 tools/ci/publish-pages.py --remote "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" root --source site

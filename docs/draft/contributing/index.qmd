@@ -1,0 +1,22 @@
+---
+title: "For developers"
+description: "How the documentation is built, tested and published, and how to write for it."
+engine: markdown
+---
+
+This menu is for people who change CTM Assessment or its documentation. Teachers do not need it.
+
+- [Writing style](writing.qmd): the rules every page follows.
+
+How the pages are made, in short:
+
+- Every live example is a real block on the page. A filter shows its source right under it, so what you read is what runs.
+- Tables of options, languages, titles and versions are generated from the installed package into `docs/draft/_generated/`. Edit the `options.yml` of the part, never the table.
+- The build fails on any warning of the CTM filters. One page that shows a message on purpose is named in `_tools/allowed-warnings.yml`.
+- Build it yourself with `python docs/draft/_tools/build.py`. A pull request from this repository gets a preview at `/preview/pr-N/`.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "For developers" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **A draft documentation site is built and published from `docs/draft`** (no behaviour change of the package). Quarto website with a teacher menu and a separate "For developers" menu; the
+  build (`docs/draft/_tools/build.py`) installs the package from the same commit with `scripts/install-project.py`, writes the generated reference pages (`docs/draft/_generated/`: options of every component
+  from their `options.yml`, languages, reveal titles, policy fields, migrate exit codes, versions and sources), renders with `ctm-assessment: strict: true`-style behaviour (any CTM filter warning fails the build,
+  except the one page and message in `docs/draft/_tools/allowed-warnings.yml`), and a filter (`docs/draft/_filters/example-source.lua`) shows the source of every live example under it. New `docs-draft.yml`
+  (main -> `/docs/`, same-repository pull requests -> `/preview/pr-N/`, removed when the pull request closes; nightly browser smoke test and pull requests labelled `docs-smoke`; Vale and an offline link check)
+  and `tools/ci/publish-pages.py` (normal pushes to the `gh-pages` branch, one part each, one at a time). `examples-pages.yml` gets a `publish-gh-pages` job that writes the site root to `gh-pages`; the Actions deploy stays
+  until a maintainer switches Settings, Pages, Source to `gh-pages`. `tools/ci/check-gh-pages.py` checks the branch holds every file of the live site first. The draft and its previews say "Draft documentation" and are not indexed
+  (`robots.txt`, `noindex`). Needs `ctm-assessment: strict:` of ctm-libs, `options.yml` files of the components and `stack: runtime-url:` of ctm-stack. `ctm-assessment.lua` reports its nested-JSXGraph warning to strict builds.
+  `tests/test_public_text.py` now also checks the pages of `docs/draft`. Tests: `docs/draft/_tools/tests/`, `tests/test_publish_pages.py`.
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose
