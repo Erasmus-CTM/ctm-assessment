@@ -7,9 +7,12 @@
   from their `options.yml`, languages, reveal titles, policy fields, migrate exit codes, versions and sources), renders with `ctm-assessment: strict: true`-style behaviour (any CTM filter warning fails the build,
   except the one page and message in `docs/draft/_tools/allowed-warnings.yml`), and a filter (`docs/draft/_filters/example-source.lua`) shows the source of every live example under it. New `docs-draft.yml`
   (main -> `/docs/`, same-repository pull requests -> `/preview/pr-N/`, removed when the pull request closes; nightly browser smoke test and pull requests labelled `docs-smoke`; Vale and an offline link check)
-  and `tools/ci/publish-pages.py` (normal pushes to the `gh-pages` branch, one part each, one at a time). `examples-pages.yml` gets a `publish-gh-pages` job that writes the site root to `gh-pages`; the Actions deploy stays
-  until a maintainer switches Settings, Pages, Source to `gh-pages`. `tools/ci/check-gh-pages.py` checks the branch holds every file of the live site first. The draft and its previews say "Draft documentation" and are not indexed
-  (`robots.txt`, `noindex`). Needs `ctm-assessment: strict:` of ctm-libs, `options.yml` files of the components and `stack: runtime-url:` of ctm-stack. `ctm-assessment.lua` reports its nested-JSXGraph warning to strict builds.
+  and `tools/ci/publish-pages.py` (normal pushes to the `gh-pages` branch, one part each; each part has its own concurrency group, and a push that lost a race is redone after a random wait; a pull request publishes with the
+  script on main; before `gh-pages` exists the docs and preview parts print a notice and exit 0; the root refuses a site without `ctm-assessment.zip`, `.tar.gz` and `resolved-repos.json`). The shared Maxima runtime is one folder,
+  `/runtime/maxima-<hash>/`, named by the hash of the staged `package.json`; `build.py` writes that name into the pages. `examples-pages.yml` gets a `publish-gh-pages` job that writes the site root to `gh-pages`; the Actions deploy stays
+  until a maintainer switches Settings, Pages, Source to `gh-pages` and sets the repository variable `CTM_PAGES_SOURCE` to `gh-pages` (the deploy job is then skipped). `tools/ci/check-gh-pages.py` checks the branch holds every file of the live
+  site first and that the install files are the same bytes. An activity that a page shows with its source lives in `docs/draft/_examples/NAME.qmd`: the page includes it and shows the file. The draft and its previews say "Draft documentation" and are not indexed
+  (`noindex`). Needs `ctm-assessment: strict:` of ctm-libs, `options.yml` files of the components and `stack: runtime-url:` of ctm-stack. `ctm-assessment.lua` reports its nested-JSXGraph warning to strict builds.
   `tests/test_public_text.py` now also checks the pages of `docs/draft`. Tests: `docs/draft/_tools/tests/`, `tests/test_publish_pages.py`.
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component

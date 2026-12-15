@@ -1,4 +1,5 @@
 """The example-source filter shows the source under each live block, and only there."""
+import html
 import re
 import shutil
 import subprocess
@@ -9,6 +10,25 @@ from pathlib import Path
 from helpers import PROJECT
 
 FILTER = PROJECT / '_filters' / 'example-source.lua'
+# What an author writes in an activity file. Pandoc would write it differently (`1.  First item`, ` ``` {py-exercise}`, the
+# attributes in another order), so the text shown must come from the file, not from the parsed block.
+ACTIVITY = '''::: {.ai-feedback #essay model="demo" mode="second"}
+### Activity: <b>one</b> & "two" \u00e9\u4e2d
+
+1. First item
+2. Second item\twith a tab   
+
+``` {py-exercise}
+print("a {b} `c`")
+```
+
+````markdown
+```nested
+```
+````
+:::
+'''
+
 PAGE = '''---
 title: Fixture
 engine: markdown
@@ -22,12 +42,9 @@ Q: Add 1+2.
 Name: demo
 ```
 
-::: {.ai-feedback}
-### Activity
+{{< include _examples/activity.qmd >}}
 
-```{py-exercise}
-print(1)
-```
+::: {.example-file src="_examples/activity.qmd" lang="markdown"}
 :::
 
 ::: {.example-file src="policy.yml" lang="yaml"}
@@ -39,9 +56,11 @@ plain = 1
 '''
 
 
-def render(extra=''):
+def render(extra='', activity=ACTIVITY):
     work = Path(tempfile.mkdtemp(prefix='ctm-docs-filter-'))
     try:
+        (work / '_examples').mkdir()
+        (work / '_examples' / 'activity.qmd').write_bytes(activity.encode('utf-8'))
         (work / '_filters').mkdir()
         shutil.copy(FILTER, work / '_filters' / 'example-source.lua')
         (work / '_quarto.yml').write_text('project:\n  type: default\nfilters:\n  - _filters/example-source.lua\n', encoding='utf-8')
@@ -65,8 +84,9 @@ class ExampleSourceFilter(unittest.TestCase):
         return re.findall(r'<div class="example-source">', self.html)
 
     def test_each_live_block_gets_a_source_and_plain_code_does_not(self):
-        # math-exercise, stack-question, ai-feedback and the example file: four. The py-exercise inside the activity gets none of its own.
-        self.assertEqual(len(self.sources()), 4, 'math, stack, activity, file')
+        # math-exercise, stack-question and the two example files (the activity's file and the policy): four.
+        # The py-exercise inside the activity gets none of its own: the activity's file is its source.
+        self.assertEqual(len(self.sources()), 4, 'math, stack, activity file, policy file')
 
     def test_the_source_is_copyable_text_of_the_block(self):
         text = re.sub(r'<[^>]+>', '', self.html)
@@ -75,8 +95,46 @@ class ExampleSourceFilter(unittest.TestCase):
         self.assertIn('File policy.yml', text)
 
     def test_plain_code_gets_no_source_block(self):
-        self.assertEqual(self.html.count('Copy it into your own page.'), 3)
+        self.assertEqual(self.html.count('Copy it into your own page.'), 2)
         self.assertEqual(re.sub(r'<[^>]+>', '', self.html).count('plain = 1'), 1)
+
+    def shown(self, name):
+        """The text of the code block under 'File NAME', as the reader gets it (tags and entities removed)."""
+        found = re.search(r'File %s</strong></p>.*?<code[^>]*>(.*?)</code></pre>' % re.escape(name), self.html, re.S)
+        self.assertIsNotNone(found, name)
+        return html.unescape(re.sub(r'<[^>]+>', '', found.group(1)))
+
+    def test_the_activity_source_is_the_file_byte_for_byte(self):
+        # One trailing newline is the only difference: a code block does not keep its last line break.
+        self.assertEqual(self.shown('activity.qmd').encode('utf-8'), ACTIVITY.encode('utf-8').rstrip(b'\n'))
+
+    def test_the_activity_is_not_written_out_by_pandoc(self):
+        text = re.sub(r'<[^>]+>', '', self.html)
+        self.assertNotIn('1.  First item', text)
+        self.assertIn('``` {py-exercise}', text)  # the author's spelling of the fence, which Pandoc would change
+
+    def test_a_file_with_other_bytes_shows_other_bytes(self):
+        other = ACTIVITY.replace('First', 'Third').replace('model="demo" mode="second"', 'mode="second" model="demo"')
+        html_other = render(activity=other)
+        found = re.search(r'File activity.qmd</strong></p>.*?<code[^>]*>(.*?)</code></pre>', html_other, re.S)
+        self.assertEqual(html.unescape(re.sub(r'<[^>]+>', '', found.group(1))).encode('utf-8'), other.encode('utf-8').rstrip(b'\n'))
+
+
+class PageSources(unittest.TestCase):
+    """No page of the site holds an activity itself: it lives in _examples/ and the page includes it and shows the file."""
+
+    def test_no_page_writes_an_activity_inline(self):
+        from helpers import site_pages
+        inline = re.compile(r'^\s*:{3,}\s*\{[^}]*\.ai-feedback', re.M)
+        for page in site_pages():
+            self.assertIsNone(inline.search(page.read_text(encoding='utf-8')), '%s writes an activity inline: move it to _examples/NAME.qmd, include it, and show it with an example-file div' % page.relative_to(PROJECT))
+
+    def test_every_include_of_an_example_activity_is_followed_by_its_file(self):
+        from helpers import site_pages
+        for page in site_pages():
+            text = page.read_text(encoding='utf-8')
+            for path in re.findall(r'\{\{<\s*include\s+(?:\.\./)*(_examples/[^\s>]+\.qmd)\s*>\}\}', text):
+                self.assertRegex(text, r'\.example-file[^}]*src="%s"' % re.escape(path), '%s includes %s but does not show it' % (page.relative_to(PROJECT), path))
 
 
 if __name__ == '__main__':
