@@ -1,0 +1,129 @@
+// Stop regression check for WebKit: after every Stop on the plain-LAN exam page (no cross-origin
+// isolation, so every Stop is a hard restart of the worker), the browser's CPU returns to idle.
+// WebKit keeps running the WebAssembly of a terminated worker; ctm-libs' self-stop probe
+// (runtime/pyodide-worker.js, "Stop probe") is what ends it. Without the probe each Stop leaves a
+// core busy until the tab's process ends. Python-level loops (tools/p13-seb-profile.mjs) cannot show it.
+//
+// Measurement: CPU time of the browser's processes before and after a one-second window
+// (tools/p13-cpu.mjs: `ps`, so it works on macOS and Linux; whole-host CPU if that meter does not see
+// the spinning program). It is a control as much as a measurement: while each program runs, the meter
+// must read at least BUSY_MIN cores, otherwise the check would pass because it is blind. After a Stop
+// and the restart, it must read at most IDLE_MAX cores in IDLE_WINDOWS consecutive windows within
+// IDLE_WITHIN_MS (the restarted worker's own start-up is busy and is waited out first), and the next
+// Run must work. A stray worker shows as a core that stays busy.
+//
+// P13_STOP_EXPECT_LEAK=1 inverts the check for a build without the probe: it passes only if a leak is
+// seen (the workflow patches the probe out of a copy of the site and runs this against it).
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import {webkit,chromium} from 'playwright';
+import {control} from './p13-controls.mjs';
+import {createMeter} from './p13-cpu.mjs';
+
+const BUSY_MIN=0.6, IDLE_MAX=0.35, IDLE_WINDOWS=3, IDLE_WITHIN_MS=30000, RUN_AFTER_STOP_MS=30000;
+const engine=process.env.P13_BROWSER||'webkit';
+const expectLeak=process.env.P13_STOP_EXPECT_LEAK==='1';
+const stops=Number(process.env.P13_STOPS||(expectLeak?3:8));
+const lan=Object.values(os.networkInterfaces()).flat().find(x=>x.family==='IPv4'&&!x.internal)?.address;
+assert.ok(lan,'non-loopback LAN address required');
+const ports=JSON.parse(process.env.P13_PORTS||'{"plain":8765}');
+const prefix=process.env.P13_PATH_PREFIX||'/';
+const timeout=180000;
+const browser=await ({chromium,webkit}[engine]).launch({headless:true,
+  ...(engine==='chromium'?{executablePath:process.env.P13_BROWSER_EXECUTABLE||undefined,args:['--no-sandbox','--no-proxy-server']}:
+    {proxy:{server:'http://127.0.0.1:9',bypass:'127.0.0.1,'+lan}})});
+const report={engine,version:browser.version(),expectLeak,stops:[],meter:null};
+const meter=createMeter();
+
+// (a) a warm C-heavy loop, (b) a loop that catches KeyboardInterrupt and goes on, (c) a plain spin.
+const PROGRAMS=[
+  {name:'numpy loop',code:'import numpy as np\na=np.random.rand(250,250)\nprint("P13_STOP_STARTED",flush=True)\nwhile True:\n    a@a'},
+  {name:'catches KeyboardInterrupt',code:'print("P13_STOP_STARTED",flush=True)\nwhile True:\n    try:\n        while True: pass\n    except KeyboardInterrupt: pass'},
+  {name:'while True: pass',code:'print("P13_STOP_STARTED",flush=True)\nwhile True: pass'}
+];
+
+async function ready(page) {
+  await page.waitForFunction(()=>globalThis.qpyodideCellsReady&&globalThis.qpyodideCellContainer?.cells[0]?.primaryUnit?.editor,null,{timeout});
+  await control(page,'.qpyodide-button-run').first().waitFor();
+}
+async function finished(page,limit=timeout) {
+  await page.waitForFunction(()=>globalThis.QP_L&&globalThis.qpyodideCellContainer?.cells[0]?.primaryUnit?.runButton.title===globalThis.QP_L.runTitle&&!globalThis.qpyodideCellContainer?.cells[0]?.primaryUnit?.runButton.disabled,null,{timeout:limit});
+}
+const code=(page,text)=>page.evaluate(text=>qpyodideCellContainer.cells[0].primaryUnit.editor.setValue(text),text);
+
+// Idle: IDLE_WINDOWS consecutive one-second windows at or below IDLE_MAX, within the limit.
+async function settle() {
+  const started=Date.now();let quiet=0,last=0;
+  while(Date.now()-started<IDLE_WITHIN_MS) {
+    last=await meter.read(1000);
+    quiet=last<=IDLE_MAX?quiet+1:0;
+    if(quiet>=IDLE_WINDOWS)return {idle:true,afterMs:Date.now()-started,lastCores:last};
+  }
+  return {idle:false,afterMs:Date.now()-started,lastCores:last};
+}
+
+let leaks=0;
+try {
+  const context=await browser.newContext({serviceWorkers:'block',acceptDownloads:false});
+  const external=[];
+  await context.route('**/*',route=>{
+    const base=`http://${lan}:${ports.plain}`;
+    if(new URL(route.request().url()).origin!==base){external.push(route.request().url());return route.abort();}
+    return route.continue();
+  });
+  const page=await context.newPage();
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(`http://${lan}:${ports.plain}${prefix}index.html`,{waitUntil:'commit'});
+  await ready(page);
+  assert.equal(await page.evaluate(()=>crossOriginIsolated),false,'plain LAN: no cross-origin isolation, every Stop is a hard restart');
+  await code(page,'print("P13_STOP_BASE", 6*7)');
+  await control(page,'.qpyodide-button-run').first().click();
+  await page.waitForFunction(()=>document.querySelector('.qpyodide-output-code-area')?.textContent.includes('P13_STOP_BASE 42'),null,{timeout});
+  await finished(page);
+  const baseline=await settle();
+  report.baseline=baseline;
+  assert.ok(baseline.idle,'the page is idle before the first program: '+JSON.stringify(baseline));
+
+  for(let index=0;index<stops;index++) {
+    const program=PROGRAMS[index%PROGRAMS.length],entry={stop:index+1,program:program.name};
+    report.stops.push(entry);
+    await code(page,program.code);
+    await control(page,'.qpyodide-button-run').first().click();
+    await page.waitForFunction(()=>document.querySelector('.qpyodide-output-code-area')?.textContent.includes('P13_STOP_STARTED'),null,{timeout:60000});
+    await page.waitForTimeout(1500);   // past the probe's 1 s start delay
+    // The control: the meter must see the running program.
+    let busy=await meter.read(1000);
+    if(busy<BUSY_MIN&&meter.source==='processes') {meter.useHost();busy=await meter.read(1000);entry.meterFellBackToHost=true;}
+    entry.busyCores=Number(busy.toFixed(2));entry.meter=meter.source;
+    assert.ok(busy>=BUSY_MIN,`the CPU meter does not see "${program.name}" running (${busy.toFixed(2)} cores): the check would be blind`);
+    // Stop (the run button), wait for the restarted worker, then for the CPU to settle.
+    const stopped=Date.now();
+    await control(page,'.qpyodide-button-run').first().click();
+    await ready(page);await finished(page);
+    entry.restartMs=Date.now()-stopped;
+    const idle=await settle();
+    entry.idle=idle.idle;entry.idleAfterMs=idle.afterMs;entry.lastCores=Number(idle.lastCores.toFixed(2));
+    if(!idle.idle) {
+      leaks++;
+      entry.leak=`CPU stays at ${idle.lastCores.toFixed(2)} cores ${idle.afterMs} ms after the restart`;
+      if(expectLeak)break;
+      assert.fail(`After Stop ${index+1} ("${program.name}") the browser is still busy: ${entry.leak}`);
+    }
+    // The next Run works and starts at once.
+    const next=Date.now();
+    await code(page,`print("P13_STOP_NEXT",${index})`);
+    await control(page,'.qpyodide-button-run').first().click();
+    await page.waitForFunction(i=>document.querySelector('.qpyodide-output-code-area')?.textContent.includes('P13_STOP_NEXT '+i),index,{timeout:RUN_AFTER_STOP_MS});
+    await finished(page,RUN_AFTER_STOP_MS);
+    entry.nextRunMs=Date.now()-next;
+  }
+  assert.deepEqual(external,[],'no request left the site');
+  assert.deepEqual(errors,[],'no page error');
+  if(expectLeak)assert.ok(leaks>0,'a leak was expected without the self-stop probe, but the CPU always returned to idle: the check cannot tell');
+  report.ok=true;
+} finally {
+  fs.writeFileSync(process.env.P13_REPORT||'/tmp/p13-webkit-stop.json',JSON.stringify(report,null,2)+'\n');
+  console.log(JSON.stringify(report));
+  await browser.close();
+}
