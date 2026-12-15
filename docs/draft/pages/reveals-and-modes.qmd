@@ -32,7 +32,7 @@ Open the hint, then type `50`. You see "Correct!". Open the solution to compare.
 
 **Make it your own.** Use `title="Hint 1"` and `title="Hint 2"` to give help in
 two steps. Give a hint an id, like `#ball-hint` here, to link to it from
-elsewhere: see [Links into tabs and reveals](links-into-tabs.qmd).
+elsewhere: see [Links into tabs and closed blocks](links-into-tabs.qmd).
 
 ## Offer a lecture view and a reading view
 
@@ -108,7 +108,7 @@ keep their own state. A heading inside a block stays inside it.
 
 Blocks also work inside lists, callouts and tabs. On a long page, tabs and
 links help students find their way: see
-[Links into tabs and reveals](links-into-tabs.qmd).
+[Links into tabs and closed blocks](links-into-tabs.qmd).
 
 ## What other formats show
 
@@ -136,4 +136,4 @@ with a Markdown form. It suggests the block to write instead.
   context for exercises outside that block. A solution stays out of the
   feedback for other exercises.
 - You cannot start a [quiz](saving-and-progress.qmd#show-progress) inside a
-  reveal.
+  hint, solution, reading step or details block.

@@ -18,10 +18,11 @@ exercise needs a unique `label`, so the page can tell the exercises apart.
 
 {{< include ../_examples/pages-saved-answers.qmd >}}
 
-**Try this.** Type `3` and `2` in the first exercise, and press **Check**. It
-is not correct. Change the answers to `2` and `3`. Write
-`return 2 * x` in the Python exercise. Now reload the page. Your answers and
-your code are back. The page does not run or check anything again.
+**Try this.** Type `3` and `2` in the first exercise and press **Check**. It
+is not correct. Change the answers to `2` and `3`. In the Python exercise, write
+`return x + 2` and press **Check**: one test fails. Change the code to
+`return 2 * x`. Now reload the page. Your answers and your code are back. The
+page does not run or check anything again.
 
 Near the top of the page, a small button says "Saving in this browser", and
 then "Saved in this browser". The gear button next to it opens **Settings**.
@@ -99,7 +100,7 @@ There are three ways to start a quiz. Each quiz needs its own name:
   quiz runs to the end of that section.
 - `{quiz=week3-quiz}` on a heading. The quiz is that section.
 - `{quiz=week3-quiz}` on a tab heading. The quiz is that tab. This needs the
-  `tab-ids.lua` line from [Links into tabs and reveals](links-into-tabs.qmd#set-up-tab-titles-once).
+  `tab-ids.lua` line from [Links into tabs and closed blocks](links-into-tabs.qmd#set-up-tab-titles-once).
 
 ## Let students export their answers
 

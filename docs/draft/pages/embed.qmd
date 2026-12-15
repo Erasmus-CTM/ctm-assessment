@@ -12,9 +12,8 @@ answer an exercise on the same page.
 **Situation.** Physics preparation course, week 2. Students add vectors. A
 small applet draws the vectors, and an exercise checks what they saw.
 
-**Why this way.** The applet is a plain HTML file in the course folder. It does
-not know about the exercise. The exercise asks one question that the applet
-helps answer.
+**Why this way.** The applet is a plain HTML file in the course folder. Students
+explore with it. The exercise then asks them to write down what they found.
 
 {{< include ../_examples/pages-embed-applet.qmd >}}
 
@@ -28,7 +27,7 @@ course folder, for example in `assets/`, and change `src`.
 ## What to write
 
 ```markdown
-::: {.embed src="assets/vector-sum.html" title="Adding two vectors" height="340px"}
+::: {.embed src="assets/vector-sum.html" title="Adding two vectors" height="420px"}
 :::
 ```
 
@@ -36,10 +35,12 @@ course folder, for example in `assets/`, and change `src`.
 |---|---|
 | `src` | The file to show. A path in your site, such as `assets/vector-sum.html`, or a full web address. Required. |
 | `title` | A short name for the frame. Screen readers read it. Required. |
-| `height` | A length: `340px`, `20rem`, `60vh` or `80%`. The default is `600px`. |
+| `height` | A length: `420px`, `20rem`, `60vh` or `80%`. The default is `600px`. |
 
-The path in `src` starts from the page that shows the applet. A page in a
-subfolder needs `../assets/...`.
+The path in `src` is relative to the page, like the path of an image. A page
+in a subfolder reaches the top folder with `../`. Keep the file inside your
+project folder. Quarto copies it into the site. If a file does not arrive, list
+it under `resources` in `_quarto.yml`.
 
 The frame loads when the student scrolls to it. In PDF and Word, the block
 becomes a link with the title as its text.

@@ -1,5 +1,5 @@
 ---
-title: "Links into tabs and reveals"
+title: "Links into tabs and closed blocks"
 description: "Link to something inside a tab, a hint or a reading step. The page opens it for the student."
 ---
 
@@ -77,8 +77,8 @@ Add the page name before the id:
 **Try this.** Follow the link. The other page opens, the hint opens and the
 page scrolls to it.
 
-You can use any id on the other page: a heading, an exercise label, an anchor
-or a tab title.
+You can use any id on the other page: a heading, an anchor, a hint or a tab
+title.
 
 ## Switch it off
 
