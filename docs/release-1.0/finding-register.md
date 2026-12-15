@@ -18,6 +18,11 @@ Codex review and AC's merge.
 
 **Phase:** the plan phase that closes it.
 
+**15 December update.** The lines below keep the commit ids of the review branches. At the component heads that the
+package pins now (ctm-libs `3611c3c`, ctm-checkers `afb3248`, math-exercise `686687b`, pyodide-interaktiv `a91a793`),
+GR-1, A-01, GR-4, P01, P02, UX-1, B1, B2, R-03 and R-04 are fixed on each repository's main; the lines for GR-1,
+GR-2, GR-3, R-01, R-02, GOV-1 and B3 below say what changed since 19 November.
+
 The [internal audit of 20 Nov](audit-2026-11-20.md) re-checked these fixes and found one critical defect in the
 first A-01 fix (an admission bypass) and a loosening in the first GR-1 fix. Both are fixed on the same branches;
 its findings and their dispositions are listed there.
@@ -26,9 +31,9 @@ its findings and their dispositions are listed there.
 
 | ID | Finding | Repository | Status (19 Nov) | Phase |
 |---|---|---|---|---|
-| GR-1 | Inclusive tolerance rejects valid boundary answers (`abs(sv-cv) <= tol` in floating point) | ctm-checkers `math_exercise/checks.py:27`, `numeric.py:30` | fixed on ctm-checkers `claude/nice-dirac-uz5r4x` (`ac5fd12`): decimal comparison; tests; 9,500/9,500 goldens | A2 |
-| GR-2 | Fixed samples give full credit to a non-derivative | freehand_ai_assessment (consumer) | open, but not reachable from the release work; reported to its owner | A2 (consumer) |
-| GR-3 | Exact tangent task accepts a small intercept error | freehand_ai_assessment (consumer) | open, same as GR-2 | A2 (consumer) |
+| GR-1 | Inclusive tolerance rejects valid boundary answers (`abs(sv-cv) <= tol` in floating point) | ctm-checkers `math_exercise/checks.py:27`, `numeric.py:30` | fixed in ctm-checkers (`8ece8a1`, `exact_within_tolerance` in `numeric.py`): exact comparison, with decimals read as rationals; the first fix on `claude/nice-dirac-uz5r4x` (`ac5fd12`) compared decimals and was replaced. Live in the course repository freehand_ai_assessment since its PR #9 (`328bec2`) | A2 |
+| GR-2 | Fixed samples give full credit to a non-derivative | freehand_ai_assessment (consumer) | fixed in the course repository freehand_ai_assessment (PR #8, merge `d16fcc6`) | A2 (consumer) |
+| GR-3 | Exact tangent task accepts a small intercept error | freehand_ai_assessment (consumer) | fixed in the course repository freehand_ai_assessment (PR #8, merge `d16fcc6`) | A2 (consumer) |
 | GR-4 | Restored practice key keeps an edited computed badge | math-exercise `math-similar.js` | fixed on math-exercise `claude/nice-dirac-uz5r4x` (`bb52c5c`): recomputed before the first check; test fails on main | A2 |
 | M7 | Parity expected-difference entries can whitelist a correct→incorrect flip | ctm-assessment parity harness | to re-check | A2 |
 | L2 | Model-supplied maths can freeze Python | ctm-checkers `generated.py` | fixed: result size bounded (#93 "rejected or already repaired") | — |
@@ -42,7 +47,7 @@ its findings and their dispositions are listed there.
 | P01 | SSE stream has no byte, line or time limit | ctm-libs `feedback/feedback-core.js` | fixed on ctm-libs `claude/nice-dirac-uz5r4x` (`1aad554`): text, line, idle and total limits; `OUTPUT_LIMIT`, `TIMEOUT` | A3 |
 | P02 | Premature SSE EOF succeeds; data after `[DONE]` is appended | ctm-libs `feedback/feedback-core.js` | fixed (`1aad554`): ends at `finish_reason`/`[DONE]`; `STREAM_INCOMPLETE` | A3 |
 | M18 | "AI off in exams" relies on a generated profile; no forced `exam: true` | ctm-assessment `ctm_assets.py`, ctm-libs `assets.lua` | fixed: ctm-libs `claude/nice-dirac-uz5r4x` adds `ctm-assessment: exam`; the umbrella's exam profile sets it (`de87cb8`) | A3 / A5 |
-| GOV-1 | AC-only approval of the exam lock receipt is not enforced | ctm-assessment | open (main unprotected) | A4 |
+| GOV-1 | AC-only approval of the exam lock receipt is not enforced | ctm-assessment | partly: `.github/CODEOWNERS` names AC as owner of the exam lock and receipt files, `integration/feedback/repos.json` and `.github/`; it takes effect when AC turns on branch protection for `main` with "Require review from Code Owners" (Settings, Branches). `main` is not protected yet | A4 |
 | N-1 | New since #93: handwriting-correction request path (`correction.note`, `previousFeedback`) | ctm-libs `972cae3` | reviewed, no defect (ctm-libs `8f9bb37`, docs/internal/2026-11-review-correction-path.md) | A3 |
 | M1 | Feedback KaTeX from a floating CDN | ctm-libs | fixed (`7951db4`, goes through `CTMAssets`) | — |
 | M2 | Learner `micropip.install` reaches PyPI in local mode | ctm-libs | fixed (#55) | — |
@@ -62,7 +67,7 @@ its findings and their dispositions are listed there.
 | M4 / B1 | ctm-libs frozen at 0.9.0; same-version mixed installs bypass the singleton guard | ctm-libs | B1 fixed on ctm-libs `claude/nice-dirac-uz5r4x` (`bed034c`): code-digest guard. M4 (version 0.9.0): runbook step 9 | A4 |
 | M5 | API levels do not describe interfaces | ctm-libs, ctm-checkers, components | open | A4 |
 | M6 | No release; `release-check.py` does not compare the CHANGELOG with the pins | all | fixed in tooling (`a23e171`): notes must name every pin; `--remote` requires component tags; release manifest. Tags themselves: R5 | A4 / R5 |
-| R-01 | Matching cache marker accepted as a clean pinned source | ctm-assessment `setup-feedback-integration.py` | fixed (`a23e171`): snapshots reused only while they match their recorded inventory | A4 |
+| R-01 | Matching cache marker accepted as a clean pinned source | ctm-assessment `setup-feedback-integration.py` | fixed (`a23e171`): snapshots reused only while they match their recorded inventory; since then the inventory is the commit's own file list from GitHub, not a list stored beside the cached files, and a cache that cannot be checked is fetched again | A4 |
 | R-04 | `--release` does not bind the checkout to the tag | ctm-assessment `install-project.py` | fixed (`a23e171`): a Git checkout must be the clean tag | A4 |
 | M10 | Acceptance evidence bound to tuples that no longer exist | ctm-assessment | to re-check | A4 |
 | M11 | Umbrella unit tests never ran automatically | ctm-assessment | fixed (`fc8cb99`) | — |
@@ -82,7 +87,7 @@ its findings and their dispositions are listed there.
 | M16 | Baseline is a CI artifact expiring 2027-01-24; lock not committed; path filter incomplete | ctm-assessment `exam-site-zip.yml`, `p13-lock-review.yml` | partly: path filter widened (`1b8cf57`); the dry run reproduces the lock without the artifact; the baseline swap is runbook step 5 | A5 |
 | M17 / R-03 | Server speaks HTTP/1.0 and re-hashes on every request; nested asset paths lack headers | ctm-assessment `serve-offline.py` | fixed (`1b8cf57`): HTTP/1.1 keep-alive, cached digests, prefix-aware asset headers; shipped as `serve.py` | A5 |
 | M19 | The lock binds the full bytes of `pyodide-runtime.js`; every ctm-libs re-pin needs AC re-approval | ctm-assessment `ctm_assets.py` | open | A5 |
-| R-02 | P13 manifest covers selected workers, not the whole site | ctm-assessment `p13_assets.py` | open (scope) | A5 |
+| R-02 | P13 manifest covers selected workers, not the whole site | ctm-assessment `p13_assets.py` | fixed: `verify_deployment` also fails on any script file of the rendered site that is neither a locked application file, nor under `_ctm-assets/`, nor on the reviewed list `SITE_SCRIPTS`, and names its path | A5 |
 | X-4 | SEB settings not documented for IT; manual SEB check not recorded | docs | documented ([exam-seb.md](../exam-seb.md)); AC's manual check pending | A5 |
 | H5 | JSXGraph boards cannot load MathJax locally | jsxgraph, ctm-libs | partly: a local render with boards stops on purpose. Boards are out of the IDE (D5) | — |
 | L19 | Offline server test fails on Python 3.13 | ctm-assessment | to re-check | A5 |
@@ -121,7 +126,7 @@ its findings and their dispositions are listed there.
 | L16 | Approval guide lacks the decision-loss warning | ctm-demo | to re-check | A1 |
 | UX-1 | Math answer inputs have no accessible name | math-exercise | fixed on math-exercise `claude/nice-dirac-uz5r4x` (`ea409e0`): names in Lua and JS, en and nb; no screen-reader run | A2 / A3 (UI) |
 | UX-2 | Consumer primary buttons fail contrast | freehand_ai_assessment (consumer) | open (consumer) | — |
-| B3 / L7 | Feedback widget maps `nn` to `nb` | ctm-libs | open | A6 |
+| B3 / L7 | Feedback widget maps `nn` to `nb` | ctm-libs | fixed: the widget takes its texts through the shared language chain (nn, nb, en), key by key | A6 |
 
 ## Hygiene and duplication (A6)
 
