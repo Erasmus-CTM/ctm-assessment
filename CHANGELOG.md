@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Cached component sources are checked against the commit's own file list.** `scripts/setup-feedback-integration.py` reused a cached snapshot when its marker named the
+  commit and the bytes matched a file list stored in that marker, so edited files plus a rewritten marker were accepted. The inventory now comes from GitHub (the commit's tree,
+  `git/trees/<sha>?recursive=1`, compared by Git blob id) and the marker records only the repository and the commit. A cache that differs is fetched again; a fresh download that
+  differs from the list is refused; if the list cannot be had (offline, rate limit, truncated tree) the script says so and fetches again instead of trusting the cache. Tests:
+  `tests/test_sources.py` (`SnapshotCache`: edited bytes with a rewritten marker are fetched again, unreachable list, download that differs).
+- **Exam site: every script file is checked.** `verify_deployment` (`scripts/p13_assets.py`) also fails on any `.js`, `.mjs`, `.cjs` or `.wasm` file of the rendered site (and a gzip copy
+  without its script) that is not a locked application file, not under `_ctm-assets/` and not on the reviewed list `SITE_SCRIPTS`, and names every such path. The list holds paths;
+  the lock and its receipt are unchanged. `docs/exam-site-zip.md` says exactly what is checked. Tests: `tests/test_p13_assets.py` (`UnlistedScripts`).
+- **CI checks that Stop stops Python in WebKit.** `tools/p13-webkit-stop.mjs` runs in the WebKit job of `exam-site-zip.yml` on the plain-LAN exam page: eight Stops across a numpy loop,
+  a loop that catches `KeyboardInterrupt` and `while True: pass`; the browser's CPU (`tools/p13-cpu.mjs`) must read busy while each program runs and idle after each Stop, and the next Run
+  must work. A second run against a copy of the site without the self-stop probe must see the leak. See `docs/exam-seb.md`.
+- **`.github/CODEOWNERS`** names AC as owner of the exam lock and receipt files, the asset lock inputs, `integration/feedback/repos.json`, `.github/workflows/` and the file itself. It takes effect when
+  branch protection for `main` requires review from Code Owners.
+- **`docs/release-1.0/finding-register.md`** brings the entries for GR-1 to GR-3, R-01, R-02, GOV-1 and B3 up to date.
+
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose

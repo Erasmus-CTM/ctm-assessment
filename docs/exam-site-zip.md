@@ -29,9 +29,18 @@ release (the previous approvals, `5d1df034…`, `76b80cae…`, `c169a36d…`, `8
 `09a18eb9…`, `252f271a…`, `1fb2077…` and `d93fc099…`, are superseded). All vendor subset hashes and
 payloads remain unchanged. The small receipt is `integration/p13-complete-assets.json`; raw locks and logs
 remain CI artifacts. The frozen older inspector and its receipts are retained.
-Deployment verification checks the actual scripts Quarto emits, including any
-served gzip representation, against the locked source bytes. Repository and
-upstream licence texts and source references are included.
+Deployment verification (`verify_deployment` in `scripts/p13_assets.py`) checks
+three things. Every file under `_ctm-assets/` must match the complete lock. The
+eight application scripts that Quarto copies into the site (four from ctm-libs,
+four from pyodide-interaktiv: the worker, runtime and cell files and
+`coi-serviceworker.js`) must be present and equal the locked source bytes,
+including any served gzip representation. Every other script file of the site
+(`.js`, `.mjs`, `.cjs`, `.wasm`, and a gzip copy of one) must be on the reviewed
+list of paths `SITE_SCRIPTS` in the same file; a script that is not listed fails
+the check with its path, and a gzip copy needs its script next to it. That
+list holds paths, not hashes: the bytes of the listed scripts that Quarto and
+the components emit outside the eight are not locked. Repository and upstream
+licence texts and source references are included.
 
 The canonical carried installer and profile writer render `offline,exam`.
 The exam profile sets `ctm-assessment: exam: true`, so with the 1.0 ctm-libs (the package pins it at the 1.0 re-pin; until then the key only warns) AI feedback and similar-problem generation are off whatever another level says, and a build without local assets stops; answer saving and export remain on. Exam output is text

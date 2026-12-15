@@ -31,6 +31,25 @@ SOURCES = {
 }
 
 
+# The other scripts the exam site may contain, outside `_ctm-assets/` (whose
+# every file the complete lock covers): the files Quarto and the components
+# emit next to the pages, as paths relative to the site. A script that is
+# neither one of the locked application files above, nor listed here, nor
+# under `_ctm-assets/` fails `verify_deployment` with its path. Adding a path
+# here is a reviewed change (see .github/CODEOWNERS).
+SITE_SCRIPTS = frozenset()
+# What counts as a script: anything a page can load or start as code, and the
+# gzip copy a server may serve instead of it.
+SCRIPT_SUFFIXES = (".js", ".mjs", ".cjs", ".wasm")
+
+
+def is_script(name):
+    name = name.lower()
+    if name.endswith(".gz"):
+        name = name[:-3]
+    return name.endswith(SCRIPT_SUFFIXES)
+
+
 def bind_application(lock, roots, refs, cache):
     """Extend a canonical lock with exact immutable application source records."""
     if set(roots) != set(SOURCES) or set(refs) != set(SOURCES):
@@ -114,6 +133,21 @@ def verify_deployment(site, lock):
     missing = [name for name, paths in found.items() if not paths]
     if missing:
         raise assets.AssetError("Missing deployed worker assets: " + ", ".join(missing))
+    # Every other script of the site (outside the locked `_ctm-assets/`) must be on the reviewed list.
+    unlisted = []
+    for file in sorted(site.rglob("*")):
+        relative = file.relative_to(site)
+        if "_ctm-assets" in relative.parts or not is_script(file.name) or (file.is_dir() and not file.is_symlink()):
+            continue
+        zipped = file.name.lower().endswith(".gz")
+        base = relative.as_posix()[:-3] if zipped else relative.as_posix()
+        # A gzip copy belongs to a script that is itself in the site.
+        if zipped and not site.joinpath(base).is_file():
+            unlisted.append(relative.as_posix())
+        elif Path(base).name not in expected and base not in SITE_SCRIPTS:
+            unlisted.append(relative.as_posix())
+    if unlisted:
+        raise assets.AssetError("Script files that are not on the reviewed list: " + ", ".join(unlisted))
     return {name: sorted(paths) for name, paths in sorted(found.items())}
 
 

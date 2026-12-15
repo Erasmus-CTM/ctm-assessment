@@ -4,9 +4,11 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import ctm_assets as a
+import p13_assets
 from p13_assets import SOURCES, bind_application, verify_deployment
 
 
@@ -47,6 +49,53 @@ class Deployment(unittest.TestCase):
     def test_locked_duplicate_does_not_hide_missing_deployment(self):
         (self.site / 'site_libs/pyodide-worker-core.js').unlink()
         with self.assertRaisesRegex(a.AssetError, 'Missing deployed worker'):
+            verify_deployment(self.site, self.lock)
+
+
+class UnlistedScripts(Deployment):
+    """Every script of the site outside _ctm-assets is on the reviewed list."""
+
+    def add(self, relative, data=b'/* other */'):
+        file = self.site / relative
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(data)
+        return file
+
+    def test_an_unlisted_script_fails_with_its_path(self):
+        self.add('site_libs/extra/helper.js')
+        with self.assertRaisesRegex(a.AssetError, r'not on the reviewed list: site_libs/extra/helper\.js'):
+            verify_deployment(self.site, self.lock)
+
+    def test_every_unlisted_path_is_named_in_one_failure(self):
+        for name in ('site_libs/b/two.mjs', 'nested/one.js', 'site_libs/c/engine.wasm', 'site_libs/d/three.cjs', 'site_libs/d/four.js.gz'):
+            self.add(name)
+        with self.assertRaises(a.AssetError) as failure:
+            verify_deployment(self.site, self.lock)
+        for name in ('site_libs/b/two.mjs', 'nested/one.js', 'site_libs/c/engine.wasm', 'site_libs/d/three.cjs', 'site_libs/d/four.js.gz'):
+            self.assertIn(name, str(failure.exception))
+
+    def test_listed_scripts_and_their_gzip_copies_are_accepted(self):
+        script = self.add('site_libs/quarto-html/quarto.js')
+        script.with_name('quarto.js.gz').write_bytes(gzip.compress(script.read_bytes()))
+        with self.assertRaises(a.AssetError):
+            verify_deployment(self.site, self.lock)
+        with unittest.mock.patch.object(p13_assets, 'SITE_SCRIPTS', frozenset({'site_libs/quarto-html/quarto.js'})):
+            verify_deployment(self.site, self.lock)
+            script.with_name('quarto.js').unlink()
+            with self.assertRaisesRegex(a.AssetError, r'quarto\.js\.gz'):
+                verify_deployment(self.site, self.lock)
+
+    def test_a_listed_name_elsewhere_and_scripts_inside_the_asset_bundle_are_not_a_loophole(self):
+        with unittest.mock.patch.object(p13_assets, 'SITE_SCRIPTS', frozenset({'site_libs/quarto-html/quarto.js'})):
+            self.add('other/quarto.js')
+            with self.assertRaisesRegex(a.AssetError, r'other/quarto\.js'):
+                verify_deployment(self.site, self.lock)
+
+    def test_a_script_only_in_a_gzip_copy_of_a_locked_worker_name_is_refused(self):
+        stray = self.site / 'extra/pyodide-worker-core.js.gz'
+        stray.parent.mkdir()
+        stray.write_bytes(gzip.compress(b'x'))
+        with self.assertRaisesRegex(a.AssetError, r'extra/pyodide-worker-core\.js\.gz'):
             verify_deployment(self.site, self.lock)
 
 
