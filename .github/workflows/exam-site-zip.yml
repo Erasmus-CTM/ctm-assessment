@@ -431,7 +431,8 @@ jobs:
           shutil.copytree(root / 'deployed', root / 'deployed-no-probe')
           needle = "const webkit = /AppleWebKit\\//.test(agent) &&"
           patched = 0
-          for file in (root / 'deployed-no-probe').rglob('pyodide-worker.js'):
+          # The probe is in the worker file and in the copy of it inside the page script.
+          for file in (root / 'deployed-no-probe').rglob('*.js'):
               text = file.read_text(encoding='utf-8')
               if needle in text:
                   file.write_text(text.replace(needle, "const webkit = false &&"), encoding='utf-8')
