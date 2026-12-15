@@ -60,7 +60,7 @@ The render stops when a CTM section holds a key that looks like a credential
 (`api-key`, `token`, `secret`, `password`, …, at any level), without showing
 its value: learners enter their own key in the Feedback settings. Unknown
 `ai-feedback:` and `ctm-assessment:` options, and values that were accepted
-loosely before, give a warning that they become errors in 1.0.
+loosely before, give a warning; an unknown option is ignored and a loose value uses its default.
 
 ## Reveals, the switch and links into tabs
 

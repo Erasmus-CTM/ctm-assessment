@@ -16,7 +16,7 @@ import subprocess
 import sys
 import tempfile
 
-INSTALL = 'quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.tar.gz'
+INSTALL = 'quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip'
 archive = Path(sys.argv[1]).resolve()
 # Optional second argument: the ZIP build of the same package, which `quarto add <URL>` needs on Windows.
 archive_zip = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The install command in the package test and the settings reference match the components** (no behaviour change). `scripts/test-package.py` expects the `ctm-assessment.zip` command in the errors of a component (`quarto add .../ctm-assessment.tar.gz` fails on Windows; the components, ctm-libs and ctm-stack print the `.zip`). `docs/reference.md` says what an unknown option and a loosely accepted value do now (ignored; the default is used) instead of promising an error in 1.0. The `.tar.gz` stays published.
+
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose
