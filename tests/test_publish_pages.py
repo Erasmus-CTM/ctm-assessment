@@ -1,12 +1,27 @@
 """publish-pages.py writes only its own part of gh-pages, and never rewrites history."""
+import contextlib
+import hashlib
+import importlib.util
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'tools' / 'ci' / 'publish-pages.py'
+
+
+ROOT_FILES = {'index.html': 'site', 'ctm-assessment.zip': 'z', 'ctm-assessment.tar.gz': 't', 'resolved-repos.json': '{}'}
+
+
+def load_script():
+    spec = importlib.util.spec_from_file_location('publish_pages', SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def git(cwd, *args):
@@ -34,7 +49,7 @@ class Publish(unittest.TestCase):
         return folder
 
     def publish(self, *args, check=True):
-        done = subprocess.run([sys.executable, str(SCRIPT), '--remote', str(self.remote), '--workdir', str(self.base / 'w'), *args], text=True, capture_output=True)
+        done = subprocess.run([sys.executable, str(SCRIPT), '--remote', str(self.remote), '--workdir', str(self.base / 'w'), '--backoff', '0', *args], text=True, capture_output=True)
         if check and done.returncode:
             raise AssertionError(done.stdout + done.stderr)
         return done
@@ -42,23 +57,63 @@ class Publish(unittest.TestCase):
     def files(self):
         return set(git(self.remote, 'ls-tree', '-r', '--name-only', 'gh-pages').splitlines())
 
-    def test_docs_refuse_to_create_the_branch(self):
-        done = self.publish('docs', '--source', str(self.source(**{'index.html': 'x'})), check=False)
-        self.assertNotEqual(done.returncode, 0)
+    def root(self, **extra):
+        return self.publish('root', '--source', str(self.source(**{**ROOT_FILES, **extra})))
+
+    def test_docs_do_not_create_the_branch_and_say_so_without_failing(self):
+        done = self.publish('docs', '--source', str(self.source(**{'index.html': 'x'})))
+        self.assertEqual(done.returncode, 0)
+        self.assertIn('gh-pages does not exist yet', done.stdout)
         self.assertEqual(git(self.remote, 'branch', '--list').strip(), '')
 
+    def test_a_preview_and_its_removal_before_the_branch_exists_are_not_errors(self):
+        for args in (('preview', '--pr', '3', '--source', str(self.source(**{'index.html': 'x'}))), ('preview', '--pr', '3', '--delete'),
+                     ('runtime', '--source', str(self.source(**{'package.json': '{}'})))):
+            done = self.publish(*args)
+            self.assertIn('gh-pages does not exist yet', done.stdout)
+        self.assertEqual(git(self.remote, 'branch', '--list').strip(), '')
+
+    def test_the_root_refuses_a_source_without_the_install_files(self):
+        for missing in ROOT_FILES:
+            files = {k: v for k, v in ROOT_FILES.items() if k != missing}
+            done = self.publish('root', '--source', str(self.source(**files)), check=False)
+            self.assertNotEqual(done.returncode, 0, missing)
+            self.assertIn(missing, done.stderr)
+            self.assertEqual(git(self.remote, 'branch', '--list').strip(), '', missing)
+
+    def test_the_root_refuses_to_delete_the_install_files_of_a_live_branch(self):
+        self.root()
+        done = self.publish('root', '--source', str(self.source(**{'index.html': 'only'})), check=False)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('ctm-assessment.zip', self.files())
+
+    def test_the_arguments_are_checked(self):
+        self.root()
+        src = str(self.source(**{'index.html': 'x'}))
+        for number in ('1x', '', '-1', '\u0663', '1/../2', ' 1'):
+            done = self.publish('preview', '--pr', number, '--source', src, check=False)
+            self.assertNotEqual(done.returncode, 0, repr(number))
+        package = str(self.source(**{'package.json': '{}'}))
+        for name in ('..', '.', '../x', 'a/b', 'a b', '.hidden', ''):
+            if not name:
+                continue
+            done = self.publish('runtime', '--name', name, '--source', package, check=False)
+            self.assertNotEqual(done.returncode, 0, repr(name))
+        self.assertEqual(self.files() - {'.nojekyll'}, {'.ctm-gh-pages', *ROOT_FILES})
+
     def test_the_parts_do_not_touch_each_other(self):
-        self.publish('root', '--source', str(self.source(**{'index.html': 'site', 'ctm-assessment.zip': 'z', 'x__a.html': 'a'})))
+        self.root(**{'x__a.html': 'a'})
         self.publish('docs', '--source', str(self.source(**{'index.html': 'docs'})))
         self.publish('preview', '--pr', '7', '--source', str(self.source(**{'index.html': 'p7'})))
-        self.publish('runtime', '--name', 'maxima-runtime-v4', '--source', str(self.source(**{'a.wasm': 'w'})))
+        self.publish('runtime', '--source', str(self.source(**{'package.json': '{"a": 1}', 'a.wasm': 'w'})))
         # the examples workflow runs again with fewer files: its own files go, the others stay
-        self.publish('root', '--source', str(self.source(**{'index.html': 'site2'})))
+        self.root(**{'index.html': 'site2'})
         found = self.files()
-        self.assertEqual(found - {'.nojekyll'}, {'.ctm-gh-pages', 'index.html', 'docs/index.html', 'preview/pr-7/index.html', 'runtime/maxima-runtime-v4/a.wasm'})
+        name = 'maxima-' + hashlib.sha256(b'{"a": 1}').hexdigest()[:16]
+        self.assertEqual(found - {'.nojekyll'}, {'.ctm-gh-pages', *ROOT_FILES, 'docs/index.html', 'preview/pr-7/index.html', 'runtime/%s/a.wasm' % name, 'runtime/%s/package.json' % name})
 
     def test_a_preview_is_deleted_and_only_that_one(self):
-        self.publish('root', '--source', str(self.source(**{'index.html': 'site'})))
+        self.root()
         for number in ('1', '2'):
             self.publish('preview', '--pr', number, '--source', str(self.source(**{'index.html': number})))
         self.publish('preview', '--pr', '1', '--delete')
@@ -66,23 +121,73 @@ class Publish(unittest.TestCase):
         self.assertNotIn('preview/pr-1/index.html', self.files())
 
     def test_history_only_grows(self):
-        self.publish('root', '--source', str(self.source(**{'index.html': 'a'})))
+        self.root()
         first = git(self.remote, 'rev-parse', 'gh-pages')
         self.publish('docs', '--source', str(self.source(**{'index.html': 'b'})))
         self.assertEqual(git(self.remote, 'merge-base', first, 'gh-pages'), first)
         self.assertEqual(git(self.remote, 'rev-list', '--count', 'gh-pages'), '2')
 
-    def test_a_refused_push_is_done_again(self):
-        self.publish('root', '--source', str(self.source(**{'index.html': 'a'})))
-        # the remote refuses the first push, as it does when another writer was faster
+    def test_a_refused_push_is_done_again_with_a_fresh_tip(self):
+        self.root()
+        module = load_script()
+        rival = self.base / 'rival'
+        subprocess.run(['git', 'clone', '-q', '-b', 'gh-pages', str(self.remote), str(rival)], check=True, capture_output=True)
+        real_apply, state = module.apply, {'calls': 0}
+
+        def racing_apply(args, tree):
+            state['calls'] += 1
+            if state['calls'] == 1:  # another writer pushes after our fetch and before our push
+                (rival / 'other.txt').write_text('x', encoding='utf-8')
+                git(rival, 'add', '-A')
+                git(rival, '-c', 'user.name=r', '-c', 'user.email=r@example.org', 'commit', '-q', '-m', 'rival')
+                git(rival, 'push', '-q', 'origin', 'HEAD:gh-pages')
+            return real_apply(args, tree)
+        slept = []
+        args = module.parser().parse_args(['--remote', str(self.remote), '--workdir', str(self.base / 'w2'), '--backoff', '4',
+                                           'docs', '--source', str(self.source(**{'index.html': 'docs'}))])
+        with mock.patch.object(module, 'apply', racing_apply), mock.patch.object(module.time, 'sleep', slept.append), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(module.run(args), 0)
+        self.assertEqual(state['calls'], 2)
+        self.assertEqual(len(slept), 1)
+        self.assertLessEqual(slept[0], 4)
+        self.assertLessEqual({'docs/index.html', 'other.txt'}, self.files())
+        self.assertEqual(git(self.remote, 'rev-list', '--count', 'gh-pages'), '3')
+
+    def test_the_wait_between_attempts_is_random_and_grows(self):
+        module = load_script()
+        for attempt, bound in ((1, 2.0), (2, 4.0), (3, 8.0), (4, 16.0)):
+            slept = []
+            with mock.patch.object(module.time, 'sleep', slept.append), contextlib.redirect_stdout(io.StringIO()):
+                for _ in range(40):
+                    module.wait_before_retry(attempt, 2.0)
+            self.assertLessEqual(max(slept), bound, attempt)
+            self.assertGreater(len(set(slept)), 20, 'jitter: the waits differ')
+
+    def test_only_a_lost_race_is_retried(self):
+        self.root()
         hook = self.remote / 'hooks' / 'pre-receive'
-        counter = self.base / 'count'
-        hook.write_text('#!/bin/sh\nif [ ! -e %s ]; then touch %s; echo busy >&2; exit 1; fi\nexit 0\n' % (counter, counter))
+        hook.write_text('#!/bin/sh\necho "no thanks" >&2\nexit 1\n')
         hook.chmod(0o755)
-        done = self.publish('docs', '--source', str(self.source(**{'index.html': 'docs'})))
-        self.assertIn('Push refused (attempt 1', done.stdout)
-        self.assertIn('docs/index.html', self.files())
-        self.assertEqual(git(self.remote, 'rev-list', '--count', 'gh-pages'), '2')
+        done = self.publish('docs', '--source', str(self.source(**{'index.html': 'docs'})), check=False)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertNotIn('Push refused (attempt', done.stdout)
+        self.assertIn('other than a lost race', done.stderr)
+
+    def test_the_publisher_fetches_one_commit_not_the_history(self):
+        text = SCRIPT.read_text(encoding='utf-8')
+        self.assertIn("'--depth=1'", text)
+
+    def test_the_runtime_folder_is_named_by_the_hash_of_package_json(self):
+        module = load_script()
+        package = self.source(**{'package.json': '{"x": 1}\n'})
+        self.assertEqual(module.runtime_name(package), 'maxima-' + hashlib.sha256(b'{"x": 1}\n').hexdigest()[:16])
+        self.root()
+        self.publish('runtime', '--source', str(package))
+        self.assertIn('runtime/%s/package.json' % module.runtime_name(package), self.files())
+        # a package with other content gets another folder; the first one is kept
+        other = self.source(**{'package.json': '{"x": 2}\n'})
+        self.publish('runtime', '--source', str(other))
+        self.assertEqual({f.split('/')[1] for f in self.files() if f.startswith('runtime/')}, {module.runtime_name(package), module.runtime_name(other)})
 
     def test_the_script_never_forces_or_rewrites(self):
         text = SCRIPT.read_text(encoding='utf-8')

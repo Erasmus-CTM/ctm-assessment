@@ -135,7 +135,9 @@ jobs:
 
   deploy:
     # build needs the skipped campaign job, so deploy must not rely on the implicit success()
-    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    # When a maintainer switches Settings, Pages, Source to the gh-pages branch, they also set the repository variable
+    # CTM_PAGES_SOURCE to gh-pages. This job is then skipped: the Actions deploy would fail on every run of main.
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CTM_PAGES_SOURCE != 'gh-pages' }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -154,8 +156,9 @@ jobs:
 
   # The same site, written to the gh-pages branch. Settings -> Pages still serves the deploy job above until
   # a maintainer switches the source to the gh-pages branch; this job makes sure the branch is ready first.
-  # Three workflows write to that branch (this one: the site root; docs-draft.yml: /docs/ and /preview/), each only
-  # to its own part, one at a time (the concurrency group), with normal pushes (tools/ci/publish-pages.py).
+  # Two workflows write to that branch (this one: the site root; docs-draft.yml: /docs/, /preview/ and /runtime/), each only
+  # to its own part, with normal pushes (tools/ci/publish-pages.py). Each part has its own concurrency group, and the
+  # script redoes its work when another writer pushed first, so no write is replaced by a write to another part.
   publish-gh-pages:
     if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     needs: build
@@ -163,7 +166,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: ctm-assessment-gh-pages
+      group: ctm-assessment-gh-pages-root
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
@@ -175,5 +178,5 @@ jobs:
           path: site
       - name: Add robots.txt (the previews under /preview/ are not for search engines)
         run: cp robots.txt site/robots.txt
-      - name: Publish the site root to gh-pages
+      - name: Publish the site root to gh-pages (the script refuses a site without the install files)
         run: python3 tools/ci/publish-pages.py --remote "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" root --source site
