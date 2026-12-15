@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The basis example names its space `plane`** (no behaviour change). `examples/_mathematics.qmd` passed `space_name="the plane"` to `assess_basis`, and the feedback sentences add "the" themselves ("the the plane"). The name is now `plane` (ctm-checkers also drops a leading "the" or "a" now).
+
 - **The install command in the package test and the settings reference match the components** (no behaviour change). `scripts/test-package.py` expects the `ctm-assessment.zip` command in the errors of a component (`quarto add .../ctm-assessment.tar.gz` fails on Windows; the components, ctm-libs and ctm-stack print the `.zip`). `docs/reference.md` says what an unknown option and a loosely accepted value do now (ignored; the default is used) instead of promising an error in 1.0. The `.tar.gz` stays published.
 
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
