@@ -1,0 +1,19 @@
+# Owners of the files that decide what the exam site ships and who approved it.
+# This file only takes effect when branch protection for `main` has "Require review
+# from Code Owners" turned on (Settings, Branches).
+
+# The exam lock receipt and the reviewed digests it is checked against
+/integration/p13-complete-assets.json            @aacchhee
+/integration/p13-assets-reviewed-digests.json    @aacchhee
+/integration/assets-complete-reviewed-digests.json @aacchhee
+
+# The asset lock inputs and their licence texts
+/integration/assets-*.json                       @aacchhee
+/integration/assets-licences/                    @aacchhee
+
+# The component pins
+/integration/feedback/repos.json                 @aacchhee
+
+# What runs the checks, and this file
+/.github/workflows/                              @aacchhee
+/.github/CODEOWNERS                              @aacchhee
