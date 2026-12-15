@@ -7,9 +7,9 @@
   that GitHub gives for the pinned commit (`git/trees/<sha>?recursive=1`, compared by Git blob id); the marker records only the repository and the commit. A cache that differs is fetched
   again, a fresh download that differs from the list is refused, and if the list cannot be had (offline, rate limit, truncated tree) the script says so and fetches again instead of trusting
   the cache. The cached copy is replaced only when the new one is complete. Tests: `tests/test_sources.py` (`SnapshotCache`).
-- **Exam site: script paths are checked.** `verify_deployment` (`scripts/p13_assets.py`) also fails, naming the path, on any `.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.whl`, `.zip` or `.so` file of the
-  rendered site (and a gzip copy without its script) that is not a locked application file, not under `_ctm-assets/` at the site root and not on the reviewed list `SITE_SCRIPTS`. A gzip copy must
-  unpack to the bytes of its script, and a component has one version folder. Paths are checked, not contents: the listed scripts are not hashed and inline `<script>` code in pages is not
+- **Exam site: script paths are checked.** `verify_deployment` (`scripts/p13_assets.py`) also fails, naming the path, on any `.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.pyc`, `.whl`, `.zip` or `.so` file of the
+  rendered site (and a gzip copy without its script) that is not a locked application file, not under `_ctm-assets/` at the site root and not on the reviewed list `SITE_SCRIPTS`. A gzip copy of any file must
+  unpack to the bytes of the file it sits next to, and a component has one version folder. Paths are checked, not contents: the listed scripts are not hashed and inline `<script>` code in pages is not
   checked. The lock and its receipt are unchanged. `docs/exam-site-zip.md` says exactly what is checked. Tests: `tests/test_p13_assets.py` (`UnlistedScripts`).
 - **CI checks that Stop stops Python in WebKit.** `tools/p13-webkit-stop.mjs` runs in the WebKit job of `exam-site-zip.yml` on the plain-LAN exam page: eight Stops across a numpy loop,
   a loop that catches `KeyboardInterrupt` and `while True: pass`; the browser's CPU (`tools/p13-cpu.mjs`) must read busy while each program runs and idle after each Stop, and the next Run

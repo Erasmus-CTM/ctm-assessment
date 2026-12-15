@@ -24,6 +24,9 @@
 /scripts/setup-feedback-integration.py           @aacchhee
 /integration/offline-ide/                        @aacchhee
 /integration/p13-worker/                         @aacchhee
+/tools/p13-*                                     @aacchhee
+/tools/offline-check.mjs                         @aacchhee
+/_extensions/ctm-assessment/                     @aacchhee
 
 # What runs the checks, and this file
 /.github/workflows/                              @aacchhee

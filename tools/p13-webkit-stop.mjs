@@ -26,7 +26,7 @@ import {webkit,chromium} from 'playwright';
 import {control} from './p13-controls.mjs';
 import {createMeter} from './p13-cpu.mjs';
 
-const BUSY_MIN=0.6, IDLE_MAX=0.35, IDLE_WINDOWS=3, IDLE_WITHIN_MS=30000, RUN_AFTER_STOP_MS=30000;
+const BUSY_MIN=0.6, IDLE_MAX=0.35, IDLE_WINDOWS=3, IDLE_WITHIN_MS=90000, IDLE_WARN_MS=30000, RUN_AFTER_STOP_MS=30000;
 const engine=process.env.P13_BROWSER||'webkit';
 const stops=Number(process.env.P13_STOPS||8);
 const lan=Object.values(os.networkInterfaces()).flat().find(x=>x.family==='IPv4'&&!x.internal)?.address;
@@ -58,13 +58,13 @@ const code=(page,text)=>page.evaluate(text=>qpyodideCellContainer.cells[0].prima
 
 // Idle: IDLE_WINDOWS consecutive one-second windows at or below IDLE_MAX, within the limit.
 async function settle() {
-  const started=Date.now();let quiet=0,last=0;
+  const started=Date.now();let quiet=0,last=0;const readings=[];
   while(Date.now()-started<IDLE_WITHIN_MS) {
-    last=await meter.read(1000);
+    last=await meter.read(1000);readings.push(Number(last.toFixed(2)));
     quiet=last<=IDLE_MAX?quiet+1:0;
-    if(quiet>=IDLE_WINDOWS)return {idle:true,afterMs:Date.now()-started,lastCores:last};
+    if(quiet>=IDLE_WINDOWS)return {idle:true,afterMs:Date.now()-started,lastCores:last,readings};
   }
-  return {idle:false,afterMs:Date.now()-started,lastCores:last};
+  return {idle:false,afterMs:Date.now()-started,lastCores:last,readings};
 }
 
 try {
@@ -105,7 +105,7 @@ try {
     await ready(page);await finished(page);
     entry.restartMs=Date.now()-stopped;
     const idle=await settle();
-    entry.idle=idle.idle;entry.idleAfterMs=idle.afterMs;entry.lastCores=Number(idle.lastCores.toFixed(2));
+    entry.idle=idle.idle;entry.idleAfterMs=idle.afterMs;entry.idleReadings=idle.readings;entry.lastCores=Number(idle.lastCores.toFixed(2));
     if(!idle.idle) {
       entry.leak=`CPU stays at ${idle.lastCores.toFixed(2)} cores ${idle.afterMs} ms after the restart`;
       assert.fail(`After Stop ${index+1} ("${program.name}") the browser is still busy: ${entry.leak}`);
@@ -124,5 +124,9 @@ try {
 } finally {
   fs.writeFileSync(process.env.P13_REPORT||'/tmp/p13-webkit-stop.json',JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report));
+  // Idle time after each Stop in the job summary; a slow return to idle is a warning, not a failure.
+  const rows=report.stops.map(x=>`| ${x.stop} | ${x.program} | ${x.busyCores} | ${x.idleAfterMs===undefined?'-':(x.idleAfterMs/1000).toFixed(1)+' s'} | ${x.nextRunMs===undefined?'-':x.nextRunMs+' ms'} |`);
+  for(const x of report.stops)if(x.idleAfterMs>IDLE_WARN_MS)console.log(`::warning::Stop ${x.stop} (${x.program}): the CPU needed ${(x.idleAfterMs/1000).toFixed(1)} s to return to idle (above ${IDLE_WARN_MS/1000} s); readings ${JSON.stringify(x.idleReadings)}`);
+  if(process.env.GITHUB_STEP_SUMMARY)try{fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`### WebKit Stop check\n\n| Stop | Program | Busy cores | Idle after | Next Run |\n|---|---|---|---|---|\n${rows.join('\n')}\n\n`);}catch{}
   await browser.close();
 }

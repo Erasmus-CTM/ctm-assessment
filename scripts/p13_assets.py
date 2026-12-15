@@ -83,7 +83,7 @@ SITE_SCRIPTS = frozenset("""
     site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage-settings.js
     site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage.js
 """.split())
-_CONTRIB_VERSION = re.compile(r"^(site_libs/quarto-contrib/.+?)-\d+(?:\.\d+)*(?:\.dev\d+|(?:a|b|rc)\d+)?(?:\+[0-9A-Za-z.]+)?/")
+_CONTRIB_VERSION = re.compile(r"^(site_libs/quarto-contrib/.+?)-\d+(?:\.\d+)*(?:\.dev\d+|(?:a|b|rc)\d+)?(?:\+[0-9a-f]{7,40})?/")
 
 
 def listed_form(path):
@@ -91,7 +91,7 @@ def listed_form(path):
     return _CONTRIB_VERSION.sub(r"\1/", path)
 # What counts as a script: anything a page can load or start as code, and the
 # gzip copy a server may serve instead of it.
-SCRIPT_SUFFIXES = (".js", ".mjs", ".cjs", ".wasm", ".py", ".whl", ".zip", ".so")
+SCRIPT_SUFFIXES = (".js", ".mjs", ".cjs", ".wasm", ".py", ".pyc", ".whl", ".zip", ".so")
 
 
 def is_script(name):
@@ -189,31 +189,35 @@ def verify_deployment(site, lock):
     unlisted, folders = [], {}
     for file in sorted(site.rglob("*")):
         relative = file.relative_to(site)
-        if relative.parts[0] == "_ctm-assets" or not is_script(file.name) or (file.is_dir() and not file.is_symlink()):
+        if relative.parts[0] == "_ctm-assets" or (file.is_dir() and not file.is_symlink()):
             continue
         zipped = file.name.lower().endswith(".gz")
         base = relative.as_posix()[:-3] if zipped else relative.as_posix()
         sibling = site.joinpath(base)
-        # A gzip copy belongs to a script that is itself in the site and unpacks to the same bytes.
+        # The server sends a gzip copy in place of the file it sits next to (any kind of file), so it
+        # must unpack to exactly that file's bytes. A gzip copy of a script needs its script.
         if zipped:
-            if not sibling.is_file() or sibling.is_symlink() or file.is_symlink() or not file.is_file():
+            if file.is_symlink() or not file.is_file():
                 unlisted.append(relative.as_posix())
                 continue
-            with gzip.open(file, "rb") as stream:
-                data = stream.read(sibling.stat().st_size + 1)
-            if data != sibling.read_bytes():
-                raise assets.AssetError("Compressed script differs from its script: " + relative.as_posix())
+            if sibling.is_file() and not sibling.is_symlink():
+                with gzip.open(file, "rb") as stream:
+                    data = stream.read(sibling.stat().st_size + 1)
+                if data != sibling.read_bytes():
+                    raise assets.AssetError("Compressed file differs from its file: " + relative.as_posix())
+            elif is_script(base):
+                unlisted.append(relative.as_posix())
             continue
-        if Path(base).name in expected:
+        if not is_script(file.name) or Path(base).name in expected:
             continue
         form = listed_form(base)
         if form not in SITE_SCRIPTS:
             unlisted.append(relative.as_posix())
-        elif form != base:
+        else:
             folders.setdefault(form.rpartition("/")[0], set()).add(base.rpartition("/")[0])
     if unlisted:
         raise assets.AssetError("Script files that are not on the reviewed list: " + ", ".join(unlisted))
-    several = sorted(form for form, actual in folders.items() if len(actual) > 1)
+    several = sorted(folder for folder, actual in folders.items() if len(actual) > 1)
     if several:
         raise assets.AssetError("More than one version folder for a component: " + ", ".join(several))
     return {name: sorted(paths) for name, paths in sorted(found.items())}

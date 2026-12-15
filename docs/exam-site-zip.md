@@ -34,11 +34,11 @@ three things. Every file under `_ctm-assets/` must match the complete lock. The
 eight application scripts that Quarto copies into the site (four from ctm-libs,
 four from pyodide-interaktiv: the worker, runtime and cell files and
 `coi-serviceworker.js`) must be present and equal the locked source bytes,
-including any served gzip representation. Every other script file of the site (`.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.whl`,
-`.zip`, `.so`, and a gzip copy of one) outside the `_ctm-assets/` folder at the site root
+including any served gzip representation. Every other script file of the site (`.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.pyc`,
+`.whl`, `.zip`, `.so`, and a gzip copy of one) outside the `_ctm-assets/` folder at the site root
 must have its path on the reviewed list `SITE_SCRIPTS` in the same file; a script that is
-not listed fails the check with its path. A gzip copy needs its script next to it and must
-unpack to exactly the bytes of that script. The version suffix of a component folder under
+not listed fails the check with its path. A gzip copy of any file must unpack to exactly the bytes of the file it
+sits next to (a gzip copy of a script also needs that script). The version suffix of a component folder under
 `site_libs/quarto-contrib/` is not part of a listed path, and a component may have only one
 version folder. The list holds paths, not hashes: the contents of the listed scripts that
 Quarto and the components emit outside the eight are not locked, and `<script>` code inside

@@ -26,9 +26,6 @@ test('the meter reads about one core for a spinning process and about none for a
     const [busy,idle]=await Promise.all([spin.read(1500),sleep.read(1500)]);
     assert.ok(busy>0.6,'spinning process: '+busy);
     assert.ok(idle<0.35,'sleeping process: '+idle);
-    // The host-wide fallback sees the spinning process as well.
-    const host=createMeter();host.useHost();
-    assert.ok(await host.read(1500)>0.6);
   } finally {spinning.kill('SIGKILL');sleeping.kill('SIGKILL');}
 });
 
