@@ -5,9 +5,8 @@
 ## Install the tested package
 
 CTM Assessment combines **math-exercise, ctm-stack (STACK questions),
-py-exercise, pyodide-interaktiv and JSXGraph** (a CTM fork of
-[jsxgraph/jsxgraph-quarto](https://github.com/jsxgraph/jsxgraph-quarto): the
-head of its upstream pull request #2, pinned in `repos.json`) with **ctm-libs**, their internal library: settings, languages, the
+py-exercise, pyodide-interaktiv and JSXGraph** ([jsxgraph/jsxgraph-quarto](https://github.com/jsxgraph/jsxgraph-quarto),
+the upstream `main` at the commit pinned in `repos.json`) with **ctm-libs**, their internal library: settings, languages, the
 Python runtime of the page and AI feedback (formerly the ai-feedback
 extension). **ctm-checkers** is the Python checker library: from math-exercise
 0.11 on, math-exercise grades with it, in the browser and at build time, and
@@ -51,7 +50,7 @@ file. The package installs the folders `ctm-assessment`, `ctm-libs`,
 `pyodide-interaktiv`; authors list only `ctm-assessment`.
 
 **STACK questions** (`{.stack-question}` blocks) are prepared while the page
-renders. From CTM Assessment 1.0 they use Maxima by default: the build needs
+renders. They use Maxima by default: the build needs
 Node 22 or 24, Python 3.12 (or a recent 3.9–3.11 patch release) and the STACK
 runtime staged once in the project
 (`python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native`;
@@ -63,9 +62,9 @@ SymPy backend, for which the Python that Quarto uses needs SymPy 1.13.3
 (`python -m pip install 'sympy==1.13.3'`). A course whose variants were
 approved under SymPy sets `stack: cas: sympy` before upgrading, or reviews them
 again under Maxima. Pages without STACK questions need no Python at build
-time. (Packages before
-step 3 also installed `ai-feedback`, a thin alias of ctm-libs; an old copy left
-in a course is inert.)
+time unless they use math-exercise `#| tests:` or generated variants, which need Python and PyYAML. Equivalence reasoning cells need Node 20 or later (`MATH_EXERCISE_NODE` names another) and the staged ctm-stack runtime when the page is built. Python checkers on STACK questions need a host SymPy that matches the one in the browser's Pyodide.
+
+Do you still have an `_extensions/ai-feedback` folder? You can delete it. A project made for an older version can be moved with `_extensions/ctm-assessment/migrate-project.py` (see [Moving a project to CTM Assessment](#moving-a-project-to-ctm-assessment)).
 
 **Versions.** The URL above is the latest build of `main`
 ([changes](../CHANGELOG.md)). No release has been tagged yet. A tagged release
@@ -122,6 +121,8 @@ but newer Quarto (checked with 1.11.9) reads the name up to the hyphen as a lang
 `engine: markdown` in its front matter (in `_quarto.yml` it has no effect). A page with
 a `{pyodide-python}` block (interactive Pyodide cells, from the Pyodide extension) needs
 `engine: markdown` on newer Quarto in either case.
+Give every option in a `#|` line at the top of the block: anything else on the opening line
+(an `#id`, other classes, `key=value`) is ignored.
 
 The single `ctm-assessment` filter runs the components in a tested order:
 ctm-libs, JSXGraph, math-exercise, ctm-stack, py-exercise, pyodide-interaktiv,

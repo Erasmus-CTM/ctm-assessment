@@ -455,9 +455,7 @@ a release: update `CHANGELOG.md` and the version in both files, merge, then
 tag `main`. Pages keep deploying from `main`.
 
 PR builds upload rendered examples; only a successful main build deploys Pages.
-Consumer migration PRs follow acceptance of the combined examples. Historical
-[phase 1](../docs/history/phase-1.md) and [migration](../docs/history/migration.md) records describe the
-original restructuring; this README describes the current integration branches.
+Consumer migration PRs follow acceptance of the combined examples. This README describes the current integration branches.
 
 ## Automatic builds and Pages deployment
 
@@ -471,8 +469,7 @@ Concurrent deploys are serialized. Failed tests prevent deployment.
 The separate **Track component branches** workflow (weekly and on demand) builds
 and tests against the components' branch tips with `--follow-branches`; it never
 deploys. A red run there means `repos.json` cannot be advanced yet. A pin that
-its branch does not contain stays, with a log line: the JSXGraph pin is the
-fork commit of upstream pull request #2, which upstream `main` lacks.
+its branch does not contain stays, with a log line.
 The **Quarto versions** workflow (weekly, on demand, and when it or
 `tab-ids.lua` changes) builds and tests with Quarto 1.8.27 and with the
 current release (the release job may fail without failing the run); its

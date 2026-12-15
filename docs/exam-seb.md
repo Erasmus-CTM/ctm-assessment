@@ -2,8 +2,7 @@
 
 For exam IT preparing the [offline Python website ZIP](exam-site-zip.md) in Safe Exam Browser (SEB) on Windows,
 macOS or iOS. CTM Assessment ships no `.seb` file: the exam office makes its own configuration with these settings
-and runs the manual check below before the first exam (decision D7 of the
-[1.0 plan](consolidation/2026-11-release-1.0-plan.md)).
+and runs the manual check below before the first exam.
 
 ## Server
 
