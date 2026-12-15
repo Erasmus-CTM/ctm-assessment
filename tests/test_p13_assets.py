@@ -77,7 +77,7 @@ class UnlistedScripts(Deployment):
     def test_listed_scripts_and_their_gzip_copies_are_accepted(self):
         script = self.add('site_libs/quarto-html/quarto.js')
         script.with_name('quarto.js.gz').write_bytes(gzip.compress(script.read_bytes()))
-        with self.assertRaises(a.AssetError):
+        with unittest.mock.patch.object(p13_assets, 'SITE_SCRIPTS', frozenset()), self.assertRaises(a.AssetError):
             verify_deployment(self.site, self.lock)
         with unittest.mock.patch.object(p13_assets, 'SITE_SCRIPTS', frozenset({'site_libs/quarto-html/quarto.js'})):
             verify_deployment(self.site, self.lock)
@@ -90,6 +90,20 @@ class UnlistedScripts(Deployment):
             self.add('other/quarto.js')
             with self.assertRaisesRegex(a.AssetError, r'other/quarto\.js'):
                 verify_deployment(self.site, self.lock)
+
+    def test_the_version_of_a_component_folder_does_not_matter_but_the_file_does(self):
+        listed = frozenset({'site_libs/quarto-contrib/ctm-layout/ctm-layout.js'})
+        with unittest.mock.patch.object(p13_assets, 'SITE_SCRIPTS', listed):
+            self.add('site_libs/quarto-contrib/ctm-layout-0.10.0/ctm-layout.js')
+            self.add('site_libs/quarto-contrib/ctm-layout-9.9.9+abc1234/ctm-layout.js')
+            verify_deployment(self.site, self.lock)
+            self.add('site_libs/quarto-contrib/ctm-layout-0.10.0/other.js')
+            with self.assertRaisesRegex(a.AssetError, r'ctm-layout-0\.10\.0/other\.js'):
+                verify_deployment(self.site, self.lock)
+
+    def test_the_reviewed_list_has_no_versions(self):
+        for path in p13_assets.SITE_SCRIPTS:
+            self.assertEqual(p13_assets.listed_form(path), path)
 
     def test_a_script_only_in_a_gzip_copy_of_a_locked_worker_name_is_refused(self):
         stray = self.site / 'extra/pyodide-worker-core.js.gz'

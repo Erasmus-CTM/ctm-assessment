@@ -36,7 +36,7 @@ four from pyodide-interaktiv: the worker, runtime and cell files and
 `coi-serviceworker.js`) must be present and equal the locked source bytes,
 including any served gzip representation. Every other script file of the site
 (`.js`, `.mjs`, `.cjs`, `.wasm`, and a gzip copy of one) must be on the reviewed
-list of paths `SITE_SCRIPTS` in the same file; a script that is not listed fails
+list of paths `SITE_SCRIPTS` in the same file (the version suffix of a component folder under `site_libs/quarto-contrib/` is not part of a listed path); a script that is not listed fails
 the check with its path, and a gzip copy needs its script next to it. That
 list holds paths, not hashes: the bytes of the listed scripts that Quarto and
 the components emit outside the eight are not locked. Repository and upstream

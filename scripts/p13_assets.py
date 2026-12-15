@@ -36,8 +36,56 @@ SOURCES = {
 # emit next to the pages, as paths relative to the site. A script that is
 # neither one of the locked application files above, nor listed here, nor
 # under `_ctm-assets/` fails `verify_deployment` with its path. Adding a path
-# here is a reviewed change (see .github/CODEOWNERS).
-SITE_SCRIPTS = frozenset()
+# here is a reviewed change (see .github/CODEOWNERS). The version suffix of a
+# component folder under `site_libs/quarto-contrib/` is left out of the listed
+# path (`ctm-layout-0.10.0/` is listed as `ctm-layout/`), so a version bump of
+# a component does not need an edit here; a new file or a new component does.
+SITE_SCRIPTS = frozenset("""
+    site_libs/bootstrap/bootstrap.min.js
+    site_libs/clipboard/clipboard.min.js
+    site_libs/quarto-html/anchor.min.js
+    site_libs/quarto-html/axe/axe-check.js
+    site_libs/quarto-html/popper.min.js
+    site_libs/quarto-html/quarto.js
+    site_libs/quarto-html/tabsets/tabsets.js
+    site_libs/quarto-html/tippy.umd.min.js
+    site_libs/quarto-nav/headroom.min.js
+    site_libs/quarto-nav/quarto-nav.js
+    site_libs/quarto-search/autocomplete.umd.js
+    site_libs/quarto-search/fuse.min.js
+    site_libs/quarto-search/quarto-search.js
+    site_libs/quarto-contrib/ctm-assets/assets.js
+    site_libs/quarto-contrib/ctm-checkers/ctm-checkers.js
+    site_libs/quarto-contrib/ctm-coi-frame-startup/coi-frame-startup.js
+    site_libs/quarto-contrib/ctm-copy/ctm-copy.js
+    site_libs/quarto-contrib/ctm-export/ctm-export.js
+    site_libs/quarto-contrib/ctm-layout/ctm-layout.js
+    site_libs/quarto-contrib/ctm-layout/ctm-settings.js
+    site_libs/quarto-contrib/ctm-locale/common.js
+    site_libs/quarto-contrib/ctm-locale/ctm-locale.js
+    site_libs/quarto-contrib/ctm-locale-math-exercise/math-exercise.js
+    site_libs/quarto-contrib/ctm-locale-py-exercise/py-exercise.js
+    site_libs/quarto-contrib/ctm-locale-pyodide-interaktiv/pyodide-interaktiv.js
+    site_libs/quarto-contrib/ctm-locale-ui/ui.js
+    site_libs/quarto-contrib/ctm-matrix-input/ctm-matrix-input.js
+    site_libs/quarto-contrib/ctm-resize/ctm-resize.js
+    site_libs/quarto-contrib/ctm-store/ctm-store.js
+    site_libs/quarto-contrib/math-exercise/math-exercise.js
+    site_libs/quarto-contrib/math-exercise/math-store.js
+    site_libs/quarto-contrib/py-exercise/py-exercise.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-canvas-plots.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-cell-initialization.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-document-status.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-locale.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage-settings.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage.js
+""".split())
+_CONTRIB_VERSION = re.compile(r"^(site_libs/quarto-contrib/.+?)-\d[^/]*/")
+
+
+def listed_form(path):
+    """The path as listed in SITE_SCRIPTS: without the version of a component folder."""
+    return _CONTRIB_VERSION.sub(r"\1/", path)
 # What counts as a script: anything a page can load or start as code, and the
 # gzip copy a server may serve instead of it.
 SCRIPT_SUFFIXES = (".js", ".mjs", ".cjs", ".wasm")
@@ -144,7 +192,7 @@ def verify_deployment(site, lock):
         # A gzip copy belongs to a script that is itself in the site.
         if zipped and not site.joinpath(base).is_file():
             unlisted.append(relative.as_posix())
-        elif Path(base).name not in expected and base not in SITE_SCRIPTS:
+        elif Path(base).name not in expected and listed_form(base) not in SITE_SCRIPTS:
             unlisted.append(relative.as_posix())
     if unlisted:
         raise assets.AssetError("Script files that are not on the reviewed list: " + ", ".join(unlisted))
