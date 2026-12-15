@@ -342,3 +342,20 @@ test('the weekly re-pin branch step: created from main, or main merged into the 
   assert.match(result.stdout + result.stderr, /Cannot merge main into bot\/weekly-repin/);
   assert.equal(sh(ctx.work, 'test ! -e .git/MERGE_HEAD').status, 0, 'merge aborted');
 });
+
+test('the exam lock, receipts, pins and workflows have a code owner', () => {
+  const lines = fs.readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8').split('\n').filter(x => x.trim() && !x.startsWith('#'));
+  const owned = new Map(lines.map(line => { const [pattern, ...owners] = line.trim().split(/\s+/); return [pattern, owners]; }));
+  for (const pattern of ['/integration/p13-complete-assets.json', '/integration/p13-assets-reviewed-digests.json',
+    '/integration/assets-complete-reviewed-digests.json', '/integration/assets-*.json', '/integration/assets-licences/',
+    '/integration/feedback/repos.json', '/.github/workflows/', '/.github/CODEOWNERS',
+    '/scripts/p13_assets.py', '/scripts/ctm_assets.py', '/scripts/serve-offline.py', '/scripts/build-p13-assets.py',
+    '/scripts/install-p13-site-assets.py', '/scripts/setup-feedback-integration.py', '/integration/offline-ide/', '/integration/p13-worker/',
+    '/tools/p13-*', '/tools/offline-check.mjs', '/_extensions/ctm-assessment/']) {
+    assert.deepEqual(owned.get(pattern), ['@aacchhee'], pattern);
+  }
+  for (const pattern of owned.keys()) if (!pattern.includes('*')) assert.ok(fs.existsSync(path.join(ROOT, pattern.slice(1))), pattern + ' exists');
+  for (const file of ['p13-complete-assets.json', 'p13-assets-reviewed-digests.json', 'assets-complete-reviewed-digests.json']) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'integration', file)), file + ' exists');
+  }
+});

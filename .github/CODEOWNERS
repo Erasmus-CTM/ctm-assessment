@@ -1,0 +1,33 @@
+# Owners of the files that decide what the exam site ships and who approved it.
+# This file only takes effect when branch protection for `main` has "Require review
+# from Code Owners" turned on (Settings, Branches). With a single owner who also opens
+# the pull requests, that setting means an admin bypass for the owner's own pull requests.
+
+# The exam lock receipt and the reviewed digests it is checked against
+/integration/p13-complete-assets.json            @aacchhee
+/integration/p13-assets-reviewed-digests.json    @aacchhee
+/integration/assets-complete-reviewed-digests.json @aacchhee
+
+# The asset lock inputs and their licence texts
+/integration/assets-*.json                       @aacchhee
+/integration/assets-licences/                    @aacchhee
+
+# The component pins
+/integration/feedback/repos.json                 @aacchhee
+
+# The scripts that check, build and serve the exam site, and what they ship
+/scripts/p13_assets.py                           @aacchhee
+/scripts/ctm_assets.py                           @aacchhee
+/scripts/serve-offline.py                        @aacchhee
+/scripts/build-p13-assets.py                     @aacchhee
+/scripts/install-p13-site-assets.py              @aacchhee
+/scripts/setup-feedback-integration.py           @aacchhee
+/integration/offline-ide/                        @aacchhee
+/integration/p13-worker/                         @aacchhee
+/tools/p13-*                                     @aacchhee
+/tools/offline-check.mjs                         @aacchhee
+/_extensions/ctm-assessment/                     @aacchhee
+
+# What runs the checks, and this file
+/.github/workflows/                              @aacchhee
+/.github/CODEOWNERS                              @aacchhee

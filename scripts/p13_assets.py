@@ -31,6 +31,76 @@ SOURCES = {
 }
 
 
+# The other scripts the exam site may contain, outside `_ctm-assets/` (whose
+# every file the complete lock covers): the files Quarto and the components
+# emit next to the pages, as paths relative to the site. A script that is
+# neither one of the locked application files above, nor listed here, nor
+# under `_ctm-assets/` at the site root fails `verify_deployment` with its path. Adding a path
+# here is a reviewed change (see .github/CODEOWNERS). The version suffix of a
+# component folder under `site_libs/quarto-contrib/` is left out of the listed
+# path (`ctm-layout-0.10.0/` is listed as `ctm-layout/`), so a version bump of
+# a component does not need an edit here; a new file or a new component does.
+# `serve.py` is scripts/serve-offline.py, which the ZIP carries for the exam server
+# (CODEOWNERS covers its source).
+SITE_SCRIPTS = frozenset("""
+    serve.py
+    site_libs/bootstrap/bootstrap.min.js
+    site_libs/clipboard/clipboard.min.js
+    site_libs/quarto-html/anchor.min.js
+    site_libs/quarto-html/axe/axe-check.js
+    site_libs/quarto-html/popper.min.js
+    site_libs/quarto-html/quarto.js
+    site_libs/quarto-html/tabsets/tabsets.js
+    site_libs/quarto-html/tippy.umd.min.js
+    site_libs/quarto-nav/headroom.min.js
+    site_libs/quarto-nav/quarto-nav.js
+    site_libs/quarto-search/autocomplete.umd.js
+    site_libs/quarto-search/fuse.min.js
+    site_libs/quarto-search/quarto-search.js
+    site_libs/quarto-contrib/ctm-assets/assets.js
+    site_libs/quarto-contrib/ctm-checkers/ctm-checkers.js
+    site_libs/quarto-contrib/ctm-coi-frame-startup/coi-frame-startup.js
+    site_libs/quarto-contrib/ctm-copy/ctm-copy.js
+    site_libs/quarto-contrib/ctm-export/ctm-export.js
+    site_libs/quarto-contrib/ctm-layout/ctm-layout.js
+    site_libs/quarto-contrib/ctm-layout/ctm-settings.js
+    site_libs/quarto-contrib/ctm-locale/common.js
+    site_libs/quarto-contrib/ctm-locale/ctm-locale.js
+    site_libs/quarto-contrib/ctm-locale-math-exercise/math-exercise.js
+    site_libs/quarto-contrib/ctm-locale-py-exercise/py-exercise.js
+    site_libs/quarto-contrib/ctm-locale-pyodide-interaktiv/pyodide-interaktiv.js
+    site_libs/quarto-contrib/ctm-locale-ui/ui.js
+    site_libs/quarto-contrib/ctm-matrix-input/ctm-matrix-input.js
+    site_libs/quarto-contrib/ctm-resize/ctm-resize.js
+    site_libs/quarto-contrib/ctm-store/ctm-store.js
+    site_libs/quarto-contrib/math-exercise/math-exercise.js
+    site_libs/quarto-contrib/math-exercise/math-store.js
+    site_libs/quarto-contrib/py-exercise/py-exercise.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-canvas-plots.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-cell-initialization.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-document-status.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-locale.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage-settings.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage.js
+""".split())
+_CONTRIB_VERSION = re.compile(r"^(site_libs/quarto-contrib/.+?)-\d+(?:\.\d+)*(?:\.dev\d+|(?:a|b|rc)\d+)?(?:\+[0-9a-f]{7,40})?/")
+
+
+def listed_form(path):
+    """The path as listed in SITE_SCRIPTS: without the version of a component folder."""
+    return _CONTRIB_VERSION.sub(r"\1/", path)
+# What counts as a script: anything a page can load or start as code, and the
+# gzip copy a server may serve instead of it.
+SCRIPT_SUFFIXES = (".js", ".mjs", ".cjs", ".wasm", ".py", ".pyc", ".whl", ".zip", ".so")
+
+
+def is_script(name):
+    name = name.lower()
+    if name.endswith(".gz"):
+        name = name[:-3]
+    return name.endswith(SCRIPT_SUFFIXES)
+
+
 def bind_application(lock, roots, refs, cache):
     """Extend a canonical lock with exact immutable application source records."""
     if set(roots) != set(SOURCES) or set(refs) != set(SOURCES):
@@ -97,7 +167,7 @@ def verify_deployment(site, lock):
         raise assets.AssetError("Ambiguous application deployment names")
     found = {name: [] for name in expected}
     for file in site.rglob("*"):
-        if file.name not in expected or "_ctm-assets" in file.relative_to(site).parts:
+        if file.name not in expected or file.relative_to(site).parts[0] == "_ctm-assets":
             continue
         record = expected[file.name]
         if file.is_symlink() or not file.is_file() or assets.digest(file.read_bytes()) != record["sha256"]:
@@ -114,6 +184,42 @@ def verify_deployment(site, lock):
     missing = [name for name, paths in found.items() if not paths]
     if missing:
         raise assets.AssetError("Missing deployed worker assets: " + ", ".join(missing))
+    # Every other script of the site (outside the locked `_ctm-assets/` folder at the site root) must be on
+    # the reviewed list; the check is on paths, and a gzip copy must hold exactly the bytes of its script.
+    unlisted, folders = [], {}
+    for file in sorted(site.rglob("*")):
+        relative = file.relative_to(site)
+        if relative.parts[0] == "_ctm-assets" or (file.is_dir() and not file.is_symlink()):
+            continue
+        zipped = file.name.lower().endswith(".gz")
+        base = relative.as_posix()[:-3] if zipped else relative.as_posix()
+        sibling = site.joinpath(base)
+        # The server sends a gzip copy in place of the file it sits next to (any kind of file), so it
+        # must unpack to exactly that file's bytes. A gzip copy of a script needs its script.
+        if zipped:
+            if file.is_symlink() or not file.is_file():
+                unlisted.append(relative.as_posix())
+                continue
+            if sibling.is_file() and not sibling.is_symlink():
+                with gzip.open(file, "rb") as stream:
+                    data = stream.read(sibling.stat().st_size + 1)
+                if data != sibling.read_bytes():
+                    raise assets.AssetError("Compressed file differs from its file: " + relative.as_posix())
+            elif is_script(base):
+                unlisted.append(relative.as_posix())
+            continue
+        if not is_script(file.name) or Path(base).name in expected:
+            continue
+        form = listed_form(base)
+        if form not in SITE_SCRIPTS:
+            unlisted.append(relative.as_posix())
+        else:
+            folders.setdefault(form.rpartition("/")[0], set()).add(base.rpartition("/")[0])
+    if unlisted:
+        raise assets.AssetError("Script files that are not on the reviewed list: " + ", ".join(unlisted))
+    several = sorted(folder for folder, actual in folders.items() if len(actual) > 1)
+    if several:
+        raise assets.AssetError("More than one version folder for a component: " + ", ".join(several))
     return {name: sorted(paths) for name, paths in sorted(found.items())}
 
 

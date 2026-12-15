@@ -3,6 +3,19 @@
 ## Unreleased
 
 - **Audit, consolidation and release records moved out of the public repository** (documentation only, no behaviour change). `docs/audit-2026-10-16.md`, `docs/audit-2026-10/`, `docs/audit-2026-11/`, `docs/consolidation/` and `docs/release-1.0/` are now kept in the private audit repository; they stay in this repository's git history. Wrong or outdated statements in the guides are fixed: JSXGraph is pinned at the upstream `main` commit (upstream merged pull request #2), `ctm-assessment: exam` is listed, Maxima is the default for STACK questions now, and the notes that refer to the 1.0 release or to earlier package steps are removed.
+- **Cached component sources are checked against the commit's own file list.** `scripts/setup-feedback-integration.py` reuses a cached snapshot only if its files match the file list
+  that GitHub gives for the pinned commit (`git/trees/<sha>?recursive=1`, compared by Git blob id); the marker records only the repository and the commit. A cache that differs is fetched
+  again, a fresh download that differs from the list is refused, and if the list cannot be had (offline, rate limit, truncated tree) the script says so and fetches again instead of trusting
+  the cache. The cached copy is replaced only when the new one is complete. Tests: `tests/test_sources.py` (`SnapshotCache`).
+- **Exam site: script paths are checked.** `verify_deployment` (`scripts/p13_assets.py`) also fails, naming the path, on any `.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.pyc`, `.whl`, `.zip` or `.so` file of the
+  rendered site (and a gzip copy without its script) that is not a locked application file, not under `_ctm-assets/` at the site root and not on the reviewed list `SITE_SCRIPTS`. A gzip copy of any file must
+  unpack to the bytes of the file it sits next to, and a component has one version folder. Paths are checked, not contents: the listed scripts are not hashed and inline `<script>` code in pages is not
+  checked. The lock and its receipt are unchanged. `docs/exam-site-zip.md` says exactly what is checked. Tests: `tests/test_p13_assets.py` (`UnlistedScripts`).
+- **CI checks that Stop stops Python in WebKit.** `tools/p13-webkit-stop.mjs` runs in the WebKit job of `exam-site-zip.yml` on the plain-LAN exam page: eight Stops across a numpy loop,
+  a loop that catches `KeyboardInterrupt` and `while True: pass`; the browser's CPU (`tools/p13-cpu.mjs`) must read busy while each program runs and idle after each Stop, and the next Run
+  must work. A control run against a copy of the site with the self-stop probe patched out did not show a leak on the macOS runner, so the check shows that Stop works on the shipped build but is not known to catch the leak. See `docs/exam-seb.md`.
+- **`.github/CODEOWNERS`** names AC as owner of the exam lock and receipt files, the asset lock inputs, the scripts that check, build and serve the exam site, `integration/offline-ide/`,
+  `integration/p13-worker/`, `integration/feedback/repos.json`, `.github/workflows/` and the file itself. It takes effect when branch protection for `main` requires review from Code Owners.
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose

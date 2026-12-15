@@ -10,6 +10,13 @@ builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 
 
+def tree_of(archive):
+    """What GitHub lists for a commit: {path: blob id} of the archive's files, without its top folder."""
+    import io, tarfile
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        return {member.name.partition('/')[2]: builder.blob_id(tar.extractfile(member).read()) for member in tar.getmembers() if member.isfile()}
+
+
 class SourceSelection(unittest.TestCase):
     def test_manifest_pins_every_component_by_commit(self):
         repositories = json.loads((builder.TEMPLATE / 'repos.json').read_text())['repositories']
@@ -245,7 +252,8 @@ class SourceSelection(unittest.TestCase):
                 target.write_bytes(archives[url.rsplit('/', 1)[1]])
             cache = root / 'src'
             cache.mkdir()
-            with patch.object(builder, 'download', side_effect=download):
+            listed = lambda repo, commit: tree_of(archives[commit])
+            with patch.object(builder, 'download', side_effect=download), patch.object(builder, 'commit_inventory', side_effect=listed):
                 target = builder.snapshot('Org/repo', sha, cache)
                 self.assertEqual(target, cache / ('repo-' + sha[:12]))
                 self.assertEqual((target / '_extensions/x/_extension.yml').read_text(), sha)
@@ -257,9 +265,11 @@ class SourceSelection(unittest.TestCase):
                 self.assertEqual(builder.snapshot('Org/repo', other, cache), target)
                 self.assertEqual((target / '_extensions/x/_extension.yml').read_text(), other)
                 self.assertEqual(len(fetched), 2)
+            listed_before = tree_of(archives[sha])
             archives[sha] = archive(sha)[:-40]  # truncated download
             shutil.rmtree(target)
-            with patch.object(builder, 'download', side_effect=download), self.assertRaises(Exception):
+            with patch.object(builder, 'download', side_effect=download), \
+                    patch.object(builder, 'commit_inventory', return_value=listed_before), self.assertRaises(Exception):
                 builder.snapshot('Org/repo', sha, cache)
             self.assertEqual(list(cache.iterdir()), [])
 
@@ -342,8 +352,9 @@ class SharedFiles(unittest.TestCase):
 
 
 class SnapshotCache(unittest.TestCase):
-    """R-01 of the 30 Oct audit: a cached snapshot is reused only while its files
-    match the inventory recorded at extraction."""
+    """A cached snapshot is reused only while its files
+    match the commit's own file list from GitHub; nothing stored in the cache
+    (the marker included) decides what the pinned source is."""
 
     def setUp(self):
         import io, tarfile, tempfile
@@ -357,7 +368,11 @@ class SnapshotCache(unittest.TestCase):
                 info.size = len(data)
                 tar.addfile(info, io.BytesIO(data))
         self.archive = payload.getvalue()
+        self.tree = tree_of(self.archive)
         self.downloads = 0
+        self.listing = patch.object(builder, 'commit_inventory', side_effect=lambda repo, sha: self.tree)
+        self.listing.start()
+        self.addCleanup(self.listing.stop)
 
     def download(self, url, destination):
         self.downloads += 1
@@ -383,13 +398,68 @@ class SnapshotCache(unittest.TestCase):
             self.assertEqual(self.downloads, 3, 'an added file is fetched again')
             self.assertFalse((target / 'extra.lua').exists())
 
-    def test_a_marker_without_an_inventory_is_not_trusted(self):
+    def test_edited_bytes_with_a_rewritten_marker_are_fetched_again(self):
+        # A file list in the marker, rewritten to fit the edited bytes, does not make them the pinned source.
+        sha = 'e' * 40
+        with patch.object(builder, 'download', side_effect=self.download):
+            target = builder.snapshot('Org/repo', sha, self.cache)
+            (target / 'lib.lua').write_text('return "tampered"\n')
+            marker = target / builder.SNAPSHOT_MARKER
+            marker.write_text(json.dumps({'repository': 'Org/repo', 'commit': sha, 'files': builder.source_inventory(target)}))
+            target = builder.snapshot('Org/repo', sha, self.cache)
+            self.assertEqual(self.downloads, 2)
+            self.assertEqual((target / 'lib.lua').read_text(), 'return 1\n')
+
+    def test_a_marker_without_an_inventory_is_still_checked_against_the_commit(self):
         sha = 'd' * 40
         with patch.object(builder, 'download', side_effect=self.download):
             target = builder.snapshot('Org/repo', sha, self.cache)
             (target / builder.SNAPSHOT_MARKER).write_text(json.dumps({'repository': 'Org/repo', 'commit': sha}))
+            self.assertEqual(builder.snapshot('Org/repo', sha, self.cache), target)
+            self.assertEqual(self.downloads, 1, 'unchanged bytes match the commit whatever the marker lists')
+
+    def test_without_the_commit_file_list_nothing_cached_is_trusted(self):
+        sha = 'f' * 40
+        with patch.object(builder, 'download', side_effect=self.download):
+            target = builder.snapshot('Org/repo', sha, self.cache)
+            self.listing.stop()
+            self.addCleanup(self.listing.start)
+            with patch.object(builder, 'commit_inventory', return_value=None), patch('builtins.print') as printed:
+                builder.snapshot('Org/repo', sha, self.cache)
+            self.assertEqual(self.downloads, 2, 'an unchecked cache is fetched again, not trusted')
+            self.assertIn('not trusted', ' '.join(str(call.args[0]) for call in printed.call_args_list))
+
+    def test_the_cached_copy_stays_until_the_new_one_is_complete(self):
+        sha = 'b' * 40
+        with patch.object(builder, 'download', side_effect=self.download):
+            target = builder.snapshot('Org/repo', sha, self.cache)
+        (target / 'lib.lua').write_text('return 2\n')
+        with patch.object(builder, 'commit_inventory', return_value=None), \
+                patch.object(builder, 'download', side_effect=OSError('offline')), patch('builtins.print'), self.assertRaises(OSError):
             builder.snapshot('Org/repo', sha, self.cache)
-            self.assertEqual(self.downloads, 2)
+        self.assertEqual((target / 'lib.lua').read_text(), 'return 2\n', 'the old copy is not removed by a failed fetch')
+        self.assertEqual([p.name for p in self.cache.iterdir()], [target.name])
+
+    def test_a_download_that_differs_from_the_commit_is_refused(self):
+        sha = 'a' * 40
+        self.tree = dict(self.tree, **{'lib.lua': builder.blob_id(b'return 2\n')})
+        with patch.object(builder, 'download', side_effect=self.download), self.assertRaisesRegex(RuntimeError, 'does not match'):
+            builder.snapshot('Org/repo', sha, self.cache)
+        self.assertEqual(list(self.cache.iterdir()), [], 'nothing is left behind')
+
+    def test_commit_inventory_lists_blobs_and_gives_up_cleanly(self):
+        import io, urllib.error
+        listing = json.dumps({'truncated': False, 'tree': [{'path': 'a/b.txt', 'type': 'blob', 'sha': '1' * 40}, {'path': 'a', 'type': 'tree', 'sha': '2' * 40}]})
+        with patch.object(builder.urllib.request, 'urlopen', return_value=io.BytesIO(listing.encode())) as opened:
+            self.listing.stop()
+            self.addCleanup(self.listing.start)
+            self.assertEqual(builder.commit_inventory('Org/repo', 'a' * 40), {'a/b.txt': '1' * 40})
+            self.assertIn('/repos/Org/repo/git/trees/' + 'a' * 40, opened.call_args.args[0].full_url)
+        with patch.object(builder.urllib.request, 'urlopen', side_effect=urllib.error.URLError('offline')):
+            self.assertIsNone(builder.commit_inventory('Org/repo', 'a' * 40))
+        truncated = json.dumps({'truncated': True, 'tree': []})
+        with patch.object(builder.urllib.request, 'urlopen', return_value=io.BytesIO(truncated.encode())):
+            self.assertIsNone(builder.commit_inventory('Org/repo', 'a' * 40))
 
 
 if __name__ == '__main__':
