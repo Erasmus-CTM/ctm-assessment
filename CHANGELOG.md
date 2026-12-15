@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The basis example names its space `plane`** (no behaviour change). `examples/_mathematics.qmd` passed `space_name="the plane"` to `assess_basis`, and the feedback sentences add "the" themselves ("the the plane"). The name is now `plane` (ctm-checkers also drops a leading "the" or "a" now).
+
+- **The package test accepts the `.zip` or the `.tar.gz` install command in the ctm-checkers error of ctm-libs** (no behaviour change). `quarto add .../ctm-assessment.tar.gz` fails on Windows, and ctm-libs, ctm-stack and the components now print the `.zip` in their own messages; the pinned ctm-libs prints the `.tar.gz` until the weekly re-pin moves it, so `scripts/test-package.py` accepts both. The shared `ctm-bootstrap.lua` keeps the `.tar.gz` hint for now, because pyodide-interaktiv copies it too; its hint moves to the `.zip` together with pyodide-interaktiv later. The `.tar.gz` stays published.
+
 - **Audit, consolidation and release records moved out of the public repository** (documentation only, no behaviour change). `docs/audit-2026-10-16.md`, `docs/audit-2026-10/`, `docs/audit-2026-11/`, `docs/consolidation/` and `docs/release-1.0/` are now kept in the private audit repository; they stay in this repository's git history. Wrong or outdated statements in the guides are fixed: JSXGraph is pinned at the upstream `main` commit (upstream merged pull request #2), `ctm-assessment: exam` is listed, Maxima is the default for STACK questions now, and the notes that refer to the 1.0 release or to earlier package steps are removed.
 - **Cached component sources are checked against the commit's own file list.** `scripts/setup-feedback-integration.py` reuses a cached snapshot only if its files match the file list
   that GitHub gives for the pinned commit (`git/trees/<sha>?recursive=1`, compared by Git blob id); the marker records only the repository and the commit. A cache that differs is fetched
