@@ -1,0 +1,74 @@
+---
+title: "Move an older project"
+description: "Switch a project that added math-exercise, py-exercise, pyodide-interaktiv or ai-feedback one by one to the CTM Assessment package."
+---
+
+Older projects installed each part on its own. New projects install one
+package, CTM Assessment, and list one filter. A small script moves the old
+parts out of the way and fixes your `filters` lines. It deletes nothing, and
+you can undo it.
+
+## What should you do?
+
+| Your project today | What to do |
+|---|---|
+| It uses `math-exercise`, `py-exercise`, `ctm-libs`, `ai-feedback` or `jsxgraph` added one by one | Follow the steps below. |
+| It uses `pyodide-interaktiv` and you want to keep it as it is | Nothing. It keeps working. For its own setup, read the [pyodide-interaktiv README](https://github.com/Erasmus-CTM/pyodide-interaktiv#readme). To use new features, follow the steps below. |
+| It already uses `filters: [ctm-assessment]` | Nothing to move. See [Update](update.qmd). |
+| You are not sure | Install the package, then run the script with `--check`. It only reports. |
+
+## Steps
+
+Run these in the project folder. You need Python 3.9 or newer. Nothing else to install.
+
+1. Install the package:
+
+   ```sh
+   quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip
+   ```
+
+2. See what the script would do. On Windows, write `py` instead of `python3`.
+
+   ```sh
+   python3 _extensions/ctm-assessment/migrate-project.py --dry-run
+   ```
+
+3. Run it. Add `--filters` to also replace the old names in your `filters:` lists with one `ctm-assessment`.
+
+   ```sh
+   python3 _extensions/ctm-assessment/migrate-project.py --filters
+   ```
+
+4. Render and check your pages (see [Update](update.qmd#check-your-course-after-an-update)).
+5. If the project keeps `_extensions/` in Git, run `git add -A _extensions` and commit. Add `.ctm-migration-backup/` to `.gitignore`.
+
+## What the script does
+
+- It **moves** old copies of the parts (for example `_extensions/Erasmus-CTM/math-exercise` or `_extensions/ai-feedback`) into `.ctm-migration-backup/<date and time>/files/`.
+- It **rewrites** `filters:` lines in your pages, `_quarto.yml`, `_quarto-*.yml` and `_metadata.yml`. It changes only those lines.
+- It **leaves alone** other extensions, copies by other authors, and anything it cannot be sure about. It names each of them and tells you what to do.
+
+Never add JSXGraph on its own with `quarto add`. It is part of the package.
+
+## Go back
+
+```sh
+python3 _extensions/ctm-assessment/migrate-project.py --undo
+```
+
+This moves the folders back and restores your pages. It never overwrites a file
+that changed since. In that case it tells you what to do.
+
+## Use it in a build check
+
+`--check` changes nothing. It stops with exit code 1 while old parts remain. You
+can run it in your build to keep old parts out.
+
+{{< include ../_generated/migrate-exit-codes.md >}}
+
+## Limits
+
+Some things the script reports but does not change, for example a `filters`
+list written over several lines in flow style, a `metadata-files:` entry that
+names old filters, or an old install in a nested `_extensions` folder. The
+report names the file. Fix these by hand, then run the script again.
