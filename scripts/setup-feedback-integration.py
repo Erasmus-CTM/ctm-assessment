@@ -71,17 +71,44 @@ def without_root(member, destination):
 SNAPSHOT_MARKER = '.integration-source.json'
 
 
+def blob_id(data):
+    """The Git object id of a file's bytes (what `git ls-tree` lists)."""
+    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
 def source_inventory(folder):
-    """{posix path: sha256} of a snapshot's files, without its marker and the
-    bytecode component tests leave (the builder never copies those)."""
+    """{posix path: Git blob id} of a snapshot's files and symlinks, without its
+    marker and the bytecode component tests leave (the builder never copies those)."""
     inventory = {}
     for path in sorted(folder.rglob('*')):
         relative = path.relative_to(folder)
         if relative.as_posix() == SNAPSHOT_MARKER or '__pycache__' in relative.parts or path.suffix == '.pyc':
             continue
-        if path.is_symlink() or path.is_file():
-            inventory[relative.as_posix()] = hashlib.sha256(path.read_bytes() if path.is_file() else os.readlink(path).encode()).hexdigest()
+        if path.is_symlink():
+            inventory[relative.as_posix()] = blob_id(os.readlink(path).encode())
+        elif path.is_file():
+            inventory[relative.as_posix()] = blob_id(path.read_bytes())
     return inventory
+
+
+def commit_inventory(repo, sha):
+    """{path: Git blob id} of the commit's tree as GitHub lists it, or None when
+    that list cannot be had. It is the inventory that does not live in the cache:
+    cached bytes are compared with it, never with a record stored beside them."""
+    url = f'https://api.github.com/repos/{repo}/git/trees/{sha}?recursive=1'
+    headers = {'User-Agent': 'CTM-feedback-integration', 'Accept': 'application/vnd.github+json'}
+    token = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
+    for authorization in ((f'Bearer {token}',) if token else ()) + (None,):
+        request = urllib.request.Request(url, headers=dict(headers, **({'Authorization': authorization} if authorization else {})))
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                tree = json.load(response)
+        except (OSError, ValueError):
+            continue  # an unusable token, no network, or a rate limit: try without the token, then give up
+        if tree.get('truncated') or not isinstance(tree.get('tree'), list):
+            return None
+        return {entry['path']: entry['sha'] for entry in tree['tree'] if entry.get('type') == 'blob'}
+    return None
 
 
 def snapshot(repo, sha, cache):
@@ -89,18 +116,22 @@ def snapshot(repo, sha, cache):
     # workspace often sits inside a course project.
     target = cache / (repo.rsplit('/', 1)[1] + '-' + sha[:12])
     marker = target / SNAPSHOT_MARKER
+    inventory = commit_inventory(repo, sha)
+    if inventory is None:
+        print(f'Cannot list the files of {repo} @ {sha[:12]} on GitHub, so a cached copy cannot be checked and is not trusted; fetching the source again.', flush=True)
     # R-01 of the 30 Oct audit: a matching marker alone made changed cached
-    # bytes count as the pinned source. A reused snapshot must also match the
-    # file inventory recorded when it was extracted; otherwise it is fetched again.
-    if marker.exists():
+    # bytes count as the pinned source, and a file list stored beside the cached
+    # files can be rewritten together with them. A reused snapshot must match
+    # the commit's own file list from GitHub; otherwise it is fetched again.
+    elif marker.exists():
         try:
             recorded = json.loads(marker.read_text())
         except (OSError, ValueError):
             recorded = {}
-        if recorded.get('commit') == sha and recorded.get('files') == source_inventory(target):
+        if recorded.get('commit') == sha and source_inventory(target) == inventory:
             return target
         if recorded.get('commit') == sha:
-            print(f'Cached source of {repo} @ {sha[:12]} differs from its extracted files; fetching it again.', flush=True)
+            print(f'Cached source of {repo} @ {sha[:12]} differs from the commit; fetching it again.', flush=True)
     if target.exists():
         shutil.rmtree(target)  # A different commit with the same short name, or a partial copy.
     temp = Path(tempfile.mkdtemp(prefix='t', dir=cache))
@@ -111,8 +142,10 @@ def snapshot(repo, sha, cache):
             if len({member.name.partition('/')[0] for member in tar.getmembers()}) != 1:
                 raise RuntimeError('Unexpected repository archive structure')
             tar.extractall(temp, filter=without_root)
+        if inventory is not None and source_inventory(temp) != inventory:
+            raise RuntimeError(f'The downloaded source of {repo} @ {sha[:12]} does not match the commit\'s file list on GitHub')
         # Do not treat generated metadata as part of upstream source.
-        (temp / SNAPSHOT_MARKER).write_text(json.dumps({'repository': repo, 'commit': sha, 'files': source_inventory(temp)}))
+        (temp / SNAPSHOT_MARKER).write_text(json.dumps({'repository': repo, 'commit': sha}))
         temp.rename(target)
     finally:
         archive.unlink(missing_ok=True)
