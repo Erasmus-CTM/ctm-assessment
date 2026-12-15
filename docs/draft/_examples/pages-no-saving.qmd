@@ -1,0 +1,13 @@
+Practice test on a lab computer: nothing stays in the browser.
+
+```{math-exercise}
+#| label: lab-practice
+#| save: false
+#| mode: numeric
+#| tolerance: 0.01
+#| tests:
+#|   - {name: right answer, answers: [raw("0.75")], expect: correct}
+#|   - {name: inverted, answers: [raw("1.33")], expect: wrong}
+
+Write $\tfrac{3}{4}$ as a decimal: _[0.75]
+```

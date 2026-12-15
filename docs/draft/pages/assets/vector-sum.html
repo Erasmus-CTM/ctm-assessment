@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Example applet for the CTM Assessment documentation. CC0 1.0: use it freely. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding two vectors</title>
+<style>
+  body { margin: 0; padding: 8px; font: 15px/1.4 system-ui, sans-serif; color: #1f2933; background: #fff; }
+  svg { width: 100%; max-width: 330px; height: auto; display: block; border: 1px solid #c8d0d8; }
+  label { display: block; margin: 6px 0 0; }
+  input[type=range] { width: 100%; max-width: 240px; vertical-align: middle; }
+  .a { color: #1559a8; } .b { color: #a04a00; } .s { color: #b00020; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; }
+</style>
+</head>
+<body>
+<div class="row">
+  <svg id="plot" viewBox="-3.5 -6.5 11 10" role="img" aria-label="The vectors a, b and their sum on a grid"></svg>
+  <div>
+    <p><span class="a">a = (3, 1)</span> stays fixed.</p>
+    <label for="bx">Move b to the right: <output id="bxo">1</output></label>
+    <input id="bx" type="range" min="-3" max="4" step="1" value="1">
+    <label for="by">Move b up: <output id="byo">2</output></label>
+    <input id="by" type="range" min="-3" max="4" step="1" value="2">
+    <p id="sum" class="s" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+  var ns = 'http://www.w3.org/2000/svg', plot = document.getElementById('plot'), group;
+  // The drawing group is flipped, so y points up like in a coordinate system.
+  function line(x1, y1, x2, y2, color, width, dash) {
+    var l = document.createElementNS(ns, 'line');
+    l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+    l.setAttribute('stroke', color); l.setAttribute('stroke-width', width);
+    if (dash) l.setAttribute('stroke-dasharray', dash);
+    group.appendChild(l);
+  }
+  function draw() {
+    var bx = +document.getElementById('bx').value, by = +document.getElementById('by').value, ax = 3, ay = 1;
+    plot.textContent = '';
+    group = document.createElementNS(ns, 'g');
+    group.setAttribute('transform', 'scale(1,-1)');
+    plot.appendChild(group);
+    for (var i = -3; i <= 6; i++) { line(i, -3, i, 6, '#e3e8ee', 0.03); line(-3, i, 6, i, '#e3e8ee', 0.03); }
+    line(-3, 0, 6, 0, '#9aa5b1', 0.05); line(0, -3, 0, 6, '#9aa5b1', 0.05);
+    line(ax, ay, ax + bx, ay + by, '#a04a00', 0.08, '0.2 0.15');
+    line(0, 0, ax, ay, '#1559a8', 0.1);
+    line(0, 0, bx, by, '#a04a00', 0.1);
+    line(0, 0, ax + bx, ay + by, '#b00020', 0.12);
+    document.getElementById('bxo').textContent = bx;
+    document.getElementById('byo').textContent = by;
+    document.getElementById('sum').textContent = 'a + b = (' + (ax + bx) + ', ' + (ay + by) + ')';
+    plot.setAttribute('aria-label', 'The vectors a = (3, 1), b = (' + bx + ', ' + by + ') and their sum (' + (ax + bx) + ', ' + (ay + by) + ') on a grid');
+  }
+  document.getElementById('bx').addEventListener('input', draw);
+  document.getElementById('by').addEventListener('input', draw);
+  draw();
+</script>
+</body>
+</html>

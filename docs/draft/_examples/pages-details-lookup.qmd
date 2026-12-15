@@ -1,0 +1,20 @@
+Differentiate $x^2\sin x$.
+
+```{math-exercise}
+#| label: product-rule
+#| vars: x
+#| tests:
+#|   - name: product rule
+#|     answers: [raw("2x sin(x) + x^2 cos(x)")]
+#|     expect: correct
+#|   - name: each factor differentiated alone
+#|     answers: [raw("2x cos(x)")]
+#|     expect: wrong
+
+$\dfrac{d}{dx}\left(x^2\sin x\right)=$ _[2x sin(x) + x^2 cos(x)]
+```
+
+::: {.details title="Lookup: $(fg)'=f'g+fg'$ and $(\\sin x)'=\\cos x$"}
+Differentiate the first factor and keep the second. Then keep the first and
+differentiate the second. Add the two parts.
+:::

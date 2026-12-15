@@ -1,0 +1,26 @@
+::: {.quiz #week3-quiz}
+:::
+
+Differentiate $x^3$.
+
+```{math-exercise}
+#| label: quiz-derivative
+#| vars: x
+#| tests:
+#|   - {name: power rule, answers: [raw("3x^2")], expect: correct}
+#|   - {name: exponent only, answers: [raw("x^2")], expect: wrong}
+
+$\dfrac{d}{dx}x^3=$ _[3x^2]
+```
+
+Compute $\displaystyle\int_0^1 2x\,dx$.
+
+```{math-exercise}
+#| label: quiz-integral
+#| mode: numeric
+#| tests:
+#|   - {name: right answer, answers: [raw("1")], expect: correct}
+#|   - {name: forgot the factor one half, answers: [raw("2")], expect: wrong}
+
+$\displaystyle\int_0^1 2x\,dx=$ _[1]
+```

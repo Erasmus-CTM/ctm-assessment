@@ -1,0 +1,28 @@
+Solve $x+y=5$ and $2x-y=1$, then check the solution.
+
+```{math-exercise}
+#| label: saved-solution
+#| field-labels: x, y
+#| tests:
+#|   - name: correct pair
+#|     answers: [raw("2"), raw("3")]
+#|     expect: correct
+#|   - name: x and y swapped
+#|     answers: [raw("3"), raw("2")]
+#|     expect: wrong
+
+$x=$ _[2]
+
+$y=$ _[3]
+```
+
+```{py-exercise}
+#| label: saved-double
+#| task: Complete double(x) so that it returns twice x.
+def double(x):
+    pass
+
+## TESTS ##
+assert double(2) == 4, "double(2) should be 4."
+assert double(-3) == -6, "double(-3) should be -6."
+```

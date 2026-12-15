@@ -1,0 +1,65 @@
+---
+title: "Embed an applet or another page"
+description: "Show an interactive page, a visualisation or a PDF inside your notes."
+---
+
+Sometimes the best explanation is an applet you or a colleague already made.
+Show it inside your notes with an `.embed` block. Students play with it and
+answer an exercise on the same page.
+
+## Embed a page from your site
+
+**Situation.** Physics preparation course, week 2. Students add vectors. A
+small applet draws the vectors, and an exercise checks what they saw.
+
+**Why this way.** The applet is a plain HTML file in the course folder. It does
+not know about the exercise. The exercise asks one question that the applet
+helps answer.
+
+{{< include ../_examples/pages-embed-applet.qmd >}}
+
+**Try this.** Drag the sliders until $\mathbf{b}=(-1,2)$. The page shows
+$\mathbf{a}+\mathbf{b}=(2,3)$. Type `4` and `3` in the exercise and press
+**Check**: "Not correct – try again." Then type `2` and `3`.
+
+**Make it your own.** Replace the file with your own applet. Put it in your
+course folder, for example in `assets/`, and change `src`.
+
+## What to write
+
+```markdown
+::: {.embed src="assets/vector-sum.html" title="Adding two vectors" height="340px"}
+:::
+```
+
+| Attribute | What it does |
+|---|---|
+| `src` | The file to show. A path in your site, such as `assets/vector-sum.html`, or a full web address. Required. |
+| `title` | A short name for the frame. Screen readers read it. Required. |
+| `height` | A length: `340px`, `20rem`, `60vh` or `80%`. The default is `600px`. |
+
+The path in `src` starts from the page that shows the applet. A page in a
+subfolder needs `../assets/...`.
+
+The frame loads when the student scrolls to it. In PDF and Word, the block
+becomes a link with the title as its text.
+
+## Make a good embedded page
+
+- Give the controls text labels. Sliders and buttons need a name that a screen
+  reader can say.
+- Make the page work at a narrow width. Students use phones.
+- Keep everything in the file or in your course folder. A page that loads
+  scripts from the internet does not work in an exam without a connection.
+- Use the same language as your course.
+
+## Limits
+
+- The embedded page and the exercises on your page do not talk to each other.
+  The student reads a result in the applet and types it into the exercise.
+- AI feedback does not see what is inside the frame. Describe the applet in
+  your question if feedback should know about it.
+- A full web address needs an internet connection. Use a file from your site
+  for exams.
+- Write `.embed` blocks, not raw `<iframe>` tags. With `markdown-lint: true`,
+  the render warns about raw `<iframe>` tags.
