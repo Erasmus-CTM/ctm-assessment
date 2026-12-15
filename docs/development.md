@@ -455,9 +455,7 @@ a release: update `CHANGELOG.md` and the version in both files, merge, then
 tag `main`. Pages keep deploying from `main`.
 
 PR builds upload rendered examples; only a successful main build deploys Pages.
-Consumer migration PRs follow acceptance of the combined examples. Historical
-[phase 1](../docs/history/phase-1.md) and [migration](../docs/history/migration.md) records describe the
-original restructuring; this README describes the current integration branches.
+Consumer migration PRs follow acceptance of the combined examples. This README describes the current integration branches.
 
 ## Automatic builds and Pages deployment
 

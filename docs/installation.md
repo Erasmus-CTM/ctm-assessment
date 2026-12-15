@@ -62,9 +62,9 @@ SymPy backend, for which the Python that Quarto uses needs SymPy 1.13.3
 (`python -m pip install 'sympy==1.13.3'`). A course whose variants were
 approved under SymPy sets `stack: cas: sympy` before upgrading, or reviews them
 again under Maxima. Pages without STACK questions need no Python at build
-time unless they use math-exercise `#| tests:` or generated variants, which need Python and PyYAML. Python checkers on STACK questions need a host SymPy that matches the one in the browser's Pyodide.
+time unless they use math-exercise `#| tests:` or generated variants, which need Python and PyYAML. Equivalence reasoning cells need Node 20 or later (`MATH_EXERCISE_NODE` names another) and the staged ctm-stack runtime when the page is built. Python checkers on STACK questions need a host SymPy that matches the one in the browser's Pyodide.
 
-Do you still have an `_extensions/ai-feedback` folder? You can delete it.
+Do you still have an `_extensions/ai-feedback` folder? You can delete it. A project made for an older version can be moved with `_extensions/ctm-assessment/migrate-project.py` (see [Moving a project to CTM Assessment](#moving-a-project-to-ctm-assessment)).
 
 **Versions.** The URL above is the latest build of `main`
 ([changes](../CHANGELOG.md)). No release has been tagged yet. A tagged release

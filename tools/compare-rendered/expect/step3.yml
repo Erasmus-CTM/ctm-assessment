@@ -1,7 +1,7 @@
 # Expected differences of consolidation step 3 (pyodide-interaktiv 1.9 on
 # ctm-libs): a page built with the package before it (pyodide-interaktiv 1.8)
 # against one built with step 3's package, from the same sources (design
-# the step 3 design record (kept in the private audit repository) §11, §18.7). The cells' data
+# the step 3 design record, kept in the private audit repository, §11, §18.7). The cells' data
 # (qpyodideCellDetails), the cell markup and every other value of the
 # settings script stay unexplained: any other difference fails.
 #

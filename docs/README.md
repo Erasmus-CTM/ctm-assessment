@@ -34,4 +34,3 @@ Dated designs and work logs. They describe decisions at the time they were writt
 above describe the current package. Earlier audits, consolidation notes and release plans are kept in the private audit repository and in this repository's git history.
 
 - **Similar practice problems:** [design of 23 to 25 October 2026](similar-problems.md)
-- **History:** [migration](history/migration.md), [phase 1](history/phase-1.md)

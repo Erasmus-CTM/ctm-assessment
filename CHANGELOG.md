@@ -51,7 +51,7 @@
   `integration/assets-licences/` are dropped (the coi-serviceworker entry and text stay: `scripts/p13_assets.py` ships it); the licence scan ignores the
   `*-NOTICE.txt` copies in `licenses/`; NOTICE names the SDK's borrowed line decoder and ReadableStream polyfill (as ctm-libs' NOTICE does).
 
-Towards **1.0.0** (the plan and the finding register):
+Towards **1.0.0**:
 
 - **Exam docs say what is not tamper-proof (audit finding F12):** `docs/exam-site-zip.md` and `docs/exam-seb.md`
   state that math-exercise and py-exercise are practice tools, that learner code shares their interpreter, and that
@@ -131,7 +131,7 @@ Towards **1.0.0** (the plan and the finding register):
   `current-closure-store-d2.yml` (L8, M24).
 - **Components for review** (branches `claude/nice-dirac-uz5r4x`, named by
   this branch's `CTM-Review-Refs` trailer; the package re-pins them when they
-  merge, runbook):
+  merge):
   - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic
     (GR-1); learner answers admitted by token, no Python evaluation (A-01/M3).
   - ctm-libs: bounded AI feedback streams with an explicit end (P01, P02);
