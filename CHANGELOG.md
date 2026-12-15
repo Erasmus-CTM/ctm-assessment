@@ -7,7 +7,7 @@
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose
   pin file names `main` (or any ref that is not a 40-digit commit) or that has none, as the components stop pinning each other; a component that still pins a commit is
   compared as before. New `weekly-repin.yml` (Mondays 13:17 UTC and on dispatch; `contents: write`, `pull-requests: write`) runs `--update-pins` for the Erasmus-CTM components
-  (`tools/ci/weekly-repin.py`; the JSXGraph pin stays), force-pushes `bot/weekly-repin` and opens or updates one pull request that lists the moved commits. It never merges;
+  (`tools/ci/weekly-repin.py`; the JSXGraph pin stays), merges `main` into the existing `bot/weekly-repin` (or creates it from `main`), commits and pushes normally (never forced), dispatches `assets-complete-candidate.yml`, `assets-compose.yml`, `exam-site-zip.yml` and `similar-problems.yml` on the branch, and opens or updates one pull request that lists the moved commits. It never merges;
   when ctm-libs or pyodide-interaktiv moved, the body says that the P13 lock must be regenerated with `p13-lock-review.yml`, which stays a manual step. With the repository
   setting "Allow GitHub Actions to create and approve pull requests" off, the job fails with a message that names it. Tests: `tests/ci-policy.test.cjs`,
   `tests/test_check_component_pins.py`, `tests/test_weekly_repin.py`; docs: `docs/development/ci-policy.md`, `docs/release-1.0/runbook.md`, `docs/development.md`.

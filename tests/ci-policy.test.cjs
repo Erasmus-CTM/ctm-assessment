@@ -231,20 +231,20 @@ test('the weekly re-pin opens one pull request, never merges, and names the sett
   assert.match(weekday, /^[0-6]$/, 'weekly');
   assert.match(minute, /^\d+$/);
   assert.ok(!(Number(hour) >= 6 && Number(hour) <= 9), 'not between 06 and 09 UTC');
-  assert.deepEqual(workflow.permissions, {contents: 'write', 'pull-requests': 'write'});
+  assert.deepEqual(workflow.permissions, {contents: 'write', 'pull-requests': 'write', actions: 'write'});
   const text = fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8');
-  assert.doesNotMatch(text, /--auto|auto-merge|gh pr merge|\/merge|pages\b.*deploy|dispatches/i);
+  assert.doesNotMatch(text.replace(/^\s*#.*$/gm, ''), /--auto|auto-merge|gh pr merge|\/merge|pages\b.*deploy/i);
   assert.doesNotMatch(text, /graphql/i);
   const steps = workflow.jobs.repin.steps;
   const move = steps.find(step => step.id === 'repin');
   assert.match(move.run, /^python3 tools\/ci\/weekly-repin\.py /);
   assert.equal(workflow.jobs.repin.env.BRANCH, 'bot/weekly-repin');
   assert.equal(workflow.jobs.repin.env.GH_TOKEN, '${{ github.token }}');
-  for (const name of ['Commit the moved pins to the re-pin branch', 'Open or update the re-pin pull request']) {
+  for (const name of ['Commit on the re-pin branch and push it (no force)', 'Open or update the re-pin pull request']) {
     assert.equal(steps.find(step => step.name === name).if, "steps.repin.outputs.moved == 'true'", name);
   }
-  assert.ok(steps.indexOf(move) < steps.findIndex(step => step.name === 'Commit the moved pins to the re-pin branch'));
-  const commit = steps.find(step => step.name === 'Commit the moved pins to the re-pin branch').run;
+  assert.ok(steps.indexOf(move) < steps.findIndex(step => step.name === 'Commit on the re-pin branch and push it (no force)'));
+  const commit = steps.find(step => step.name === 'Commit on the re-pin branch and push it (no force)').run;
   assert.match(commit, /git add integration\/feedback\/repos\.json\n/, 'only the pin file is added');
   const open = steps.find(step => step.name === 'Open or update the re-pin pull request').run;
   assert.match(open, /Allow GitHub Actions to create and approve pull requests/, 'the failure names the repository setting');
@@ -255,5 +255,90 @@ test('the weekly re-pin opens one pull request, never merges, and names the sett
 test('the P13 lock stays a reviewed step: no workflow regenerates it on a schedule', () => {
   const dispatchOnly = load('p13-lock-review.yml');
   assert.ok(dispatchOnly.on.workflow_dispatch !== undefined);
-  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8').replace(/^\s*#.*$/gm, ''), /p13|build-p13-assets|workflow run/);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8').replace(/^\s*#.*$/gm, ''), /p13|build-p13-assets/);
+});
+
+test('the weekly re-pin never rewrites history: merge path, create path, normal push', () => {
+  const text = fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8');
+  const code = text.replace(/^\s*#.*$/gm, '');
+  assert.doesNotMatch(code, /--force|--force-with-lease|push\s+-f\b|push\s+\S*\s*\+|reset --hard|rebase|--amend/);
+  const steps = load('weekly-repin.yml').jobs.repin.steps;
+  const prepare = steps.find(step => /merge --no-edit origin\/main/.test(String(step.run))).run;
+  // Existing branch: check it out, merge main with a normal merge commit, abort and fail with a message on a conflict.
+  assert.match(prepare, /rev-parse --verify -q "refs\/remotes\/origin\/\$BRANCH"/);
+  assert.match(prepare, /git checkout -B "\$BRANCH" "origin\/\$BRANCH"/);
+  assert.match(prepare, /git merge --abort/);
+  assert.match(prepare, /::error title=Cannot merge main into[^\n]*\n?[^\n]*exit 1/s);
+  // Missing branch: created from main.
+  assert.match(prepare, /else\s+git checkout -B "\$BRANCH" origin\/main/);
+  assert.equal(steps.find(step => step.uses === 'actions/checkout@v7').with['fetch-depth'], 0, 'the remote branches are present');
+  const push = steps.find(step => step.id === 'push').run;
+  assert.match(push, /git push origin "\$BRANCH"/);
+  assert.doesNotMatch(push, /git push [^\n]*(-f|--force)/);
+  // The update runs on the branch after the merge, and the body is computed against main.
+  const names = steps.map(step => step.name);
+  assert.ok(names.findIndex(n => /merge main into it/.test(n)) < names.indexOf('Move the Erasmus-CTM pins to their branch heads'));
+  assert.match(steps.find(step => step.id === 'repin').run, /--base "\$RUNNER_TEMP\/base-repos\.json"/);
+});
+
+test('the weekly re-pin dispatches the dispatchable pull-request workflows on the branch', () => {
+  const steps = load('weekly-repin.yml').jobs.repin.steps;
+  const dispatch = steps.find(step => /gh workflow run/.test(String(step.run)));
+  assert.equal(dispatch.if, "steps.push.outputs.pushed == 'true'", 'only after a push');
+  const listed = [...dispatch.run.matchAll(/\b([\w-]+\.yml)\b/g)].map(match => match[1]);
+  assert.match(dispatch.run, /gh workflow run "\$workflow" --ref "\$BRANCH"/);
+  assert.deepEqual(listed.sort(), ['assets-complete-candidate.yml', 'assets-compose.yml', 'exam-site-zip.yml', 'similar-problems.yml']);
+  assert.ok(steps.indexOf(dispatch) > steps.findIndex(step => step.id === 'push'));
+  for (const file of listed) {
+    const workflow = load(file);
+    // Dispatchable without a confirmation input, and it also runs on the pull request the dispatch stands in for.
+    assert.ok(Object.hasOwn(workflow.on, 'workflow_dispatch'), file);
+    assert.ok(!(workflow.on.workflow_dispatch || {}).inputs, `${file} needs no input`);
+    assert.ok(Object.hasOwn(workflow.on, 'pull_request'), file);
+    // The jobs do not branch on the event: a dispatch runs what the pull request runs.
+    assert.doesNotMatch(JSON.stringify(workflow.jobs), /github\.event_name/, file);
+  }
+  // examples-pages.yml is dispatched only with the broad-campaign confirmation: the re-pin never supplies it.
+  assert.ok(!listed.includes('examples-pages.yml'));
+  assert.doesNotMatch(dispatch.run, /confirmation|broad testing campaign|-f |--field/);
+  // A workflow that a dispatch starts without a confirmation is a workflow the owner has not guarded: none of the listed ones has an input.
+  assert.equal(load('weekly-repin.yml').permissions.actions, 'write');
+});
+
+test('the weekly re-pin branch step: created from main, or main merged into the existing branch, conflicts fail', () => {
+  const {spawnSync} = require('node:child_process');
+  const os = require('node:os');
+  const script = load('weekly-repin.yml').jobs.repin.steps.find(step => /merge --no-edit origin\/main/.test(String(step.run))).run;
+  const sh = (cwd, command, env = {}) => spawnSync('bash', ['-ec', command], {cwd, encoding: 'utf8', env: {...process.env, GIT_CONFIG_GLOBAL: '/dev/null', ...env}});
+  const setup = () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'repin-'));
+    const run = (cwd, command) => { const r = sh(cwd, command); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+    run(dir, 'git init -q --bare remote.git && git init -q -b main work && cd work && git config user.email a@b && git config user.name a && mkdir -p integration/feedback && echo base > integration/feedback/repos.json && git add . && git commit -qm base && git remote add origin ../remote.git && git push -q origin main');
+    return {dir, work: path.join(dir, 'work'), run, runner: fs.mkdtempSync(path.join(dir, 'runner-'))};
+  };
+  const step = ctx => sh(ctx.work, script, {BRANCH: 'bot/weekly-repin', RUNNER_TEMP: ctx.runner});
+  // Create path: no remote branch.
+  let ctx = setup();
+  let result = step(ctx);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(ctx.run(ctx.work, 'git rev-parse --abbrev-ref HEAD'), 'bot/weekly-repin');
+  assert.equal(ctx.run(ctx.work, 'git rev-parse HEAD'), ctx.run(ctx.work, 'git rev-parse origin/main'));
+  assert.equal(fs.readFileSync(path.join(ctx.runner, 'base-repos.json'), 'utf8').trim(), 'base');
+  // Merge path: the remote branch holds a hand-pushed commit and main moved on; both survive, as a normal merge commit.
+  ctx = setup();
+  ctx.run(ctx.work, 'git checkout -q -b bot/weekly-repin && echo lock > lock.json && git add lock.json && git commit -qm lock && git push -q origin bot/weekly-repin && git checkout -q main && echo more > other.txt && git add other.txt && git commit -qm main-moved && git push -q origin main');
+  const lock = ctx.run(ctx.work, 'git rev-parse bot/weekly-repin');
+  result = step(ctx);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(ctx.run(ctx.work, 'git rev-parse --abbrev-ref HEAD'), 'bot/weekly-repin');
+  assert.equal(ctx.run(ctx.work, 'git merge-base --is-ancestor origin/main HEAD && git merge-base --is-ancestor ' + lock + ' HEAD && echo yes'), 'yes');
+  assert.equal(ctx.run(ctx.work, 'git rev-list --parents -n1 HEAD').split(' ').length, 3, 'a merge commit');
+  assert.ok(fs.existsSync(path.join(ctx.work, 'lock.json')) && fs.existsSync(path.join(ctx.work, 'other.txt')));
+  // Conflict: the step fails with a message that names the branch, and leaves no merge in progress.
+  ctx = setup();
+  ctx.run(ctx.work, 'git checkout -q -b bot/weekly-repin && echo branch > integration/feedback/repos.json && git commit -qam b && git push -q origin bot/weekly-repin && git checkout -q main && echo main2 > integration/feedback/repos.json && git commit -qam m && git push -q origin main');
+  result = step(ctx);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout + result.stderr, /Cannot merge main into bot\/weekly-repin/);
+  assert.equal(sh(ctx.work, 'test ! -e .git/MERGE_HEAD').status, 0, 'merge aborted');
 });

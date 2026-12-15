@@ -28,20 +28,24 @@ def config(**commits):
 
 
 class WeeklyRepin(unittest.TestCase):
-    def run_main(self, before, after, with_body=True):
+    def run_main(self, before, after, with_body=True, base=None):
         """Run main() on a repos.json that `update` rewrites to `after`; returns (code, selected names, output, body, github output)."""
         with tempfile.TemporaryDirectory() as temp:
             temp = Path(temp)
             repos, body, github = temp / 'repos.json', temp / 'body.md', temp / 'out'
             repos.write_text(json.dumps(before))
             asked = []
+            extra = []
+            if base is not None:
+                (temp / 'base.json').write_text(json.dumps(base))
+                extra = ['--base', str(temp / 'base.json')]
 
             def update(names):
                 asked.append(list(names))
                 repos.write_text(json.dumps(after))
             out = io.StringIO()
             with mock.patch.dict(os.environ, {'GITHUB_OUTPUT': str(github)}), contextlib.redirect_stdout(out):
-                code = repin.main(['--repos', str(repos)] + (['--body', str(body)] if with_body else []), update=update)
+                code = repin.main(['--repos', str(repos)] + extra + (['--body', str(body)] if with_body else []), update=update)
             return (code, asked, out.getvalue(), body.read_text() if body.exists() else None,
                     github.read_text() if github.exists() else '')
 
@@ -55,13 +59,13 @@ class WeeklyRepin(unittest.TestCase):
     def test_nothing_moved_writes_no_body_and_reports_moved_false(self):
         before = config(ctm_libs=A, math_exercise=B)
         code, _, out, body, github = self.run_main(before, before)
-        self.assertEqual((code, body, github), (0, None, 'moved=false\n'))
+        self.assertEqual((code, body, github), (0, None, 'moved=false\nchanged=false\n'))
         self.assertIn('moved=false', out)
 
     def test_a_moved_pin_is_listed_with_both_commits_and_a_compare_link(self):
         before, after = config(ctm_libs=A, math_exercise=B), config(ctm_libs=A, math_exercise=C)
         code, _, _, body, github = self.run_main(before, after)
-        self.assertEqual((code, github), (0, 'moved=true\n'))
+        self.assertEqual((code, github), (0, 'moved=true\nchanged=true\n'))
         self.assertIn('| math-exercise | `' + B[:12] + '` | `' + C[:12] + '` |', body)
         self.assertIn(f'https://github.com/Erasmus-CTM/math-exercise/compare/{B}...{C}', body)
         self.assertNotIn('| ctm-libs |', body)
@@ -90,6 +94,34 @@ class WeeklyRepin(unittest.TestCase):
         before, after = config(ctm_libs=A), config(ctm_libs=A, math_exercise=B)
         body = self.run_main(before, after)[3]
         self.assertIn('| math-exercise | `none` | `' + B[:12] + '` | new pin |', body)
+
+    def test_with_a_base_the_body_lists_every_pin_that_differs_from_main_not_only_this_runs_move(self):
+        # The branch already holds an earlier re-pin of math-exercise (B); this run moves only ctm-libs (A -> C).
+        base = config(ctm_libs=A, math_exercise=A)
+        before, after = config(ctm_libs=A, math_exercise=B), config(ctm_libs=C, math_exercise=B)
+        code, _, _, body, github = self.run_main(before, after, base=base)
+        self.assertEqual(github, 'moved=true\nchanged=true\n')
+        self.assertIn(f'compare/{A}...{B}', body)
+        self.assertIn(f'compare/{A}...{C}', body)
+
+    def test_a_branch_that_already_holds_the_heads_has_moved_true_and_changed_false(self):
+        # Nothing new to commit, but the branch still differs from main: the pull request must exist and be current.
+        base = config(ctm_libs=A, math_exercise=A)
+        after = config(ctm_libs=A, math_exercise=B)
+        code, _, _, body, github = self.run_main(after, after, base=base)
+        self.assertEqual(github, 'moved=true\nchanged=false\n')
+        self.assertIn(f'compare/{A}...{B}', body)
+
+    def test_a_branch_that_equals_main_has_nothing_to_open(self):
+        same = config(ctm_libs=A)
+        self.assertEqual(self.run_main(same, same, base=same)[4], 'moved=false\nchanged=false\n')
+
+    def test_the_body_names_the_dispatched_workflows_and_keeps_the_reopen_fallback(self):
+        body = self.run_main(config(ctm_libs=A), config(ctm_libs=B))[3]
+        for name in repin.DISPATCHED:
+            self.assertIn(name, body)
+        self.assertIn('examples-pages.yml', body)
+        self.assertIn('close and reopen', body)
 
 
 if __name__ == '__main__':

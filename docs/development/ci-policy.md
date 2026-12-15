@@ -55,19 +55,31 @@ must stay stable. This policy does not authorize changing or deploying that main
 - **Weekly re-pin:** `weekly-repin.yml` (Mondays, 13:17 UTC, and on dispatch)
   runs `scripts/setup-feedback-integration.py --update-pins` for the
   Erasmus-CTM components through `tools/ci/weekly-repin.py` (the JSXGraph pin is
-  not touched). When a pin moved it force-pushes the branch `bot/weekly-repin`
-  (rebuilt from `main` each week; do not push to it by hand, except the lock
-  below) and opens, or updates, one pull request whose body lists the moved
-  commits with compare links. It never merges. A pull request that the workflow
-  opens with `GITHUB_TOKEN` starts no checks by itself: close and reopen it. The
-  job needs `contents: write` and `pull-requests: write` and the repository
-  setting "Allow GitHub Actions to create and approve pull requests" (Settings,
-  Actions, General, Workflow permissions); with the setting off it fails with a
-  message that names it, after pushing the branch. When ctm-libs or
-  pyodide-interaktiv moved, the pull request body says that the P13 lock must be
-  regenerated; that stays a reviewed step (dispatch `p13-lock-review.yml` on the
-  branch and commit the lock), and `exam-site-zip.yml` fails on the pull request
-  until the lock matches.
+  not touched). History is never rewritten. When `bot/weekly-repin` exists, the
+  job checks it out and merges `main` into it with a normal merge commit (a
+  conflict fails the job with a message that names the branch), runs the
+  update, commits on top and pushes normally; a commit someone pushed there
+  (the regenerated P13 lock) stays. Without the branch it is created from
+  `main`. While the branch differs from `main` the job opens, or updates, one
+  pull request whose body lists every moved commit against `main`, with
+  compare links. It never merges. A push or a pull request made with
+  `GITHUB_TOKEN` starts no `pull_request` checks, so after a push the job
+  dispatches (`gh workflow run <file> --ref bot/weekly-repin`) the pull-request
+  workflows that can be dispatched without a confirmation:
+  `assets-complete-candidate.yml`, `assets-compose.yml`, `exam-site-zip.yml`
+  and `similar-problems.yml`; their check runs attach to the branch head and
+  show on the pull request. `examples-pages.yml` (the re-pin build and tests)
+  needs the broad-campaign confirmation to be dispatched and is not started by
+  the job: close and reopen the pull request, or dispatch it by hand with the
+  confirmation. The job needs `contents: write`, `pull-requests: write` and
+  `actions: write`, and the repository setting "Allow GitHub Actions to create
+  and approve pull requests" (Settings, Actions, General, Workflow
+  permissions); with the setting off it fails with a message that names it,
+  after pushing the branch. When ctm-libs or pyodide-interaktiv moved, the pull
+  request body says that the P13 lock must be regenerated; that stays a
+  reviewed step (dispatch `p13-lock-review.yml` on the branch and commit the
+  lock), and `exam-site-zip.yml` fails on the pull request until the lock
+  matches.
 - **Components do not pin each other.** ctm-libs, ctm-stack, math-exercise and
   py-exercise test against the current `main` of their Erasmus-CTM dependencies
   (an unmerged dependency branch through the `CTM-Review-Refs` trailer or the
