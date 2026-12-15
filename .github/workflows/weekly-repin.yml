@@ -1,0 +1,70 @@
+name: Weekly re-pin
+
+# Once a week: move the pins of the Erasmus-CTM components in
+# integration/feedback/repos.json to the heads of their branches
+# (scripts/setup-feedback-integration.py --update-pins; the JSXGraph pin stays)
+# and, when a pin moved, open or update one pull request on `bot/weekly-repin`
+# with the moved commits in its body. Nothing is merged automatically. When
+# ctm-libs or pyodide-interaktiv moved, the P13 lock must be regenerated: the
+# pull request says so and names p13-lock-review.yml; the lock is not automated.
+# Needs the repository setting "Allow GitHub Actions to create and approve pull
+# requests" (Settings > Actions > General > Workflow permissions); the job
+# fails with a message that names it when it is off.
+on:
+  schedule:
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ctm-assessment-weekly-repin
+  cancel-in-progress: false
+
+jobs:
+  repin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BRANCH: bot/weekly-repin
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}  # the compare API: does a branch head contain its pin?
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Move the Erasmus-CTM pins to their branch heads
+        id: repin
+        run: python3 tools/ci/weekly-repin.py --body "$RUNNER_TEMP/body.md"
+      - name: Commit the moved pins to the re-pin branch
+        if: steps.repin.outputs.moved == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$BRANCH"
+          git add integration/feedback/repos.json
+          git commit -q -m 'Re-pin the Erasmus-CTM components to their branch heads'
+          git push --force origin "$BRANCH"
+      - name: Open or update the re-pin pull request
+        if: steps.repin.outputs.moved == 'true'
+        run: |
+          title='Re-pin the Erasmus-CTM components to their branch heads'
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$existing" -f title="$title" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+            echo "Updated pull request #$existing"
+            exit 0
+          fi
+          if ! out=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="$title" -f head="$BRANCH" -f base=main -F body=@"$RUNNER_TEMP/body.md" 2>&1); then
+            echo "$out"
+            if echo "$out" | grep -qi 'not permitted to create or approve pull requests'; then
+              echo '::error title=Cannot open the re-pin pull request::The repository setting "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General > Workflow permissions) is off. The pins moved and the branch bot/weekly-repin was pushed; turn the setting on and run this workflow again, or open the pull request from that branch by hand.'
+            fi
+            exit 1
+          fi
+          echo "$out" | python3 -c 'import json,sys; print("Opened pull request #%s" % json.load(sys.stdin)["number"])'

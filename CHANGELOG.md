@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
+  `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
+  heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose
+  pin file names `main` (or any ref that is not a 40-digit commit) or that has none, as the components stop pinning each other; a component that still pins a commit is
+  compared as before. New `weekly-repin.yml` (Mondays 13:17 UTC and on dispatch; `contents: write`, `pull-requests: write`) runs `--update-pins` for the Erasmus-CTM components
+  (`tools/ci/weekly-repin.py`; the JSXGraph pin stays), force-pushes `bot/weekly-repin` and opens or updates one pull request that lists the moved commits. It never merges;
+  when ctm-libs or pyodide-interaktiv moved, the body says that the P13 lock must be regenerated with `p13-lock-review.yml`, which stays a manual step. With the repository
+  setting "Allow GitHub Actions to create and approve pull requests" off, the job fails with a message that names it. Tests: `tests/ci-policy.test.cjs`,
+  `tests/test_check_component_pins.py`, `tests/test_weekly_repin.py`; docs: `docs/development/ci-policy.md`, `docs/release-1.0/runbook.md`, `docs/development.md`.
 - **The authoring guide names the runtime that ships, and the pins follow ctm-stack and math-exercise** (no behaviour change). `docs/authoring.md` ("Where the browser's Maxima
   comes from") said `runtime-v3`, Maxima 5.49 and ECL 26.3.27. It now says `runtime-v4`: Maxima `5.50.0_88_g81ab11aba` (`81ab11abad30`), ECL `26.5.5` (`b32625bd`), Emscripten 4.0.10,
   and the ECL overlay in `src/c/alloc_2.d` (the fix for issue 860 of the ECL project). The docstring of `stage_stack_native` and the help of `--stack-native` in

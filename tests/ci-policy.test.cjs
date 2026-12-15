@@ -128,25 +128,17 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.ok(workflow.jobs.source.steps.some(step => step.run === "python -m unittest discover -s tests -p 'test_*.py'"));
 });
 
-test('publication stops before the build when a shipped component is behind the head of its branch', () => {
+test('the examples site is published without the head check; it may lag behind the component heads between releases', () => {
   const workflow = load('examples-pages.yml');
-  const steps = workflow.jobs.build.steps;
-  const names = steps.map(step => step.name);
-  const gate = steps.find(step => step.run === 'python3 tools/ci/check-component-pins.py --require-heads');
-  assert.ok(gate, 'the head check runs in the job that builds the published package');
-  assert.ok(names.indexOf(gate.name) < names.indexOf('Render and exercise the examples'), 'before anything is built');
-  assert.ok(names.indexOf(gate.name) < names.indexOf('Select explicit review dependencies (main keeps normal defaults)'));
-  // It runs exactly when the build is published (the deploy job's own condition), and nowhere else.
-  const publishes = (event, ref) => Boolean(value(workflow.jobs.deploy.if, {
-    github: {event_name: event, ref}, needs: {build: {result: 'success'}}, cancelled: () => false}));
-  const gated = (event, ref) => Boolean(value(gate.if, {github: {event_name: event, ref}}));
-  for (const [event, ref] of [['push', 'refs/heads/main'], ['workflow_dispatch', 'refs/heads/main'], ['push', 'refs/heads/feature/x'],
-    ['pull_request', 'refs/pull/1/merge'], ['workflow_dispatch', 'refs/heads/feature/x']]) {
-    assert.equal(gated(event, ref), publishes(event, ref), `${event} ${ref}`);
-  }
-  assert.equal(gated('push', 'refs/heads/main'), true);
-  assert.equal(gated('pull_request', 'refs/pull/1/merge'), false);
-  assert.ok(!JSON.stringify(workflow.jobs.build.steps.filter(step => step !== gate)).includes('--require-heads'));
+  assert.ok(!JSON.stringify(workflow).includes('--require-heads'), 'no head check in the examples-site workflow');
+  assert.ok(!JSON.stringify(workflow).includes('check-component-pins'));
+  // The only gate on the heads is the release; the pins are moved by a re-pin pull request (weekly-repin.yml, or --update-pins before a release).
+  const gated = fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(x => /\.ya?ml$/.test(x))
+    .filter(x => fs.readFileSync(path.join(ROOT, '.github/workflows', x), 'utf8').split('\n').some(line => !/^\s*#/.test(line) && line.includes('--require-heads')));
+  assert.deepEqual(gated, ['release.yml']);
+  const names = workflow.jobs.build.steps.map(step => step.name);
+  assert.ok(names.includes('Render and exercise the examples'), 'main still renders and publishes');
+  assert.equal(workflow.jobs.deploy.needs, 'build');
 });
 
 test('a release stops before it is built or published when a shipped component is behind its head', () => {
@@ -229,4 +221,39 @@ test('the weekly campaign builds with every test and re-renders the demo site, w
   assert.deepEqual({course: demo.with.course, base: demo.with.base, head: demo.with.head, tooling: demo.with['tooling-ref']},
     {course: 'aacchhee/ctm-demo', base: 'pin', head: '${{ github.sha }}', tooling: '${{ github.sha }}'});
   assert.ok(!JSON.stringify(workflow).includes('pages'), 'never deploys');
+});
+
+test('the weekly re-pin opens one pull request, never merges, and names the setting it needs', () => {
+  const workflow = load('weekly-repin.yml');
+  assert.deepEqual(Object.keys(workflow.on).sort(), ['schedule', 'workflow_dispatch']);
+  assert.equal(workflow.on.schedule.length, 1);
+  const [minute, hour, , , weekday] = workflow.on.schedule[0].cron.split(' ');
+  assert.match(weekday, /^[0-6]$/, 'weekly');
+  assert.match(minute, /^\d+$/);
+  assert.ok(!(Number(hour) >= 6 && Number(hour) <= 9), 'not between 06 and 09 UTC');
+  assert.deepEqual(workflow.permissions, {contents: 'write', 'pull-requests': 'write'});
+  const text = fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8');
+  assert.doesNotMatch(text, /--auto|auto-merge|gh pr merge|\/merge|pages\b.*deploy|dispatches/i);
+  assert.doesNotMatch(text, /graphql/i);
+  const steps = workflow.jobs.repin.steps;
+  const move = steps.find(step => step.id === 'repin');
+  assert.match(move.run, /^python3 tools\/ci\/weekly-repin\.py /);
+  assert.equal(workflow.jobs.repin.env.BRANCH, 'bot/weekly-repin');
+  assert.equal(workflow.jobs.repin.env.GH_TOKEN, '${{ github.token }}');
+  for (const name of ['Commit the moved pins to the re-pin branch', 'Open or update the re-pin pull request']) {
+    assert.equal(steps.find(step => step.name === name).if, "steps.repin.outputs.moved == 'true'", name);
+  }
+  assert.ok(steps.indexOf(move) < steps.findIndex(step => step.name === 'Commit the moved pins to the re-pin branch'));
+  const commit = steps.find(step => step.name === 'Commit the moved pins to the re-pin branch').run;
+  assert.match(commit, /git add integration\/feedback\/repos\.json\n/, 'only the pin file is added');
+  const open = steps.find(step => step.name === 'Open or update the re-pin pull request').run;
+  assert.match(open, /Allow GitHub Actions to create and approve pull requests/, 'the failure names the repository setting');
+  assert.match(open, /exit 1/);
+  assert.doesNotMatch(open, /gh pr |gh api graphql|gh repo edit|actions\/permissions/, 'REST only; settings are not changed');
+});
+
+test('the P13 lock stays a reviewed step: no workflow regenerates it on a schedule', () => {
+  const dispatchOnly = load('p13-lock-review.yml');
+  assert.ok(dispatchOnly.on.workflow_dispatch !== undefined);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8').replace(/^\s*#.*$/gm, ''), /p13|build-p13-assets|workflow run/);
 });

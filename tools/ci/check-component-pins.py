@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Report component CI pins that differ from the package's repos.json.
 
-Each component's own CI builds against the dependency commits in its pin
-files (.github/pins.json, tests/pins.json, pyodide-interaktiv's
-.github/ctm-libs-source.json). The package ships the commits in
-integration/feedback/repos.json. Where the two differ, a component's green CI
-tested a combination the package does not ship. This script reads the pin
-files at each component's pinned commit and reports every package dependency
-that differs. ctm-assessment pins name the umbrella's tooling, not part of the
-package, and are not compared.
+A component's own CI builds against its Erasmus-CTM dependencies at the
+current `main` and logs the commits it resolved, so it names no commit for
+them: a component with no pin file, or whose pin file names `main` (or any
+other branch or tag, not a 40-digit commit), is not compared and is never an
+error. A component that still pins a commit (older component versions, and
+pyodide-interaktiv's .github/ctm-libs-source.json) is compared: the pin files
+(.github/pins.json, tests/pins.json) are read at the component's pinned
+commit, and every package dependency that they pin to a commit other than the
+one in integration/feedback/repos.json is reported, because that component's
+green CI tested a combination the package does not ship. ctm-assessment pins
+name the umbrella's tooling, not part of the package, and are not compared.
 
 Warnings only (exit 0); --strict exits 1 on a difference. Needs git and
 network access to GitHub.
@@ -38,11 +41,14 @@ import json
 import os
 import subprocess
 import sys
+import re
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PIN_FILES = ('.github/pins.json', 'tests/pins.json')
+# A pin is a commit when it is a full SHA; `main` or another branch name is "follow the current branch".
+COMMIT = re.compile(r'[0-9a-f]{40}')
 # A record of one commit, not a map of dependencies.
 SINGLE_FILES = {'.github/ctm-libs-source.json': 'ctm-libs'}
 
@@ -69,6 +75,8 @@ def differences(packaged, component, files):
         expected = packaged.get(name, {}).get('commit')
         if name == 'ctm-assessment' or not expected:
             continue
+        if not isinstance(commit, str) or not COMMIT.fullmatch(commit):
+            continue  # `main` (or another ref): the component tests against the current branch, nothing to compare
         if commit != expected:
             result.append((component, path, name, commit, expected))
     return result

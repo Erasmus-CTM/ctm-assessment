@@ -43,6 +43,32 @@ class ComponentPins(unittest.TestCase):
         files = {'tools/pins.json': '{}', '.github/pins.json': json.dumps({'stack-sympy': pin(OLD_LIBS)})}
         self.assertEqual(pins.differences(PACKAGED, 'ctm-checkers', files), [])
 
+    def test_a_component_that_follows_main_is_not_reported(self):
+        # Components test against the current main of their dependencies: no commit, nothing to compare.
+        for named in ('main', 'refs/heads/main', 'v1.2.0', 'feature/x', '', None, 'abc123'):
+            files = {'.github/pins.json': json.dumps({'ctm-libs': pin(named), 'ctm-checkers': {'repository': 'Erasmus-CTM/ctm-checkers', 'ref': 'main'}}),
+                     '.github/ctm-libs-source.json': json.dumps(pin(named, 'Erasmus-CTM/ctm-libs'))}
+            self.assertEqual(pins.differences(PACKAGED, 'math-exercise', files), [], repr(named))
+
+    def test_a_component_without_a_pin_file_is_not_reported(self):
+        self.assertEqual(pins.differences(PACKAGED, 'ctm-stack', {}), [])
+
+    def test_a_component_that_still_pins_a_commit_is_still_compared(self):
+        files = {'.github/pins.json': json.dumps({'ctm-libs': pin('main'), 'ctm-checkers': pin(OLD_LIBS)})}
+        self.assertEqual(pins.differences(PACKAGED, 'math-exercise', files),
+                         [('math-exercise', '.github/pins.json', 'ctm-checkers', OLD_LIBS, CHECKERS)])
+
+    def test_main_exits_0_with_strict_when_components_follow_main(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repos = Path(temp) / 'repos.json'
+            repos.write_text(json.dumps({'repositories': PACKAGED}))
+            out = io.StringIO()
+            files = {'.github/pins.json': json.dumps({'ctm-libs': pin('main'), 'ctm-checkers': pin('main')})}
+            with mock.patch.object(pins, 'read_files', return_value=files), contextlib.redirect_stdout(out):
+                code = pins.main(['--repos', str(repos), '--strict'])
+        self.assertEqual(code, 0)
+        self.assertNotIn('::warning', out.getvalue())
+
 
 HEAD_PACKAGE = {
     'ctm-stack': {'repository': 'Erasmus-CTM/ctm-stack', 'branch': 'main', 'commit': 'a' * 40},

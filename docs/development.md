@@ -434,9 +434,11 @@ longer than that for pyodide-interaktiv's background packages.
 ### Merging a set of pull requests
 
 Cross-repository work goes to AC as a stacked set (consolidation step-1 design
-§12.1): every pull request pins the reviewed heads of the others, with no
-review trailer, every branch is up to date with its base, and the umbrella pull
-request's CI is the combined run. AC merges the set in one sitting, in order,
+§12.1): the umbrella pull request pins the reviewed heads of the components
+(the components no longer pin each other: their CI tests the current `main` of
+their Erasmus-CTM dependencies, or a dependency branch named by the
+`CTM-Review-Refs` trailer), every branch is up to date with its base, and the
+umbrella pull request's CI is the combined run. AC merges the set in one sitting, in order,
 with merge commits. Afterwards `python scripts/setup-feedback-integration.py
 --check-pins` checks that every pin of `repos.json` is a commit of its branch.
 
