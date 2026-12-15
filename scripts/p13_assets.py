@@ -40,7 +40,10 @@ SOURCES = {
 # component folder under `site_libs/quarto-contrib/` is left out of the listed
 # path (`ctm-layout-0.10.0/` is listed as `ctm-layout/`), so a version bump of
 # a component does not need an edit here; a new file or a new component does.
+# `serve.py` is scripts/serve-offline.py, which the ZIP carries for the exam server
+# (CODEOWNERS covers its source).
 SITE_SCRIPTS = frozenset("""
+    serve.py
     site_libs/bootstrap/bootstrap.min.js
     site_libs/clipboard/clipboard.min.js
     site_libs/quarto-html/anchor.min.js
