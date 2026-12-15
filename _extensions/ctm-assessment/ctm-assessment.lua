@@ -18,8 +18,13 @@ local function warnNestedJsxgraph()
   local file = io.open(nested, "r")
   if file then
     file:close()
-    quarto.log.warning("ctm-assessment: a separately added JSXGraph extension was installed inside this package's copy ("
-      .. pandoc.path.directory(nested) .. ") and is not used. CTM Assessment provides JSXGraph; remove that folder.")
+    local message = "ctm-assessment: a separately added JSXGraph extension was installed inside this package's copy ("
+      .. pandoc.path.directory(nested) .. ") and is not used. CTM Assessment provides JSXGraph; remove that folder."
+    quarto.log.warning(message)
+    -- This filter runs before ctm-libs, which makes `ctm-assessment: strict: true` fail on warnings:
+    -- it reads the warnings written so far from here.
+    _G.__ctmEarlyWarnings = _G.__ctmEarlyWarnings or {}
+    table.insert(_G.__ctmEarlyWarnings, message)
   end
 end
 
