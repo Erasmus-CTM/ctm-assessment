@@ -38,7 +38,7 @@ const meter=createMeter();
 
 // (a) a warm C-heavy loop, (b) a loop that catches KeyboardInterrupt and goes on, (c) a plain spin.
 const PROGRAMS=[
-  {name:'numpy loop',code:'import numpy as np\na=np.random.rand(250,250)\nprint("P13_STOP_STARTED",flush=True)\nwhile True:\n    a@a'},
+  {name:'numpy loop',code:'import numpy as np\na=np.random.rand(700,700)\nprint("P13_STOP_STARTED",flush=True)\nwhile True:\n    a@a'},
   {name:'catches KeyboardInterrupt',code:'print("P13_STOP_STARTED",flush=True)\nwhile True:\n    try:\n        while True: pass\n    except KeyboardInterrupt: pass'},
   {name:'while True: pass',code:'print("P13_STOP_STARTED",flush=True)\nwhile True: pass'}
 ];
