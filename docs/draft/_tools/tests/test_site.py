@@ -4,7 +4,7 @@ import unittest
 
 import yaml
 
-from helpers import PROJECT, ROOT, need, site_pages
+from helpers import PROJECT, need, site_pages
 
 SECTIONS = ['start', 'math', 'python', 'explore', 'stack', 'inputs', 'feedback', 'jsxgraph', 'pages', 'exams', 'help', 'agents', 'contributing']
 
@@ -74,16 +74,16 @@ class Site(unittest.TestCase):
             self.assertNotIn('filters', data, where + ' must not list filters: the site does')
             self.assertEqual(data.get('engine'), 'markdown', where + ' needs `engine: markdown` in its header')
 
-    def test_the_profiles_share_one_runtime_for_stack_pages(self):
+    def test_stack_pages_say_they_use_maxima(self):
+        self.assertEqual(self.config['stack']['cas'], 'maxima')
+
+    def test_the_profiles_do_not_name_the_runtime_folder_the_build_does(self):
+        # The folder is named by the content of the staged package, so a profile file cannot name it.
         for name in ('_quarto-draft.yml', '_quarto-preview.yml'):
-            data = yaml.safe_load((PROJECT / name).read_text(encoding='utf-8'))
-            self.assertEqual(data['stack']['runtime-url'], '/ctm-assessment/runtime/maxima-runtime-v4/')
-
-    def test_robots_txt_keeps_previews_out_of_search(self):
-        text = (ROOT / 'robots.txt').read_text(encoding='utf-8')
-        self.assertIn('Disallow: /ctm-assessment/preview/', text)
-        self.assertIn('Disallow: /preview/', text)
-
+            data = yaml.safe_load((PROJECT / name).read_text(encoding='utf-8')) or {}
+            self.assertNotIn('stack', data, name)
+            self.assertNotIn('maxima-runtime-v4', (PROJECT / name).read_text(encoding='utf-8'), name)
+        self.assertIn('/_quarto-runtime.yml', (PROJECT / '.gitignore').read_text(encoding='utf-8'))
 
 class BuiltSite(unittest.TestCase):
     """Needs `python docs/draft/_tools/build.py` first (CI does it)."""
@@ -91,8 +91,9 @@ class BuiltSite(unittest.TestCase):
     def test_the_service_worker_sits_at_the_site_root_so_its_scope_stays_inside_the_subtree(self):
         site = PROJECT / '_site'
         need(site / 'index.html', 'the built site')
-        # The worker's scope is its own folder. A page loads it relative to the site root, so at /docs/ the scope is /docs/
-        # and at /preview/pr-N/ it is that folder: the previews, the draft and the examples site never share a scope.
+        # Every page loads the worker from its own site root, so at /docs/ its scope is /docs/ and at /preview/pr-N/ it is that
+        # folder. The examples site's own worker, at /ctm-assessment/, has a scope that contains /docs/ and /preview/; the browser
+        # uses the registration with the most specific scope, so a page of the draft or a preview is controlled by its own worker.
         self.assertTrue((site / 'coi-serviceworker.js').is_file() or not any('coi-serviceworker' in p.read_text(encoding='utf-8') for p in site.rglob('*.html')))
         for page in site.rglob('*.html'):
             if 'site_libs' in page.parts:

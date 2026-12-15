@@ -52,6 +52,9 @@ website:
   page-footer:
     center: |
       Draft documentation. Text: [CC BY 4.0](/help/licences-and-credits.qmd). Code blocks in examples: [CC0](/help/licences-and-credits.qmd). Software: AGPL-3.0-or-later.
+# STACK cards on the pages use Maxima. Saying so keeps a strict build quiet about the default.
+stack:
+  cas: maxima
 lang: en
 # Pages list no filters of their own. The first one shows the source under each live example;
 # the second one is the package, exactly as a course uses it.

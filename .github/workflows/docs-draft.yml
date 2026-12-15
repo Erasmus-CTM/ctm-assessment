@@ -3,7 +3,9 @@ name: Draft documentation
 # Builds docs/draft with the package from this same commit. Main publishes it to gh-pages under /docs/;
 # a pull request from this repository publishes a preview under /preview/pr-N/ and the preview is
 # removed when the pull request closes. Pull requests from forks build and test but never publish.
-# All writes to gh-pages go through tools/ci/publish-pages.py, one at a time (the concurrency group).
+# All writes to gh-pages go through tools/ci/publish-pages.py. Each part has its own concurrency group
+# (docs; one per pull request), so a queued write is never replaced by a write to another part; the script
+# redoes its work when another writer pushed first. The script that a pull request runs is the one on main.
 # The browser smoke test (live Python, STACK and JSXGraph blocks on real pages) runs nightly and on
 # pull requests that carry the label docs-smoke.
 
@@ -31,16 +33,19 @@ on:
 permissions:
   contents: read
 
+# A run is replaced only by a newer run of the same kind on the same pull request. A closed event and a label that is not
+# docs-smoke get their own group, so they never cancel a build, and a build never cancels the removal of a preview.
 concurrency:
-  group: ctm-assessment-docs-${{ github.ref }}
-  cancel-in-progress: true
+  group: ctm-assessment-docs-${{ github.event_name }}-${{ github.ref }}-${{ github.event.action == 'closed' && 'closed' || (github.event.action == 'labeled' && github.event.label.name) || 'build' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   QUARTO: '1.8.27'
 
 jobs:
   build:
-    if: ${{ github.event.action != 'closed' }}
+    # A pull request is built only while it is open, and a label starts a build only if it is docs-smoke.
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.state == 'open' && github.event.action != 'closed' && (github.event.action != 'labeled' || github.event.label.name == 'docs-smoke')) }}
     runs-on: ubuntu-24.04
     outputs:
       same_repo: ${{ steps.who.outputs.same_repo }}
@@ -70,14 +75,14 @@ jobs:
           version: ${{ env.QUARTO }}
       - name: Install the package from this commit
         run: python docs/draft/_tools/build.py --install-only
-      - name: Cache the Maxima runtime (keyed on the release record that ctm-stack pins)
-        id: native-key
-        run: echo "key=$(python -c "import json;print(json.load(open('docs/draft/_extensions/ctm-stack/native/release.json'))['recordSha256'])")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
+      # The staged package depends on ctm-stack's release record, STACK pin, file list, startup files and the staging script:
+      # the key covers all of them, so a re-pin of ctm-stack never serves a stale package.
+      - name: Cache the Maxima runtime (keyed on the files that decide what is staged)
         id: native-cache
+        uses: actions/cache@v6
         with:
           path: docs/draft/_ctm-stack-native
-          key: maxima-runtime-${{ steps.native-key.outputs.key }}
+          key: maxima-runtime-${{ hashFiles('docs/draft/_extensions/ctm-stack/native/release.json', 'docs/draft/_extensions/ctm-stack/native/stack-pin.json', 'docs/draft/_extensions/ctm-stack/native/stack-files.json', 'docs/draft/_extensions/ctm-stack/native/classified-errcatch.lisp', 'docs/draft/_extensions/ctm-stack/native/units-maximalocal.mac', 'docs/draft/_extensions/ctm-stack/stage-native.py') }}
       - name: Stage the Maxima runtime
         if: steps.native-cache.outputs.cache-hit != 'true'
         run: python docs/draft/_extensions/ctm-stack/stage-native.py --download --output docs/draft/_ctm-stack-native
@@ -89,9 +94,12 @@ jobs:
         env:
           CTM_DOCS_REQUIRE_BUILD: '1'
         run: python -m unittest discover -s docs/draft/_tools/tests
-      - name: Vale (writing rules)
+      - name: Public text (nothing removed comes back), including the generated pages
+        run: python -m unittest discover -s tests -p 'test_public_text.py'
+      - name: Vale (writing rules, version pinned)
         uses: errata-ai/vale-action@v2
         with:
+          version: 3.9.1
           files: docs/draft
           fail_on_error: true
           vale_flags: --config=docs/draft/.vale.ini
@@ -135,21 +143,41 @@ jobs:
         run: node docs/draft/_tools/smoke.cjs docs/draft/_site docs/draft/_ctm-stack-native
 
   publish:
-    # main: /docs/. Same-repository pull request: /preview/pr-N/. The shared Maxima runtime is added once if it is absent.
-    if: ${{ needs.build.result == 'success' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && needs.build.outputs.same_repo == 'true')) }}
+    # main (a push, or a run by hand on main): /docs/. Same-repository pull request: /preview/pr-N/, not for a label.
+    # The shared Maxima runtime, in a folder named by its content, is added if it is absent.
+    if: ${{ needs.build.result == 'success' && (((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action != 'labeled' && needs.build.outputs.same_repo == 'true')) }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
       deployments: write
     concurrency:
-      group: ctm-assessment-gh-pages
+      # One group per part: docs, or this pull request's preview (shared with its remove-preview job).
+      group: ${{ github.event_name == 'pull_request' && format('ctm-assessment-gh-pages-pr-{0}', github.event.pull_request.number) || 'ctm-assessment-gh-pages-docs' }}
       cancel-in-progress: false
     environment:
       name: ${{ github.event_name == 'pull_request' && 'docs-preview' || 'github-pages-docs' }}
       url: ${{ steps.url.outputs.url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Choose the publisher (a pull request runs the one on main, never its own copy)
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -e
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin main
+            if git cat-file -e origin/main:tools/ci/publish-pages.py 2>/dev/null; then
+              git show origin/main:tools/ci/publish-pages.py > "$RUNNER_TEMP/publish-pages.py"
+              echo "Publisher: tools/ci/publish-pages.py from main ($(git rev-parse --short origin/main))."
+            else
+              cp tools/ci/publish-pages.py "$RUNNER_TEMP/publish-pages.py"
+              echo "::notice::main has no tools/ci/publish-pages.py yet, so this pull request's own copy is used."
+            fi
+          else
+            cp tools/ci/publish-pages.py "$RUNNER_TEMP/publish-pages.py"
+            echo "Publisher: tools/ci/publish-pages.py from this commit on main."
+          fi
       - uses: actions/download-artifact@v7
         with:
           name: docs-site
@@ -165,13 +193,15 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -e
-          if [ -d runtime ] && [ -n "$(ls -A runtime)" ]; then
-            python3 tools/ci/publish-pages.py --remote "$REMOTE" runtime --name maxima-runtime-v4 --source runtime
+          PUBLISH="$RUNNER_TEMP/publish-pages.py"
+          # The runtime folder is named maxima-<hash of package.json>, the same name that build.py wrote into the pages.
+          if [ -d runtime ] && [ -f runtime/package.json ]; then
+            python3 "$PUBLISH" --remote "$REMOTE" runtime --source runtime
           fi
           if [ "${{ github.event_name }}" = pull_request ]; then
-            python3 tools/ci/publish-pages.py --remote "$REMOTE" preview --pr "$PR" --source site
+            python3 "$PUBLISH" --remote "$REMOTE" preview --pr "$PR" --source site
           else
-            python3 tools/ci/publish-pages.py --remote "$REMOTE" docs --source site
+            python3 "$PUBLISH" --remote "$REMOTE" docs --source site
           fi
       - name: Address of the published pages
         id: url
@@ -189,14 +219,26 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: ctm-assessment-gh-pages
+      # The same group as this pull request's publish job: a queued publish is replaced by this removal, not the other way round.
+      group: ctm-assessment-gh-pages-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
-      - name: Delete the preview
+      - name: Delete the preview (with the publisher on main)
         env:
           REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
-        run: python3 tools/ci/publish-pages.py --remote "$REMOTE" preview --pr "${{ github.event.pull_request.number }}" --delete
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -e
+          git fetch --no-tags --depth=1 origin main
+          if git cat-file -e origin/main:tools/ci/publish-pages.py 2>/dev/null; then
+            git show origin/main:tools/ci/publish-pages.py > "$RUNNER_TEMP/publish-pages.py"
+            echo "Publisher: tools/ci/publish-pages.py from main ($(git rev-parse --short origin/main))."
+          else
+            cp tools/ci/publish-pages.py "$RUNNER_TEMP/publish-pages.py"
+            echo "::notice::main has no tools/ci/publish-pages.py yet, so this pull request's own copy is used."
+          fi
+          python3 "$RUNNER_TEMP/publish-pages.py" --remote "$REMOTE" preview --pr "$PR" --delete
 
   current-quarto:
     # Nightly: does the site still build with the newest Quarto? (Quarto 1.11 needs engine: markdown on each page.)

@@ -6,5 +6,6 @@
 /.quarto/
 /_freeze/
 /_ctm-stack-native/
+/_quarto-runtime.yml
 
 **/*.quarto_ipynb

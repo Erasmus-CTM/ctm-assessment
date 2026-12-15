@@ -1,4 +1,3 @@
-# The site published from main at /docs/.
-# Maxima runs from one shared copy of the runtime, published once at /runtime/ (see docs-draft.yml).
-stack:
-  runtime-url: /ctm-assessment/runtime/maxima-runtime-v4/
+# The site published at /docs/. No setting of its own yet (the shared Maxima runtime comes from the generated
+# _quarto-runtime.yml, which _tools/build.py writes next to this file).
+{}

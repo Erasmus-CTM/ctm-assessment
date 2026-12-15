@@ -1,6 +1,4 @@
-# One preview per pull request, at /preview/pr-<N>/. It uses the same shared runtime as the draft.
-stack:
-  runtime-url: /ctm-assessment/runtime/maxima-runtime-v4/
+# One preview per pull request, at /preview/pr-<N>/. It shares the Maxima runtime with the draft (see _tools/build.py).
 format:
   html:
     include-before-body: _includes/preview-banner.html

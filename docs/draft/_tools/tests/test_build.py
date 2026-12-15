@@ -1,10 +1,16 @@
 """The build fails on warnings, except the ones the allow-list names."""
+import hashlib
+import importlib.util
+import os
 import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import yaml
 
-from helpers import TOOLS
+from helpers import ROOT, TOOLS
 
 sys.path.insert(0, str(TOOLS))
 import build  # noqa: E402
@@ -42,6 +48,187 @@ class Warnings(unittest.TestCase):
         data = yaml.safe_load((TOOLS / 'allowed-warnings.yml').read_text(encoding='utf-8'))['allowed']
         self.assertEqual([e['page'] for e in data], ['feedback/without-ai-demo.qmd'])
         self.assertTrue(all(e['reason'] and e['contains'] for e in data))
+
+
+class SharedRuntime(unittest.TestCase):
+    """The pages and the published folder name the runtime the same way: by the hash of the staged package.json."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='ctm-docs-rt-')
+        self.addCleanup(self.tmp.cleanup)
+        self.package = Path(self.tmp.name) / 'pkg'
+        self.package.mkdir()
+        (self.package / 'package.json').write_text('{"releaseRecordSha256": "abc"}\n', encoding='utf-8')
+        self.profile = Path(self.tmp.name) / '_quarto-runtime.yml'
+        patcher = mock.patch.object(build, 'RUNTIME_PROFILE', self.profile)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_the_folder_is_named_by_the_first_16_digits_of_the_package_hash(self):
+        digest = hashlib.sha256(b'{"releaseRecordSha256": "abc"}\n').hexdigest()
+        self.assertEqual(build.runtime_name(self.package), 'maxima-' + digest[:16])
+
+    def test_another_package_gets_another_folder(self):
+        first = build.runtime_name(self.package)
+        (self.package / 'package.json').write_text('{"stackRevision": "new"}\n', encoding='utf-8')
+        self.assertNotEqual(build.runtime_name(self.package), first)
+
+    def test_the_build_and_the_publisher_agree_on_the_name(self):
+        spec = importlib.util.spec_from_file_location('publish_pages', ROOT / 'tools' / 'ci' / 'publish-pages.py')
+        publisher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(publisher)
+        self.assertEqual(publisher.runtime_name(self.package), build.runtime_name(self.package))
+
+    def test_the_name_is_the_package_hash_that_ctm_stack_reports(self):
+        # ctm-stack's native/runtime-resources.py: packageHash = SHA-256 of package.json. Checked when the package is installed.
+        path = TOOLS.parent / '_extensions' / 'ctm-stack' / 'native' / 'runtime-resources.py'
+        if not path.is_file():
+            self.skipTest('the ctm-stack extension is not installed here')
+        spec = importlib.util.spec_from_file_location('runtime_resources', path)
+        resources = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(resources)
+        (self.package / 'package.json').write_text('{"runtimeAssets": [], "stackFiles": []}\n', encoding='utf-8')
+        self.assertEqual('maxima-' + resources.resources(self.package)['packageHash'][:16], build.runtime_name(self.package))
+
+    def test_the_generated_profile_carries_the_url_with_that_name(self):
+        url = build.write_runtime_profile(self.package)
+        self.assertEqual(url, '/ctm-assessment/runtime/%s/' % build.runtime_name(self.package))
+        self.assertEqual(yaml.safe_load(self.profile.read_text(encoding='utf-8')), {'stack': {'runtime-url': url}})
+
+    def test_without_a_package_there_is_no_profile(self):
+        self.profile.write_text('stale', encoding='utf-8')
+        self.assertIsNone(build.write_runtime_profile(None))
+        self.assertFalse(self.profile.exists())
+
+    def test_the_package_comes_from_the_environment_or_the_project_folder(self):
+        with mock.patch.dict(os.environ, {'CTM_STACK_NATIVE_PACKAGE': str(self.package)}):
+            self.assertEqual(build.runtime_package(), self.package)
+        with mock.patch.dict(os.environ, {'CTM_STACK_NATIVE_PACKAGE': str(Path(self.tmp.name) / 'none')}):
+            self.assertIsNone(build.runtime_package())
+
+
+class Workflow(unittest.TestCase):
+    """The shape of .github/workflows/docs-draft.yml: groups, triggers and the publisher."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = (ROOT / '.github' / 'workflows' / 'docs-draft.yml').read_text(encoding='utf-8')
+        cls.flow = yaml.safe_load(cls.text)
+
+    def test_every_part_of_gh_pages_has_its_own_group(self):
+        groups = {name: job.get('concurrency', {}).get('group', '') for name, job in self.flow['jobs'].items()}
+        self.assertIn('ctm-assessment-gh-pages-docs', groups['publish'])
+        self.assertIn("format('ctm-assessment-gh-pages-pr-{0}', github.event.pull_request.number)", groups['publish'])
+        self.assertEqual(groups['remove-preview'], 'ctm-assessment-gh-pages-pr-${{ github.event.pull_request.number }}')
+        self.assertNotIn('ctm-assessment-gh-pages\n', self.text + '\n')
+        self.assertFalse(any(g == 'ctm-assessment-gh-pages' for g in groups.values()))
+
+    def test_only_pull_requests_cancel_runs_and_the_group_tells_event_kinds_apart(self):
+        flow_concurrency = self.flow['concurrency']
+        self.assertEqual(flow_concurrency['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}")
+        self.assertIn('github.event_name', flow_concurrency['group'])
+        self.assertIn('github.ref', flow_concurrency['group'])
+
+    def test_a_pull_request_builds_only_while_open_and_a_label_only_for_docs_smoke(self):
+        condition = self.flow['jobs']['build']['if']
+        for needed in ("github.event.pull_request.state == 'open'", "github.event.action != 'closed'", "github.event.label.name == 'docs-smoke'"):
+            self.assertIn(needed, condition)
+
+    def test_a_run_by_hand_on_main_publishes_the_docs(self):
+        self.assertIn("github.event_name == 'workflow_dispatch'", self.flow['jobs']['publish']['if'])
+        self.assertIn("github.ref == 'refs/heads/main'", self.flow['jobs']['publish']['if'])
+
+    def test_a_pull_request_publishes_with_the_script_on_main_and_says_when_it_cannot(self):
+        self.assertIn('git show origin/main:tools/ci/publish-pages.py', self.text)
+        self.assertIn("main has no tools/ci/publish-pages.py yet", self.text)
+        self.assertNotIn('python3 tools/ci/publish-pages.py', self.text)
+
+    def test_the_cache_key_covers_the_files_that_decide_the_staged_package(self):
+        for needed in ('hashFiles(', 'native/release.json', 'native/stack-pin.json', 'native/stack-files.json', 'native/classified-errcatch.lisp',
+                       'native/units-maximalocal.mac', 'stage-native.py'):
+            self.assertIn(needed, self.text)
+        self.assertNotIn('recordSha256', self.text)
+        self.assertNotIn('maxima-runtime-v4', self.text)
+
+    def test_the_public_text_check_and_vale_run_with_a_pinned_vale(self):
+        self.assertIn("test_public_text.py", self.text)
+        steps = self.flow['jobs']['build']['steps']
+        vale = [step for step in steps if str(step.get('uses', '')).startswith('errata-ai/vale-action')]
+        self.assertEqual(len(vale), 1)
+        self.assertRegex(str(vale[0]['with']['version']), r'^\d+\.\d+\.\d+$')
+        order = [step.get('name', '') for step in steps]
+        self.assertLess(next(i for i, n in enumerate(order) if n.startswith('Build the documentation')), next(i for i, n in enumerate(order) if n.startswith('Public text')))
+
+    def test_the_old_deploy_job_waits_for_the_switch(self):
+        text = (ROOT / '.github' / 'workflows' / 'examples-pages.yml').read_text(encoding='utf-8')
+        deploy = yaml.safe_load(text)['jobs']['deploy']
+        self.assertIn("vars.CTM_PAGES_SOURCE != 'gh-pages'", deploy['if'])
+        self.assertEqual(yaml.safe_load(text)['jobs']['publish-gh-pages']['concurrency']['group'], 'ctm-assessment-gh-pages-root')
+
+
+class Vale(unittest.TestCase):
+    """.vale.ini matches the pages from the repository root (as CI calls Vale) and from docs/draft."""
+
+    @staticmethod
+    def expand(pattern):
+        """Brace alternatives of a Vale glob, one pattern each."""
+        start = pattern.find('{')
+        if start < 0:
+            return [pattern]
+        depth, end = 0, start
+        for index in range(start, len(pattern)):
+            depth += pattern[index] == '{'
+            depth -= pattern[index] == '}'
+            if depth == 0:
+                end = index
+                break
+        options = []
+        level, current = 0, ''
+        for char in pattern[start + 1:end]:
+            if char == ',' and level == 0:
+                options.append(current)
+                current = ''
+                continue
+            level += char == '{'
+            level -= char == '}'
+            current += char
+        options.append(current)
+        return [item for option in options for item in Vale.expand(pattern[:start] + option + pattern[end + 1:])]
+
+    @staticmethod
+    def matches(pattern, path):
+        import re
+        regex = re.escape(pattern).replace(r'\*\*/', '(?:.*/)?').replace(r'\*', '[^/]*')
+        return re.fullmatch(regex, path) is not None
+
+    def sections(self):
+        found, current = {}, None
+        for line in (TOOLS.parent / '.vale.ini').read_text(encoding='utf-8').splitlines():
+            if line.startswith('[') and line != '[formats]':
+                current = found.setdefault(line.strip('[]'), [])
+            elif current is not None and line.strip():
+                current.append(line.strip())
+        return found
+
+    def test_the_sections_match_every_page_from_either_folder(self):
+        from helpers import PROJECT, site_pages
+        styled = [pattern for pattern, lines in self.sections().items() if 'BasedOnStyles = CTM' in lines]
+        self.assertEqual(len(styled), 1)
+        for page in site_pages():
+            relative = page.relative_to(PROJECT).as_posix()
+            if relative == 'contributing/writing.qmd':
+                continue
+            for path in (relative, 'docs/draft/' + relative):
+                self.assertTrue(any(self.matches(option, path) for option in self.expand(styled[0])), path)
+
+    def test_the_style_guide_page_is_the_one_exception_from_either_folder(self):
+        (pattern,) = [p for p, lines in self.sections().items() if 'BasedOnStyles =' in lines]
+        for path in ('contributing/writing.qmd', 'docs/draft/contributing/writing.qmd'):
+            self.assertTrue(any(self.matches(option, path) for option in self.expand(pattern)), path)
+
+    def test_the_section_names_start_with_the_any_folder_prefix(self):
+        for pattern in self.sections():
+            self.assertTrue(pattern.startswith('{**/,}'), pattern)
 
 
 if __name__ == '__main__':
