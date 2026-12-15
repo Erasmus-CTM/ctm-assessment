@@ -1,0 +1,71 @@
+---
+title: "Writing, translation and photos"
+subtitle: "Feedback on text, translations, handwriting and pictures"
+engine: markdown
+---
+
+An `.ai-feedback` activity works for any task where students write or show something. This page has four ready examples. Copy the one that is closest to your lesson.
+
+## Ask for a short text
+
+Students write in a box. You can fill the box with a draft to improve, or leave it empty.
+
+{{< include ../_examples/feedback-spanish-morning.qmd >}}
+
+## Choose the languages
+
+Three languages can differ. Set each one on the activity.
+
+| Option | What it sets | Example |
+|---|---|---|
+| `response-language` | The language students write in | `es` |
+| `feedback-language` | The language of the advice | `en` |
+| `source-language` | The language of a text students translate | `de` |
+
+Without `feedback-language`, the advice follows the page language (`lang`). You can also set `ai-feedback: feedback-language:` for the whole site.
+
+## Ask for a translation
+
+Use `profile="translation"` and put the original text in a `.feedback-source` block. The page shows it to students and sends it with their answer.
+
+{{< include ../_examples/feedback-german-norwegian.qmd >}}
+
+The source can also be a block elsewhere on the page. Give that block the class `.ai-context` and an id. Then write `source="the-id"` on the activity.
+
+## Ask for a photo of handwriting
+
+Add `image-upload="true"` and `image-role="response"`. Students then see an **Upload images** button. They can leave the text box empty when the photo is their answer.
+
+{{< include ../_examples/feedback-handwriting.qmd >}}
+
+Pictures follow these rules:
+
+- PNG, JPEG and WebP work.
+- Students can add up to three pictures, about 8 MB each and 12 MB together.
+- The page does not save pictures in the browser.
+- In copy mode students attach the pictures in their AI chat themselves. The page tells them to.
+- For a direct reply on the page, the AI service must understand pictures. See [providers and privacy](providers-and-privacy.qmd).
+
+### Let students correct a misread photo
+
+Add `corrections="true"` next to `image-upload="true"`. After a direct reply, students can say what the AI misread, for example "The exponent on line 3 is −2". They get one corrected reply. This works only with a direct reply, not in copy mode.
+
+## Ask students to describe a picture
+
+Use `image-role="source"` when the picture is part of the task and the text is the answer.
+
+{{< include ../_examples/feedback-describe-picture.qmd >}}
+
+## Choose the kind of help
+
+The `profile` sets a few default instructions. Your own `.feedback-criteria` come on top.
+
+| Profile | Use it for |
+|---|---|
+| `review` | Any text. This is the default. |
+| `language-quality` | Writing in a language course. Keeps the student's meaning and voice. |
+| `translation` | Translations. Needs a source text or picture. |
+| `python` | Code. Respects the limits of the task. |
+| `mathematics` | Mathematical work. Keeps the givens, notation and domain. |
+
+See [hints and policies](hints-and-policies.qmd) to change how long the advice is and how much it gives away.

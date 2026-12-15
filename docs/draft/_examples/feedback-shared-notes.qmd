@@ -1,0 +1,53 @@
+### One note, used by three kinds of exercise
+
+::: {.ai-feedback-ignore}
+**Situation.** Week 5. The same rule, adding tax, comes back in a writing task, a maths exercise and a Python exercise.
+
+**Why this way.** You write the rule once and give it a name. Each exercise points to it with `context`. If you change the rule, all three follow.
+
+**Page header.** The Python exercise needs one line in the header of your page:
+
+```yaml
+py-exercise:
+  feedback: true
+```
+:::
+
+::: {#tax-notes .ai-context}
+A tax rate of 25% means multiplying the price before tax by 1.25.
+:::
+
+::: {.ai-feedback #tax-explain profile="review" context="tax-notes"}
+Explain in your own words how to find the price including tax.
+:::
+
+```{math-exercise}
+#| label: tax-math
+#| context: tax-notes
+#| tests:
+#|   - name: the right price
+#|     answers: [raw("100")]
+#|     expect: correct
+#|   - name: adds 25 instead of 25%
+#|     answers: [raw("105")]
+#|     expect: wrong
+A book costs 80 before tax. Its price including tax is _[100].
+```
+
+```{py-exercise}
+#| label: tax-python
+#| task: Return the price including 25% tax.
+#| context: tax-notes
+def with_tax(price):
+    return price  # finish this
+
+## TESTS ##
+assert with_tax(80) == 100, "80 with 25% tax is 100"
+assert with_tax(40) == 50, "40 with 25% tax is 50"
+```
+
+::: {.ai-feedback-ignore}
+**Try this.** Press **Feedback** in each of the three exercises. The tax note is in all three messages. In the Python exercise, replace `price` by `price * 1.25` and press **Check**. The tests pass.
+
+**Make it your own.** Change the note to a different rate and see the messages change.
+:::

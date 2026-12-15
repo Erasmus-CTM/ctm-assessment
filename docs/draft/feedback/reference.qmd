@@ -1,0 +1,19 @@
+---
+title: "AI feedback reference"
+subtitle: "All settings and policy fields"
+engine: markdown
+---
+
+These tables are generated from the code. For explanations and examples, start with [AI feedback](index.qmd).
+
+## Settings
+
+Set these under `ai-feedback:` in `_quarto.yml`, a profile, `_metadata.yml` or the page header.
+
+{{< include ../_generated/feedback-options.md >}}
+
+## Policy fields
+
+Set these in a policy file. See [hints and policies](hints-and-policies.qmd).
+
+{{< include ../_generated/feedback-policy-fields.md >}}

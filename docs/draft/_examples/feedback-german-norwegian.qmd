@@ -1,0 +1,30 @@
+### Students translate a text and get advice in English
+
+::: {.ai-feedback-ignore}
+**Situation.** German course, unit 6. Students translate a short German text into Norwegian (Bokmål). Your students read English best, so the advice is in English.
+
+**Why this way.** Three languages are set apart: the text (`source-language`), the student's answer (`response-language`) and the advice (`feedback-language`). The criteria accept other good translations, so students are not pushed towards one "right" version.
+:::
+
+::: {.ai-feedback #german-to-norwegian profile="translation" source-language="de" response-language="nb" feedback-language="en" learner-level="German course 3" context="none"}
+Translate the German text into Norwegian Bokmål.
+
+::: {.feedback-source}
+Am Samstag fährt Lena mit dem Zug nach Oslo. Sie besucht ihre Schwester, die seit zwei Jahren dort wohnt.
+:::
+
+::: {.feedback-starter}
+På lørdag reiser Lena med tog til Oslo. Hun besøker søsteren sin, som bor der siden to år.
+:::
+
+::: {.feedback-criteria}
+Keep the German meaning and the order of events. Accept other good Norwegian
+translations. Explain up to three improvements. Do not give a full translation.
+:::
+:::
+
+::: {.ai-feedback-ignore}
+**Try this.** Press **Feedback**. In the message you find the German text marked as the source, and the Norwegian draft as the response. Now change "siden to år" to "i to år" and ask again. The advice should change too.
+
+**Make it your own.** Use your own languages. Leave out `.feedback-source` if students translate from a text they have on paper.
+:::

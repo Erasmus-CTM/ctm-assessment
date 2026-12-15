@@ -1,0 +1,86 @@
+---
+title: "A site without AI feedback"
+subtitle: "Build the same pages for exams or for courses that do not use AI"
+engine: markdown
+---
+
+You can build the same pages without AI feedback. The Feedback buttons, the settings and the AI scripts are gone. Checks, **Run** and **Reset** work as before.
+
+## Switch AI off
+
+Use one of these:
+
+- **A profile.** Create `_quarto-no-ai.yml` and render with `quarto render --profile no-ai`.
+
+  ```yaml
+  ai-feedback:
+    enabled: false
+  ```
+
+- **An environment variable.** Render with `CTM_FEEDBACK=off quarto render`.
+- **One page.** Put the same two lines in the header of the page.
+
+Any level can switch AI off. No page can switch it on again. Nothing about AI feedback is written to the HTML: no criteria, no starters, no policies.
+
+[Exam builds](../exams/index.qmd) switch AI off for you.
+
+## Decide what happens to AI-only exercises
+
+Some exercises can be assessed only by AI. These are `.ai-feedback` activities, and maths exercises in `mode: custom` without a checker. Without AI nothing can assess them. The build stops and names them until you choose.
+
+Add `without-ai` next to `enabled: false`:
+
+```yaml
+ai-feedback:
+  enabled: false
+  without-ai: text
+```
+
+| Value | What students see |
+|---|---|
+| `text` | The task, with no answer box. A line says "This exercise has no automatic feedback in this version." |
+| `self-check` | The same as `text` for now. It is meant to show a model answer later. |
+| `drop` | Nothing. The exercise is removed. Links to it stop working. |
+
+Use `text` unless the exercise makes no sense without feedback. Then `drop` is the way out. The build message names every exercise it changed.
+
+Any other value stops the build and lists the allowed ones.
+
+## See the result
+
+**Situation.** Exam week. You want the same page as in your course, with no AI. The page below has a writing task and a maths exercise.
+
+**Why this way.** Two lines in the page header switch AI off. `without-ai: text` keeps the writing task as plain text, so the build does not stop.
+
+The header:
+
+```yaml
+ai-feedback:
+  enabled: false
+  without-ai: text
+```
+
+The page:
+
+::: {.embed src="without-ai-demo.html" title="A page built without AI feedback" height="560px"}
+:::
+
+The page holds the writing task from the [first example](index.qmd) and this exercise:
+
+````markdown
+```{math-exercise}
+#| label: no-ai-check
+#| tests:
+#|   - name: the right answer
+#|     answers: [raw("5")]
+#|     expect: correct
+#|   - name: adds 2 instead of subtracting it
+#|     answers: [raw("9")]
+#|     expect: wrong
+Solve $x+2=7$: $x=$ _[5].
+```
+````
+
+**Try this.** In the page above, enter 5 and press **Check**. It is marked right. Enter 9, the answer you get by adding 2, and it is marked wrong. There is no **Feedback** button. The writing task shows its task and the line from the table.
+
+**Make it your own.** Try `without-ai: drop` in the header of a copy of the page. The writing task disappears.

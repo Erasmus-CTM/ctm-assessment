@@ -1,0 +1,29 @@
+### The AI reads the method you just taught
+
+::: {.ai-feedback-ignore}
+**Situation.** Week 3, linear algebra. You taught elimination. Students now solve a small system.
+
+**Why this way.** You do not need to set anything. Feedback reads the text before the exercise, back to the last heading. The AI then uses your method, not another one.
+:::
+
+#### Solving by elimination
+
+To solve a system, add or subtract the two equations so that one unknown disappears. Then solve for the other unknown and put it back in.
+
+```{math-exercise}
+#| label: elimination
+#| tests:
+#|   - name: the right answers
+#|     answers: [raw("6"), raw("3")]
+#|     expect: correct
+#|   - name: subtracts instead of adds
+#|     answers: [raw("4"), raw("2")]
+#|     expect: wrong
+For $x+y=5$ and $x-y=1$, add the equations: $2x=$ _[6]. So $x=$ _[3].
+```
+
+::: {.ai-feedback-ignore}
+**Try this.** Enter 4 and 2, the answers you get by subtracting. **Check** marks them wrong. Press **Feedback**. In the message, find the heading and the paragraph about elimination. Enter 6 and 3 and **Check** marks them right.
+
+**Make it your own.** Write `#| context: none` as the first line of the exercise to leave the text out. Move the method into its own block and name it, as in the next example.
+:::

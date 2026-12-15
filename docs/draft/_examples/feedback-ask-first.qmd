@@ -1,0 +1,29 @@
+### Help in steps: a question first, the answer last
+
+::: {.ai-feedback-ignore}
+**Situation.** Spanish course 1. Students write one sentence about two red houses. You want them to look for the mistake themselves before the AI shows it.
+
+**Why this way.** A policy can hold a list of steps. Each press of **Feedback** moves one step on. The first step only asks a question. The last step may show the corrected sentence. The policy lives in its own file:
+:::
+
+```yaml
+{{< include ../feedback/policies/ask-first.yml >}}
+```
+
+::: {.ai-feedback #red-houses feedback-policy="ask-first" profile="language-quality" response-language="es" feedback-language="en" learner-level="Spanish course 1" context="none"}
+Write one Spanish sentence about two red houses.
+
+::: {.feedback-starter}
+Las casas son rojo.
+:::
+
+::: {.feedback-criteria}
+Keep the student's meaning. Talk about one mistake at a time.
+:::
+:::
+
+::: {.ai-feedback-ignore}
+**Try this.** Press **Feedback** three times. Each message names a hint number and a different instruction: first a question, then the kind of mistake, then the corrected sentence. Edit the sentence and press **Feedback** again. You stay on the same step.
+
+**Make it your own.** Add a fourth step, or change `max-words`. Use the same policy on other activities with `feedback-policy="ask-first"`.
+:::

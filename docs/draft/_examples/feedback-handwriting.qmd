@@ -1,0 +1,23 @@
+### Students photograph what they wrote on paper
+
+::: {.ai-feedback-ignore}
+**Situation.** Spanish course 1. Students write three sentences by hand in class, then take a photo.
+
+**Why this way.** Writing by hand takes the keyboard out of the task. The criteria tell the AI to say so when a word is hard to read, so it does not guess.
+:::
+
+::: {.ai-feedback #spanish-handwriting profile="language-quality" response-language="es" feedback-language="en" learner-level="Spanish course 1" image-upload="true" image-role="response" context="none"}
+Write three short Spanish sentences about yourself on paper. Take a photo and choose it with **Upload images**. You can also use the [sample photo](/feedback/images/spanish-handwriting.jpg){download="spanish-handwriting.jpg"}.
+
+::: {.feedback-criteria}
+Read the handwriting. Suggest up to three improvements to words, grammar or
+spelling. If a word is hard to read, say so instead of guessing.
+Do not rewrite everything.
+:::
+:::
+
+::: {.ai-feedback-ignore}
+**Try this.** Save the sample photo and choose it with **Upload images**. Leave the text box empty and press **Feedback**. The page reminds you to attach the photo in your AI chat too. Without a text and without a photo, it asks for one of them first.
+
+**Make it your own.** Change the language and the criteria. Ask for feedback on a drawing, a table or a handwritten calculation.
+:::

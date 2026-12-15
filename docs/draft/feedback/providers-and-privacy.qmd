@@ -1,0 +1,83 @@
+---
+title: "Providers and privacy"
+subtitle: "What is sent where, and who keeps the key"
+engine: markdown
+---
+
+Feedback works in two ways. Students use **copy mode** or **direct reply**. This page shows what each one sends, and where the key lives.
+
+## Copy mode
+
+Copy mode is the default. The page builds the message and shows it. Students copy it and paste it into an AI chat they already use.
+
+- No account, no key and no setup.
+- The page sends nothing to an AI service.
+- Students can read the whole message before they paste it. That includes your criteria and policy text.
+- Pictures are not in the message. Students attach them in their chat.
+
+{{< include ../_examples/feedback-spanish-morning.qmd >}}
+
+Click the ⚙ button next to **Feedback**. This is the settings dialog. Here students choose **Copy prompt** or **Direct API**.
+
+## Direct reply
+
+With a direct reply, the answer appears on the page. The student's browser sends the request straight to the AI service. Nothing goes through a server of ours or of the CTM project.
+
+Students open the ⚙ settings and fill in:
+
+- the **API base URL** of the service,
+- their **personal API key**,
+- a **model**. **Fetch models** lists what the service offers.
+
+The ▾ at the edge of the URL field lists services that work from a web page: OpenRouter, Cerebras, Google Gemini, Mistral, Claude (Anthropic), Ollama and LM Studio. The ⓘ button explains how to get a key for the chosen one. Any service with an OpenAI-compatible API works, for example your university's. If the service needs no key, leave the key field empty.
+
+Claude works directly. Students choose **Claude (Anthropic)**, paste a key from the Claude Console and pick a model. Use is billed per request. A Claude.ai subscription does not include API access.
+
+Two things must be true for direct replies:
+
+- The service must accept requests from web pages (this is called CORS). The services in the list do.
+- The student's computer must reach the service. If you need a VPN, tell students.
+
+Free services may use what students send to improve their products. Read the terms of the service before you recommend it.
+
+## Set defaults for your course
+
+You can preset the mode, the address and the model in `_quarto.yml` or in a page header. Students can still change them in the settings.
+
+```yaml
+ai-feedback:
+  mode: api
+  base-url: https://your-institution.example/v1
+  model: your-model-id
+  storage: session
+```
+
+`mode` is `copy` or `api`. `storage` is `session` or `local` (see below). A value that cannot be used gives a warning at render time and the default is used.
+
+## Keys
+
+Never put a key in your project. The project is published with the site. If a setting that looks like a key (`api-key`, `key`, `token`, `secret`, `password`, `authorization`) is in your header, the build stops. Students type their own key in the settings.
+
+By default the settings and the key are forgotten when the student closes the tab. To keep them on the computer, add `storage: local`. Do not use this on shared computers.
+
+## What the request contains
+
+A direct request contains:
+
+- the task and the student's answer,
+- the lesson text you chose (see [lesson text](context.qmd)),
+- your criteria and policy,
+- pictures, if the student added them,
+- for a Python exercise, the last result of **Check** or **Run**: whether the checks passed, and what the program printed. It is used only while it still matches the current code.
+
+It does not contain the tests of a Python exercise, the expected answers of a maths exercise, checker code or error traces. Plots and graphs are not sent. A graph exercise sends a short text summary of the graph, and sometimes a picture.
+
+## Tell your students
+
+- Say which service you recommend and why.
+- Tell them what leaves their computer: their answer and the lesson text. Pictures too, if they add any.
+- Ask your data protection officer before you recommend a service for graded or personal work.
+
+## Limits
+
+Feedback is a learning tool that runs in the browser. It is not a secure exam system. For exams, see [a site without AI](without-ai.qmd).

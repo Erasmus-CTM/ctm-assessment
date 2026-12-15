@@ -1,0 +1,47 @@
+---
+title: "Feedback examples"
+subtitle: "Every example on one page. Copy the one closest to your lesson."
+engine: markdown
+ai-feedback:
+  policy-files:
+    - feedback/policies/ask-first.yml
+    - feedback/policies/two-kinds-of-help.yml
+py-exercise:
+  feedback: true
+---
+
+Each example shows a real course situation, why it is built that way, the live exercise with its source, and a "Try this" line. The examples work in copy mode. Press **Feedback** and read the message.
+
+## Writing and translation
+
+{{< include ../_examples/feedback-spanish-morning.qmd >}}
+
+{{< include ../_examples/feedback-german-norwegian.qmd >}}
+
+More on this: [writing, translation and photos](writing-and-images.qmd).
+
+## Photos and pictures
+
+{{< include ../_examples/feedback-handwriting.qmd >}}
+
+{{< include ../_examples/feedback-describe-picture.qmd >}}
+
+## Different kinds of help
+
+{{< include ../_examples/feedback-ask-first.qmd >}}
+
+{{< include ../_examples/feedback-two-policies.qmd >}}
+
+More on this: [hints and policies](hints-and-policies.qmd).
+
+## Your lesson text
+
+{{< include ../_examples/feedback-lesson-text.qmd >}}
+
+{{< include ../_examples/feedback-shared-notes.qmd >}}
+
+More on this: [lesson text](context.qmd).
+
+## Without AI
+
+The page in [a site without AI feedback](without-ai.qmd) shows the same writing task built without AI.
