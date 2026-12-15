@@ -1,0 +1,9 @@
+---
+title: "Math exercise reference"
+description: "Every option of a math exercise and every math-exercise setting, with a short description and an example."
+---
+
+Use this list to look up an option. It is generated from the code, so it is always current.
+For how to use the options, start with [Check an answer](checking.qmd) and [Write your own check](custom-checkers.qmd).
+
+{{< include ../_generated/math-exercise-options.md >}}

@@ -1,0 +1,177 @@
+---
+title: "Check an answer"
+description: "Choose how the page decides that an answer is right: equivalent, a form, a number, text or a list."
+engine: markdown
+---
+
+Pick the check that matches your learning goal. Each section names the option on its first line.
+Every example below is live. Open its source to copy it.
+
+| You want to | Use |
+|---|---|
+| Accept any answer with the right value | [the default](#accept-any-equivalent-answer) |
+| Refuse the question itself | [`reject`](#refuse-the-question-itself) |
+| Require a shape such as factored | [`form`](#ask-for-a-form) |
+| Accept only one exact notation | [`mode: exact`](#accept-only-one-notation) |
+| Accept a number close to the right one | [`mode: numeric`](#accept-a-number-within-a-margin) |
+| Compare words | [`mode: string`](#check-words) |
+| Accept a list in any order | [`mode: set`](#accept-a-list-in-any-order) |
+| Give marks for part of an answer | [`partial-credit`](#give-marks-for-part-of-an-answer) |
+| Decide the answer with your own code | [`mode: custom`](custom-checkers.qmd) |
+
+## Accept any equivalent answer
+
+This is the default, `mode: equivalent`. A student's answer counts when it has the same value as yours.
+
+{{< include ../_examples/math-check-equivalent.qmd >}}
+
+Type `9*pi`, `pi*9` or `3^2*pi`. All are correct. Type `36*pi` and it is not.
+
+Use this when the method matters more than the notation.
+
+## Refuse the question itself
+
+Use `#| reject: expression` with the default mode. The student's answer may be any equivalent form
+except the one you name. This suits "simplify" questions: students cannot just type the question back.
+
+{{< include ../_examples/math-simplify.qmd >}}
+
+Type `x+1`. It is correct. Type `(x^2-1)/(x-1)` and it is refused, however you space it.
+The page refuses only that one expression. Other unfinished forms can still pass.
+When the whole task is about the form, use `form` instead.
+
+## Ask for a form
+
+Use `#| form: factored`, `expanded`, `single_fraction` or `lowest_terms`.
+The answer must have the right value and the right form.
+A student with the right value in another form sees a message that says so.
+
+| Value | The answer must be | Example |
+|---|---|---|
+| `factored` | a product of factors | `(x+1)*(x+2)` |
+| `expanded` | written out term by term | `x^2+3*x+2` |
+| `single_fraction` | one fraction, not a sum of fractions | `(3*x+1)/(x*(x+1))` |
+| `lowest_terms` | a fully reduced fraction | `3/4` |
+
+{{< include ../_examples/math-check-expanded.qmd >}}
+
+Type `x^2+2x+1`. It is correct. Type `(x+1)^2`: the value is right, but it is not expanded.
+
+`lowest_terms` also works for plain number fractions. It accepts any notation of the reduced value, for example `3/4` or `0.75`.
+
+{{< include ../_examples/math-check-lowest-terms.qmd >}}
+
+Type `3/4`. It is correct. Type `6/8`: the value is right, but it is not reduced.
+
+## Accept only one notation
+
+Use `#| mode: exact`. The answer must be written in the same form as yours. Terms in another order still count.
+A fraction that is not reduced is refused, even inside a longer expression such as `1/4+2/4`.
+A decimal such as `0.75` is refused when you expect `3/4`.
+
+{{< include ../_examples/math-check-exact.qmd >}}
+
+Use `exact` for a single required notation. For "any equivalent form that is reduced",
+use `form: lowest_terms` with the default mode.
+
+## Accept a number within a margin
+
+Use `#| mode: numeric` for measurements and rounding. Add one of these options:
+
+| Option | Meaning | Example |
+|---|---|---|
+| `tolerance: 0.5` | The answer may be 0.5 away from the right one. | `tolerance: 0.5` |
+| `tolerance: 5%` | The answer may be 5% away from the right one. | `tolerance: 5%` |
+| `decplaces: 2` | Round both numbers to 2 decimal places, then compare. | `decplaces: 2` |
+| `sigfigs: 3` | Round both numbers to 3 significant figures, then compare. | `sigfigs: 3` |
+
+Without one of these, the answer must match almost exactly.
+
+{{< include ../_examples/math-check-decplaces.qmd >}}
+
+Type `3.14`. It is correct. Type `3.15` and it is not.
+
+{{< include ../_examples/math-check-sigfigs.qmd >}}
+
+Type `0.333`. It is correct. Type `0.33` and it is not.
+
+Rounding follows school rules: 5.395 becomes 5.40 and 0.125 becomes 0.13.
+A tolerance should be at most half a unit in the last digit you ask for.
+With `tolerance: 0.01` for two decimal places, a wrongly rounded `3.15` would pass.
+Use `decplaces` for rounding questions. See also [Accept a measured number](examples.qmd#accept-a-measured-number).
+
+## Check words
+
+Use `#| mode: string` to compare text exactly, or `mode: string_ci` to ignore capital letters.
+The page does not read the text as maths.
+
+{{< include ../_examples/math-check-string.qmd >}}
+
+Type `Na`. It is correct. Type `na` and it is not.
+
+{{< include ../_examples/math-check-string-ci.qmd >}}
+
+Type `pythagoras` or `PYTHAGORAS`. Both are correct.
+
+## Accept a list in any order
+
+Use `#| mode: set` when the answer is a list separated by commas. The order does not matter.
+Each item is checked like the default mode. A missing item or an extra one makes the answer wrong.
+Add `partial-credit: true` to give marks for the items found. See the
+[all solutions example](examples.qmd#list-all-solutions).
+
+## Give marks for part of an answer
+
+Add `#| partial-credit: true` to give a score between 0 and 100%. It works with every built-in mode.
+
+- With several fields, the score is the average. An empty field counts as zero.
+- With `mode: set`, each extra item cancels one right item. For four expected items, `1, 2` scores 50% and `1, 2, 5` scores 25%.
+- An answer with the right value in the wrong form gets `form-credit`. The default is `0.5`. Set another value from 0 to 1,
+  for example `#| form-credit: 0.25`.
+- Without `partial-credit`, every check is right or wrong.
+
+Students see "Partially correct (50%)", or one mark for each field and an overall score.
+The [vector](examples.qmd#answer-with-a-vector) and [matrix](examples.qmd#answer-with-a-matrix)
+examples show this.
+
+## Ask for several values
+
+Put several fields in one exercise. **Check** marks them all together.
+
+- `vec[a, b, c]` is a vector. Add `#| vecdir: row` for a row vector.
+- `mat[a, b; c, d]` is a matrix.
+- `#| field-labels: x, y` names the fields in the feedback. Without it, the fields are called "Answer field 1", "Answer field 2" and so on.
+
+See [What students can type](answers.qmd#choose-the-shape-of-the-field) for the field markers.
+
+## Test your exercise
+
+Add `#| tests:` to any exercise. Each test is an answer and the result you expect: `correct`, `wrong`, `partial` or `invalid`.
+Write what students type with `raw("...")`. Add `score:` to check the exact score.
+
+```yaml
+#| tests:
+#|   - name: the right answer
+#|     answers: [raw("3/4")]
+#|     expect: correct
+#|   - name: not reduced
+#|     answers: [raw("6/8")]
+#|     expect: wrong
+```
+
+For several fields, give one answer for each field, in order, and `expect` can be a list with one result for each field.
+Wrap a value that contains a comma in single quotes: `['raw("-2, 2")']`.
+
+When you render, the page runs the tests. A failing test stops the build and names the exercise and the test.
+[Write your own check](custom-checkers.qmd#test-the-check) shows how to run them without rendering.
+
+## Show a title that opens the exercise
+
+Add `#| caption: My title` to show a title. The exercise is then closed until the student clicks the title.
+That is useful for a long list of exercises. Leave `caption` out to show the exercise open.
+
+## Limits
+
+- Checks run in the student's browser. Do not use them for marks that count.
+- A student can type `1/3` where you expect `0.333`. In `exact` and `numeric` modes, the answer's notation is part of what you check.
+- `tests` check the logic of your exercise. They do not load the page in a browser.

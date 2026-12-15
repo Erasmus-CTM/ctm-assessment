@@ -1,0 +1,136 @@
+---
+title: "Write your own check"
+description: "Check answers with a few lines of Python when the built-in checks are not enough."
+engine: markdown
+---
+
+The built-in checks compare a student's answer with one right answer.
+Write your own check when many answers are right, or when you want to test a property.
+Examples: "any function whose derivative is $2x$", "a basis of this plane", "a point above this line".
+
+You need only a little Python. The check can use SymPy, the same maths library the page uses to read answers.
+
+## Write a check in a few lines
+
+Set `mode: custom` and define a function `check(response, symbols)`.
+This one accepts any antiderivative of $2x$.
+
+{{< include ../_examples/math-antiderivative.qmd >}}
+
+Type `x^2+7`. It is correct. Type `2` and you see the message from the check.
+
+Here is what the pieces are:
+
+- `response["expressions"]` is the list of answers the student typed, one for each field, already read as maths.
+  `response["raw"]` has the text as typed.
+- `symbols` holds the variables you listed in `vars`, so `symbols["x"]` is the symbol `x`.
+- SymPy names such as `diff`, `simplify`, `Matrix` and `Interval` are ready to use. You do not import them.
+- The function returns what the student should get:
+
+| Return | Result |
+|---|---|
+| `True` or `False` | Right or wrong. |
+| A number from 0 to 1 | A score. 0.5 shows "Partially correct (50%)". |
+| `{"correct": False, "feedback": "..."}` | Right or wrong, with a message in plain text. |
+| `{"score": 0.5, "feedback": "..."}` | A score with a message. Add `"show_score": False` to hide the percentage. |
+
+Show the student a message that helps them do something, such as "Differentiate your answer. Do you get 2x?".
+
+## Test the check
+
+Tests prove that your check accepts what it should and refuses what it should.
+Write them with the check. They are not sent to students.
+
+For answers that students type, write tests the same way as for any exercise.
+You do not need `mode: custom` to have tests.
+Give the answer as the student types it, and the result you expect.
+
+```yaml
+#| tests:
+#|   - name: a function with the right derivative
+#|     answers: [raw("x^2+7")]
+#|     expect: correct
+#|   - name: the derivative instead
+#|     answers: [raw("2")]
+#|     expect: wrong
+```
+
+When you render, the page runs every test. If one fails, the render stops and names the exercise and the test.
+To run them without rendering, use this command from your project folder:
+
+```sh
+python _extensions/math-exercise/question-tests.py lesson.qmd
+```
+
+Give it the files that contain exercises. The computer needs Python with SymPy and PyYAML.
+Add NetworkX or any other package that your check imports. To choose which Python to use, set `MATH_EXERCISE_PYTHON`.
+
+For answers that are not typed expressions, such as a matrix or a diagram, write the tests in Python.
+Define `test(check, symbols)` and call `check` with a response. Use ordinary `assert` lines.
+The next two sections show this.
+
+For longer tests, put them in a file and name it: `#| tests: exercises/tests/basis.py`.
+The path starts at your project folder. The file defines `test(check, symbols)`.
+
+## Give marks and messages
+
+A check can return a score and a message for each case.
+This example comes from a logarithms exercise. It has three outcomes: full marks, half marks and wrong.
+The tests cover each outcome.
+
+{{< include ../_examples/math-logarithm.qmd >}}
+
+Type `2`, then `(a-2)/(1/2*a-1)`, then `5/2*ln(b)`. You see three different messages.
+In a test, `expect: partial` with `score: 0.5` checks the half marks.
+
+## Check a basis
+
+For "find a basis" questions, `assess_basis` does the work. It checks that the vectors belong to the space,
+that they are independent and that there are enough of them. It marks each column or row and tells the student what is missing.
+You only say what the space is.
+
+{{< include ../_examples/math-basis.qmd >}}
+
+Use the **+** next to the column count to add a column.
+Try one vector first. You see which columns are fine and that more are needed.
+
+The matrix is named in the question with `mat{name=B, ...}`. The same name goes into `assess_basis`. These are the arguments:
+
+| Argument | Meaning |
+|---|---|
+| the matrix | The student's matrix, here `response["inputs"]["B"]["matrix"]`. |
+| `axis` | `"columns"` or `"rows"`: where the student writes the vectors. |
+| `target_dimension` | How many vectors a basis of the space has. |
+| `belongs` | A function that says whether one vector is in the space. It is never called for a zero vector. |
+| `name` | The name from `mat{name=...}`. |
+| `space_name` | A word for the space in the feedback, such as `"plane"` or `"null space"`. |
+
+See the [full description of `assess_basis`](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/assess-basis.md).
+
+## Check a diagram
+
+The student's answer can be a drawing. Give the board an `assessment_id`, and register a function that returns what to check.
+In the exercise, name the board with `response: jsxgraph:<assessment_id>`.
+The check then receives that data as `response`.
+
+{{< include ../_examples/math-point-on-board.qmd >}}
+
+Check with the point where it starts: it is below the line. Drag $P$ above the line and check again.
+
+`embed-response: true` puts the board inside the exercise. Without it, the board stays where you put it on the page.
+The response can be any JSON: numbers, lists and text.
+For graphs, see [Graph editor](../inputs/graphs.qmd). For boards in general, see [Boards in exercises](../jsxgraph/boards-in-exercises.qmd).
+
+## Use another Python package
+
+Add `#| packages: networkx` to load a package when the page opens.
+Use it for packages that come with the browser's Python, such as NetworkX.
+Install the same package on your computer so the tests can run.
+
+## Limits
+
+- The check is part of the page. Students can read it. Do not put anything secret in it.
+- The check runs in the student's browser. Do not use it for marks that count.
+- Write checks and tests yourself. Student answers go through the maths reader. They are never pasted into your check's code.
+- A check that takes longer than 20 seconds gives students a **Stop** button.
+  Change the time with `ctm-assessment: stop-after: 30` in your project settings.
