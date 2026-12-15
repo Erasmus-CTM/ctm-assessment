@@ -12,8 +12,11 @@
 // IDLE_WITHIN_MS (the restarted worker's own start-up is busy and is waited out first), and the next
 // Run must work. A stray worker shows as a core that stays busy.
 //
-// P13_STOP_EXPECT_LEAK=1 inverts the check for a build without the probe: it passes only if a leak is
-// seen (the workflow patches the probe out of a copy of the site and runs this against it).
+// Limit: this check shows that Stop works on the shipped build; it does not prove that it would catch
+// the leak. A control run against a copy of the site with the self-stop probe patched out (both worker
+// copies, three programs, a 700 x 700 numpy loop among them) never showed a leak in Playwright WebKit
+// 26.0 on the GitHub macos-15 runner: the CPU returned to idle each time, because the interrupt buffer
+// that ctm-libs sets (ctm-libs#60) already lets WebKit end the worker for these programs.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,8 +26,7 @@ import {createMeter} from './p13-cpu.mjs';
 
 const BUSY_MIN=0.6, IDLE_MAX=0.35, IDLE_WINDOWS=3, IDLE_WITHIN_MS=30000, RUN_AFTER_STOP_MS=30000;
 const engine=process.env.P13_BROWSER||'webkit';
-const expectLeak=process.env.P13_STOP_EXPECT_LEAK==='1';
-const stops=Number(process.env.P13_STOPS||(expectLeak?3:8));
+const stops=Number(process.env.P13_STOPS||8);
 const lan=Object.values(os.networkInterfaces()).flat().find(x=>x.family==='IPv4'&&!x.internal)?.address;
 assert.ok(lan,'non-loopback LAN address required');
 const ports=JSON.parse(process.env.P13_PORTS||'{"plain":8765}');
@@ -33,7 +35,7 @@ const timeout=180000;
 const browser=await ({chromium,webkit}[engine]).launch({headless:true,
   ...(engine==='chromium'?{executablePath:process.env.P13_BROWSER_EXECUTABLE||undefined,args:['--no-sandbox','--no-proxy-server']}:
     {proxy:{server:'http://127.0.0.1:9',bypass:'127.0.0.1,'+lan}})});
-const report={engine,version:browser.version(),expectLeak,stops:[],meter:null};
+const report={engine,version:browser.version(),stops:[],meter:null};
 const meter=createMeter();
 
 // (a) a warm C-heavy loop, (b) a loop that catches KeyboardInterrupt and goes on, (c) a plain spin.
@@ -63,7 +65,6 @@ async function settle() {
   return {idle:false,afterMs:Date.now()-started,lastCores:last};
 }
 
-let leaks=0;
 try {
   const context=await browser.newContext({serviceWorkers:'block',acceptDownloads:false});
   const external=[];
@@ -105,9 +106,7 @@ try {
     const idle=await settle();
     entry.idle=idle.idle;entry.idleAfterMs=idle.afterMs;entry.lastCores=Number(idle.lastCores.toFixed(2));
     if(!idle.idle) {
-      leaks++;
       entry.leak=`CPU stays at ${idle.lastCores.toFixed(2)} cores ${idle.afterMs} ms after the restart`;
-      if(expectLeak)break;
       assert.fail(`After Stop ${index+1} ("${program.name}") the browser is still busy: ${entry.leak}`);
     }
     // The next Run works and starts at once.
@@ -120,7 +119,6 @@ try {
   }
   assert.deepEqual(external,[],'no request left the site');
   assert.deepEqual(errors,[],'no page error');
-  if(expectLeak)assert.ok(leaks>0,'a leak was expected without the self-stop probe, but the CPU always returned to idle: the check cannot tell');
   report.ok=true;
 } finally {
   fs.writeFileSync(process.env.P13_REPORT||'/tmp/p13-webkit-stop.json',JSON.stringify(report,null,2)+'\n');

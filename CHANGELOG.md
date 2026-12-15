@@ -12,7 +12,7 @@
   the lock and its receipt are unchanged. `docs/exam-site-zip.md` says exactly what is checked. Tests: `tests/test_p13_assets.py` (`UnlistedScripts`).
 - **CI checks that Stop stops Python in WebKit.** `tools/p13-webkit-stop.mjs` runs in the WebKit job of `exam-site-zip.yml` on the plain-LAN exam page: eight Stops across a numpy loop,
   a loop that catches `KeyboardInterrupt` and `while True: pass`; the browser's CPU (`tools/p13-cpu.mjs`) must read busy while each program runs and idle after each Stop, and the next Run
-  must work. A second run against a copy of the site without the self-stop probe must see the leak. See `docs/exam-seb.md`.
+  must work. A control run against a copy of the site with the self-stop probe patched out did not show a leak on the macOS runner, so the check shows that Stop works on the shipped build but is not known to catch the leak. See `docs/exam-seb.md`.
 - **`.github/CODEOWNERS`** names AC as owner of the exam lock and receipt files, the asset lock inputs, `integration/feedback/repos.json`, `.github/workflows/` and the file itself. It takes effect when
   branch protection for `main` requires review from Code Owners.
 - **`docs/release-1.0/finding-register.md`** brings the entries for GR-1 to GR-3, R-01, R-02, GOV-1 and B3 up to date.

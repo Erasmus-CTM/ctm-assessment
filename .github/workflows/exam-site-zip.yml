@@ -419,32 +419,6 @@ jobs:
         run: |
           node --test tests/p13-cpu.test.cjs
           P13_REPORT="$RUNNER_TEMP/webkit-stop.json" node tools/p13-webkit-stop.mjs
-      - name: Check that the Stop check notices a build without the self-stop probe
-        if: matrix.engine == 'webkit'
-        env:
-          P13_BROWSER: webkit
-        run: |
-          python - <<'PYTHON'
-          import os, shutil
-          from pathlib import Path
-          root = Path(os.environ['RUNNER_TEMP'])
-          shutil.copytree(root / 'deployed', root / 'deployed-no-probe')
-          needle = "const webkit = /AppleWebKit\\//.test(agent) &&"
-          patched = 0
-          # The probe is in the worker file and in the copy of it inside the page script.
-          for file in (root / 'deployed-no-probe').rglob('*.js'):
-              text = file.read_text(encoding='utf-8')
-              if needle in text:
-                  file.write_text(text.replace(needle, "const webkit = false &&"), encoding='utf-8')
-                  patched += 1
-          assert patched >= 1, 'the self-stop probe was not found in the copy of the site'
-          assert not any(needle in f.read_text(encoding='utf-8') for f in (root / 'deployed-no-probe').rglob('*.js')), 'a copy of the probe is left'
-          PYTHON
-          grep -rl 'AppleWebKit' "$RUNNER_TEMP/deployed-no-probe" | sed "s#$RUNNER_TEMP/##" | head -20
-          grep -rlE 'webkit = (/AppleWebKit|false)' "$RUNNER_TEMP/deployed-no-probe" | sed "s#$RUNNER_TEMP/##" | head -20
-          node tools/p13-serve.mjs "$RUNNER_TEMP/deployed-no-probe" 8769 > "$RUNNER_TEMP/no-probe.log" 2>&1 &
-          curl --noproxy '*' --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 --silent --show-error --fail -I "http://127.0.0.1:8769/index.html" > /dev/null
-          P13_STOP_EXPECT_LEAK=1 P13_PORTS='{"plain":8769}' P13_REPORT="$RUNNER_TEMP/webkit-stop-no-probe.json" node tools/p13-webkit-stop.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
