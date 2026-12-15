@@ -141,12 +141,12 @@ Use exact values.
 Explain a half.
 :::
 
-```{math-exercise}
+```{.math-exercise}
 #| context: none
 Compute 2+2: _[4]
 ```
 
-```{py-exercise}
+```{.py-exercise}
 #| task: Return two.
 def answer():
     return 0

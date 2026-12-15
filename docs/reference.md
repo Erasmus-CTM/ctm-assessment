@@ -195,12 +195,12 @@ A tax rate of 25% means multiplying the price before tax by 1.25.
 Explain how to find the price including tax.
 :::
 
-```{math-exercise}
+```{.math-exercise}
 #| context: tax-notes
 A book costs 80 before tax. Its price including tax is _[100].
 ```
 
-```{py-exercise}
+```{.py-exercise}
 #| label: tax-function
 #| task: Return the price including 25% tax.
 #| context: tax-notes

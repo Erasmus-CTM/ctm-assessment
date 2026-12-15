@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Examples and guides use the dot form `{.math-exercise}` / `{.py-exercise}`** (no behaviour change of the package beyond what math-exercise and py-exercise now accept). Newer Quarto reads the
+  older form's name up to the hyphen as a language and sends the page to Jupyter; the dot form is a class that every Quarto leaves for the filter, so a page of such exercises needs no
+  `engine: markdown`. The older form still works (on Quarto 1.8, or with `engine: markdown` on newer Quarto). `{pyodide-python}` (the Pyodide extension's block) still needs `engine: markdown`
+  on newer Quarto, so `example.qmd`, which includes Pyodide cells, keeps its setting (its comment now says why). `_filters/example-source.lua` shows the opening the author wrote.
+  `docs/installation.md` says which form needs what; `scripts/test-package.py` builds its first page with dot-form blocks. Needs math-exercise, py-exercise and ctm-checkers with the dot
+  form: this pull request names their review commits in its head commit's `CTM-Review-Refs`, and the pins move with the next re-pin.
+
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose

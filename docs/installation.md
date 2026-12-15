@@ -114,11 +114,14 @@ instead (for example `filters: [jsxgraph, math-exercise]`) gets the versions by
 adding `metadata-files: [_extensions/ctm-assessment/jsxgraph-pins.yml]` to
 `_quarto.yml`.
 
-**Quarto 1.10:** this release sends pages with blocks such as
-`{math-exercise}`, `{py-exercise}` or `{pyodide-python}` to Jupyter (an
-upstream regression, reported). Until it is fixed, add `engine: markdown` to
-the front matter of each such page (in `_quarto.yml` it has no effect), or use
-Quarto 1.8.
+**Block form.** Write exercises as ` ```{.math-exercise} ` and ` ```{.py-exercise} `
+(with the dot). This renders on every supported Quarto, with no setting in the page.
+The older forms ` ```{math-exercise} ` and ` ```{py-exercise} ` still work on Quarto 1.8,
+but newer Quarto (checked with 1.11.9) reads the name up to the hyphen as a language
+(`math`, `py`) and sends the page to Jupyter, so a page that uses them needs
+`engine: markdown` in its front matter (in `_quarto.yml` it has no effect). A page with
+a `{pyodide-python}` block (interactive Pyodide cells, from the Pyodide extension) needs
+`engine: markdown` on newer Quarto in either case.
 
 The single `ctm-assessment` filter runs the components in a tested order:
 ctm-libs, JSXGraph, math-exercise, ctm-stack, py-exercise, pyodide-interaktiv,

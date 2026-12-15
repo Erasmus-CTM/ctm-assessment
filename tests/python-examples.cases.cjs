@@ -16,7 +16,7 @@ function browserPython(source, name) {
 function exercises(file, root = path.join(__dirname, '..')) {
   const found = {};
   const text = fs.readFileSync(path.join(root, file), 'utf8');
-  for (const [, block] of text.matchAll(/^```\{py-exercise\}\n([\s\S]*?)\n```/gm)) {
+  for (const [, block] of text.matchAll(/^```\{\.?py-exercise\}\n([\s\S]*?)\n```/gm)) {
     const options = {}, code = [];
     for (const line of block.split('\n')) {
       const option = line.match(/^#\|\s*(.*?):\s*(.*?)\s*$/);
