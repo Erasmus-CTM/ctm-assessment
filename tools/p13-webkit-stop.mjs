@@ -1,13 +1,15 @@
 // Stop regression check for WebKit: after every Stop on the plain-LAN exam page (no cross-origin
 // isolation, so every Stop is a hard restart of the worker), the browser's CPU returns to idle.
-// WebKit keeps running the WebAssembly of a terminated worker; ctm-libs' self-stop probe
-// (runtime/pyodide-worker.js, "Stop probe") is what ends it. Without the probe each Stop leaves a
-// core busy until the tab's process ends. Python-level loops (tools/p13-seb-profile.mjs) cannot show it.
+// Hypothesis behind it: WebKit may keep running the WebAssembly of a terminated worker, and ctm-libs'
+// self-stop probe (runtime/pyodide-worker.js, "Stop probe") and interrupt buffer end it; a worker that
+// kept running would show as a core that stays busy. Whether a build without the probe leaks has not
+// been seen in this job (see the limit below). Python-level loops (tools/p13-seb-profile.mjs) cannot
+// show a leak either way.
 //
 // Measurement: CPU time of the browser's processes before and after a one-second window
-// (tools/p13-cpu.mjs: `ps`, so it works on macOS and Linux; whole-host CPU if that meter does not see
-// the spinning program). It is a control as much as a measurement: while each program runs, the meter
-// must read at least BUSY_MIN cores, otherwise the check would pass because it is blind. After a Stop
+// (tools/p13-cpu.mjs: `ps`, so it works on macOS and Linux). If that meter does not see the spinning
+// program the check fails: it does not fall back to whole-host CPU, which includes background load.
+// It is a control as much as a measurement: while each program runs, the meter must read at least BUSY_MIN cores, otherwise the check would pass because it is blind. After a Stop
 // and the restart, it must read at most IDLE_MAX cores in IDLE_WINDOWS consecutive windows within
 // IDLE_WITHIN_MS (the restarted worker's own start-up is busy and is waited out first), and the next
 // Run must work. A stray worker shows as a core that stays busy.
@@ -15,8 +17,8 @@
 // Limit: this check shows that Stop works on the shipped build; it does not prove that it would catch
 // the leak. A control run against a copy of the site with the self-stop probe patched out (both worker
 // copies, three programs, a 700 x 700 numpy loop among them) never showed a leak in Playwright WebKit
-// 26.0 on the GitHub macos-15 runner: the CPU returned to idle each time, because the interrupt buffer
-// that ctm-libs sets (ctm-libs#60) already lets WebKit end the worker for these programs.
+// 26.0 on the GitHub macos-15 runner: the CPU returned to idle each time (perhaps because the interrupt
+// buffer that ctm-libs sets, ctm-libs#60, already lets WebKit end the worker for these programs; not confirmed).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -95,7 +97,6 @@ try {
     await page.waitForTimeout(1500);   // past the probe's 1 s start delay
     // The control: the meter must see the running program.
     let busy=await meter.read(1000);
-    if(busy<BUSY_MIN&&meter.source==='processes') {meter.useHost();busy=await meter.read(1000);entry.meterFellBackToHost=true;}
     entry.busyCores=Number(busy.toFixed(2));entry.meter=meter.source;
     assert.ok(busy>=BUSY_MIN,`the CPU meter does not see "${program.name}" running (${busy.toFixed(2)} cores): the check would be blind`);
     // Stop (the run button), wait for the restarted worker, then for the CPU to settle.

@@ -119,10 +119,9 @@ def snapshot(repo, sha, cache):
     inventory = commit_inventory(repo, sha)
     if inventory is None:
         print(f'Cannot list the files of {repo} @ {sha[:12]} on GitHub, so a cached copy cannot be checked and is not trusted; fetching the source again.', flush=True)
-    # R-01 of the 30 Oct audit: a matching marker alone made changed cached
-    # bytes count as the pinned source, and a file list stored beside the cached
-    # files can be rewritten together with them. A reused snapshot must match
-    # the commit's own file list from GitHub; otherwise it is fetched again.
+    # A reused snapshot must match the commit's own file list from GitHub (a
+    # marker or file list stored beside the cached files does not decide what
+    # the pinned source is); otherwise it is fetched again.
     elif marker.exists():
         try:
             recorded = json.loads(marker.read_text())
@@ -132,8 +131,6 @@ def snapshot(repo, sha, cache):
             return target
         if recorded.get('commit') == sha:
             print(f'Cached source of {repo} @ {sha[:12]} differs from the commit; fetching it again.', flush=True)
-    if target.exists():
-        shutil.rmtree(target)  # A different commit with the same short name, or a partial copy.
     temp = Path(tempfile.mkdtemp(prefix='t', dir=cache))
     archive = cache / (temp.name + '.tgz')
     try:
@@ -146,6 +143,8 @@ def snapshot(repo, sha, cache):
             raise RuntimeError(f'The downloaded source of {repo} @ {sha[:12]} does not match the commit\'s file list on GitHub')
         # Do not treat generated metadata as part of upstream source.
         (temp / SNAPSHOT_MARKER).write_text(json.dumps({'repository': repo, 'commit': sha}))
+        if target.exists():
+            shutil.rmtree(target)  # A different commit with the same short name, a partial copy or a copy that differs: replaced only now that the new one is complete.
         temp.rename(target)
     finally:
         archive.unlink(missing_ok=True)

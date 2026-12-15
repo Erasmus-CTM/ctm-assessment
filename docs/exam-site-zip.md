@@ -8,7 +8,7 @@ evidence, see [What is and is not tamper-proof](#what-is-and-is-not-tamper-proof
 adapts those windows; editing, saved answers, copy and export remain
 available. It carries the complete verified asset bundle. JSXGraph boards and
 STACK questions are online only: a local or exam render of a page with either
-stops (decision D5 of the [1.0 plan](consolidation/2026-11-release-1.0-plan.md)).
+stops.
 
 This IDE opts out of the frontend's default background package preloads;
 explicit Python imports still request their required local packages. The
@@ -34,16 +34,19 @@ three things. Every file under `_ctm-assets/` must match the complete lock. The
 eight application scripts that Quarto copies into the site (four from ctm-libs,
 four from pyodide-interaktiv: the worker, runtime and cell files and
 `coi-serviceworker.js`) must be present and equal the locked source bytes,
-including any served gzip representation. Every other script file of the site
-(`.js`, `.mjs`, `.cjs`, `.wasm`, and a gzip copy of one) must be on the reviewed
-list of paths `SITE_SCRIPTS` in the same file (the version suffix of a component folder under `site_libs/quarto-contrib/` is not part of a listed path); a script that is not listed fails
-the check with its path, and a gzip copy needs its script next to it. That
-list holds paths, not hashes: the bytes of the listed scripts that Quarto and
-the components emit outside the eight are not locked. Repository and upstream
+including any served gzip representation. Every other script file of the site (`.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.whl`,
+`.zip`, `.so`, and a gzip copy of one) outside the `_ctm-assets/` folder at the site root
+must have its path on the reviewed list `SITE_SCRIPTS` in the same file; a script that is
+not listed fails the check with its path. A gzip copy needs its script next to it and must
+unpack to exactly the bytes of that script. The version suffix of a component folder under
+`site_libs/quarto-contrib/` is not part of a listed path, and a component may have only one
+version folder. The list holds paths, not hashes: the contents of the listed scripts that
+Quarto and the components emit outside the eight are not locked, and `<script>` code inside
+HTML pages is not checked. Repository and upstream
 licence texts and source references are included.
 
 The canonical carried installer and profile writer render `offline,exam`.
-The exam profile sets `ctm-assessment: exam: true`, so with the 1.0 ctm-libs (the package pins it at the 1.0 re-pin; until then the key only warns) AI feedback and similar-problem generation are off whatever another level says, and a build without local assets stops; answer saving and export remain on. Exam output is text
+The exam profile sets `ctm-assessment: exam: true`, so AI feedback and similar-problem generation are off whatever another level says, and a build without local assets stops; answer saving and export remain on. Exam output is text
 and PNG only: returned HTML stays literal, and executable animations and canvas
 upgrades are disabled. Private build metadata is excluded.
 
@@ -79,8 +82,7 @@ CI also runs fixed Chromium release branches 139.0.7258.138 and
 not provide the exact CEF patches 139.0.7258.139 and 147.0.7727.118; these are
 one-patch-earlier engine proxies. WebKit uses Playwright 1.55.1 on macOS 15.
 Engine tests are not real-SEB certification. Windows, macOS and iOS manual
-checks remain required; see [Safe Exam Browser settings](exam-seb.md) and the
-[P13 design](consolidation/2026-10-step5-p13.md).
+checks remain required; see [Safe Exam Browser settings](exam-seb.md).
 AC's established hand-in is text copied between windows on the existing exam
 web server. Pictures and input have not been exam requirements. The real
 server headers and SEB clipboard/download policy must be checked there.

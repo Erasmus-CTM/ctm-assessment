@@ -352,7 +352,7 @@ class SharedFiles(unittest.TestCase):
 
 
 class SnapshotCache(unittest.TestCase):
-    """R-01 of the 30 Oct audit: a cached snapshot is reused only while its files
+    """A cached snapshot is reused only while its files
     match the commit's own file list from GitHub; nothing stored in the cache
     (the marker included) decides what the pinned source is."""
 
@@ -399,7 +399,7 @@ class SnapshotCache(unittest.TestCase):
             self.assertFalse((target / 'extra.lua').exists())
 
     def test_edited_bytes_with_a_rewritten_marker_are_fetched_again(self):
-        # The old marker carried a file list that an editor could rewrite together with the bytes.
+        # A file list in the marker, rewritten to fit the edited bytes, does not make them the pinned source.
         sha = 'e' * 40
         with patch.object(builder, 'download', side_effect=self.download):
             target = builder.snapshot('Org/repo', sha, self.cache)
@@ -428,6 +428,17 @@ class SnapshotCache(unittest.TestCase):
                 builder.snapshot('Org/repo', sha, self.cache)
             self.assertEqual(self.downloads, 2, 'an unchecked cache is fetched again, not trusted')
             self.assertIn('not trusted', ' '.join(str(call.args[0]) for call in printed.call_args_list))
+
+    def test_the_cached_copy_stays_until_the_new_one_is_complete(self):
+        sha = 'b' * 40
+        with patch.object(builder, 'download', side_effect=self.download):
+            target = builder.snapshot('Org/repo', sha, self.cache)
+        (target / 'lib.lua').write_text('return 2\n')
+        with patch.object(builder, 'commit_inventory', return_value=None), \
+                patch.object(builder, 'download', side_effect=OSError('offline')), patch('builtins.print'), self.assertRaises(OSError):
+            builder.snapshot('Org/repo', sha, self.cache)
+        self.assertEqual((target / 'lib.lua').read_text(), 'return 2\n', 'the old copy is not removed by a failed fetch')
+        self.assertEqual([p.name for p in self.cache.iterdir()], [target.name])
 
     def test_a_download_that_differs_from_the_commit_is_refused(self):
         sha = 'a' * 40

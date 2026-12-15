@@ -2,21 +2,20 @@
 
 ## Unreleased
 
-- **Cached component sources are checked against the commit's own file list.** `scripts/setup-feedback-integration.py` reused a cached snapshot when its marker named the
-  commit and the bytes matched a file list stored in that marker, so edited files plus a rewritten marker were accepted. The inventory now comes from GitHub (the commit's tree,
-  `git/trees/<sha>?recursive=1`, compared by Git blob id) and the marker records only the repository and the commit. A cache that differs is fetched again; a fresh download that
-  differs from the list is refused; if the list cannot be had (offline, rate limit, truncated tree) the script says so and fetches again instead of trusting the cache. Tests:
-  `tests/test_sources.py` (`SnapshotCache`: edited bytes with a rewritten marker are fetched again, unreachable list, download that differs).
-- **Exam site: every script file is checked.** `verify_deployment` (`scripts/p13_assets.py`) also fails on any `.js`, `.mjs`, `.cjs` or `.wasm` file of the rendered site (and a gzip copy
-  without its script) that is not a locked application file, not under `_ctm-assets/` and not on the reviewed list `SITE_SCRIPTS`, and names every such path. The list holds paths;
-  the lock and its receipt are unchanged. `docs/exam-site-zip.md` says exactly what is checked. Tests: `tests/test_p13_assets.py` (`UnlistedScripts`).
+- **Audit, consolidation and release records moved out of the public repository** (documentation only, no behaviour change). `docs/audit-2026-10-16.md`, `docs/audit-2026-10/`, `docs/audit-2026-11/`, `docs/consolidation/` and `docs/release-1.0/` are now kept in the private audit repository; they stay in this repository's git history. Wrong or outdated statements in the guides are fixed: JSXGraph is pinned at the upstream `main` commit (upstream merged pull request #2), `ctm-assessment: exam` is listed, Maxima is the default for STACK questions now, and the notes that refer to the 1.0 release or to earlier package steps are removed.
+- **Cached component sources are checked against the commit's own file list.** `scripts/setup-feedback-integration.py` reuses a cached snapshot only if its files match the file list
+  that GitHub gives for the pinned commit (`git/trees/<sha>?recursive=1`, compared by Git blob id); the marker records only the repository and the commit. A cache that differs is fetched
+  again, a fresh download that differs from the list is refused, and if the list cannot be had (offline, rate limit, truncated tree) the script says so and fetches again instead of trusting
+  the cache. The cached copy is replaced only when the new one is complete. Tests: `tests/test_sources.py` (`SnapshotCache`).
+- **Exam site: script paths are checked.** `verify_deployment` (`scripts/p13_assets.py`) also fails, naming the path, on any `.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.whl`, `.zip` or `.so` file of the
+  rendered site (and a gzip copy without its script) that is not a locked application file, not under `_ctm-assets/` at the site root and not on the reviewed list `SITE_SCRIPTS`. A gzip copy must
+  unpack to the bytes of its script, and a component has one version folder. Paths are checked, not contents: the listed scripts are not hashed and inline `<script>` code in pages is not
+  checked. The lock and its receipt are unchanged. `docs/exam-site-zip.md` says exactly what is checked. Tests: `tests/test_p13_assets.py` (`UnlistedScripts`).
 - **CI checks that Stop stops Python in WebKit.** `tools/p13-webkit-stop.mjs` runs in the WebKit job of `exam-site-zip.yml` on the plain-LAN exam page: eight Stops across a numpy loop,
   a loop that catches `KeyboardInterrupt` and `while True: pass`; the browser's CPU (`tools/p13-cpu.mjs`) must read busy while each program runs and idle after each Stop, and the next Run
   must work. A control run against a copy of the site with the self-stop probe patched out did not show a leak on the macOS runner, so the check shows that Stop works on the shipped build but is not known to catch the leak. See `docs/exam-seb.md`.
-- **`.github/CODEOWNERS`** names AC as owner of the exam lock and receipt files, the asset lock inputs, `integration/feedback/repos.json`, `.github/workflows/` and the file itself. It takes effect when
-  branch protection for `main` requires review from Code Owners.
-- **`docs/release-1.0/finding-register.md`** brings the entries for GR-1 to GR-3, R-01, R-02, GOV-1 and B3 up to date.
-
+- **`.github/CODEOWNERS`** names AC as owner of the exam lock and receipt files, the asset lock inputs, the scripts that check, build and serve the exam site, `integration/offline-ide/`,
+  `integration/p13-worker/`, `integration/feedback/repos.json`, `.github/workflows/` and the file itself. It takes effect when branch protection for `main` requires review from Code Owners.
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose
@@ -25,7 +24,7 @@
   (`tools/ci/weekly-repin.py`; the JSXGraph pin stays), merges `main` into the existing `bot/weekly-repin` (or creates it from `main`), commits and pushes normally (never forced), dispatches `assets-complete-candidate.yml`, `assets-compose.yml`, `exam-site-zip.yml` and `similar-problems.yml` on the branch, and opens or updates one pull request that lists the moved commits. It never merges;
   when ctm-libs or pyodide-interaktiv moved, the body says that the P13 lock must be regenerated with `p13-lock-review.yml`, which stays a manual step. With the repository
   setting "Allow GitHub Actions to create and approve pull requests" off, the job fails with a message that names it. Tests: `tests/ci-policy.test.cjs`,
-  `tests/test_check_component_pins.py`, `tests/test_weekly_repin.py`; docs: `docs/development/ci-policy.md`, `docs/release-1.0/runbook.md`, `docs/development.md`.
+  `tests/test_check_component_pins.py`, `tests/test_weekly_repin.py`; docs: `docs/development/ci-policy.md`, the release runbook, `docs/development.md`.
 - **The authoring guide names the runtime that ships, and the pins follow ctm-stack and math-exercise** (no behaviour change). `docs/authoring.md` ("Where the browser's Maxima
   comes from") said `runtime-v3`, Maxima 5.49 and ECL 26.3.27. It now says `runtime-v4`: Maxima `5.50.0_88_g81ab11aba` (`81ab11abad30`), ECL `26.5.5` (`b32625bd`), Emscripten 4.0.10,
   and the ECL overlay in `src/c/alloc_2.d` (the fix for issue 860 of the ECL project). The docstring of `stage_stack_native` and the help of `--stack-native` in
@@ -65,7 +64,7 @@
   `integration/assets-licences/` are dropped (the coi-serviceworker entry and text stay: `scripts/p13_assets.py` ships it); the licence scan ignores the
   `*-NOTICE.txt` copies in `licenses/`; NOTICE names the SDK's borrowed line decoder and ReadableStream polyfill (as ctm-libs' NOTICE does).
 
-Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
+Towards **1.0.0**:
 
 - **Exam docs say what is not tamper-proof (audit finding F12):** `docs/exam-site-zip.md` and `docs/exam-seb.md`
   state that math-exercise and py-exercise are practice tools, that learner code shares their interpreter, and that
@@ -145,7 +144,7 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   `current-closure-store-d2.yml` (L8, M24).
 - **Components for review** (branches `claude/nice-dirac-uz5r4x`, named by
   this branch's `CTM-Review-Refs` trailer; the package re-pins them when they
-  merge, [runbook](docs/release-1.0/runbook.md)):
+  merge):
   - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic
     (GR-1); learner answers admitted by token, no Python evaluation (A-01/M3).
   - ctm-libs: bounded AI feedback streams with an explicit end (P01, P02);

@@ -35,7 +35,7 @@ SOURCES = {
 # every file the complete lock covers): the files Quarto and the components
 # emit next to the pages, as paths relative to the site. A script that is
 # neither one of the locked application files above, nor listed here, nor
-# under `_ctm-assets/` fails `verify_deployment` with its path. Adding a path
+# under `_ctm-assets/` at the site root fails `verify_deployment` with its path. Adding a path
 # here is a reviewed change (see .github/CODEOWNERS). The version suffix of a
 # component folder under `site_libs/quarto-contrib/` is left out of the listed
 # path (`ctm-layout-0.10.0/` is listed as `ctm-layout/`), so a version bump of
@@ -80,7 +80,7 @@ SITE_SCRIPTS = frozenset("""
     site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage-settings.js
     site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage.js
 """.split())
-_CONTRIB_VERSION = re.compile(r"^(site_libs/quarto-contrib/.+?)-\d[^/]*/")
+_CONTRIB_VERSION = re.compile(r"^(site_libs/quarto-contrib/.+?)-\d+(?:\.\d+)*(?:\.dev\d+|(?:a|b|rc)\d+)?(?:\+[0-9A-Za-z.]+)?/")
 
 
 def listed_form(path):
@@ -88,7 +88,7 @@ def listed_form(path):
     return _CONTRIB_VERSION.sub(r"\1/", path)
 # What counts as a script: anything a page can load or start as code, and the
 # gzip copy a server may serve instead of it.
-SCRIPT_SUFFIXES = (".js", ".mjs", ".cjs", ".wasm")
+SCRIPT_SUFFIXES = (".js", ".mjs", ".cjs", ".wasm", ".py", ".whl", ".zip", ".so")
 
 
 def is_script(name):
@@ -164,7 +164,7 @@ def verify_deployment(site, lock):
         raise assets.AssetError("Ambiguous application deployment names")
     found = {name: [] for name in expected}
     for file in site.rglob("*"):
-        if file.name not in expected or "_ctm-assets" in file.relative_to(site).parts:
+        if file.name not in expected or file.relative_to(site).parts[0] == "_ctm-assets":
             continue
         record = expected[file.name]
         if file.is_symlink() or not file.is_file() or assets.digest(file.read_bytes()) != record["sha256"]:
@@ -181,21 +181,38 @@ def verify_deployment(site, lock):
     missing = [name for name, paths in found.items() if not paths]
     if missing:
         raise assets.AssetError("Missing deployed worker assets: " + ", ".join(missing))
-    # Every other script of the site (outside the locked `_ctm-assets/`) must be on the reviewed list.
-    unlisted = []
+    # Every other script of the site (outside the locked `_ctm-assets/` folder at the site root) must be on
+    # the reviewed list; the check is on paths, and a gzip copy must hold exactly the bytes of its script.
+    unlisted, folders = [], {}
     for file in sorted(site.rglob("*")):
         relative = file.relative_to(site)
-        if "_ctm-assets" in relative.parts or not is_script(file.name) or (file.is_dir() and not file.is_symlink()):
+        if relative.parts[0] == "_ctm-assets" or not is_script(file.name) or (file.is_dir() and not file.is_symlink()):
             continue
         zipped = file.name.lower().endswith(".gz")
         base = relative.as_posix()[:-3] if zipped else relative.as_posix()
-        # A gzip copy belongs to a script that is itself in the site.
-        if zipped and not site.joinpath(base).is_file():
+        sibling = site.joinpath(base)
+        # A gzip copy belongs to a script that is itself in the site and unpacks to the same bytes.
+        if zipped:
+            if not sibling.is_file() or sibling.is_symlink() or file.is_symlink() or not file.is_file():
+                unlisted.append(relative.as_posix())
+                continue
+            with gzip.open(file, "rb") as stream:
+                data = stream.read(sibling.stat().st_size + 1)
+            if data != sibling.read_bytes():
+                raise assets.AssetError("Compressed script differs from its script: " + relative.as_posix())
+            continue
+        if Path(base).name in expected:
+            continue
+        form = listed_form(base)
+        if form not in SITE_SCRIPTS:
             unlisted.append(relative.as_posix())
-        elif Path(base).name not in expected and listed_form(base) not in SITE_SCRIPTS:
-            unlisted.append(relative.as_posix())
+        elif form != base:
+            folders.setdefault(form.rpartition("/")[0], set()).add(base.rpartition("/")[0])
     if unlisted:
         raise assets.AssetError("Script files that are not on the reviewed list: " + ", ".join(unlisted))
+    several = sorted(form for form, actual in folders.items() if len(actual) > 1)
+    if several:
+        raise assets.AssetError("More than one version folder for a component: " + ", ".join(several))
     return {name: sorted(paths) for name, paths in sorted(found.items())}
 
 
