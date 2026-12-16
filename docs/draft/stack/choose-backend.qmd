@@ -55,11 +55,11 @@ You can use both engines on one page. Each card is reviewed for its own engine.
 
 ## When a question stops the render
 
-Try the other engine. One example needs SymPy: the null space question on the [Python checks](python-checkers.qmd) page. Maxima does not prepare it.
+Try the other engine. The [Python checks](python-checkers.qmd) page uses SymPy for all its cards. The null space question there does not run on Maxima at all.
 [What works](what-works.qmd) lists what each engine supports.
 
 ## Limits
 
 - Neither engine works in an [exam build](../exams/index.qmd).
-- The SymPy engine loads Python in the browser. Students need internet for the first answer.
+- Both engines load Python in the browser at the first Check. Students need internet for that.
 - The first **Check answer** on a page can take a few seconds on either engine.

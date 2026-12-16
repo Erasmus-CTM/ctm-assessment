@@ -34,7 +34,7 @@ Type `-1`, `-1`, `1` in the three cells. It is correct. Type `2`, `2`, `-2`: als
 
 **Make it your own.** Use `rowspace` or `columnspace` in the XML instead of `nullspace`, for a basis of another space.
 
-This card sets `cas: sympy`. The Maxima engine does not prepare this one question. Most Python-check questions work with both engines.
+This card sets `#| cas: sympy`. All cards on this page do. Use SymPy for Python checks. A Maxima card with a Python check is approved for one exact Python version, so the approval stops working on a machine with another Python.
 
 ## Give separate marks for matrix properties
 
@@ -80,7 +80,7 @@ The question has no answer test of its own, so the XML needs no edit. Save [mult
 
 {{< include ../_examples/stack-custom-multiple.qmd >}}
 
-**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check sends back "Enter a whole number." and does not mark it.
+**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check refuses it, you see "Check the input and try again.", and nothing is marked.
 
 **What the function gets.** `response` holds what the student typed and what the question knows.
 
@@ -103,6 +103,7 @@ A test with `expect: invalid` checks that a bad entry is refused.
 
 ## Limits
 
+- Set `#| cas: sympy` on a card with a Python check. [Maxima or SymPy](choose-backend.qmd) compares the engines.
 - Matrix checks work with exact numbers only, with integers and fractions.
 - A matrix answer has at most 16 rows and columns and 64 entries.
 - The check code is public. Do not put an answer key or a password in it.

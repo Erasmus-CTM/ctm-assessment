@@ -2,6 +2,7 @@
 #| label: stack-custom-multiple
 #| file: questions/multiple-of.xml
 #| question: A positive multiple
+#| cas: sympy
 #| variants: 3
 #| checker: |
 #|   def check(response, symbols):

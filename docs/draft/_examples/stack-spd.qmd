@@ -2,6 +2,7 @@
 #| label: stack-spd
 #| file: questions/symmetric-positive-definite.xml
 #| question: A positive definite matrix
+#| cas: sympy
 #| variants: 1
 #| tests:
 #|   - name: a positive definite matrix

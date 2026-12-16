@@ -2,6 +2,7 @@
 #| label: stack-determinant
 #| file: questions/determinant-one.xml
 #| question: A nonidentity integer matrix with determinant one
+#| cas: sympy
 #| variants: 1
 #| tests:
 #|   - name: an allowed matrix
