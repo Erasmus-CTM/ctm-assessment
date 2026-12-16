@@ -94,7 +94,7 @@ jobs:
       - name: Dispatch the test workflows on the branch
         if: steps.push.outputs.pushed == 'true'
         run: |
-          for workflow in assets-complete-candidate.yml assets-compose.yml exam-site-zip.yml similar-problems.yml; do
+          for workflow in assets-complete-candidate.yml assets-compose.yml docs-draft.yml exam-site-zip.yml similar-problems.yml; do
             gh workflow run "$workflow" --ref "$BRANCH"
           done
       - name: Open or update the re-pin pull request

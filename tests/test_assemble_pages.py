@@ -25,8 +25,6 @@ class Parts(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         root = Path(self.tmp.name)
         self.examples, self.docs, self.runtime, self.out = root / 'examples', root / 'docs', root / 'runtime', root / 'out'
-        self.robots = root / 'robots.txt'
-        write(self.robots, 'User-agent: *\nDisallow: /preview/\n')
         for name in assemble.REQUIRED_ROOT_FILES:
             write(self.examples / name, 'examples ' + name)
         write(self.runtime / 'runtime' / 'maxima.wasm', 'wasm')
@@ -38,14 +36,14 @@ class Parts(unittest.TestCase):
         write(self.docs / 'index.html', '<html>docs</html>')
         write(self.docs / 'stack' / 'index.html', '<script src="/ctm-assessment/runtime/%s/runtime/maxima.wasm"></script>' % self.name)
 
-    def run_main(self):
-        argv = ['--examples', str(self.examples), '--docs', str(self.docs), '--runtime', str(self.runtime), '--robots', str(self.robots), '--out', str(self.out)]
+    def run_main(self, docs=True):
+        argv = ['--examples', str(self.examples), '--out', str(self.out)] + (['--docs', str(self.docs), '--runtime', str(self.runtime)] if docs else [])
         err = io.StringIO()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
             code = assemble.main(argv)
         return code, err.getvalue()
 
-    def test_the_site_holds_the_examples_the_docs_the_runtime_and_robots_txt(self):
+    def test_the_site_holds_the_examples_the_docs_and_the_runtime(self):
         code, _ = self.run_main()
         self.assertEqual(code, 0)
         self.assertEqual((self.out / 'index.html').read_text(encoding='utf-8'), 'examples index.html')
@@ -54,7 +52,24 @@ class Parts(unittest.TestCase):
         self.assertEqual((self.out / 'docs' / 'index.html').read_text(encoding='utf-8'), '<html>docs</html>')
         self.assertTrue((self.out / 'docs' / 'stack' / 'index.html').is_file())
         self.assertEqual((self.out / 'runtime' / self.name / 'runtime' / 'maxima.wasm').read_text(encoding='utf-8'), 'wasm')
-        self.assertEqual((self.out / 'robots.txt').read_bytes(), self.robots.read_bytes())
+        self.assertFalse((self.out / 'robots.txt').exists())
+
+    def test_without_documentation_the_site_is_the_examples_alone_and_still_needs_the_install_files(self):
+        code, _ = self.run_main(docs=False)
+        self.assertEqual(code, 0)
+        self.assertTrue((self.out / 'ctm-assessment.zip').is_file())
+        self.assertFalse((self.out / 'docs').exists())
+        self.assertFalse((self.out / 'runtime').exists())
+
+    def test_without_documentation_a_missing_install_file_is_still_refused(self):
+        (self.examples / 'ctm-assessment.zip').unlink()
+        code, err = self.run_main(docs=False)
+        self.assertEqual(code, 1)
+        self.assertIn('ctm-assessment.zip', err)
+        self.assertFalse(self.out.exists())
+
+    def test_docs_and_runtime_go_together(self):
+        self.assertEqual(assemble.problems(self.examples, self.docs, None), ['--docs and --runtime go together'])
 
     def test_the_runtime_folder_is_named_by_the_hash_of_its_package_json(self):
         digest = hashlib.sha256((self.runtime / 'package.json').read_bytes()).hexdigest()[:16]
@@ -103,7 +118,8 @@ class Parts(unittest.TestCase):
         self.assertIn('lists no files', assemble.runtime_problem(self.runtime))
 
     def test_a_listed_path_outside_the_runtime_folder_is_refused(self):
-        write(self.runtime / 'package.json', json.dumps({'runtimeAssets': [{'path': '../../robots.txt', 'sha256': hashlib.sha256(self.robots.read_bytes()).hexdigest()}]}))
+        write(self.examples / 'outside.txt', 'outside')
+        write(self.runtime / 'package.json', json.dumps({'runtimeAssets': [{'path': '../../examples/outside.txt', 'sha256': hashlib.sha256(b'outside').hexdigest()}]}))
         self.assertIn('is missing', assemble.runtime_problem(self.runtime))
 
     def test_an_examples_site_that_has_a_docs_or_runtime_folder_is_refused(self):
@@ -125,7 +141,7 @@ class Parts(unittest.TestCase):
     def test_a_used_output_folder_is_refused(self):
         write(self.out / 'old.html', 'old')
         with self.assertRaises(SystemExit):
-            assemble.assemble(self.examples, self.docs, self.runtime, self.robots, self.out)
+            assemble.assemble(self.examples, self.docs, self.runtime, self.out)
 
 
 if __name__ == '__main__':

@@ -129,17 +129,21 @@ jobs:
             .feedback-workspace/ctm-assessment.tar.gz
             .feedback-workspace/ctm-assessment.zip
 
-  # The documentation (docs/draft), built from this same commit with `build.py --profile draft`, tested, checked with Vale and
-  # for broken links. main only (never a pull request): the examples site and the documentation are published together or not at all.
+  # The documentation (docs/draft), built from this same commit with `build.py --profile draft` and tested. main only (never a pull
+  # request). Vale and the link check run on pull requests and nightly, not here (`light`).
   docs:
     if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     uses: ./.github/workflows/docs-draft.yml
+    with:
+      light: true
 
-  # The one Pages artifact: the examples site, the documentation at /docs/ and the shared Maxima runtime that the documentation
-  # needs at /runtime/maxima-<hash>/, all from the same main commit. Read-only: it uploads an artifact and writes nothing else.
+  # The one Pages artifact: the examples site with its install files, and, when the documentation built, the documentation at /docs/
+  # and the shared Maxima runtime it needs at /runtime/maxima-<hash>/, all from the same main commit. Read-only: it uploads an artifact
+  # and writes nothing else. It does not wait for the documentation to succeed: a failed documentation build leaves /docs/ out of
+  # this deploy, and the docs-failed job below marks the run as failed.
   pages:
     # build needs the skipped campaign job and docs is skipped outside main, so this job must not rely on the implicit success()
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.docs.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     needs: [build, docs]
     runs-on: ubuntu-latest
     steps:
@@ -151,18 +155,37 @@ jobs:
           name: rendered-examples
           path: ${{ runner.temp }}/examples
       - uses: actions/download-artifact@v7
+        if: ${{ needs.docs.result == 'success' }}
         with:
           name: docs-site
           path: ${{ runner.temp }}/docs
       - uses: actions/download-artifact@v7
+        if: ${{ needs.docs.result == 'success' }}
         with:
           name: docs-maxima-runtime
           path: ${{ runner.temp }}/runtime
-      - name: Assemble the site (the script refuses a site without the install files, or documentation that names another runtime)
-        run: python3 tools/ci/assemble-pages.py --examples "$RUNNER_TEMP/examples" --docs "$RUNNER_TEMP/docs" --runtime "$RUNNER_TEMP/runtime" --robots robots.txt --out "$RUNNER_TEMP/pages"
+      - name: Assemble the site with the documentation (the script refuses a site without the install files, or documentation that names another runtime)
+        if: ${{ needs.docs.result == 'success' }}
+        run: python3 tools/ci/assemble-pages.py --examples "$RUNNER_TEMP/examples" --docs "$RUNNER_TEMP/docs" --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/pages"
+      - name: Assemble the examples site alone (the documentation did not build)
+        if: ${{ needs.docs.result != 'success' }}
+        run: |
+          echo "::warning::The documentation build did not succeed (${{ needs.docs.result }}), so /docs/ is left out of this deploy."
+          python3 tools/ci/assemble-pages.py --examples "$RUNNER_TEMP/examples" --out "$RUNNER_TEMP/pages"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/pages
+
+  # The deploy above has gone ahead without /docs/: fail the run so that somebody looks. A flaky step is cured by re-running the
+  # failed docs job (Actions, "Re-run failed jobs"); the deploy then publishes the documentation.
+  docs-failed:
+    if: ${{ !cancelled() && needs.docs.result == 'failure' }}
+    needs: docs
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error title=The documentation build failed::The examples site and the install files were deployed without /docs/. Re-run the failed docs job, or fix the documentation build."
+          exit 1
 
   deploy:
     # The only publication of the site: main (never a pull request), the github-pages environment. A pull request builds and tests and publishes nothing.
