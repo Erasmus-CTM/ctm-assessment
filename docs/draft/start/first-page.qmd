@@ -54,7 +54,7 @@ written. Choose a stricter check only when the form is the learning goal.
 - Type `p+0.25`. The field turns red and says "Not correct – try again." This is the typical mistake: adding the rate itself instead of 25% of the price.
 
 **Make it your own.** Change `25%` and `1.25*p` to another rate, for example
-`8%` and `1.08*p`. To ask for a number instead of a formula, give a price,
+`8%` and `1.08*p`, and change the tests to match. To ask for a number instead of a formula, give a price,
 for example "A price of 80 gets 25% tax. The price with tax is _[100]", and
 remove `#| vars: p`.
 
@@ -96,7 +96,9 @@ function line and the task text.
 **Situation.** Later the same week. A short equation with two steps. Some
 students need a nudge, some need to see the whole solution.
 
+::: {.example-file src="_examples/start-hint-solution.qmd" lang="markdown"}
 {{< include ../_examples/start-hint-solution.qmd >}}
+:::
 
 The text in `::: {.hint}` and `::: {.solution}` stays closed until a student
 opens it. The title is optional. Without it, the block shows its kind ("Hint",
@@ -112,7 +114,7 @@ for the student who has tried. Put both right under the exercise they belong to.
 - Open **Solution** and compare it with your own steps.
 
 **Make it your own.** Write a hint for the typical mistake of your own
-students. Use `::: {.details title="..."}` for background material that is not
+students, and change the answer and the tests to fit your own equation. Use `::: {.details title="..."}` for background material that is not
 a hint.
 
 ## Look at the page as a student

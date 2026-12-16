@@ -1,8 +1,5 @@
 ```{.math-exercise}
 #| label: quick-product
-#| tests:
-#|   - {name: model answer, answers: [raw("42")], expect: correct}
-#|   - {name: adds instead of multiplies, answers: [raw("13")], expect: wrong}
 What is $6\cdot7$? _[42]
 ```
 

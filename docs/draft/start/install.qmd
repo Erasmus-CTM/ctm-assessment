@@ -54,7 +54,9 @@ and a hint that students can open.
 before you explain it. A one-line math check and a short Python function are
 enough.
 
+::: {.example-file src="_examples/start-quick-page.qmd" lang="markdown"}
 {{< include ../_examples/start-quick-page.qmd >}}
+:::
 
 **Try this.**
 
@@ -90,7 +92,7 @@ need internet when they open the page. For exams without internet, see
 
 - **Quarto cannot find the filter `ctm-assessment`.** Run `quarto add` again, in the folder that holds `practice.qmd` or its project folder. Check that `_extensions/ctm-assessment` exists.
 - **Quarto prints "Starting python3 kernel", or the page shows plain code.** Check that the exercise starts with a dot, as in `{.math-exercise}`, and that the `filters` line is there. If you use the older form without the dot, add `engine: markdown` to the page header.
-- **The page says an exercise is a duplicate.** Give every exercise its own `#| label:`.
+- **The render stops with "duplicate question id".** Two exercises on the page have the same `#| label:`. Give every exercise its own label.
 - **The render stops and mentions an API key.** Remove the key from your page or `_quarto.yml`. Students enter their own key in the Feedback settings.
 
 ## Next steps
