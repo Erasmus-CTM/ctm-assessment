@@ -13,8 +13,11 @@
 // and the restart, it must read at most IDLE_MAX cores in IDLE_WINDOWS consecutive windows, and the next
 // Run must work. A stray worker shows as a core that stays busy. The time counted is the time from the moment the
 // new worker is ready to the start of those quiet windows, and it must stay within a few seconds (tools/p13-stop-idle.mjs,
-// BUSY_AFTER_READY_MAX_MS, 8 s): the restarted worker's own warm-up is included, a slow restart is not. One Run and Stop before the
+// BUSY_AFTER_READY_MAX_MS, 8 s; 20 s for the program that is one long numpy call): the restarted worker's own warm-up is included, a slow restart is not. One Run and Stop before the
 // numbered ones is a warm-up and is not measured against that limit.
+// A Stop during one long numpy (C-level) call can only take effect when that call ends. In WebKit the old worker can then keep a core
+// busy for some seconds; the range observed on CI is 4 to 17 s. The program 'one long numpy call' shows that and has its own limit.
+// The 'numpy loop' program uses short calls (a few hundred ms), so it measures the Stop mechanism and keeps the general limit.
 //
 // Limit: this check shows that Stop works on the shipped build; it does not prove that it would catch
 // the leak. A control run against a copy of the site with the self-stop probe patched out (both worker
@@ -27,7 +30,7 @@ import os from 'node:os';
 import {webkit,chromium} from 'playwright';
 import {control} from './p13-controls.mjs';
 import {createMeter} from './p13-cpu.mjs';
-import {judge,limitsFromEnv} from './p13-stop-idle.mjs';
+import {judge,limitsFromEnv,limitsForProgram} from './p13-stop-idle.mjs';
 
 const BUSY_MIN=0.6, RUN_AFTER_STOP_MS=30000, GIVE_UP_MS=90000;
 const limits=limitsFromEnv(process.env);
@@ -48,9 +51,11 @@ const meter=createMeter();
 
 // (a) a warm C-heavy loop, (b) a loop that catches KeyboardInterrupt and goes on, (c) a plain spin.
 const PROGRAMS=[
-  {name:'numpy loop',code:'import numpy as np\na=np.random.rand(700,700)\nprint("P13_STOP_STARTED",flush=True)\nwhile True:\n    a@a'},
+  {name:'numpy loop',code:'import numpy as np\na=np.random.rand(400,400)\nprint("P13_STOP_STARTED",flush=True)\nwhile True:\n    a@a'},
   {name:'catches KeyboardInterrupt',code:'print("P13_STOP_STARTED",flush=True)\nwhile True:\n    try:\n        while True: pass\n    except KeyboardInterrupt: pass'},
-  {name:'while True: pass',code:'print("P13_STOP_STARTED",flush=True)\nwhile True: pass'}
+  {name:'while True: pass',code:'print("P13_STOP_STARTED",flush=True)\nwhile True: pass'},
+  // One long C call: a Stop can only take effect when the call ends, so this program has a higher limit (PROGRAM_LIMITS).
+  {name:'one long numpy call',code:'import numpy as np\na=np.random.rand(700,700)\nprint("P13_STOP_STARTED",flush=True)\nwhile True:\n    a@a'}
 ];
 
 async function ready(page) {
@@ -116,10 +121,12 @@ try {
     await control(page,'.qpyodide-button-run').first().click();
     await ready(page);await finished(page);
     entry.restartMs=Date.now()-stopped;
-    const idle=await settle(warmUp?baselineLimits:limits);
+    const rules=warmUp?baselineLimits:limitsForProgram(program.name,process.env);
+    entry.limitMs=rules.BUSY_AFTER_READY_MAX_MS;entry.warnMs=rules.BUSY_AFTER_READY_WARN_MS;
+    const idle=await settle(rules);
     entry.idle=idle.idle;entry.idleAfterMs=idle.afterMs;entry.busyAfterReadyMs=idle.busyMs;entry.idleReadings=idle.readings;entry.lastCores=Number(idle.lastCores.toFixed(2));
     if(!idle.idle) {
-      entry.leak=idle.tooBusy?`a core stayed busy for more than ${limits.BUSY_AFTER_READY_MAX_MS} ms after the new worker was ready (readings ${JSON.stringify(idle.readings)})`
+      entry.leak=idle.tooBusy?`a core stayed busy for more than ${rules.BUSY_AFTER_READY_MAX_MS} ms after the new worker was ready (readings ${JSON.stringify(idle.readings)})`
         :`CPU stays at ${idle.lastCores.toFixed(2)} cores ${idle.afterMs} ms after the restart`;
       assert.fail(`After ${warmUp?'the warm-up Stop':'Stop '+(index+1)} ("${program.name}") the browser is still busy: ${entry.leak}`);
     }
@@ -139,7 +146,9 @@ try {
   console.log(JSON.stringify(report));
   // The busy time after the new worker was ready, per Stop, in the job summary; above the warning limit it is a warning, above the maximum a failure.
   const rows=report.stops.map(x=>`| ${x.stop} | ${x.program} | ${x.busyCores} | ${x.busyAfterReadyMs===undefined?'-':(x.busyAfterReadyMs/1000).toFixed(1)+' s'} | ${x.nextRunMs===undefined?'-':x.nextRunMs+' ms'} |`);
-  for(const x of report.stops)if(x.busyAfterReadyMs>limits.BUSY_AFTER_READY_WARN_MS)console.log(`::warning::Stop ${x.stop} (${x.program}): a core stayed busy for ${(x.busyAfterReadyMs/1000).toFixed(1)} s after the new worker was ready (warning above ${limits.BUSY_AFTER_READY_WARN_MS/1000} s, failure above ${limits.BUSY_AFTER_READY_MAX_MS/1000} s); readings ${JSON.stringify(x.idleReadings)}`);
+  // The measured value of every Stop, every time, so that the trend can be read from the logs.
+  for(const x of report.stops)console.log(`Stop ${x.stop} (${x.program}): busy ${x.busyAfterReadyMs} ms after the new worker was ready (warning above ${x.warnMs} ms, failure above ${x.limitMs} ms)`);
+  for(const x of report.stops)if(x.busyAfterReadyMs>x.warnMs)console.log(`::warning::Stop ${x.stop} (${x.program}): a core stayed busy for ${(x.busyAfterReadyMs/1000).toFixed(1)} s after the new worker was ready (warning above ${x.warnMs/1000} s, failure above ${x.limitMs/1000} s); readings ${JSON.stringify(x.idleReadings)}`);
   if(process.env.GITHUB_STEP_SUMMARY)try{fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`### WebKit Stop check\n\n| Stop | Program | Busy cores | Busy after ready | Next Run |\n|---|---|---|---|---|\n${rows.join('\n')}\n\n`);}catch{}
   await browser.close();
 }

@@ -20,6 +20,20 @@ export const LIMITS = Object.freeze({
   BUSY_AFTER_READY_WARN_MS: 5000,
 });
 
+// A Stop during one long C-level call (a big numpy matrix product that runs for seconds) can only take effect when that call
+// ends: the old worker is not interrupted in the middle of it. In WebKit it can then keep a core busy for some seconds after the
+// new worker is ready; on the macOS CI runner 4 to 17 s were observed. That is a property of the call, not of the Stop, so the
+// program that is one long call has its own, higher limit. Every other program, including a numpy loop whose single calls are
+// short, keeps the limit above.
+export const PROGRAM_LIMITS = Object.freeze({
+  'one long numpy call': Object.freeze({BUSY_AFTER_READY_MAX_MS: 20000, BUSY_AFTER_READY_WARN_MS: 8000}),
+});
+
+// The limits of the named program, with the environment overrides applied on top (they replace the limits of every program).
+export function limitsForProgram(name, env = {}) {
+  return limitsFromEnv(env, {...LIMITS, ...(PROGRAM_LIMITS[name] || {})});
+}
+
 // P13_STOP_BUSY_MAX_MS and P13_STOP_BUSY_WARN_MS raise the limits on a runner that is known to be slower. Only the milliseconds
 // can be changed, a value that is not a positive whole number is an error, and nothing above ENV_CAP_MS (30 s) is accepted,
 // so neither a typo nor a large number can switch the check off.

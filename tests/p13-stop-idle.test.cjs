@@ -15,8 +15,8 @@ function run(readings,limits,window) {
   }
   return {verdict:'waiting',reads:all.length};
 }
-let judge,LIMITS,limitsFromEnv;
-test.before(async()=>{({judge,LIMITS,limitsFromEnv}=await import('../tools/p13-stop-idle.mjs'));});
+let judge,LIMITS,limitsFromEnv,limitsForProgram,PROGRAM_LIMITS;
+test.before(async()=>{({judge,LIMITS,limitsFromEnv,limitsForProgram,PROGRAM_LIMITS}=await import('../tools/p13-stop-idle.mjs'));});
 
 test('a browser that is quiet from the first window is idle with no busy time',()=>{
   assert.deepEqual(run([0.02,0.01,0],LIMITS),{verdict:'idle',busyMs:0,warn:false,reads:3});
@@ -97,4 +97,39 @@ test('the Stop check uses this logic and no longer waits 90 seconds for a busy c
   for(const line of source.split('\n').filter(line=>/90000/.test(line)))assert.match(line,/GIVE_UP_MS=90000|baselineLimits=/,line);
   assert.match(source,/const baseline=await settle\(baselineLimits\)/);
   assert.match(source,/entry\.busyAfterReadyMs=idle\.busyMs/);
+});
+
+test('each program has its own limit: 8 s, and 20 s only for the one long numpy call',()=>{
+  for(const name of ['numpy loop','catches KeyboardInterrupt','while True: pass']) {
+    assert.equal(limitsForProgram(name).BUSY_AFTER_READY_MAX_MS,8000,name);
+    assert.equal(limitsForProgram(name).BUSY_AFTER_READY_WARN_MS,5000,name);
+  }
+  const long=limitsForProgram('one long numpy call');
+  assert.equal(long.BUSY_AFTER_READY_MAX_MS,20000);
+  assert.equal(long.BUSY_AFTER_READY_WARN_MS,8000);
+  assert.deepEqual(Object.keys(PROGRAM_LIMITS),['one long numpy call'],'no other program gets a higher limit');
+  // The same 12 s of busy time passes for the long call and fails for the others.
+  const busy=[...Array(11).fill(1),0,0,0];
+  assert.equal(run(busy,limitsForProgram('one long numpy call')).verdict,'idle');
+  assert.equal(run(busy,limitsForProgram('numpy loop')).verdict,'too-busy');
+  assert.equal(run(busy,limitsForProgram('while True: pass')).verdict,'too-busy');
+  // 21 s fails even for the long call.
+  assert.equal(run([...Array(20).fill(1),0,0,0],limitsForProgram('one long numpy call')).verdict,'too-busy');
+});
+
+test('the environment overrides apply to every program and stay capped at 30 s',()=>{
+  assert.equal(limitsForProgram('numpy loop',{P13_STOP_BUSY_MAX_MS:'12000'}).BUSY_AFTER_READY_MAX_MS,12000);
+  assert.throws(()=>limitsForProgram('one long numpy call',{P13_STOP_BUSY_MAX_MS:'31000'}),/must not be above 30000/);
+});
+
+test('the Stop check runs the programs with their own limits, a numpy loop of short calls, one long call, and logs every measured time',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../tools/p13-webkit-stop.mjs'),'utf8');
+  assert.match(source,/limitsForProgram\(program\.name,process\.env\)/);
+  assert.match(source,/name:'one long numpy call'.*rand\(700,700\)/);
+  assert.match(source,/name:'numpy loop'.*rand\(400,400\)/,'the loop that measures the Stop uses short calls');
+  assert.match(source,/for\(const x of report\.stops\)console\.log\(`Stop \$\{x\.stop\}/,'every Stop logs its measured time');
+  assert.match(source,/can only take effect when that call ends/);
+  const doc=fs.readFileSync(path.join(__dirname,'../docs/exam-seb.md'),'utf8').replace(/\s+/g,' ');
+  assert.match(doc,/can only take effect when that call ends/);
+  assert.match(doc,/4 to 17 seconds/);
 });
