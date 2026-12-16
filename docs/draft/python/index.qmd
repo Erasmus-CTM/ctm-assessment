@@ -1,13 +1,57 @@
 ---
 title: "Python exercises"
-description: "Give students a small program to write, with checks you define."
+description: "Give students a small program to finish. The page runs it and checks it with tests you write."
 engine: markdown
 ---
 
-Give students a small program to write, with checks you define.
+A Python exercise shows a code editor with your starter code.
+Students change the code and press **Check**.
+The page runs the code in the browser and runs your tests.
+Students see which tests passed and the message of each test that failed.
 
-::: {.callout-note}
-## This section is being written
+## Add your first exercise
 
-The pages for "Python exercises" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+Copy this block into your page.
+The text above the code is the task. Students read it.
+
+::: {.example-file src="_examples/python-with-tax.qmd" lang="markdown"}
+{{< include ../_examples/python-with-tax.qmd >}}
 :::
+
+Try it above. Press **Check** without changing anything. One test passes and one fails, and you see the message of the one that failed.
+Then change `return price` to `return price + tax` and press **Check** again. Both tests pass.
+
+Here is what each part does:
+
+- `{.py-exercise}` starts the exercise. Write the dot.
+- `label` is a short name that is unique on the page. Saved code is kept under it.
+- The code above `## TESTS ##` is what students see and edit. Leave a gap for them to fill. A `TODO` comment shows where.
+- Each line below `## TESTS ##` is one test. Students do not see the tests. They see the message of a test that failed.
+- `assert` checks that something is true. The text after the comma is the message.
+
+Students can also press **Reset** to get the starter code back. **Shift+Enter** works as **Check**.
+
+## Add a hint and a solution
+
+Hints and solutions are plain Markdown blocks after the exercise. They stay closed until a student opens them.
+See [Reveals and modes](../pages/reveals-and-modes.qmd).
+
+## Next steps
+
+| You want to | Read |
+|---|---|
+| Copy more exercises | [Examples](examples.qmd) |
+| Write tests that tell students what went wrong | [Write tests that help](tests.qmd) |
+| Forbid `sum`, a loop or an import | [Limit what students may use](rules.qmd) |
+| Work with arrays and plots | [Arrays and plots](plots-and-numpy.qmd) |
+| Check how a function is built, or what it prints | [Stronger checks](checkers.qmd) |
+| Keep, download or collect students' work | [Saving and hand-in](saving.qmd) |
+| Let students ask an AI for help with their code | [AI feedback on code](ai-feedback.qmd) |
+| Look up an option | [Reference](reference.qmd) |
+
+## Good to know
+
+- Python runs in the student's browser. The first **Check** can take a few seconds while Python loads. Nothing is sent to a server.
+- The tests are in the page source. A determined student can read them or change them. Use Python exercises for practice, not for marks that count.
+- For free coding without tests, such as plots, animations and `input()`, use Python editor cells. See [Explore with Python](../explore/index.qmd).
+- In your own project, list only `filters: [ctm-assessment]`. See the [Quick start](../start/install.qmd).

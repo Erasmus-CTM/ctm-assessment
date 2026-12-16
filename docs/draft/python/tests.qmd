@@ -1,0 +1,83 @@
+---
+title: "Write tests that help"
+description: "Choose tests that catch the usual mistakes, and write messages that tell students what to look at."
+engine: markdown
+---
+
+The tests are the part of a Python exercise that teaches.
+A good test fails for a mistake that students really make, and its message says what to look at next.
+
+## How tests work
+
+Write the tests below `## TESTS ##`. Each statement is one test.
+
+- A test is usually `assert condition, "message"`. If the condition is false, the test fails and students see the message.
+- Students see which tests passed. With two or more tests they see a list. With one test they see the count and its message, without a list.
+- Tests run after the student's code. They can call the student's functions and use the student's names, such as `np` after `import numpy as np`.
+- If the student's code has an error, no test runs. Students see the error and the line it came from.
+- If a test itself raises an error, students see "Error:" and its text. A division by zero shows "Error: division by zero".
+
+## Say what went wrong
+
+*Programming, week 2. Students write a function that returns a number.*
+
+A message like "Wrong answer" sends students back to guessing. Say what the function returned and what you expected.
+Add the usual reason when you know it. The first test catches a missing `return`. The last one catches integer division.
+
+::: {.example-file src="_examples/python-largest-area.qmd" lang="markdown"}
+{{< include ../_examples/python-largest-area.qmd >}}
+:::
+
+**Try this.** Press **Check** on the starter. All three tests fail. The first message says
+"largest_area(20) returned None. Does the function end with return?" Write `return (p // 4) ** 2`.
+Two tests pass. The last one says "largest_area(10) returned 4, expected 6.25: a 2.5 cm square.
+Integer division (//) would cut this off." Change `//` to `/` and all three pass.
+
+**Make it your own.** Change the formula and the numbers. Each time you see a new mistake in class, add a test for it.
+This example comes from a workshop in [ctm-demo](https://github.com/aacchhee/ctm-demo).
+
+## Choose tests that catch mistakes
+
+Start with the mistakes you expect. Then write one test for each.
+
+| Mistake | A test that catches it |
+|---|---|
+| The function prints but does not return | `assert f(2) is not None, "..."` |
+| The loop keeps only the last value | A list of three or more values |
+| The empty list or a zero is not handled | `f([])` or `f(0)` |
+| Negative numbers are left out | A list with a negative number |
+| Integer division cuts off a decimal | An input that does not divide evenly |
+| The answer is right for one input only | A second and a third input |
+
+Three to six tests are enough for a small exercise. Put an ordinary case first and the unusual cases after it.
+
+Write the message of each test for a student who has not seen the test.
+Do not paste the right answer into it. The messages show on the page, but students should still have something left to work out.
+
+## Show only which tests passed
+
+*Programming, week 6. Students reason from the task.*
+
+Sometimes the message gives too much away. Turn the messages off with `show-test-hints: false`.
+Students then see which tests passed, and they must read the task again to find the reason.
+
+::: {.example-file src="_examples/python-palindrome.qmd" lang="markdown"}
+{{< include ../_examples/python-palindrome.qmd >}}
+:::
+
+**Try this.** Press **Check**. You see "3 of 4 tests passed" and "✗ Test 2", with no message.
+Change the line to `return text.lower() == text.lower()[::-1]`. All four pass.
+
+**Make it your own.** To turn the messages off for every exercise on a page, write this in the page header:
+
+```yaml
+py-exercise:
+  show-test-hints: false
+```
+
+## Good to know
+
+- Code in an `if __name__ == "__main__":` block does not run during a check.
+- Anything the tests print is not shown. Anything the student's code prints is shown above the results.
+- Compare decimals with `abs(a - b) < 1e-9`, not with `==`. Compare arrays with `np.allclose`.
+- See [Stronger checks](checkers.qmd) for tests that look at how a function is written or what it prints.

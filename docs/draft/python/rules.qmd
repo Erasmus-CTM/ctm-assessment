@@ -1,0 +1,82 @@
+---
+title: "Limit what students may use"
+description: "Forbid a function, a loop or an import, so students practise the method you want."
+engine: markdown
+---
+
+Sometimes the goal is the method, not the result. Students should write the loop, not call `sum()`.
+They should compute with a formula, not import a library. A rule makes students practise it.
+
+If a student breaks a rule, the code does not run. The student sees "Not allowed" and the rule they broke.
+
+## Forbid a loop
+
+Write `forbidden-keywords` at the top of the exercise. It takes function names, method names and statements, separated by commas.
+
+*Programming, week 6. Students meet list comprehensions.*
+
+The starter works, but it uses a `for` statement. Students must rewrite it.
+A list comprehension is not a `for` statement, so it is still allowed.
+
+::: {.example-file src="_examples/python-no-for.qmd" lang="markdown"}
+{{< include ../_examples/python-no-for.qmd >}}
+:::
+
+**Try this.** Press **Check** on the starter. You see "Not allowed: Forbidden keyword: 'for'". Nothing runs.
+Write `return [value ** 2 for value in values]`. All three tests pass.
+Try a `while` loop instead. You see "Forbidden keyword: 'while'". The rule closes that way out too.
+
+**Make it your own.** Forbid `sorted` and `sort` to make students write their own sort. Forbid `lambda` for a first course.
+
+## Forbid an import
+
+Write `forbidden-imports` with the names of modules.
+
+*Programming, week 2. Students practise a formula before they use a library.*
+
+Students must use `3.14159` instead of `math.pi`. The starter forgets to square the radius.
+It passes the test for radius 1, because 1 squared is 1. The test for radius 2 catches it.
+
+::: {.example-file src="_examples/python-no-import.qmd" lang="markdown"}
+{{< include ../_examples/python-no-import.qmd >}}
+:::
+
+**Try this.** Press **Check**. Two tests pass and one fails.
+Change the line to `return pi * radius ** 2`. All three pass.
+Add `import math` at the top. You see "Not allowed: Forbidden import: 'math'".
+
+**Make it your own.** Forbid `os` and `sys` in a course that does not use them. The source of this example comes from the
+[CTM Assessment examples](https://erasmus-ctm.github.io/ctm-assessment/example.html).
+
+## What you can forbid
+
+| You write | It forbids | Students see |
+|---|---|---|
+| `forbidden-keywords: sum` | The call `sum(...)` | Forbidden function: 'sum' |
+| `forbidden-keywords: sort` | `sort(x)` and `x.sort()` | Forbidden function or Forbidden method: '.sort' |
+| `forbidden-keywords: for, while` | Loops | Forbidden keyword: 'for' |
+| `forbidden-imports: math` | `import math` and `from math import pi` | Forbidden import: 'math' |
+
+Write method names without a dot. These statements can be forbidden: `for`, `while`, `with`, `lambda`, `class`, `global`,
+`nonlocal`, `try`, `raise`, `del`, `assert` and `yield`. Other words, such as `if` and `return`, cannot.
+
+For an import, write the name of the module. `os` also forbids `import os.path`.
+
+## Use the same rule on the whole page
+
+Write the rules in the page header, or in `_quarto.yml` for the whole course:
+
+```yaml
+py-exercise:
+  forbidden-imports: [os, sys, subprocess]
+  forbidden-keywords: [sorted]
+```
+
+These rules apply to every Python exercise on the page. An exercise can add more with its own `#| forbidden-...` lines.
+
+## Limits
+
+- The rules read the code before it runs. They find direct uses such as `sum(x)` and `x.sort()`. They do not find tricks such as `f = sum`.
+- The rules are for teaching. They do not stop a student who tries to get around them.
+- If the method matters, add a test for it. See [Check that a function calls itself](checkers.qmd#check-that-a-function-calls-itself).
+- A rule applies to all the code in the exercise, including the starter lines you wrote.
