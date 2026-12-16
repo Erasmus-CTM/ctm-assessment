@@ -143,9 +143,26 @@ test('the examples site is published without the head check; it may lag behind t
   // The only gate on the heads is the release; the pins move when a component change matters and at each release (--update-pins).
   const gated = fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(x => /\.ya?ml$/.test(x))
     .filter(x => fs.readFileSync(path.join(ROOT, '.github/workflows', x), 'utf8').split('\n').some(line => !/^\s*#/.test(line) && line.includes('--require-heads')));
-  assert.deepEqual(gated, ['release.yml']);
+  // The release stops a pin that is behind its head; the nightly run fails on one, so that the owner is told (no workflow moves the pins).
+  assert.deepEqual(gated, ['release.yml', 'track-components.yml']);
   const names = workflow.jobs.build.steps.map(step => step.name);
   assert.ok(names.includes('Render and exercise the examples'), 'main still renders and publishes');
+});
+
+test('the nightly run fails when a pin is behind the head of its branch, in a job of its own', () => {
+  const workflow = load('track-components.yml');
+  assert.ok(['schedule'].every(name => workflow.on[name] !== undefined));
+  const job = workflow.jobs.heads;
+  assert.ok(job, 'a heads job');
+  assert.ok(!needs(job).includes('campaign') && !job.if, 'it runs every night, whatever the other job does');
+  assert.ok(job['timeout-minutes'] <= 10);
+  const check = job.steps.find(step => step.run === 'python3 tools/ci/check-component-pins.py --require-heads');
+  assert.ok(check, 'the head check, failing on a pin behind its head');
+  assert.ok(!check['continue-on-error'] && !check.if, 'its failure is not hidden');
+  assert.ok(!job['continue-on-error']);
+  assert.equal(check.env.GITHUB_TOKEN, '${{ github.token }}');
+  // The warnings-only report of the other job stays; it is not the check.
+  assert.ok(!JSON.stringify(workflow.jobs['follow-branches']).includes('--require-heads'));
 });
 
 test('a release stops before it is built or published when a shipped component is behind its head', () => {

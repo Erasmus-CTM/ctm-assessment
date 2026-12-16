@@ -74,7 +74,7 @@ must stay stable. This policy does not authorize changing or deploying that main
   (`examples-pages.yml`, the `build` job on `main`) does not run the check: the
   examples site may lag behind the component heads between releases, and a
   component merge never blocks it. Before a release, one `--update-pins` pull
-  request moves every pin (the runbook, step 4). A component that stays behind its head by a
+  request moves every pin (the release paragraph of `docs/development.md`). A component that stays behind its head by a
   recorded decision carries `"lags-head": {"head": "<sha>", "reason": "..."}` in
   its `repos.json` entry. The exception is bound to a head: it holds only while
   the live head of the branch is that recorded commit, so a later commit (a
@@ -86,12 +86,19 @@ must stay stable. This policy does not authorize changing or deploying that main
   the script, and the owner is compared without regard to case.
 - **Pins move by hand.** No workflow moves them. They move when a component
   change matters, and at each release: one pull request runs
-  `scripts/setup-feedback-integration.py --update-pins` (the runbook, step 4).
-  When ctm-libs or pyodide-interaktiv moved, the pull request also needs a new
-  P13 receipt: dispatch `p13-lock-review.yml` on its branch and commit the lock;
+  `scripts/setup-feedback-integration.py --update-pins` (the release paragraph
+  of `docs/development.md`). When ctm-libs or pyodide-interaktiv moved, the pull
+  request also needs a new P13 receipt: dispatch `p13-lock-review.yml` on its
+  branch; read the summary and the lock diff from the job log or from the
+  artifact `unapproved-p13-lock-review` (artifacts may not download); review the
+  lock diff; then commit the regenerated `integration/p13-complete-assets.json`
+  and the matching hashes and pins in `docs/exam-site-zip.md`.
   `exam-site-zip.yml` fails on the pull request until the lock matches. The
-  nightly `track-components.yml` run warns when `main` is behind a component's
-  branch, and the release stops when a pin is behind its head. No workflow opens
+  nightly `track-components.yml` run has a `heads` job
+  (`check-component-pins.py --require-heads`) that fails when a pin is behind
+  the head of its branch, so that the failed scheduled run reaches the owner; a
+  lag that is decided and recorded (`lags-head`) does not fail it. The release
+  stops when a pin is behind its head. No workflow opens
   pull requests, so the repository setting "Allow GitHub Actions to create and
   approve pull requests" can stay off.
 - **Components do not pin each other.** ctm-libs, ctm-stack, math-exercise and

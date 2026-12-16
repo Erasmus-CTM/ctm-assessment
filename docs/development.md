@@ -456,10 +456,14 @@ both files, merge, then tag `main`. Pages keep deploying from `main`.
 
 Pins move when a component change matters, and at each release: one pull request
 runs `scripts/setup-feedback-integration.py --update-pins`. When ctm-libs or
-pyodide-interaktiv moved, it also needs a new P13 receipt (dispatch
-`p13-lock-review.yml` on that branch and commit the lock). No workflow moves the
-pins by itself. The nightly **Track component branches** run warns when `main`
-is behind a component's branch; the release stops if a pin is behind its head.
+pyodide-interaktiv moved, it also needs a new P13 receipt: dispatch
+`p13-lock-review.yml` on that branch, read the summary and the lock diff from
+the job log or from the artifact `unapproved-p13-lock-review`, review the diff,
+and commit the regenerated `integration/p13-complete-assets.json` and the
+matching hashes in `docs/exam-site-zip.md`. No workflow moves the pins by
+itself. The nightly **Track component branches** run fails in its `heads` job
+when a pin is behind the head of its branch, so that the owner is told; the
+release stops if a pin is behind its head.
 
 PR builds upload rendered examples; only a successful main build deploys Pages.
 Consumer migration PRs follow acceptance of the combined examples. This README describes the current integration branches.

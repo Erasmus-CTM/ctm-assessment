@@ -3,7 +3,10 @@ name: Track component branches
 # Early warning, nightly: build and test the combined examples against the
 # branch tips named in integration/feedback/repos.json instead of the pinned
 # commits, and report component CI pins that differ from repos.json. Never
-# deploys and blocks nothing. A failure means the pins cannot be advanced yet.
+# deploys and blocks nothing. A failure of `follow-branches` means the pins cannot be advanced yet.
+# The `heads` job is the check that a pin has not been left behind the head of its branch (the weekly pull request that used to move the
+# pins is gone): it fails when a pin is behind, so that the failed scheduled run reaches the owner. A lag that is decided and recorded
+# (`lags-head` in repos.json) does not fail it.
 # A pin that its branch does not contain stays (the log says so): the JSXGraph
 # pin is the fork commit of upstream pull request #2, which upstream main lacks.
 on:
@@ -36,6 +39,20 @@ jobs:
             echo '::error::Broad jobs require the exact confirmation: broad testing campaign'
             exit 1
           fi
+
+  heads:
+    # Needs no confirmation: it only reads the heads of the branches. Not part of the broad campaign.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: A pin behind the head of its branch fails the run
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/ci/check-component-pins.py --require-heads
 
   follow-branches:
     needs: [campaign]
