@@ -27,6 +27,8 @@
 
 # The text that becomes the IT instructions in the exam ZIP (README-IT.txt) and the SEB guide
 /docs/exam-*.md                                  @aacchhee
+# The teacher-facing exam guides of the documentation site
+/docs/draft/exams/                               @aacchhee
 
 # The tests that gate the exam site, the package, the releases and the CI rules
 /tests/ci-policy.test.cjs                        @aacchhee

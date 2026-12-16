@@ -1,6 +1,6 @@
 # Similar problems: design
 
-*Design of 23 Oct 2026, re-baselined and reviewed on 25 Oct for Step 0. AC's binding decisions are in §1 and §11; the binding design requirements are in §12 and override earlier text where needed. References are `repo:path:line` at the commits in §0. This revision is documentation only; report to AC and stop before G1.*
+*Design of 23 Oct 2026, revised 25 Oct 2026 for Step 0. AC's binding decisions are in §1 and §11; the binding design requirements are in §12 and override earlier text where needed. References are `repo:path:line` at the commits in §0. This revision is documentation only; report to AC and stop before G1.*
 
 ## For the lecturer
 
@@ -399,7 +399,7 @@ AC settled the result contract in §12.8 and the existing-checker exception in
 
 ### 12.1 Model output is data, including restored specs
 
-**Finding:** the plain-text renderer is suitable only when explicitly selected.
+**Requirement:** the plain-text renderer is suitable only when explicitly selected.
 `renderTaskText(..., false)` escapes prose and TeX via `proseHtml`
 (`math-exercise:_extensions/math-exercise/math-exercise.js:476`, `:496`).
 The nearby variable named `generated` means authored variants, some of which
@@ -421,7 +421,7 @@ injection, hostile TeX and forged restored records.
 
 ### 12.2 Recipe admission is stricter than current learner admission
 
-**Finding (G1 security blocker):** current `inputs.admit` rejects only `__`
+**Requirement (G1 security blocker):** current `inputs.admit` rejects only `__`
 in learner strings, and does not inspect `correct`, `vars` or recipe arguments
 (`ctm-checkers:src/ctm_checkers/math_exercise/inputs.py:7`, `:19`).
 `checks.check` parses both student and correct text using SymPy `parse_expr`
@@ -455,7 +455,7 @@ as proof that the recipe implements the question (§4.1).
 
 ### 12.3 The parent owns storage, limits, results and exports
 
-**Finding:** manifest cleanup deletes separate generated records
+**Requirement:** manifest cleanup deletes separate generated records
 (`ctm-libs:_extensions/ctm-libs/ui/ctm-store.js:375`); `handle.result` also
 emits `ctm:result` (`:297`, `:318`). G3 must register only the authored parent.
 Generated checks update `inputs.generated[].result` through math-store.js and
@@ -485,7 +485,7 @@ Test count and byte boundaries, multibyte text and generated-only records.
 
 ### 12.4 Restore must handle changed originals without AI or Python
 
-**Finding:** CTMStore calls `options.write` only for state `restored`; for
+**Requirement:** CTMStore calls `options.write` only for state `restored`; for
 `changed`/`withdrawn` it returns the saved record without calling write
 (`ctm-libs:_extensions/ctm-libs/ui/ctm-store.js:274`, `:291`). G3 must hydrate
 self-contained generated specs from the returned record in these cases as well
@@ -501,7 +501,7 @@ provider and Python calls trapped, including changed originals and clearing.
 
 ### 12.5 Defaults, L6, copy mode and build gates
 
-**Finding:** the settings reader currently knows neither `similar` nor
+**Requirement:** the settings reader currently knows neither `similar` nor
 `generator-model` (`ctm-libs:_extensions/ctm-libs/read-settings.ts:193`).
 G2 must admit and validate both, resolve precedence, and emit them through
 `lua/feedback.lua` (`ctm-libs:_extensions/ctm-libs/lua/feedback.lua:369`).
@@ -821,7 +821,7 @@ part of the approval.
 
 ### 12.12. Original exercise rules also govern generated practice
 
-AC clarified during the phase-1 testbox review that generated problems follow
+AC clarified during the phase-1 testbox trial that generated problems follow
 the original exercise's grading rules. New generated problems inherit the original
 mode, form/rejection restrictions, precision/tolerance and partial-credit options;
 the generator cannot choose a less restrictive grading mode. Learner responses use
@@ -832,7 +832,7 @@ flag. Generated practice still emits no scored result event.
 
 ### 12.13. Compact practice controls and plain reporting language
 
-AC approved the compact UI review: one Similar problem disclosure in the
+AC approved the compact UI decision: one Similar problem disclosure in the
 original toolbar, with Easier / Another one like this / Harder inside. Saved
 practice reopens the section; collapsing never discards work or cancels a request.
 Check remains primary; Feedback and the existing shared settings gear stay next
@@ -856,7 +856,7 @@ Neither PR48 nor the feature set is merged by this work.
 
 ### 12.14. Matrix responses use the fixed matrix input
 
-AC's testbox review requires generated matrix answers to use the proper fixed
+AC's testbox trial requires generated matrix answers to use the proper fixed
 matrix grid, as in the original exercise. A matrix-response original must not
 produce a new answer consisting only of separate scalar blanks. The prompt gives
 `mat[1,2,3;4,5,6;7,8,9]` as a 3-by-3 example and requests row-major answer fields.

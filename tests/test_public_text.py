@@ -121,23 +121,23 @@ class PublicText(unittest.TestCase):
         self.assertEqual(found, [])
 
 
-# Where an independent review of the project is cited. Public text says what the code does; it names no review, no finding number
-# and no private repository. A line breaches the rule when it
-#   * names a finding identifier and also says "audit" or "finding", or
-#   * has one of the phrases that cite an audit: "audit found", "audit of", "audit report", "private audit", "<month> audit" and so on, or
-#   * cites a review by a code or a date: "review X1", "review of X1", "X1 review", "X1 S2", "step-2 review", "round-3 review",
-#     "M6 of the 26 Oct review", "review findings", "design record", "independent model review".
-# Technical uses of the words do not match: "request audit", "audit script", "audited context", "may audit", "code review",
-# "review the change", "reviewed by two people".
-FINDING_ID = re.compile(r'\b(?:F\d{2}|N\d{2}|GR-\d|R-0\d|GOV-\d|UX-\d|P0\d|B\d)\b')
-MENTIONS_REVIEW = re.compile(r'\b(?:audit|audits|finding|findings)\b', re.I)
+# Public text says what the code does. It does not point to an outside review of the project, to a numbered point of one, or to a
+# private repository. A line breaches the rule when it
+#   * has a point identifier (a letter and one or two digits, such as X12) and also mentions a finding, an outside check or a review, or
+#   * has a phrase that points to an outside check ("the check found", "<month> check", "an outside check") or to a review by a code,
+#     a step or a date ("review X1", "X1 review", "step-2 review", "round-3 review", "review findings", "design record"), or
+#   * names a private repository (checked in every tracked text file).
+# Everyday uses do not match: a request check, a script of that kind, "may" as a verb, a code review, "review the change".
+FINDING_ID = re.compile(r'\b(?:[A-Z]\d{2}|[A-Z]{1,3}-\d{1,2}|[A-Z]\d)\b')
+MENTIONS_REVIEW = re.compile(r'\b(?:audit|audits|findings?)\b|\b(?:from|of|in|after|per|by) the review\b', re.I)
 MONTH = r'(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)'
-# "May audit" alone is a verb ("may audit"), so a bare May is not a month here; "May 2030 audit" and "3 May audit" are.
+# A bare "May" before the word is a verb, so it is not a month here; "May 2030 <word>" and "3 May <word>" are.
 BARE_MONTH = r'(?:January|February|March|April|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)'
 CITES_REVIEW = re.compile(
-    r"(?i:\baudit(?:'s| found| of| finding| report| repository| text)\b|\b(?:private|independent|consolidation|security) audit\b)"
+    r"(?i:\baudit(?:'s| found| of| finding| report| repository| text)\b|\b(?:private|independent|outside|security) audit\b)"
     r"|\b" + BARE_MONTH + r"\b(?: \d{1,4})? [Aa]udit\b|\b" + MONTH + r" \d{1,4} [Aa]udit\b"
-    r"|\b\d{1,2} " + MONTH + r"\w* [Aa]udit\b")
+    r"|\b\d{1,2} " + MONTH + r"\w* [Aa]udit\b"
+    r"|(?i:\b(?:an|the|this|that) audit\b(?! (?:script|function|restart|acknowledg|log|trail|entry|record|event|mode|flag|field)))")
 # A review named by a code or a date. Case matters here: the codes are capital letters.
 REVIEW_CODE = re.compile(
     r"\breviews? (?:of )?[A-Z]\d+[a-z]?\b"
@@ -145,7 +145,8 @@ REVIEW_CODE = re.compile(
     r"|\b[A-Z]\d+[a-z]? [SM]\d+\b"
     r"|\b[SMN]\d+ of the \d{1,2} " + MONTH + r"\w* review\b"
     r"|\b(?:step|round)[- ]?\d+ review\b"
-    r"|\b(?:review findings|binding review|design record|design §\d|independent model review|(?:Sol|xhigh) (?:xhigh )?(?:YAML )?review)\b")
+    r"|\b(?:review findings|binding review|design record|design §\d|independent model review)\b")
+PRIVATE_REPOSITORY = re.compile(r'ctm-\w*audits?(?![-\w])|private (?:audit )?repositor', re.I)
 TEXT_SUFFIXES = {'.md', '.qmd', '.py', '.js', '.mjs', '.cjs', '.lua', '.yml', '.yaml', '.json', '.txt', '.html', '.css', '.sh', '.toml', ''}
 
 
@@ -155,8 +156,10 @@ def breach(line):
         return 'cites a review: ' + CITES_REVIEW.search(line).group(0)
     if REVIEW_CODE.search(line):
         return 'cites a review: ' + REVIEW_CODE.search(line).group(0)
+    if PRIVATE_REPOSITORY.search(line):
+        return 'names a private repository: ' + PRIVATE_REPOSITORY.search(line).group(0)
     if MENTIONS_REVIEW.search(line) and FINDING_ID.search(line):
-        return 'names a finding: ' + FINDING_ID.search(line).group(0)
+        return 'names a point of a review: ' + FINDING_ID.search(line).group(0)
     return None
 
 
@@ -178,14 +181,15 @@ class NoReviewCitations(unittest.TestCase):
                       'an independent audit', 'found by the audit text', 'in the 3 Mar audit',
                       'as in review X1 Y2', 'the reviews Q9 and Q9b', 'the review of Q3', 'a Q1 review note', 'see Q2 S4', 'Q2b M7',
                       'M9 of the 4 Apr review', 'the step-7 review', 'a round-4 review', 'the review findings', 'the design record says',
-                      'an independent model review'):
+                      'an independent model review', 'per finding H1', 'fixes M2 from the review', 'after the review, H1 and M2 are fixed',
+                      'an audit', 'the audit asked for this', 'see the ctm-xaudits repo', 'in the private repository'):
             with self.subTest(cited=cited):
                 self.assertIsNotNone(breach(cited), cited)
         for fine in ('request audit acknowledgement timeout', 'window.__storeAudit = {depth: 0}', 'an audited context route', 'the audit script runs first',
                      'Try finding a missing length', 'Leave out finding numbers, step numbers and commit hashes', 'the order fix B6 is in the table',
                      'a note on P01 in the product table', 'proxy.restart("audit restart")', 'the audit function is inserted', 'F12 is a function key',
                      'a teacher may audit the answers', 'code review is needed', 'review the change before merging', 'reviewed by two people',
-                     'an A4 sheet', 'step 2 of the recipe', 'a round 3 of the game', 'the review button on the page'):
+                     'H1 is the heading level', 'a new M2 lens', 'the audit log is written', 'type: ctm-xaudit-ack', 'an A4 sheet', 'step 2 of the recipe', 'a round 3 of the game', 'the review button on the page'):
             with self.subTest(fine=fine):
                 self.assertIsNone(breach(fine), fine)
 
@@ -201,11 +205,14 @@ class NoReviewCitations(unittest.TestCase):
                     found.append(f'{path.relative_to(ROOT)}:{number}: {why}')
         self.assertEqual(found, [])
 
-    def test_the_changelog_and_the_docs_name_no_private_repository(self):
+    def test_no_tracked_text_names_a_private_repository(self):
         found = []
-        for path in (ROOT / 'CHANGELOG.md', ROOT / 'README.md', *sorted((ROOT / 'docs').rglob('*.md'))):
-            for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
-                if re.search(r'ctm-\w*audit|private (?:audit )?repositor', line, re.I):
+        this = Path(__file__).resolve()
+        for path in tracked_text_files():
+            if path.resolve() == this:
+                continue
+            for number, line in enumerate(path.read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+                if PRIVATE_REPOSITORY.search(line):
                     found.append(f'{path.relative_to(ROOT)}:{number}')
         self.assertEqual(found, [])
 
