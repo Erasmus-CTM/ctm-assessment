@@ -1,18 +1,4 @@
-### Same exercise, two kinds of help
-
-::: {.ai-feedback-ignore}
-**Situation.** Week 2, algebra. Students solve a linear equation. During practice you want a guiding question. When they review their attempt you want a worked explanation.
-
-**Why this way.** The two exercises below are the same. Both start with the wrong answer 3. Only the policy differs. Compare the two messages. The policies live in one file:
-:::
-
-```yaml
-{{< include ../feedback/policies/two-kinds-of-help.yml >}}
-```
-
-::: {.ai-feedback-ignore}
 **A: guiding question**
-:::
 
 ```{.math-exercise}
 #| label: two-policies-question
@@ -29,9 +15,7 @@
 Solve $3x+2=14$: $x=$ _[4].
 ```
 
-::: {.ai-feedback-ignore}
 **B: worked explanation**
-:::
 
 ```{.math-exercise}
 #| label: two-policies-worked
@@ -47,9 +31,3 @@ Solve $3x+2=14$: $x=$ _[4].
 #|     expect: wrong
 Solve $3x+2=14$: $x=$ _[4].
 ```
-
-::: {.ai-feedback-ignore}
-**Try this.** Press **Feedback** in A and in B, without changing the answer. Read the two messages. Then enter 4 and press **Check**. **Check** marks it right. Enter 16/3, the typical mistake of adding 2, and **Check** marks it wrong.
-
-**Make it your own.** Use the same two policies on your own exercises. Change `max-words` to make the answer longer or shorter.
-:::

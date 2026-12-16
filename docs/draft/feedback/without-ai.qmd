@@ -26,7 +26,7 @@ Any level can switch AI off. No page can switch it on again. The HTML holds noth
 
 ## Decide what happens to AI-only exercises
 
-Some exercises can be assessed only by AI. These are `.ai-feedback` activities, and maths exercises in `mode: custom` without a checker. Without AI nothing can assess them. The build stops and names them until you choose.
+Some exercises can be assessed only by AI. These are `.ai-feedback` activities, and math exercises in `mode: custom` without a checker. Without AI nothing can assess them. The build stops and names them until you choose.
 
 Add `without-ai` next to `enabled: false`:
 
@@ -39,7 +39,7 @@ ai-feedback:
 | Value | What students see |
 |---|---|
 | `text` | The task, with no answer box. A line says "This exercise has no automatic feedback in this version." |
-| `self-check` | The same as `text` for now. It is meant to show a model answer later. |
+| `self-check` | The same as `text`. |
 | `drop` | Nothing. The exercise is removed. Links to it stop working. |
 
 Use `text` unless the exercise makes no sense without feedback. Then `drop` is the way out. The build message names every exercise it changed.
@@ -48,7 +48,7 @@ Any other value stops the build and lists the allowed ones.
 
 ## See the result
 
-**Situation.** Exam week. You want the same page as in your course, with no AI. The page below has a writing task and a maths exercise.
+**Situation.** Exam week. You want the same page as in your course, with no AI. The page below has a writing task and a math exercise.
 
 **Why this way.** Two lines in the page header switch AI off. `without-ai: text` keeps the writing task as plain text, so the build does not stop.
 

@@ -16,18 +16,16 @@ Each example shows a real course situation, why it is built that way, the live e
 
 {{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
 
-{{< include ../_examples/feedback-spanish-morning.qmd >}}
-
 ::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
+{{< include ../_examples/feedback-spanish-morning.qmd >}}
 :::
 
 {{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
 
 {{< include ../_examples/feedback-german-norwegian-intro.qmd >}}
 
-{{< include ../_examples/feedback-german-norwegian.qmd >}}
-
 ::: {.example-file src="_examples/feedback-german-norwegian.qmd" lang="markdown"}
+{{< include ../_examples/feedback-german-norwegian.qmd >}}
 :::
 
 {{< include ../_examples/feedback-german-norwegian-outro.qmd >}}
@@ -38,18 +36,16 @@ More on this: [writing, translation and photos](writing-and-images.qmd).
 
 {{< include ../_examples/feedback-handwriting-intro.qmd >}}
 
-{{< include ../_examples/feedback-handwriting.qmd >}}
-
 ::: {.example-file src="_examples/feedback-handwriting.qmd" lang="markdown"}
+{{< include ../_examples/feedback-handwriting.qmd >}}
 :::
 
 {{< include ../_examples/feedback-handwriting-outro.qmd >}}
 
 {{< include ../_examples/feedback-describe-picture-intro.qmd >}}
 
-{{< include ../_examples/feedback-describe-picture.qmd >}}
-
 ::: {.example-file src="_examples/feedback-describe-picture.qmd" lang="markdown"}
+{{< include ../_examples/feedback-describe-picture.qmd >}}
 :::
 
 {{< include ../_examples/feedback-describe-picture-outro.qmd >}}
@@ -58,26 +54,36 @@ More on this: [writing, translation and photos](writing-and-images.qmd).
 
 {{< include ../_examples/feedback-ask-first-intro.qmd >}}
 
-{{< include ../_examples/feedback-ask-first.qmd >}}
-
 ::: {.example-file src="_examples/feedback-ask-first.qmd" lang="markdown"}
+{{< include ../_examples/feedback-ask-first.qmd >}}
 :::
 
 {{< include ../_examples/feedback-ask-first-outro.qmd >}}
 
+{{< include ../_examples/feedback-two-policies-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-two-policies.qmd" lang="markdown"}
 {{< include ../_examples/feedback-two-policies.qmd >}}
+:::
+
+{{< include ../_examples/feedback-two-policies-outro.qmd >}}
 
 More on this: [hints and policies](hints-and-policies.qmd).
 
 ## Your lesson text
 
+{{< include ../_examples/feedback-lesson-text-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-lesson-text.qmd" lang="markdown"}
 {{< include ../_examples/feedback-lesson-text.qmd >}}
+:::
+
+{{< include ../_examples/feedback-lesson-text-outro.qmd >}}
 
 {{< include ../_examples/feedback-shared-notes-intro.qmd >}}
 
-{{< include ../_examples/feedback-shared-notes.qmd >}}
-
 ::: {.example-file src="_examples/feedback-shared-notes.qmd" lang="markdown"}
+{{< include ../_examples/feedback-shared-notes.qmd >}}
 :::
 
 {{< include ../_examples/feedback-shared-notes-outro.qmd >}}

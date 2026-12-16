@@ -17,9 +17,8 @@ Copy mode is the default. The page builds the message and shows it. Students cop
 
 {{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
 
-{{< include ../_examples/feedback-spanish-morning.qmd >}}
-
 ::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
+{{< include ../_examples/feedback-spanish-morning.qmd >}}
 :::
 
 {{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
@@ -38,7 +37,7 @@ Students open the ⚙ settings and fill in:
 
 The ▾ at the edge of the URL field lists services that work from a web page: OpenRouter, Cerebras, Google Gemini, Mistral, Claude (Anthropic), Ollama and LM Studio. The ⓘ button explains how to get a key for the chosen one. Any service with an OpenAI-compatible API works, for example your university's. If the service needs no key, leave the key field empty.
 
-Claude works directly. Students choose **Claude (Anthropic)**, paste a key from the Claude Console and pick a model. Claude bills each request. A Claude.ai subscription does not include API access.
+Claude works directly. Students choose **Claude (Anthropic)**, paste a key from the Claude Console and pick a model. Anthropic bills each request. A Claude.ai subscription does not include API access.
 
 Two things must be true for direct replies:
 
@@ -63,7 +62,7 @@ ai-feedback:
 
 ## Keys
 
-Never put a key in your project. The site publishes the project. If a setting that looks like a key (`api-key`, `key`, `token`, `secret`, `password`, `authorization`) is in your header, the build stops. Students type their own key in the settings.
+Never put a key in your project. Everything in the project goes online with the site. If a setting that looks like a key (`api-key`, `key`, `token`, `secret`, `password`, `authorization`) is in your header, the build stops. Students type their own key in the settings.
 
 By default the settings and the key are forgotten when the student closes the tab. To keep them on the computer, add `storage: local`. Do not use this on shared computers.
 
@@ -77,7 +76,7 @@ A direct request contains:
 - pictures, if the student added them,
 - for a Python exercise, the last result of **Check** or **Run**: whether the checks passed, and what the program printed. It is used only while it still matches the current code.
 
-It does not contain the tests of a Python exercise, the expected answers of a maths exercise, checker code or error traces. Plots and graphs are not sent. A graph exercise sends a short text summary of the graph, and sometimes a picture.
+It does not contain the tests of a Python exercise, the expected answers of a math exercise, checker code or error traces. Plots and graphs are not sent. A graph exercise sends a short text summary of the graph, and sometimes a picture.
 
 ## Tell your students
 

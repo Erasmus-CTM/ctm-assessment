@@ -4,7 +4,7 @@ subtitle: "Students ask for help. You decide what the help looks like."
 engine: markdown
 ---
 
-Add a **Feedback** button to a writing task, a maths exercise or a Python exercise. When students press it, the page builds a message with the task, their answer and your instructions.
+Add a **Feedback** button to a writing task, a math exercise or a Python exercise. When students press it, the page builds a message with the task, their answer and your instructions.
 
 In **copy mode** students paste that message into an AI chat they already use. This is the default. You need no account and no key. The page sends nothing to an AI service.
 
@@ -16,9 +16,8 @@ In **copy mode** students paste that message into an AI chat they already use. T
 
 {{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
 
-{{< include ../_examples/feedback-spanish-morning.qmd >}}
-
 ::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
+{{< include ../_examples/feedback-spanish-morning.qmd >}}
 :::
 
 {{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
@@ -38,15 +37,17 @@ In **copy mode** students paste that message into an AI chat they already use. T
 
 Do not put model answers or private notes in the criteria. Anyone can read them in the copied message or in the page source.
 
-## Feedback on maths and Python exercises
+## Feedback on math and Python exercises
 
 The same button works in other exercises.
 
 | Exercise | What to add |
 |---|---|
-| Maths (`math-exercise`) | Nothing. The button is on. Turn it off with `math-exercise: feedback: false`. |
+| Math (`math-exercise`) | Nothing. The button is on. Turn it off with `math-exercise: feedback: false`. |
 | Python (`py-exercise`) | `py-exercise: feedback: true` in the page header, and a `#| task:` line in each exercise. |
 | Python editor cell (`pyodide-python`) | Nothing. Add a `#| task:` line so the AI knows the assignment. |
+
+Quarto newer than 1.8 reads a `{pyodide-python}` cell as another language. A page with such cells needs `engine: markdown` in its page header.
 
 ## What students see
 

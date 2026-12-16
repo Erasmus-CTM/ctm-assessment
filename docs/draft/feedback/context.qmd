@@ -12,12 +12,18 @@ The AI gives better help when it knows what you taught. Feedback can read the te
 
 By default Feedback reads the text before the exercise, back to the last heading. The heading counts too. Put your method there and that is all.
 
+{{< include ../_examples/feedback-lesson-text-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-lesson-text.qmd" lang="markdown"}
 {{< include ../_examples/feedback-lesson-text.qmd >}}
+:::
+
+{{< include ../_examples/feedback-lesson-text-outro.qmd >}}
 
 What Feedback reads:
 
 - Whole paragraphs, lists and formulas, up to about 1,500 characters. A single block that is too long is left out.
-- The heading, or the tab label, that starts the section. Maths stays in LaTeX.
+- The heading, or the tab label, that starts the section. Math stays in LaTeX.
 
 What it skips:
 
@@ -32,9 +38,8 @@ Put the text in a block with the class `.ai-context` and an id. Then point to th
 
 {{< include ../_examples/feedback-shared-notes-intro.qmd >}}
 
-{{< include ../_examples/feedback-shared-notes.qmd >}}
-
 ::: {.example-file src="_examples/feedback-shared-notes.qmd" lang="markdown"}
+{{< include ../_examples/feedback-shared-notes.qmd >}}
 :::
 
 {{< include ../_examples/feedback-shared-notes-outro.qmd >}}

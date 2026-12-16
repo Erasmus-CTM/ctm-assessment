@@ -12,9 +12,8 @@ Students write in a box. You can fill the box with a draft to improve, or leave 
 
 {{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
 
-{{< include ../_examples/feedback-spanish-morning.qmd >}}
-
 ::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
+{{< include ../_examples/feedback-spanish-morning.qmd >}}
 :::
 
 {{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
@@ -37,9 +36,8 @@ Use `profile="translation"` and put the original text in a `.feedback-source` bl
 
 {{< include ../_examples/feedback-german-norwegian-intro.qmd >}}
 
-{{< include ../_examples/feedback-german-norwegian.qmd >}}
-
 ::: {.example-file src="_examples/feedback-german-norwegian.qmd" lang="markdown"}
+{{< include ../_examples/feedback-german-norwegian.qmd >}}
 :::
 
 {{< include ../_examples/feedback-german-norwegian-outro.qmd >}}
@@ -52,9 +50,8 @@ Add `image-upload="true"` and `image-role="response"`. Students then see an **Up
 
 {{< include ../_examples/feedback-handwriting-intro.qmd >}}
 
-{{< include ../_examples/feedback-handwriting.qmd >}}
-
 ::: {.example-file src="_examples/feedback-handwriting.qmd" lang="markdown"}
+{{< include ../_examples/feedback-handwriting.qmd >}}
 :::
 
 {{< include ../_examples/feedback-handwriting-outro.qmd >}}
@@ -77,9 +74,8 @@ Use `image-role="source"` when the picture is part of the task and the text is t
 
 {{< include ../_examples/feedback-describe-picture-intro.qmd >}}
 
-{{< include ../_examples/feedback-describe-picture.qmd >}}
-
 ::: {.example-file src="_examples/feedback-describe-picture.qmd" lang="markdown"}
+{{< include ../_examples/feedback-describe-picture.qmd >}}
 :::
 
 {{< include ../_examples/feedback-describe-picture-outro.qmd >}}

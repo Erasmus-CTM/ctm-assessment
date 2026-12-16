@@ -21,15 +21,14 @@ A **policy** is a named set of instructions for the help. It says how long the a
      policy-files: feedback/ask-first.yml
    ```
 
-3. **Choose it.** Use `feedback-policy="ask-first"` on a writing activity, or `#| feedback-policy: ask-first` in a maths or Python exercise. To use one policy for the whole page, write `policy: ask-first` under `ai-feedback:`.
+3. **Choose it.** Use `feedback-policy="ask-first"` on a writing activity, or `#| feedback-policy: ask-first` in a math or Python exercise. To use one policy for the whole page, write `policy: ask-first` under `ai-feedback:`.
 
 Paths are relative to the project folder. Loading a file only makes the policies available. It does not turn one on.
 
 {{< include ../_examples/feedback-ask-first-intro.qmd >}}
 
-{{< include ../_examples/feedback-ask-first.qmd >}}
-
 ::: {.example-file src="_examples/feedback-ask-first.qmd" lang="markdown"}
+{{< include ../_examples/feedback-ask-first.qmd >}}
 :::
 
 {{< include ../_examples/feedback-ask-first-outro.qmd >}}
@@ -37,16 +36,22 @@ Paths are relative to the project folder. Loading a file only makes the policies
 ## How the steps work
 
 - Each time students press **Feedback**, they get the next step. The last step repeats.
-- If students edit their answer, they stay on the same step.
-- In maths and Python exercises, **Check** or **Run** starts the steps again. Add `reset-on-run: false` to the policy to keep the place.
+- Editing the answer does not change the step. The next press gives the next step.
+- In math and Python exercises, **Check** or **Run** starts the steps again. Add `reset-on-run: false` to the policy to keep the place.
 - A request that fails or is cancelled does not use up a step.
 - Writing activities and `py-exercise` exercises have no steps by default. Every press gives one full review.
-- Maths exercises have four steps by default: a question, an idea, a method and a worked solution. Python editor cells have three.
+- Math exercises have four steps by default: a question, an idea, a method and a worked solution. Python editor cells have three.
 - Write `steps: []` in a policy to turn the steps off.
 
 ## Compare two kinds of help
 
+{{< include ../_examples/feedback-two-policies-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-two-policies.qmd" lang="markdown"}
 {{< include ../_examples/feedback-two-policies.qmd >}}
+:::
+
+{{< include ../_examples/feedback-two-policies-outro.qmd >}}
 
 ## Recipes
 
@@ -70,7 +75,7 @@ Write `extends: course-feedback`. The new policy keeps everything it does not se
 
 ### Give one exercise its own settings
 
-Use the `exercises:` section. Name the type of exercise, then the id of the activity or the `#| label:` of the exercise. In the example, the maths exercise `elimination` gets a limit of 40 words.
+Use the `exercises:` section. Name the type of exercise, then the id of the activity or the `#| label:` of the exercise. In the example, the math exercise `elimination` gets a limit of 40 words.
 
 ### Use different policies for different exercises
 
