@@ -1,0 +1,18 @@
+```{.math-exercise}
+#| label: derivative-power
+#| vars: x
+#| tests:
+#|   - name: the right answer
+#|     answers: [raw("3*x^2")]
+#|     expect: correct
+#|   - name: the same value, written another way
+#|     answers: [raw("x^2*3")]
+#|     expect: correct
+#|   - name: forgot to lower the power
+#|     answers: [raw("3*x^3")]
+#|     expect: wrong
+#|   - name: forgot the factor 3
+#|     answers: [raw("x^2")]
+#|     expect: wrong
+Differentiate $f(x)=x^3$. Then $f'(x)=$ __[3*x^2]
+```
