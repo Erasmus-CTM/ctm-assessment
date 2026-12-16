@@ -1,0 +1,64 @@
+---
+title: "Lesson text"
+subtitle: "Make the feedback use your explanation"
+engine: markdown
+py-exercise:
+  feedback: true
+---
+
+The AI gives better help when it knows what you taught. Feedback can read the text around an exercise. You choose how much.
+
+## Use the text before the exercise
+
+By default Feedback reads the text before the exercise, back to the last heading. The heading counts too. Put your method there and that is all.
+
+{{< include ../_examples/feedback-lesson-text-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-lesson-text.qmd" lang="markdown"}
+{{< include ../_examples/feedback-lesson-text.qmd >}}
+:::
+
+{{< include ../_examples/feedback-lesson-text-outro.qmd >}}
+
+What Feedback reads:
+
+- Whole paragraphs, lists and formulas, up to about 1,500 characters. A single block that is too long is left out.
+- The heading, or the tab label, that starts the section. Math stays in LaTeX.
+
+What it skips:
+
+- Code, other exercises, your criteria and starters.
+- Author notes (`.example-author-notes`) and anything in `.ai-feedback-ignore`.
+- Hidden content and output from code cells.
+- Closed boxes such as hints, solutions and reading steps. Their text is used only for an exercise inside the box.
+
+## Name a note and use it where you need it
+
+Put the text in a block with the class `.ai-context` and an id. Then point to the id with `context`.
+
+{{< include ../_examples/feedback-shared-notes-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-shared-notes.qmd" lang="markdown"}
+{{< include ../_examples/feedback-shared-notes.qmd >}}
+:::
+
+{{< include ../_examples/feedback-shared-notes-outro.qmd >}}
+
+| You write | Feedback reads |
+|---|---|
+| Nothing, or `context: auto` | The text before the exercise, back to the last heading |
+| `context: none` | No lesson text |
+| `context: tax-notes` | The block `tax-notes`, then the text of the exercise's own section |
+| `context: tax-notes,formula` | Those blocks in that order, then the text of the section |
+
+In a writing activity, write `context="tax-notes"` as an attribute. In a code cell, write `#| context: tax-notes`.
+
+A note can be used by any exercise on the same page, also in another tab. Notes can hold up to about 6,000 characters in total. Feedback skips a note that is missing, empty or too long. The browser console says which one.
+
+## Python editor cells
+
+In a `pyodide-python` cell, `context` already means something else: how the cell runs. Write `#| feedback-context: tax-notes` there. `feedback-context` also works in the other code cells and wins over `context`.
+
+## Keep notes short
+
+Long notes use up the limit. Write the rule, the formula and the words you use in class. Leave out worked answers, so the AI cannot hand them over.

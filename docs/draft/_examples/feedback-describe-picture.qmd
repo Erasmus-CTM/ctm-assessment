@@ -1,0 +1,9 @@
+::: {.ai-feedback #describe-picture profile="language-quality" response-language="es" feedback-language="en" learner-level="Spanish course 1" image-upload="true" image-role="source" context="none"}
+
+Choose a photo of a room or a landscape with **Upload images**. Write three Spanish sentences about what you can see.
+
+::: {.feedback-criteria}
+Check the Spanish. Check that the sentences fit the picture. Do not invent
+details that cannot be seen. Do not write a full description.
+:::
+:::

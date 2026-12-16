@@ -1,0 +1,12 @@
+::: {.ai-feedback #red-houses feedback-policy="ask-first" profile="language-quality" response-language="es" feedback-language="en" learner-level="Spanish course 1" context="none"}
+
+Write one Spanish sentence about two red houses.
+
+::: {.feedback-starter}
+Las casas son rojo.
+:::
+
+::: {.feedback-criteria}
+Keep the student's meaning. Talk about one mistake at a time.
+:::
+:::
