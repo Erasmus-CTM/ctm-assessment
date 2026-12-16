@@ -123,13 +123,21 @@ class PublicText(unittest.TestCase):
 
 # Public text says what the code does. It does not point to an outside review of the project, to a numbered point of one, or to a
 # private repository. A line breaches the rule when it
-#   * has a point identifier (a letter and one or two digits, such as X12) and also mentions a finding, an outside check or a review, or
+#   * puts a point identifier (a letter and one or two digits, such as X12) right next to a word for a finding, an audit or "the review"
+#     ("finding X1", "per X1", "X1 is a finding", "X1 from the review", "after the review, X1"), or
 #   * has a phrase that points to an outside check ("the check found", "<month> check", "an outside check") or to a review by a code,
 #     a step or a date ("review X1", "X1 review", "step-2 review", "round-3 review", "review findings", "design record"), or
 #   * names a private repository (checked in every tracked text file).
-# Everyday uses do not match: a request check, a script of that kind, "may" as a verb, a code review, "review the change".
-FINDING_ID = re.compile(r'\b(?:[A-Z]\d{2}|[A-Z]{1,3}-\d{1,2}|[A-Z]\d)\b')
-MENTIONS_REVIEW = re.compile(r'\b(?:audit|audits|findings?)\b|\b(?:from|of|in|after|per|by) the review\b', re.I)
+# Everyday uses do not match: a request check, a script of that kind, "may" as a verb, a code review, "review the change", an H1
+# heading, a cell such as A12, a paper size such as A4, a norm such as L2, licence names and encodings such as BSD-3 and UTF-8.
+EXEMPT_AUDIT = r'(?! (?:script|function|restart|acknowledg|log|trail|entry|record|event|mode|flag|field))'
+DASH_CODE = r'(?!(?:BSD|UTF|CC|ISO|SHA|MD|GPL|LGPL|AGPL|MPL|EPL|MIT|GB|ES|RFC|SI|CRC|AES|IEEE|PEP|TLS|SSL)-)[A-Z]{2,4}-\d{1,2}'
+CODE = r'(?<![-\w])(?:(?!A\d\b)[A-Z]\d{1,2}[a-z]?|' + DASH_CODE + r')'
+POINT_OF_REVIEW = re.compile(
+    r'\b(?:findings?|audits?' + EXEMPT_AUDIT + r'|per) ' + CODE + r'\b'
+    r'|\b' + CODE + r',? (?:is |was |are |were )?(?:a |the )?findings?\b'
+    r'|\b' + CODE + r'\b(?: \w+){0,3} (?:from|of|in|after|per|by) the review\b'
+    r'|\b(?:from|of|in|after|per|by) the review,? ' + CODE + r'\b')
 MONTH = r'(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)'
 # A bare "May" before the word is a verb, so it is not a month here; "May 2030 <word>" and "3 May <word>" are.
 BARE_MONTH = r'(?:January|February|March|April|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)'
@@ -141,8 +149,8 @@ CITES_REVIEW = re.compile(
 # A review named by a code or a date. Case matters here: the codes are capital letters.
 REVIEW_CODE = re.compile(
     r"\breviews? (?:of )?[A-Z]\d+[a-z]?\b"
-    r"|\b[A-Z]\d+[a-z]? review\b"
-    r"|\b[A-Z]\d+[a-z]? [SM]\d+\b"
+    r"|\b(?!A\d\b)[A-Z]\d+[a-z]? review\b"
+    r"|\b(?!A\d{1,2}\b)[A-Z]\d+[a-z]? [SM]\d+\b"
     r"|\b[SMN]\d+ of the \d{1,2} " + MONTH + r"\w* review\b"
     r"|\b(?:step|round)[- ]?\d+ review\b"
     r"|\b(?:review findings|binding review|design record|design §\d|independent model review)\b")
@@ -158,8 +166,8 @@ def breach(line):
         return 'cites a review: ' + REVIEW_CODE.search(line).group(0)
     if PRIVATE_REPOSITORY.search(line):
         return 'names a private repository: ' + PRIVATE_REPOSITORY.search(line).group(0)
-    if MENTIONS_REVIEW.search(line) and FINDING_ID.search(line):
-        return 'names a point of a review: ' + FINDING_ID.search(line).group(0)
+    if POINT_OF_REVIEW.search(line):
+        return 'names a point of a review: ' + POINT_OF_REVIEW.search(line).group(0)
     return None
 
 
@@ -189,7 +197,11 @@ class NoReviewCitations(unittest.TestCase):
                      'Try finding a missing length', 'Leave out finding numbers, step numbers and commit hashes', 'the order fix B6 is in the table',
                      'a note on P01 in the product table', 'proxy.restart("audit restart")', 'the audit function is inserted', 'F12 is a function key',
                      'a teacher may audit the answers', 'code review is needed', 'review the change before merging', 'reviewed by two people',
-                     'H1 is the heading level', 'a new M2 lens', 'the audit log is written', 'type: ctm-xaudit-ack', 'an A4 sheet', 'step 2 of the recipe', 'a round 3 of the game', 'the review button on the page'):
+                     'H1 is the heading level', 'a new M2 lens',
+                     'Finding the inverse of A2 takes three steps.', 'Use an H1 heading. Finding the right level matters.',
+                     'Cell A12 holds the total; finding it is easy.', 'L2 norm of the error; finding the minimum',
+                     'In the review page, approve variant V2', 'The audit log uses UTF-8.', 'An A4 review sheet', 'set column A1 M2 width',
+                     'licensed BSD-3 and CC-BY-4, a finding aid', 'the audit script reads UTF-8', 'the audit log is written', 'type: ctm-xaudit-ack', 'an A4 sheet', 'step 2 of the recipe', 'a round 3 of the game', 'the review button on the page'):
             with self.subTest(fine=fine):
                 self.assertIsNone(breach(fine), fine)
 

@@ -22,8 +22,8 @@ export const LIMITS = Object.freeze({
 // After a Stop the old worker is gone for the page, but WebKit can keep running it until Python looks at the interrupt buffer. Python
 // looks only now and then (ctm-libs' worker: once in 50 checks of the interpreter), so in a loop of numpy calls that is about once
 // every 50 calls. The time the old worker runs on is therefore about 50 times the length of one call. On the macOS CI runner, a loop
-// of calls of about 0.35 s ran on for 16 to 19 s after about two in five later Stops; a loop of calls of about 0.1 s ran on for at
-// most about one second. A plain Python loop is ended within a second or two. So the program that loops over longer numpy calls has
+// of calls of about 0.35 s (700x700, an older and larger program than the current one) ran on for 16 to 19 s after about two in five later Stops;
+// the current 500x500 loop (calls of about 0.15 to 0.2 s) runs on for about 3 to 4 s, and a loop of calls of about 0.1 s for at most about one second. A plain Python loop is ended within a second or two. So the program that loops over longer numpy calls has
 // its own, higher limit; every other program keeps the general one.
 export const PROGRAM_LIMITS = Object.freeze({
   'numpy loop of longer calls': Object.freeze({BUSY_AFTER_READY_MAX_MS: 20000, BUSY_AFTER_READY_WARN_MS: 8000}),

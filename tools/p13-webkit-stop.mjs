@@ -55,7 +55,7 @@ const PROGRAMS=[
   {name:'numpy loop',code:'import numpy as np\na=np.random.rand(400,400)\nprint("P13_STOP_STARTED",flush=True)\nwhile True:\n    a@a'},
   {name:'catches KeyboardInterrupt',code:'print("P13_STOP_STARTED",flush=True)\nwhile True:\n    try:\n        while True: pass\n    except KeyboardInterrupt: pass'},
   {name:'while True: pass',code:'print("P13_STOP_STARTED",flush=True)\nwhile True: pass'},
-  // Longer calls (about a third of a second each): the old worker runs on for about 50 calls after a Stop, so this program has a higher limit (PROGRAM_LIMITS).
+  // Longer calls (a 500x500 product takes about 0.15 to 0.2 s on the CI runner): the old worker runs on for about 50 calls after a Stop, which was 3 to 4 s in the runs so far. This program has a higher limit (PROGRAM_LIMITS) because a slower runner or longer calls would stretch that time. An older, larger loop (700x700, about 0.35 s a call) ran on for 16 to 19 s.
   {name:'numpy loop of longer calls',code:'import numpy as np\na=np.random.rand(500,500)\nprint("P13_STOP_STARTED",flush=True)\nwhile True:\n    a@a'}
 ];
 

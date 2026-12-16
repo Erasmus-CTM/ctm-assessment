@@ -138,7 +138,8 @@ test('the Stop check runs the programs with their own limits, a numpy loop of sh
   assert.doesNotMatch(doc,/can only take effect when that call ends|run on briefly|4 to 17 seconds/);
   assert.match(doc,/about once every 50 calls/);
   assert.match(doc,/about fifty times the length of one call/);
-  assert.match(doc,/16 to 19 seconds/);
+  assert.match(doc,/16 to 19 seconds for an older, larger loop/);
+  assert.match(doc,/about 3 to 4 seconds/);
 });
 
 test('an environment override can only raise a limit',()=>{
