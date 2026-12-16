@@ -5,7 +5,7 @@ engine: markdown
 ---
 
 Every example is live. Try it, then copy the source under it into your page.
-The examples below need `engine: markdown` in your page header on Quarto newer than 1.8 (see [Add your first editor](index.qmd#add-your-first-editor)).
+On Quarto newer than 1.8, add `engine: markdown` to your page header. See [Add your first editor](index.qmd#add-your-first-editor).
 
 Each example has a **Try this** line. Change the code as it says, press **Run code** and look at the result.
 Editors have no checks, so these examples have no tests.
