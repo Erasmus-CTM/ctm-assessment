@@ -115,10 +115,13 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.ok(render.includes('"${tests[@]}"'));
   for (const name of ['Install Chromium', 'Test all five integration tabs']) assert.equal(build.find(step => step.name === name).if, "github.event_name == 'workflow_dispatch'");
   // build needs the campaign job, which a push skips: deploy must not rely on the implicit success().
-  const deploys = (event, ref, result) => Boolean(value(workflow.jobs.deploy.if, {
-    github: {event_name: event, ref}, needs: {build: {result}}
+  const deploys = (event, ref, result, pagesSource) => Boolean(value(workflow.jobs.deploy.if, {
+    github: {event_name: event, ref}, needs: {build: {result}}, vars: pagesSource ? {CTM_PAGES_SOURCE: pagesSource} : {}
   }));
   assert.equal(deploys('push', 'refs/heads/main', 'success'), true);
+  // After the maintainer switches the Pages source to the gh-pages branch and sets CTM_PAGES_SOURCE, the Actions deploy stops.
+  assert.equal(deploys('push', 'refs/heads/main', 'success', 'gh-pages'), false);
+  assert.equal(deploys('push', 'refs/heads/main', 'success', 'actions'), true);
   assert.equal(deploys('push', 'refs/heads/main', 'failure'), false);
   assert.equal(deploys('push', 'refs/heads/feature/test', 'success'), false);
   assert.equal(deploys('pull_request', 'refs/pull/1/merge', 'success'), false);

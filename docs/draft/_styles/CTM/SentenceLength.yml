@@ -1,0 +1,6 @@
+extends: occurrence
+message: "This sentence is long. Aim for 20 words or fewer."
+level: warning
+scope: sentence
+max: 30
+token: '\b\w+\b'

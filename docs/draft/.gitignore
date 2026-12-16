@@ -1,0 +1,11 @@
+# Built or installed by docs/draft/_tools/build.py; never committed.
+/_site/
+/_extensions/
+/.private-extensions/
+/_generated/
+/.quarto/
+/_freeze/
+/_ctm-stack-native/
+/_quarto-runtime.yml
+
+**/*.quarto_ipynb

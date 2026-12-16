@@ -1,0 +1,13 @@
+---
+title: "Special inputs"
+description: "Drag-and-drop proofs, matrix fields, equivalence reasoning and graph editors."
+engine: markdown
+---
+
+Drag-and-drop proofs, matrix fields, equivalence reasoning and graph editors.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "Special inputs" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

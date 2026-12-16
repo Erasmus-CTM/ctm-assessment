@@ -1,0 +1,13 @@
+---
+title: "Help"
+description: "Settings, languages, versions, troubleshooting, licences and a glossary."
+engine: markdown
+---
+
+Settings, languages, versions, troubleshooting, licences and a glossary.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "Help" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

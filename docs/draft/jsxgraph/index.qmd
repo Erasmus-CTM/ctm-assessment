@@ -1,0 +1,13 @@
+---
+title: "JSXGraph boards"
+description: "Put interactive figures on a page and let students answer by moving points."
+engine: markdown
+---
+
+Put interactive figures on a page and let students answer by moving points.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "JSXGraph boards" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

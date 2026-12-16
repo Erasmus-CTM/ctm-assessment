@@ -46,8 +46,16 @@ local function tabLevel(blocks)
   return nil
 end
 
+-- This filter runs before ctm-libs, which makes `ctm-assessment: strict: true` fail on warnings: it reads the warnings
+-- written so far from _G.__ctmEarlyWarnings (as ctm-assessment.lua does for its own).
+local function warn(message)
+  quarto.log.warning(message)
+  _G.__ctmEarlyWarnings = _G.__ctmEarlyWarnings or {}
+  table.insert(_G.__ctmEarlyWarnings, message)
+end
+
 local function warnSkipped(id, prefix)
-  quarto.log.warning("tab-ids.lua: the tab heading id #" .. id .. " starts with the cross-reference prefix " .. prefix
+  warn("tab-ids.lua: the tab heading id #" .. id .. " starts with the cross-reference prefix " .. prefix
     .. "-, so it is not kept (Quarto would turn the block that carries it into an empty cross-reference target). "
     .. "Use an id without a cross-reference prefix to link to this tab.")
 end
@@ -58,7 +66,7 @@ local function paneId(id)
 end
 
 local function warnPaneId(id)
-  quarto.log.warning("tab-ids.lua: the tab heading id #" .. id .. " has the form of Quarto's own tab pane ids "
+  warn("tab-ids.lua: the tab heading id #" .. id .. " has the form of Quarto's own tab pane ids "
     .. "(tabset-N-M), so it is not kept (the page would have the id twice). Use another id to link to this tab.")
 end
 

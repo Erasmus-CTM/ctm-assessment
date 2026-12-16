@@ -1,0 +1,13 @@
+---
+title: "For AI agents"
+description: "Rules, commands and recipes for an AI agent that writes pages for you."
+engine: markdown
+---
+
+Rules, commands and recipes for an AI agent that writes pages for you.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "For AI agents" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

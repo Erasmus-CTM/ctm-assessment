@@ -1,0 +1,13 @@
+---
+title: "STACK questions"
+description: "Use questions exported from Moodle STACK on your own pages, with Maxima or SymPy."
+engine: markdown
+---
+
+Use questions exported from Moodle STACK on your own pages, with Maxima or SymPy.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "STACK questions" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::
