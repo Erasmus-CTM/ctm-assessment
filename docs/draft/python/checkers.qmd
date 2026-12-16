@@ -39,6 +39,7 @@ The [py-exercise examples](https://erasmus-ctm.github.io/py-exercise/example-en.
 Output printed by the tests is not shown, and the tests cannot read what the student's code printed earlier.
 To check printed text, call the function inside the test and catch its output.
 The `with` block is one test. Each `assert` in it can fail with its own message.
+The test loads `contextlib` and `io` with `__import__(...)` on the `with` line, so no separate `import` line counts as a test.
 
 ::: {.example-file src="_examples/python-times-table.qmd" lang="markdown"}
 {{< include ../_examples/python-times-table.qmd >}}

@@ -1,0 +1,47 @@
+**Run.** Run this twice. You see `42` both times.
+
+```{pyodide-python}
+#| label: exams-dry-run-print
+#| autorun: false
+print(6 * 7)
+```
+
+**Stop.** Run this, then press **Stop**. Run the first program again. The page stays quick.
+
+```{pyodide-python}
+#| label: exams-dry-run-stop
+#| autorun: false
+while True:
+    pass
+```
+
+**Long calculation.** Run this, wait a few seconds, then press **Stop**. Run the first program again.
+
+```{pyodide-python}
+#| label: exams-dry-run-numpy-loop
+#| autorun: false
+import numpy as np
+
+a = np.random.rand(700, 700)
+while True:
+    a @ a
+```
+
+**Input.** Run this and type your name.
+
+```{pyodide-python}
+#| label: exams-dry-run-input
+#| autorun: false
+name = input("Name: ")
+print(name)
+```
+
+**A library.** Run this. You see `42`.
+
+```{pyodide-python}
+#| label: exams-dry-run-numpy
+#| autorun: false
+import numpy as np
+
+print(np.array([20, 22]).sum())
+```

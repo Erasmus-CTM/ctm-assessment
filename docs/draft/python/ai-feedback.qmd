@@ -54,7 +54,7 @@ Change the code. The message loses the old result until you press **Check** agai
 *Programming, week 4. Students improve readable code.*
 
 Not every exercise has a bug. Here the code passes the tests, and the help is a review.
-A policy tells the AI to talk about clearer names and not to invent a bug. Save the policy as `feedback/code-review.yml`
+A policy tells the AI to talk about clearer names and not to invent a bug (with `feedback: true` as above). Save the policy as `feedback/code-review.yml`
 and add this to the page header:
 
 ```yaml
@@ -82,7 +82,8 @@ It sees:
 
 - the task, the student's code and the rules you set, such as `forbidden-keywords`;
 - the level and language you set;
-- the text before the exercise, back to the last heading, unless you write `#| context: none`. [Lesson text](../feedback/context.qmd) explains how to choose it;
+- the instructions of the policy you choose;
+- the text before the exercise, back to the last heading (at most about 1500 characters), unless you write `#| context: none`. [Lesson text](../feedback/context.qmd) explains how to choose it;
 - how many tests passed and what the code printed, only after a **Check** of the same code.
 
 It never sees:

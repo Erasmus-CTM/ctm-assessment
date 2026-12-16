@@ -12,7 +12,7 @@ A good test fails for a mistake that students really make, and its message says 
 Write the tests below `## TESTS ##`. Each statement is one test.
 
 - A test is usually `assert condition, "message"`. If the condition is false, the test fails and students see the message.
-- Students see which tests passed. With two or more tests they see a list. With one test they see only its message.
+- Students see which tests passed. With two or more tests they see a list. With one test they see the count and its message, without a list.
 - Tests run after the student's code. They can call the student's functions and use the student's names, such as `np` after `import numpy as np`.
 - If the student's code has an error, no test runs. Students see the error and the line it came from.
 - If a test itself raises an error, students see "Error:" and its text. A division by zero shows "Error: division by zero".

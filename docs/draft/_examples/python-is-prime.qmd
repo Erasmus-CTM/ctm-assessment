@@ -11,4 +11,3 @@ def is_prime(n):
 ## TESTS ##
 assert not (wrong := [n for n in range(50) if is_prime(n) != (n in {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47})]), f"is_prime is wrong for {wrong[:3]}"
 ```
-```

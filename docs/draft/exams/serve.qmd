@@ -1,0 +1,129 @@
+---
+title: "Serve it on the exam network"
+description: "Start the included server over HTTPS, or set up your own web server with the right headers."
+engine: markdown
+---
+
+Exam IT puts the unpacked site on a web server in the exam room. The ZIP
+includes a small server, `serve.py`. It sends the headers the site needs. You
+only add a certificate. Any other web server works too, if it sends the same
+headers.
+
+## Start the included server
+
+You need Python 3.12 or newer on the server. You need no other package.
+
+```sh
+python3 serve.py . --bind 0.0.0.0 --port 8443 --cert exam.crt --key exam.key
+```
+
+Run this in the folder where you unpacked the ZIP. `exam.crt` and `exam.key`
+are the certificate and private key of your exam server. The server prints the
+address it serves, for example `https://0.0.0.0:8443`. Students use the
+server's host name instead of `0.0.0.0`.
+
+Use **HTTPS with a certificate that every exam computer trusts.** Then the page
+gets everything it can do. A page on plain HTTP still works, but with less.
+
+| | HTTPS | Plain HTTP |
+|---|---|---|
+| **Run** | Yes | Yes |
+| **Stop** | Interrupts the program. If it does not stop within two seconds, the page restarts Python. | Restarts Python. Variables are lost. The code in the editor stays. |
+| `input()` | Yes | No. The page says so. |
+
+Install your certificate on every exam computer, or use one from an authority
+that they already trust.
+
+## Try it on one computer first
+
+Run the server without options:
+
+```sh
+python3 serve.py .
+```
+
+It serves `http://127.0.0.1:8000`. Your own computer counts as secure, so
+`input()` works. This shows that the files are complete. It does not show that
+your network, certificate and exam browser work. For that, do the
+[dry run](safe-exam-browser.qmd#dry-run-before-the-first-exam) on a real exam
+computer.
+
+## Check the server from an exam computer
+
+**Situation.** The day before the exam, in the exam room. You want to know that
+the server and the browser give students a secure, isolated page.
+
+**Why this way.** Both lines below must say `True`. Then `input()` and a clean
+**Stop** work. The code asks the browser itself, so it tests the whole chain:
+server, certificate and browser settings.
+
+Open the exam address in the browser that students will use. Paste this into
+the editor and press **Run**:
+
+{{< include ../_examples/exams-isolation-check.qmd >}}
+
+**Try this.**
+
+- Over HTTPS from the exam server, both lines print `True`.
+- On plain HTTP, both print `False`.
+- If the exam system shows your site inside a frame of its own page, the second line prints `False`, even with the right headers. Open the exam site as a window of its own.
+
+**Make it your own.** Run it on every type of exam computer. Write down which
+ones print `False`.
+
+## Use your own web server
+
+Every response, including error pages, needs these headers:
+
+| Header | Value |
+|---|---|
+| `Cross-Origin-Opener-Policy` | `same-origin` |
+| `Cross-Origin-Embedder-Policy` | `require-corp` |
+| `Cross-Origin-Resource-Policy` | `cross-origin` |
+| `Access-Control-Allow-Origin` | `*`, only for files below a `_ctm-assets` folder |
+
+Also set these:
+
+- Serve `.wasm` as `application/wasm`, `.js` and `.mjs` as `text/javascript`, and `.whl` as `application/octet-stream`.
+- Files below `_ctm-assets` never change under the same address. Send `Cache-Control: public, max-age=31536000, immutable` for them, on successful responses only. Send `no-cache` for everything else.
+- Many files come as `.gz` copies next to the original. Serve the copy when the browser accepts gzip. Keep the content type of the original and add `Content-Encoding: gzip` and `Vary: Accept-Encoding`. Do not compress on the fly.
+- Allow range requests. The browser fetches Python packages in parts.
+- Send strong ETags.
+
+On nginx, use `gzip off; gzip_static on; gzip_vary on;`. Add the isolation headers with `always`. Add the immutable `Cache-Control` for assets without `always`, so error pages do not get it. A `location` block with its own `add_header` lines drops the headers of the block above it, so repeat the isolation headers there. This setup works:
+
+```nginx
+server {
+  listen 443 ssl;
+  server_name exam.example.org;
+  ssl_certificate     /etc/ssl/exam.crt;
+  ssl_certificate_key /etc/ssl/exam.key;
+  root /srv/exam/python;
+  include mime.types;
+  types { text/javascript mjs; application/octet-stream whl; }
+  gzip off; gzip_static on; gzip_vary on;
+  add_header Cross-Origin-Opener-Policy same-origin always;
+  add_header Cross-Origin-Embedder-Policy require-corp always;
+  add_header Cross-Origin-Resource-Policy cross-origin always;
+  add_header Cache-Control no-cache always;
+  location ~ /_ctm-assets/ {
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Embedder-Policy require-corp always;
+    add_header Cross-Origin-Resource-Policy cross-origin always;
+    add_header Access-Control-Allow-Origin * always;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+  }
+}
+```
+
+The `include` and `types` lines inside the block add `.mjs` and `.whl`. On Apache, use `mod_headers`, the MIME types above and static gzip rewrites, and turn dynamic compression off.
+
+Check the result with `curl -I https://exam.example.org/` and look for the
+headers. Then run the check above in a browser.
+
+## Keep one address
+
+- Serve the site at **one fixed host name** for the whole exam. The browser files saved code under that address. Do not switch between a host name and an IP address.
+- Do not change the files on the server during an exam.
+- After you change the server or its settings, test again with a fresh browser profile.
+- If the server stops, open pages keep working and the browser keeps saved code. A reload may fail.

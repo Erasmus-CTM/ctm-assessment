@@ -14,6 +14,6 @@ plt.show()
 
 ## TESTS ##
 assert np.allclose(h, 20 * t - 5 * t**2), "Check the formula h = 20t - 5t²"
-assert max(h) == 20, "The highest point is 20 m, after 2 seconds"
-assert h[-1] == 0, "After 4 seconds the ball is back on the ground"
+assert np.isclose(max(h), 20), "The highest point is 20 m, after 2 seconds"
+assert np.isclose(h[-1], 0), "After 4 seconds the ball is back on the ground"
 ```
