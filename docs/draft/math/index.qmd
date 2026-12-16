@@ -1,0 +1,13 @@
+---
+title: "Math exercises"
+description: "Ask students for a formula, a number or a set, and check it by meaning rather than by spelling."
+engine: markdown
+---
+
+Ask students for a formula, a number or a set, and check it by meaning rather than by spelling.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "Math exercises" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

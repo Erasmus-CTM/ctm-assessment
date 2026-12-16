@@ -89,7 +89,7 @@ Check your work more than once if needed.
 #|       return assess_basis(B, axis="columns", target_dimension=2,
 #|           belongs=lambda v: all(value.is_real is True and value.is_finite is True for value in v)
 #|               and simplify(v[0] + v[1] + v[2]) == 0,
-#|           name="B", space_name="the plane")
+#|           name="B", space_name="plane")
 #| tests: |
 #|   def test(check, symbols):
 #|       assert check({"inputs": {"B": {"matrix": Matrix([[1,1],[-1,0],[0,-1]])}}}, symbols)["score"] == 1

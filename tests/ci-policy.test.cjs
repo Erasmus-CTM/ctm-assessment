@@ -115,10 +115,13 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.ok(render.includes('"${tests[@]}"'));
   for (const name of ['Install Chromium', 'Test all five integration tabs']) assert.equal(build.find(step => step.name === name).if, "github.event_name == 'workflow_dispatch'");
   // build needs the campaign job, which a push skips: deploy must not rely on the implicit success().
-  const deploys = (event, ref, result) => Boolean(value(workflow.jobs.deploy.if, {
-    github: {event_name: event, ref}, needs: {build: {result}}
+  const deploys = (event, ref, result, pagesSource) => Boolean(value(workflow.jobs.deploy.if, {
+    github: {event_name: event, ref}, needs: {build: {result}}, vars: pagesSource ? {CTM_PAGES_SOURCE: pagesSource} : {}
   }));
   assert.equal(deploys('push', 'refs/heads/main', 'success'), true);
+  // After the maintainer switches the Pages source to the gh-pages branch and sets CTM_PAGES_SOURCE, the Actions deploy stops.
+  assert.equal(deploys('push', 'refs/heads/main', 'success', 'gh-pages'), false);
+  assert.equal(deploys('push', 'refs/heads/main', 'success', 'actions'), true);
   assert.equal(deploys('push', 'refs/heads/main', 'failure'), false);
   assert.equal(deploys('push', 'refs/heads/feature/test', 'success'), false);
   assert.equal(deploys('pull_request', 'refs/pull/1/merge', 'success'), false);
@@ -341,4 +344,21 @@ test('the weekly re-pin branch step: created from main, or main merged into the 
   assert.notEqual(result.status, 0);
   assert.match(result.stdout + result.stderr, /Cannot merge main into bot\/weekly-repin/);
   assert.equal(sh(ctx.work, 'test ! -e .git/MERGE_HEAD').status, 0, 'merge aborted');
+});
+
+test('the exam lock, receipts, pins and workflows have a code owner', () => {
+  const lines = fs.readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8').split('\n').filter(x => x.trim() && !x.startsWith('#'));
+  const owned = new Map(lines.map(line => { const [pattern, ...owners] = line.trim().split(/\s+/); return [pattern, owners]; }));
+  for (const pattern of ['/integration/p13-complete-assets.json', '/integration/p13-assets-reviewed-digests.json',
+    '/integration/assets-complete-reviewed-digests.json', '/integration/assets-*.json', '/integration/assets-licences/',
+    '/integration/feedback/repos.json', '/.github/workflows/', '/.github/CODEOWNERS',
+    '/scripts/p13_assets.py', '/scripts/ctm_assets.py', '/scripts/serve-offline.py', '/scripts/build-p13-assets.py',
+    '/scripts/install-p13-site-assets.py', '/scripts/setup-feedback-integration.py', '/integration/offline-ide/', '/integration/p13-worker/',
+    '/tools/p13-*', '/tools/offline-check.mjs', '/_extensions/ctm-assessment/']) {
+    assert.deepEqual(owned.get(pattern), ['@aacchhee'], pattern);
+  }
+  for (const pattern of owned.keys()) if (!pattern.includes('*')) assert.ok(fs.existsSync(path.join(ROOT, pattern.slice(1))), pattern + ' exists');
+  for (const file of ['p13-complete-assets.json', 'p13-assets-reviewed-digests.json', 'assets-complete-reviewed-digests.json']) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'integration', file)), file + ' exists');
+  }
 });

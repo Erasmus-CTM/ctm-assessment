@@ -4,7 +4,7 @@
     "ctm-libs": {
       "repository": "Erasmus-CTM/ctm-libs",
       "branch": "main",
-      "commit": "3611c3cb0e4fa989888b0d92298c89bb87f15714",
+      "commit": "4f6257622ebc3db8c93ca051bfdf3b05ed2225c5",
       "extensions": [
         "ctm-libs"
       ]
@@ -12,12 +12,12 @@
     "py-exercise": {
       "repository": "Erasmus-CTM/py-exercise",
       "branch": "main",
-      "commit": "aa14f16236c17b0039587daf5c3df5c3919b6399"
+      "commit": "c6ddaff1a50b73746f2df2c3f2eecb10be8c1344"
     },
     "math-exercise": {
       "repository": "Erasmus-CTM/math-exercise",
       "branch": "main",
-      "commit": "686687bfea548e5cd66ed76784aba489f2087b1f"
+      "commit": "987358e1e4aeaac9a9178d9f9b1fbc4f7457a4b9"
     },
     "ctm-checkers": {
       "repository": "Erasmus-CTM/ctm-checkers",
@@ -46,7 +46,7 @@
     "ctm-stack": {
       "repository": "Erasmus-CTM/ctm-stack",
       "branch": "main",
-      "commit": "77d4221340ef294792564655f86e38fcd3ff14fd",
+      "commit": "fa3ef88e91e52bfcb2c774f73181d5b79049e49e",
       "extensions": [
         "ctm-stack"
       ]

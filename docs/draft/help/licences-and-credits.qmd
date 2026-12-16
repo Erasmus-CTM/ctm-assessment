@@ -1,0 +1,19 @@
+---
+title: "Licences and credits"
+description: "What you may copy from this documentation, and the licence of the software."
+engine: markdown
+---
+
+## Copy what you need
+
+- **Text of this documentation:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may share and adapt it. Say where it comes from.
+- **Code blocks in the examples:** [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Paste them into your course notes. You need no credit and no permission.
+- **The software** (CTM Assessment and its parts): AGPL-3.0-or-later. The code of an example page, for instance the filter that builds this site, stays under the software's licence.
+
+An example block that comes from course material says so under the example.
+
+::: {.callout-note}
+## This page is being written
+
+Funding and credits, and the licences of the parts that CTM Assessment includes, will be listed here.
+:::
