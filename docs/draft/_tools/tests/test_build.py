@@ -273,6 +273,27 @@ class CleanCheckout(unittest.TestCase):
             self.assertEqual(build.write_placeholders(project), ['b.md'])
             self.assertEqual((project / '_generated' / 'a.md').read_text(encoding='utf-8'), 'real')
 
+    def test_includes_in_md_pages_get_a_placeholder_too(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / 'page.md').write_text('{{< include _generated/c.md >}}\n', encoding='utf-8')
+            self.assertEqual(build.write_placeholders(project), ['c.md'])
+
+    def test_a_placeholder_left_after_generate_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / '_generated').mkdir()
+            (project / '_generated' / 'real.md').write_text('| a |\n', encoding='utf-8')
+            (project / '_generated' / 'stray.md').write_text(build.PLACEHOLDER + '\n', encoding='utf-8')
+            self.assertEqual(build.leftover_placeholders(project), ['stray.md'])
+
+            def fake_run(command, **kwargs):
+                return mock.Mock(returncode=0)  # generate.py "succeeds" but leaves stray.md
+
+            with mock.patch.object(build, 'PROJECT', project), mock.patch.object(build, 'run', fake_run), \
+                    mock.patch.object(sys, 'argv', ['build.py', '--skip-install']):
+                self.assertEqual(build.main(), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -95,10 +95,11 @@ def write_runtime_profile(package):
 
 
 INCLUDE = re.compile(r'_generated/([A-Za-z0-9_.-]+\.md)')
+PLACEHOLDER = '<!-- Placeholder: _tools/generate.py writes the real table after the install. -->'
 
 
 def write_placeholders(project=None):
-    """Create an empty file for every generated page that a page includes and that does not exist yet.
+    """Create a placeholder (an HTML comment) for every generated page that a page includes and that does not exist yet.
 
     `quarto add` (run by install-project.py) reads the pages of the project, and it fails on an include that is missing.
     _generated/ is not committed and generate.py writes it only after the install, so a clean checkout needs these first.
@@ -106,16 +107,22 @@ def write_placeholders(project=None):
     project = Path(project or PROJECT)
     out = project / '_generated'
     made = []
-    for page in sorted(project.rglob('*.qmd')):
+    for page in sorted(p for pattern in ('*.qmd', '*.md') for p in project.rglob(pattern)):
         if {'_site', '_extensions', '.private-extensions', '_generated'} & set(page.relative_to(project).parts):
             continue
         for name in INCLUDE.findall(page.read_text(encoding='utf-8')):
             target = out / name
             if not target.exists():
                 out.mkdir(exist_ok=True)
-                target.write_text('<!-- Placeholder: _tools/generate.py writes the real table after the install. -->\n', encoding='utf-8')
+                target.write_text(PLACEHOLDER + '\n', encoding='utf-8')
                 made.append(name)
     return made
+
+
+def leftover_placeholders(project=None):
+    """Generated pages that still hold a placeholder after generate.py ran (none may be published)."""
+    out = Path(project or PROJECT) / '_generated'
+    return sorted(path.name for path in out.glob('*.md') if PLACEHOLDER in path.read_text(encoding='utf-8')) if out.is_dir() else []
 
 
 def run(command, **kwargs):
@@ -142,6 +149,10 @@ def main():
     if args.install_only:
         return 0
     if run([sys.executable, HERE / 'generate.py', '--project', PROJECT]).returncode:
+        return 1
+    left = leftover_placeholders()
+    if left:
+        print('generate.py left placeholders in _generated/: ' + ', '.join(left), file=sys.stderr)
         return 1
     profiles = [args.profile] if args.profile else []
     if args.profile:  # the published site and the previews share one runtime; a local build copies it into the site
