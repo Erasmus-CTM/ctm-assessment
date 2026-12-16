@@ -34,7 +34,7 @@ Type `-1`, `-1`, `1` in the three cells. It is correct. Type `2`, `2`, `-2`: als
 
 **Make it your own.** Use `rowspace` or `columnspace` in the XML instead of `nullspace`, for a basis of another space.
 
-On a SymPy card, press **Validate answers** first. Then press **Check answer**. This card sets `#| cas: sympy`. All cards on this page do. Use SymPy for Python checks. On Maxima, your approval fits one exact Python version. It stops working on a machine with another Python.
+On a SymPy card, press **Validate answers** first. Then press **Check answer**. This card sets `#| cas: sympy`. All cards on this page do. Use SymPy for Python checks.
 
 ## Give separate marks for matrix properties
 
@@ -80,7 +80,7 @@ The question has no answer test of its own, so the XML needs no edit. Save [mult
 
 {{< include ../_examples/stack-custom-multiple.qmd >}}
 
-**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check refuses it, you see "Check the input and try again.", and the page gives no mark.
+**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check refuses it, you see "Enter a whole number." where the question has `[[feedback:checker]]`, and the page gives no mark.
 
 **What the function gets.** `response` holds what the student typed and what the question knows.
 
@@ -91,7 +91,7 @@ The question has no answer test of its own, so the XML needs no edit. Save [mult
 | `response["raw"]` | The text the student typed, as a list of strings. |
 | `response["teacher"]` | The model answers. |
 
-The function returns `True` or `False`, a number from 0 to 1, or a dictionary. A dictionary can have `correct` or `score`, a text for `feedback`, and `"valid": False` to refuse the answer without a mark.
+The function returns `True` or `False`, a number from 0 to 1, or a dictionary. A dictionary can have `correct` or `score`, a text for `feedback`, and `"valid": False` to refuse the answer without a mark. The `feedback` of a refused answer shows where the question text has `[[feedback:checker]]`, or in the result box when the question has no such place.
 The check runs in the browser, in a fresh namespace each time. An error in your function counts as a fault in the question, not as a wrong answer.
 
 The card also takes `#| checker-value:`. It is the weight of your check next to the question's own checks. It is 1 unless you set it.

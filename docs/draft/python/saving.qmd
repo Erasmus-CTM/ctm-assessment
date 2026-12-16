@@ -42,7 +42,7 @@ Do this for lab computers and practice tests.
 ## Download as JSON
 
 Under the last exercise on a page, students see **Download as JSON**.
-It saves a file with the current code and the result of the last **Check** since the page was opened, for their own notes.
+It saves a file with the current code and the result of the last **Check**, for their own notes. After a reload the file still has the saved result, as long as the code has not changed since that check; if it has, the result is empty.
 The browser makes the file on the student's computer. Nothing is sent anywhere.
 
 `caption` gives an exercise a name in this file. The caption does not show on the page.
@@ -60,7 +60,7 @@ py-exercise:
 The page then shows two boxes above the first exercise, **Student ID** and **Quiz ID**, and a button **Export results** below the last one.
 Students fill in the boxes and press the button. They get a string of letters and numbers, and send it to you.
 The string holds, for every exercise, how many tests passed. It does not hold their code.
-The string holds the checks made since the page was opened. After a reload, or after a change to the code, students press **Check** again before **Export results**.
+The string holds the last check of each exercise, also after a reload, because the page saves it with the answer. After a change to the code, students press **Check** again before **Export results**.
 
 *Programming, week 3. A short quiz.*
 
@@ -89,9 +89,10 @@ print(json.dumps(json.loads(text), indent=2))
 ```
 
 You see the student ID (`sid`), the quiz ID (`qid`) and the time (`ts`). For each exercise you see its label, how many tests passed, how many there were, and for each test whether it passed (`tests`).
-An exercise that was not checked since the page was opened, or was changed after its check, shows 0 of 0. The file `decode.py` in the
+An exercise that was never checked, or whose code changed after its check, shows 0 of 0. The saved result counts only while saving is on, and code that is still the starter is not saved. The file `decode.py` in the
 [py-exercise repository](https://github.com/Erasmus-CTM/py-exercise/blob/main/decode.py) does the same and asks for the key and the string.
 
+The [py-exercise reference](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/reference.md#submission-mode) lists the limits of the saved result.
 The key hides the results from a quick look. It is not a password.
 A student who reads the page source can make a string that looks right. Use the hand-in for practice, not for marks that count.
 

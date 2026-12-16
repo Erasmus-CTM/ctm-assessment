@@ -9,6 +9,11 @@ For how to use the options, start with [Python exercises](index.qmd), [Write tes
 
 {{< include ../_generated/python-options.md >}}
 
+## Check your own model answer
+
+After `## TESTS ##`, an exercise may hold a `## RIGHT ##` section (a correct answer) and `## WRONG ##` sections (typical mistakes). When you render the page, the build runs them with the exercise's rules and tests. It stops if the correct answer fails or a mistake passes. Students never see the sections.
+The [py-exercise reference](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/reference.md#checked-model-answers-optional) has the exact markers, the Python that runs them and the limits.
+
 ## Where to write an option
 
 - `#| key: value` lines go at the top of one exercise, before the code.

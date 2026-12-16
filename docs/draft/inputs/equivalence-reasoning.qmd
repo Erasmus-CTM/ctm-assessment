@@ -69,7 +69,7 @@ Write only `x=2`. You see "Some steps do not follow from the line before them." 
 
 *Algebra. Students solve $x^2-9=0$ and name each step.*
 
-With `comments=true`, a line in double quotes is a comment. The page shows it with the argument. It is not a step.
+With `comments=true`, a line in double quotes is a comment. The page shows it as text with the argument. It is not a step.
 
 {{< include ../_examples/inputs-equiv-comments.qmd >}}
 
