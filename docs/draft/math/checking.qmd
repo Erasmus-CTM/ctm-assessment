@@ -103,7 +103,7 @@ Use `decplaces` for rounding questions. See also [Accept a measured number](exam
 ## Check words
 
 Use `#| mode: string` to compare text exactly, or `mode: string_ci` to ignore capital letters.
-The page does not read the text as maths.
+The page does not read the text as math.
 
 {{< include ../_examples/math-check-string.qmd >}}
 

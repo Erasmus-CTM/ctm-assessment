@@ -22,7 +22,7 @@ Here is what each line does:
 - `tests` are checks that run when you render. Each one is an answer and the result you expect.
   The first test is a right answer. The second is a typical mistake.
   If a test fails, the render stops and tells you which one.
-- The text below the options is the question. Write maths between `$` signs.
+- The text below the options is the question. Write math between `$` signs.
 - `_[2]` is an answer field. The `2` inside is the right answer.
 
 Students never see the right answer or the tests.
@@ -61,4 +61,4 @@ See [AI feedback](../feedback/index.qmd).
 
 - Checks run in the student's browser. A determined student can change them. Use math exercises for practice, not for marks that count.
 - The page starts loading Python when it opens. The first **Check** can take a few seconds.
-- In your own project, list only `filters: [ctm-assessment]`. See [Start](../start/index.qmd).
+- In your own project, list only `filters: [ctm-assessment]`. See [Install](../start/install.qmd).

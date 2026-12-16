@@ -192,7 +192,7 @@ The typical mistake is the circumference, for example `6*pi` for radius 3. The t
 
 *Algebra. One problem, two kinds of help.*
 
-Two feedback policies, a guiding question and a worked explanation, are an example in the AI feedback section. See [AI feedback](../feedback/index.qmd).
+Two feedback policies, a guiding question and a worked explanation, are an example in the AI feedback section. See [hints and policies](../feedback/hints-and-policies.qmd).
 
 ## Test a check with partial credit
 

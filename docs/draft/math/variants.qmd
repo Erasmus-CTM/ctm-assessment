@@ -56,7 +56,7 @@ Pythagoras gives $AC=\sqrt{{@ab@}^2+{@bc@}^2}$, so $BC/AC={@ratio@}$.
 
 - `variables` lists the values. `pick([3, 4, 5])` chooses one of them. Later lines can use earlier ones.
 - `field-labels` names each answer field. It is required.
-- `{@name@}` writes a value as maths. `{#name#}` writes it as plain text.
+- `{@name@}` writes a value as math. `{#name#}` writes it as plain text.
 - `note` is a short label for each variant. Variants with the same note count as one.
 - The line `#| solution` starts the worked solution.
 - `tests` can use the variable names. Every variant is run through them.

@@ -8,7 +8,7 @@ The built-in checks compare a student's answer with one right answer.
 Write your own check when many answers are right, or when you want to test a property.
 Examples: "any function whose derivative is $2x$", "a basis of this plane", "a point above this line".
 
-You need only a little Python. The check can use SymPy, the same maths library the page uses to read answers.
+You need only a little Python. The check can use SymPy, the same math library the page uses to read answers.
 
 ## Write a check in a few lines
 
@@ -21,7 +21,7 @@ Type `x^2+7`. It is correct. Type `2` and you see the message from the check.
 
 Here is what the pieces are:
 
-- `response["expressions"]` is the list of answers the student typed, one for each field, already read as maths.
+- `response["expressions"]` is the list of answers the student typed, one for each field, already read as math.
   `response["raw"]` has the text as typed.
 - `symbols` holds the variables you listed in `vars`, so `symbols["x"]` is the symbol `x`.
 - SymPy names such as `diff`, `simplify`, `Matrix` and `Interval` are ready to use. You do not import them.
@@ -133,6 +133,6 @@ Install the same package on your computer so the tests can run.
 
 - The check is part of the page. Students can read it. Do not put anything secret in it.
 - The check runs in the student's browser. Do not use it for marks that count.
-- Write checks and tests yourself. Student answers go through the maths reader. They are never pasted into your check's code.
+- Write checks and tests yourself. Student answers go through the math reader. They are never pasted into your check's code.
 - A check that takes longer than 20 seconds gives students a **Stop** button.
   Change the time with `ctm-assessment: stop-after: 30` in your project settings.
