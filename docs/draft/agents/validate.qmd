@@ -89,7 +89,7 @@ $env:PYTHONPATH = $wheels.FullName -join ';'
 py -m ctm_checkers.stack.cli test --file questions\polynomial-expansion.xml
 ```
 
-It needs SymPy 1.13.3 in your Python (`python -m pip install 'sympy==1.13.3'`). It prints a report. The line `"passed": true` at the top means every test passed. The exit code is 0 when all pass, 1 when a test fails and 2 when the question cannot be read.
+It needs SymPy 1.13.3 in your Python (`python -m pip install 'sympy==1.13.3'`; on Windows `py -m pip install sympy==1.13.3`). It prints a report. The line `"passed": true` at the top means every test passed. The exit code is 0 when all pass, 1 when a test fails and 2 when the question cannot be read.
 
 This command uses the SymPy engine. It can refuse a question that needs Maxima. Then rely on the card's `#| tests:`, and add `#| review: true` so the teacher can run the question tests on the page.
 
