@@ -1,0 +1,101 @@
+---
+title: "Similar problems"
+description: "Let students ask for an easier, harder or similar practice problem, made by AI and checked by the page."
+engine: markdown
+---
+
+Students who finish an exercise often want more practice. With similar problems switched on,
+an exercise gets a **Similar problem** button next to **Check**.
+It offers **Easier**, **Another one like this** and **Harder**.
+
+The new problem appears under the original and works like it. Students can check answers, ask for hints,
+and find their work again when they come back.
+The page marks it as generated. It never counts towards scores. Exam builds switch it off.
+
+An AI service writes the problem. The page works out the answer with SymPy where it can.
+When it cannot, a second solve checks the first and the answer carries the label "unverified", so students know to be careful.
+
+Similar problems are **off by default**. You turn them on.
+
+## Turn it on
+
+For a whole course or one page, add this to the settings:
+
+```yaml
+ai-feedback:
+  similar: true
+```
+
+For one exercise, add `#| similar: true`. To switch it off for one exercise in a course that has it on, add `#| similar: false`.
+
+## Try it
+
+This exercise has similar problems switched on.
+
+{{< include ../_examples/math-similar-derivative.qmd >}}
+
+Students need an AI service to make new problems. Without one, the button is there but disabled.
+
+1. Open the exercise **Settings** (the gear).
+2. Choose **Direct API** and enter the address of the service and a personal key.
+3. Choose a model for generating problems.
+4. Open **Similar problem** and choose **Easier**, **Another one like this** or **Harder**.
+
+The key stays in the student's browser. Do not put a key in your page. See [AI feedback](../feedback/index.qmd).
+The copy-a-prompt mode cannot make a checked problem, because it has no way to check the answer.
+
+The build never calls an AI service. Students make their own problems when they use the page.
+
+## Tell the AI what a good variation is
+
+Add one line to the exercise for each direction. They apply only when students choose that direction.
+
+```markdown
+#| harder: Introduce a product or chain rule, with small integer coefficients.
+#| simpler: Use a single power function.
+#| same: Change the power and the coefficient. The power rule must be enough.
+```
+
+For guidance that applies to a whole course, put it in a policy file. A policy is a named set of instructions. The exercise option is `#| simpler:`. In a policy, the same field is `easier:`.
+
+```yaml
+# feedback/similar-problems.yml
+ai-feedback:
+  policies:
+    similar-practice:
+      base-prompt: >-
+        Use the notation and methods of the original exercise. Keep problems
+        self-contained and use exact integer or rational numbers.
+      harder: Add one natural step of reasoning.
+      easier: Remove a step, or give more guidance.
+      same: Give a fresh problem that needs the same method.
+```
+
+Load the file and select the policy in the page header:
+
+```yaml
+ai-feedback:
+  similar: true
+  policy-files: feedback/similar-problems.yml
+  generation-policy: {default: similar-practice}
+```
+
+The `{default: ...}` form adds your instructions to the ones that ship with the page.
+Use a plain name instead to replace them.
+
+## What students get
+
+- The new problem uses the same checks as the original: the same mode, form, precision and partial credit.
+  The AI cannot choose a looser check.
+- Students can save up to ten generated problems on a page. They stay in the student's browser.
+- **More → I think the expected answer is wrong** asks for one more independent solve. The report stays on the student's device.
+
+## Limits
+
+- AI wording is only a hint. Prose such as "keep it to five coordinates" is not enforced.
+  If a limit matters, make your check refuse answers that break it. [Write your own check](custom-checkers.qmd) shows how.
+- Generation works for typed answers, fixed vectors and fixed matrices. It also works with a check you wrote,
+  if the new problem keeps the same kind of answer. It does not work for resizable matrices or diagrams.
+  The AI never writes check code.
+- Try all three directions several times before you offer it to students. Look at the question, the answer and the feedback.
+  Try a wrong answer too.

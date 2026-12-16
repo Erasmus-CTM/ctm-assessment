@@ -1,0 +1,18 @@
+Move the sliders until $\mathbf{b}=(-1,2)$. The red arrow is $\mathbf{a}+\mathbf{b}$.
+
+::: {.embed src="assets/vector-sum.html" title="Adding two vectors: two sliders move b" height="420px"}
+:::
+
+```{.math-exercise}
+#| label: vector-sum
+#| field-labels: first entry, second entry
+#| tests:
+#|   - name: componentwise sum
+#|     answers: [raw("2"), raw("3")]
+#|     expect: correct
+#|   - name: the sign of -1 forgotten
+#|     answers: [raw("4"), raw("3")]
+#|     expect: wrong
+
+$\mathbf{a}+\mathbf{b}=($ _[2] $,$ _[3] $)$
+```

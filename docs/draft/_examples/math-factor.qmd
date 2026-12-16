@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: factor-quadratic
+#| vars: x
+#| form: factored
+#| tests:
+#|   - name: factored
+#|     answers: [raw("(x+1)*(x+2)")]
+#|     expect: correct
+#|   - name: right value, not factored
+#|     answers: [raw("x^2+3x+2")]
+#|     expect: wrong
+Write $x^2+3x+2$ as a product of two factors: __[(x+1)*(x+2)]
+```

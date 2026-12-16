@@ -1,0 +1,28 @@
+```{.jsxgraph assessment_id="point-board" width="400" height="300"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {boundingbox: [-4, 4, 4, -4], axis: true});
+board.create('line', [[0, 0], [1, 1]], {fixed: true, straightFirst: true, straightLast: true});
+var point = board.create('point', [1, -1], {name: 'P'});
+JXG.QuartoAssessment.register({
+  board: board,
+  response: function () { return {point: [point.X(), point.Y()]}; }
+});
+```
+
+```{.math-exercise}
+#| label: point-above-line
+#| mode: custom
+#| response: jsxgraph:point-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       x, y = response["point"]
+#|       return {"score": 1 if y > x else 0}
+#| tests:
+#|   - name: above the line
+#|     response: {point: [1, 2]}
+#|     expect: correct
+#|   - name: on the line
+#|     response: {point: [1, 1]}
+#|     expect: wrong
+Move the point $P$ above the line $y=x$.
+```

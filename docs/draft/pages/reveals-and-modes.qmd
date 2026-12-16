@@ -1,0 +1,141 @@
+---
+title: "Hints, solutions and reading modes"
+description: "Keep help closed until students ask for it, and offer a lecture view and a reading view of the same page."
+engine: markdown
+---
+
+Students learn more when they try first and look second. Hints, solutions and
+deeper explanations stay closed until a student opens them. You write them in
+plain Markdown.
+
+| You want to… | Write | Follows the switch |
+|---|---|---|
+| Give a nudge | `::: {.hint}` | no |
+| Show a worked solution | `::: {.solution}` | no |
+| Add an explanation for reading at home | `::: {.reading-step}` | yes |
+| Keep a lookup or a table nearby | `::: {.details}` | no |
+
+Close every block with `:::` on its own line. A block starts closed and takes
+an optional `title="..."`.
+
+## Add a hint and a solution
+
+**Situation.** Physics preparation course, week 5. Students solve a launch
+problem on their own first.
+
+**Why this way.** The hint gives one idea, not the answer. The solution comes
+last, below the exercise, so students can compare after they have checked.
+
+::: {.example-file src="_examples/pages-hint-solution.qmd" lang="markdown"}
+{{< include ../_examples/pages-hint-solution.qmd >}}
+:::
+
+**Try this.** Type `15`, the sum of speed and time, and press **Check**. You see "Not correct – try again."
+Open the hint, then type `50`. You see "Correct!". Open the solution to compare.
+
+**Make it your own.** Use `title="Hint 1"` and `title="Hint 2"` to give help in
+two steps. Give a hint an id, like `#ball-hint` here, to link to it from
+elsewhere: see [Links into tabs and closed blocks](links-into-tabs.qmd).
+
+## Offer a lecture view and a reading view
+
+**Situation.** Linear algebra, week 3. In the lecture you show the idea. At
+home, students read the full argument.
+
+**Why this way.** A `.reading-step` holds the explanation that would slow down
+the lecture. The page gets a switch at the top. **Explore** closes all reading
+steps. **Go deeper** opens all of them. The switch does not touch hints,
+solutions or `.details` blocks.
+
+::: {.example-file src="_examples/pages-reading-step.qmd" lang="markdown"}
+{{< include ../_examples/pages-reading-step.qmd >}}
+:::
+
+**Try this.** Press **Go deeper**. The reading step opens. The hints on this page
+stay closed. Press **Explore** to close the step again. Then open it, and open
+the hint inside it. Type `4` and `6` and press **Check**. This is what you get
+if you read the rows of the matrix as columns. It is not correct. Type `3` and
+`7` to see "Correct!".
+
+**Make it your own.** Add `title="..."` to say what the step holds. Several
+reading steps on one page open and close together.
+
+Where the switch goes:
+
+- By default it sits at the top of the page. It appears only if the page has a
+  `.reading-step`.
+- To put it somewhere else, write `::: {.modes}` and `:::` on two lines. Use
+  this once per page.
+- To remove it, set `ctm-assessment: modes: false` in `_quarto.yml` or in the
+  page header.
+
+The mode stays while the student moves through the course in the same browser
+tab. A new tab starts in Explore. Printing opens all reading steps and leaves
+the switch out.
+
+## Keep a lookup closed
+
+**Situation.** Calculus, week 2. Students may look up a rule, but you want them
+to try the exercise first.
+
+**Why this way.** A `.details` block is a plain fold-out. It is not part of the
+lecture and reading switch. Give it a title that says what it holds.
+
+::: {.example-file src="_examples/pages-details-lookup.qmd" lang="markdown"}
+{{< include ../_examples/pages-details-lookup.qmd >}}
+:::
+
+**Try this.** Type `2x cos(x)`, the answer you get by differentiating each
+factor on its own. It is not correct. Open the lookup, then type
+`2x sin(x) + x^2 cos(x)`.
+
+**Make it your own.** A title is Markdown, so it can hold formulas. Write each
+TeX backslash twice inside `title="..."`, as in `$\\sin x$`.
+
+## Titles in your students' language
+
+Without a `title`, a block shows its kind in the page language. Set the language
+with `lang` in `_quarto.yml` or in the page header.
+
+{{< include ../_generated/reveal-titles.md >}}
+
+Other languages show the English titles. A `.details` block should always have
+its own title, because "Details" says little.
+
+## Put blocks inside each other
+
+Blocks nest: a hint can sit inside a reading step, and a solution inside a
+hint. The switch opens and closes only the reading step. The blocks inside it
+keep their own state. A heading inside a block stays inside it.
+
+Blocks also work inside lists, callouts and tabs. On a long page, tabs and
+links help students find their way: see
+[Links into tabs and closed blocks](links-into-tabs.qmd).
+
+## What other formats show
+
+In PDF and Word, every block is open, with its title in bold. A `.solution`
+keeps Quarto's own solution style there.
+
+## Check your page for raw HTML
+
+Older pages may use raw `<details>` or `<iframe>` tags. Turn on
+`markdown-lint: true` to find them:
+
+```yaml
+ctm-assessment:
+  markdown-lint: true
+```
+
+When the page renders, a warning names each file and line that has raw HTML
+with a Markdown form. It suggests the block to write instead.
+
+## Limits
+
+- A block is one kind. `::: {.hint .details}` stops the render.
+- A `.solution` takes either `title="..."` or `name="..."`, not both.
+- AI feedback does not use the text of a hint, solution or reading step as
+  context for exercises outside that block. A solution stays out of the
+  feedback for other exercises.
+- You cannot start a [quiz](saving-and-progress.qmd#show-progress) inside a
+  hint, solution, reading step or details block.

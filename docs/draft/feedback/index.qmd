@@ -1,13 +1,70 @@
 ---
 title: "AI feedback"
-description: "Let students ask an AI for hints, in copy mode without an account or through a provider you choose."
+subtitle: "Students ask for help. You decide what the help looks like."
 engine: markdown
 ---
 
-Let students ask an AI for hints, in copy mode without an account or through a provider you choose.
+Add a **Feedback** button to a writing task, a math exercise or a Python exercise. When students press it, the page builds a message with the task, their answer and your instructions.
 
-::: {.callout-note}
-## This section is being written
+In **copy mode** students paste that message into an AI chat they already use. This is the default. You need no account and no key. The page sends nothing to an AI service.
 
-The pages for "AI feedback" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+## Copy mode in 5 minutes
+
+1. [Install the package](../start/index.qmd) and render a page.
+2. Paste the activity below into your page.
+3. Render the page, open it and press **Feedback**.
+
+{{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
+{{< include ../_examples/feedback-spanish-morning.qmd >}}
 :::
+
+{{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
+
+## What the parts do
+
+| Part | What it does |
+|---|---|
+| First paragraph | The task. Students read it. |
+| `.feedback-starter` | Text that fills the answer box at the start. Leave it out for an empty box. |
+| `.feedback-criteria` | Your instructions for the AI. Students do not see them in the task. They do see them in the copied message. |
+| `profile` | The kind of help: `review` (the default), `language-quality`, `translation`, `python` or `mathematics`. |
+| `response-language` | The language students write in. |
+| `feedback-language` | The language of the advice. |
+| `learner-level` | A few words about the course level, for example "Spanish course 1". |
+| `context="none"` | Leaves out the text around the activity. See [lesson text](context.qmd). |
+
+Do not put model answers or private notes in the criteria. Anyone can read them in the copied message or in the page source.
+
+## Feedback on math and Python exercises
+
+The same button works in other exercises.
+
+| Exercise | What to add |
+|---|---|
+| Math (`math-exercise`) | Nothing. The button is on. Turn it off with `math-exercise: feedback: false`. |
+| Python (`py-exercise`) | `py-exercise: feedback: true` in the page header, and a `#| task:` line in each exercise. |
+| Python editor cell (`pyodide-python`) | Nothing. Add a `#| task:` line so the AI knows the assignment. |
+
+Quarto newer than 1.8 reads a `{pyodide-python}` cell as another language. A page with such cells needs `engine: markdown` in its page header.
+
+## What students see
+
+Students edit the text and press **Feedback**. A box shows the message and a **Copy prompt** button. The ⚙ button opens the settings. There students can switch to a direct reply on the page. See [providers and privacy](providers-and-privacy.qmd).
+
+## Limits
+
+- The advice is for practice and revision. It does not mark the work.
+- The AI can be wrong. Tell students to use it as a conversation partner and to check it against your notes.
+- The reply comes from the AI chat the student chooses. You do not control which one.
+- For exams, build the site [without AI feedback](without-ai.qmd).
+
+## Next
+
+- [Writing, translation and photos](writing-and-images.qmd)
+- [Change how the AI answers](hints-and-policies.qmd)
+- [Use your lesson text](context.qmd)
+- [Show the reply on the page](providers-and-privacy.qmd)
+- [Build a site without AI](without-ai.qmd)
+- [All examples](examples.qmd)

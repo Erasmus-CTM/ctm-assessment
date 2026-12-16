@@ -1,0 +1,51 @@
+---
+title: "Update CTM Assessment"
+description: "Move your course to a newer version of CTM Assessment and check that it still works."
+engine: markdown
+---
+
+New versions fix problems and add features. You decide when your course moves
+to one. Read the [list of changes](https://github.com/Erasmus-CTM/ctm-assessment/blob/main/CHANGELOG.md)
+first, then follow the steps for the way you installed the package.
+
+## Which version do you have?
+
+Open `_extensions/ctm-assessment/_extension.yml` and look at the `version` line.
+The file `_extensions/ctm-assessment/resolved-repos.json` lists the exact parts
+that came with it.
+
+## What is the newest version?
+
+{{< include ../_generated/package-components.md >}}
+
+## Update a project you set up with `quarto add`
+
+Run the install command again in your project folder:
+
+```sh
+quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip
+```
+
+Quarto replaces the installed copies with the new set.
+
+## Update a course repository
+
+1. Open `quarto-extensions.yml`.
+2. If `ref` says `main`, you already follow the newest version. Run `python scripts/setup.py` to fetch it.
+3. To move to a particular version, open the [list of commits](https://github.com/Erasmus-CTM/ctm-assessment/commits/main), copy the full commit address (40 letters and digits), and paste it after `ref:`.
+4. Run `python scripts/setup.py`. The script prints the version it installed.
+5. Render and check the course (below).
+6. Commit `quarto-extensions.yml` and push.
+
+To go back, put the old `ref` in the file and run the script again.
+
+## Check your course after an update
+
+1. Run `quarto render`. Read every warning and fix it.
+2. Open the site with `quarto preview`. On each kind of page, press **Check** with a right answer and with a typical mistake.
+3. Run `python3 _extensions/ctm-assessment/migrate-project.py --check`. It should say "No old CTM installs found." If not, see [Move an older project](migrate.qmd).
+4. If your course has a `_extensions/ai-feedback` folder, delete it. It is no longer used.
+5. Commit and push. Your site builds again.
+
+If a page broke, go back to the old version (above) and tell the maintainers
+what you saw.

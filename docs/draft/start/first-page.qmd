@@ -1,0 +1,132 @@
+---
+title: "Build your first page"
+description: "Make a practice page with a math check, a Python exercise and a hint, in about 15 minutes."
+engine: markdown
+---
+
+You will build one page about a price with tax. Students first write the
+formula, then write the same calculation as a small program, and then solve a
+short equation with help they can open.
+
+You need CTM Assessment installed. If you have not done that yet, follow the
+[Quick start](install.qmd) first. It takes about ten minutes.
+
+## Start the page
+
+Make a file called `practice.qmd`. Start it with this header and a sentence
+that says what students will do:
+
+````markdown
+---
+title: "Price with tax"
+filters: [ctm-assessment]
+---
+
+Work out a price with tax, first as a formula and then as a program.
+````
+
+Open a terminal in the same folder and run `quarto preview practice.qmd`.
+Quarto shows the page in your browser and updates it each time you save.
+
+Start with one learning goal that students can reach in a few minutes. Here it
+is "add a percentage to a price".
+
+## Add a math check
+
+**Situation.** Week 2, a first course in programming or algebra. Students see a
+price and a tax rate. You want them to turn the words into a formula.
+
+Paste this below your first sentence:
+
+{{< include ../_examples/start-tax-math.qmd >}}
+
+The `_[...]` part is the answer field. The text inside the brackets is the
+correct answer. `#| vars: p` tells the page that `p` is a variable.
+
+**Why.** The default check accepts any answer with the same value. Students
+can write `1.25*p`, `5*p/4` or `p + 0.25*p`. You mark the idea, not the way it is
+written. Choose a stricter check only when the form is the learning goal.
+
+**Try this.**
+
+- Type `1.25*p` and press **Check**. The field turns green.
+- Type `5*p/4`. It is also correct.
+- Type `p+0.25`. The field turns red and says "Not correct – try again." This is the typical mistake: adding the rate itself instead of 25% of the price.
+
+**Make it your own.** Change `25%` and `1.25*p` to another rate, for example
+`8%` and `1.08*p`, and change the tests to match. To ask for a number instead of a formula, give a price,
+for example "A price of 80 gets 25% tax. The price with tax is _[100]", and
+remove `#| vars: p`.
+
+The `#| tests:` lines are for you, not for students. When you render the page,
+Quarto checks that your model answer is right and your typical mistake is
+wrong. If you change the answer and forget to update the tests, the render
+stops and names the test that failed. This needs Python on your computer, see the [Quick start](install.qmd#what-you-need).
+Leave out `#| tests:` if you do not want this check.
+
+## Add a Python exercise
+
+**Situation.** Same week. Now students write the calculation as code. They
+should see the difference between working out a value and returning it.
+
+Paste this below the math check:
+
+{{< include ../_examples/start-tax-python.qmd >}}
+
+The starter code is the part above `## TESTS ##`. Students see it and edit it.
+The lines below `## TESTS ##` are the checks. Each `assert` is one check, and
+its message is the hint students see when it fails.
+
+**Why.** The starter already computes the tax. Students only have to notice that
+`return price` leaves the tax out. The third test uses decimals so that
+rounding too early shows up.
+
+**Try this.**
+
+- Press **Check** without changing anything. The page says "1 of 3 tests passed" and shows the message of each failed test.
+- Change `return price` to `return price + tax`. All three tests pass.
+- Now try the typical mistake: `return price * rate`. It returns only the tax, so the tests fail.
+
+**Make it your own.** Use another rate, for example `0.08`, in the tests. Add a
+test for a price of `0`. For a harder version, give students only the
+function line and the task text.
+
+## Add help students can open
+
+**Situation.** Later the same week. A short equation with two steps. Some
+students need a nudge, some need to see the whole solution.
+
+::: {.example-file src="_examples/start-hint-solution.qmd" lang="markdown"}
+{{< include ../_examples/start-hint-solution.qmd >}}
+:::
+
+The text in `::: {.hint}` and `::: {.solution}` stays closed until a student
+opens it. The title is optional. Without it, the block shows its kind ("Hint",
+"Solution") in the page language.
+
+**Why.** A hint should leave the student something to do. The solution is there
+for the student who has tried. Put both right under the exercise they belong to.
+
+**Try this.**
+
+- Type `12` and press **Check**. It is wrong: this student subtracted 2 but did not divide by 3.
+- Open **Hint**, then change the answer to `4`. It is correct.
+- Open **Solution** and compare it with your own steps.
+
+**Make it your own.** Write a hint for the typical mistake of your own
+students, and change the answer and the tests to fit your own equation. Use `::: {.details title="..."}` for background material that is not
+a hint.
+
+## Look at the page as a student
+
+Press **Check** on every exercise with a right answer and with the typical
+mistake. Ask yourself two questions. Does the message help a student decide
+what to do next? Does a correct answer feel finished?
+
+Every `#| label:` on a page must be different. Quarto stops the render when
+two math exercises share a label.
+
+## What to do next
+
+- Put your course into a [course repository](course-repo.qmd) so that others can edit it and GitHub publishes it.
+- Learn more about [math checks](../math/index.qmd), [Python exercises](../python/index.qmd), [AI feedback](../feedback/index.qmd) or [STACK questions](../stack/index.qmd).

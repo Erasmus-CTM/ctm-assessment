@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: element-symbol
+#| mode: string
+#| tests:
+#|   - name: right spelling
+#|     answers: [raw("Na")]
+#|     expect: correct
+#|   - name: wrong capital letter
+#|     answers: [raw("na")]
+#|     expect: wrong
+What is the chemical symbol of sodium? _[Na]
+```
