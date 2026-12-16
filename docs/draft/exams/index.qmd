@@ -1,13 +1,39 @@
 ---
 title: "Exams"
-description: "Build a site that works without internet for an exam, and serve it safely."
+description: "Run a Python exam on computers without internet: get the exam site, serve it, and lock it in Safe Exam Browser."
 engine: markdown
 ---
 
-Build a site that works without internet for an exam, and serve it safely.
+CTM Assessment has an exam site that works without internet. Students write
+and run Python in a code editor. Nothing is sent anywhere. Everything the page
+needs is on your own exam server.
 
-::: {.callout-note}
-## This section is being written
+## How an exam works
 
-The pages for "Exams" are not ready yet. Until they are, the README of each part on GitHub still describes it.
-:::
+1. You put the exam site on a server in the exam room or the school network.
+2. Students open its address in Safe Exam Browser.
+3. Students write and test their code in the editor.
+4. Students copy their code into the answer field of your exam system. That text is the hand-in.
+
+The task text, the marking and the hand-in stay in your exam system. The exam
+site gives students a Python editor and nothing else.
+
+## Pages in this section
+
+- [Get the exam site](build-exam-site.qmd). Download the ZIP, check it, and see what works offline.
+- [Serve it on the exam network](serve.qmd). Start the included server, or set up your own.
+- [Safe Exam Browser](safe-exam-browser.qmd). The settings, and a dry run to do before the first exam.
+- [Checklist for exam IT](checklist.qmd). Before the exam, on the day, and afterwards.
+
+## Who reads what
+
+| You are | Start with |
+|---|---|
+| A teacher who sets the exam | [Get the exam site](build-exam-site.qmd), then give the [checklist](checklist.qmd) to exam IT |
+| Exam IT who runs the server | [Serve it on the exam network](serve.qmd) and the [checklist](checklist.qmd) |
+| Exam IT who sets up Safe Exam Browser | [Safe Exam Browser](safe-exam-browser.qmd) |
+
+## Two rules for every exam
+
+- **Every candidate starts with a fresh browser profile.** The site saves code in the browser and shows it again after a reload. The next person on the same profile would see it.
+- **Grade the text students hand in.** Math and Python exercises check answers in the student's own browser, so a student can change the result. Use them for practice, not as proof in an exam.

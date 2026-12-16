@@ -1,0 +1,8 @@
+```{pyodide-python}
+#| label: exams-isolation-check
+#| autorun: false
+import js
+
+print("Secure page (HTTPS):", js.isSecureContext)
+print("Isolated page:", js.crossOriginIsolated)
+```
