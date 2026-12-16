@@ -17,7 +17,9 @@ function. They come back to the page the next day.
 **Why this way.** Saving is on by default. You do not set anything up. Every
 exercise needs a unique `label`, so the page can tell the exercises apart.
 
+::: {.example-file src="_examples/pages-saved-answers.qmd" lang="markdown"}
 {{< include ../_examples/pages-saved-answers.qmd >}}
+:::
 
 **Try this.** Type `3` and `2` in the first exercise and press **Check**. It
 is not correct. Change the answers to `2` and `3`. In the Python exercise, write
@@ -29,7 +31,7 @@ Near the top of the page, a small button says "Saving in this browser", and
 then "Saved in this browser". The gear button next to it opens **Settings**.
 Both lead to the section **Answers & storage**.
 
-![The section Answers & storage in Settings](images/settings-answers.png){fig-alt="The Settings section Answers & storage. It says that answers are saved only in this browser. It has the buttons Do not save on this device, Export my answers, Delete answers on this page and Delete all your answers in this course."}
+![The section Answers & storage in Settings](images/settings-answers.png){fig-alt="The Settings section Answers & storage. It says the page keeps answers only in this browser. It has the buttons Do not save on this device, Export my answers, Delete answers on this page and Delete all your answers in this course."}
 
 **Make it your own.** Add more exercises. Give each one its own label.
 
@@ -52,14 +54,16 @@ whole course, for one page or for one exercise.
 **Situation.** A practice test in a computer lab. Students sit at shared
 computers. Nothing should stay behind.
 
+::: {.example-file src="_examples/pages-no-saving.qmd" lang="markdown"}
 {{< include ../_examples/pages-no-saving.qmd >}}
+:::
 
 **Try this.** Type `0.75` and press **Check**. You see "Correct!". Reload the
 page. The answer is gone. Answers in the other exercises on this page are still
 there.
 
 To turn saving off for everything, write this in `_quarto.yml`. For one page,
-write it in that page's front matter:
+write it in that page's header:
 
 ```yaml
 ctm-assessment:
@@ -90,7 +94,9 @@ the page.
 
 **Why this way.** Students see at a glance what they have not tried yet.
 
+::: {.example-file src="_examples/pages-quiz.qmd" lang="markdown"}
 {{< include ../_examples/pages-quiz.qmd >}}
+:::
 
 **Try this.** Check the first exercise with `x^2`. It is not correct, and
 tile 1 shows a cross. Change the answer to `3x^2`. The tile fills.

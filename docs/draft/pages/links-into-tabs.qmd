@@ -42,7 +42,9 @@ exercise, and from the summary to the hint.
 **Why this way.** Every tab title and the hint have an id. The links use these
 ids, so the student never has to find the right tab.
 
+::: {.example-file src="_examples/pages-tabs.qmd" lang="markdown"}
 {{< include ../_examples/pages-tabs.qmd >}}
+:::
 
 **Try this.** Open the **Theory** tab and follow "Go to the exercise". The
 **Exercise** tab opens. Now open **Summary** and follow "Open the hint". The
@@ -57,10 +59,12 @@ to it from your course overview.
 **Situation.** Discrete mathematics, week 2. Students who are short on time
 should be able to jump to the check inside a long derivation.
 
-**Why this way.** An empty anchor marks the spot. The reading step is closed,
+**Why this way.** An empty anchor marks the spot. The reading step stays closed,
 and the link opens it.
 
+::: {.example-file src="_examples/pages-link-anchor.qmd" lang="markdown"}
 {{< include ../_examples/pages-link-anchor.qmd >}}
+:::
 
 **Try this.** Follow "Jump to the check". The reading step opens and the page
 scrolls to the anchor. Type `8` and press **Check**. This is $n^2/2$, a common

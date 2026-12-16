@@ -26,9 +26,11 @@ problem on their own first.
 **Why this way.** The hint gives one idea, not the answer. The solution comes
 last, below the exercise, so students can compare after they have checked.
 
+::: {.example-file src="_examples/pages-hint-solution.qmd" lang="markdown"}
 {{< include ../_examples/pages-hint-solution.qmd >}}
+:::
 
-**Try this.** Type `10` and press **Check**. You see "Not correct – try again."
+**Try this.** Type `15`, the sum of speed and time, and press **Check**. You see "Not correct – try again."
 Open the hint, then type `50`. You see "Correct!". Open the solution to compare.
 
 **Make it your own.** Use `title="Hint 1"` and `title="Hint 2"` to give help in
@@ -45,7 +47,9 @@ the lecture. The page gets a switch at the top. **Explore** closes all reading
 steps. **Go deeper** opens all of them. The switch does not touch hints,
 solutions or `.details` blocks.
 
+::: {.example-file src="_examples/pages-reading-step.qmd" lang="markdown"}
 {{< include ../_examples/pages-reading-step.qmd >}}
+:::
 
 **Try this.** Press **Go deeper**. The reading step opens. The hints on this page
 stay closed. Press **Explore** to close the step again. Then open it, and open
@@ -63,7 +67,7 @@ Where the switch goes:
 - To put it somewhere else, write `::: {.modes}` and `:::` on two lines. Use
   this once per page.
 - To remove it, set `ctm-assessment: modes: false` in `_quarto.yml` or in the
-  page's front matter.
+  page header.
 
 The mode stays while the student moves through the course in the same browser
 tab. A new tab starts in Explore. Printing opens all reading steps and leaves
@@ -77,7 +81,9 @@ to try the exercise first.
 **Why this way.** A `.details` block is a plain fold-out. It is not part of the
 lecture and reading switch. Give it a title that says what it holds.
 
+::: {.example-file src="_examples/pages-details-lookup.qmd" lang="markdown"}
 {{< include ../_examples/pages-details-lookup.qmd >}}
+:::
 
 **Try this.** Type `2x cos(x)`, the answer you get by differentiating each
 factor on its own. It is not correct. Open the lookup, then type
@@ -89,14 +95,9 @@ TeX backslash twice inside `title="..."`, as in `$\\sin x$`.
 ## Titles in your students' language
 
 Without a `title`, a block shows its kind in the page language. Set the language
-with `lang` in `_quarto.yml` or in the page's front matter.
+with `lang` in `_quarto.yml` or in the page header.
 
-| Block | en | de | nb | nn |
-|---|---|---|---|---|
-| `.reading-step` | Go deeper | Vertiefung | Gå i dybden | Gå i djupna |
-| `.solution` | Solution | Lösungsvorschlag | Løsningsforslag | Løysingsforslag |
-| `.hint` | Hint | Hinweis | Hint | Hint |
-| `.details` | Details | Details | Detaljer | Detaljar |
+{{< include ../_generated/reveal-titles.md >}}
 
 Other languages show the English titles. A `.details` block should always have
 its own title, because "Details" says little.

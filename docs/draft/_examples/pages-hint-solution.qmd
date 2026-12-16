@@ -1,4 +1,4 @@
-A ball rolls off a table edge at $10\,\mathrm{m/s}$ and lands after
+A ball rolls off a cliff edge at $10\,\mathrm{m/s}$ and lands after
 $5.0\,\mathrm{s}$. Ignore air resistance. How far from the edge does it land?
 
 ```{.math-exercise}
@@ -9,8 +9,8 @@ $5.0\,\mathrm{s}$. Ignore air resistance. How far from the edge does it land?
 #|   - name: speed times time
 #|     answers: [raw("50")]
 #|     expect: correct
-#|   - name: speed only
-#|     answers: [raw("10")]
+#|   - name: adds speed and time
+#|     answers: [raw("15")]
 #|     expect: wrong
 
 Distance from the edge: _[50] m
