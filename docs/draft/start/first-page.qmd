@@ -133,7 +133,7 @@ A tax rate of 25% means multiplying the price by 1.25.
 :::
 ```
 
-Students can read the note on the page. The AI feedback also reads it, but only for an exercise that points to it, for example with `#| context: tax-notes`. If you do not use AI feedback, the note is just text on the page. You can leave it out. See [Lesson text](../feedback/context.qmd#name-a-note-and-use-it-where-you-need-it) for the full story.
+Students can read the note on the page. The AI feedback also reads it for an exercise that points to it, for example with `#| context: tax-notes`, and as lesson text for an exercise in the same section. If you do not use AI feedback, the note is just text on the page. You can leave it out. See [Lesson text](../feedback/context.qmd#name-a-note-and-use-it-where-you-need-it) for the full story.
 
 ## Look at the page as a student
 
