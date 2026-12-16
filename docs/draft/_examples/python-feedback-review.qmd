@@ -1,0 +1,20 @@
+Here `total_positive(values)` works. Press **Feedback** to review how easy it is to read.
+
+```{.py-exercise}
+#| label: py-feedback-review
+#| task: Review total_positive(values), which returns the sum of the values that are greater than zero. Keep its behaviour. Help the student write clearer code.
+#| feedback-policy: python-readability-review
+#| context: none
+def total_positive(values):
+    s = 0
+    for i in range(len(values)):
+        if values[i] > 0:
+            s = s + values[i]
+    return s
+
+## TESTS ##
+assert total_positive([4, -7, 2]) == 6, "Add only the positive values"
+assert total_positive([-3, -1]) == 0, "If all values are negative, the total is 0"
+assert total_positive([0, 5]) == 5, "Zero adds nothing"
+assert total_positive([]) == 0, "An empty list has the total 0"
+```

@@ -22,8 +22,10 @@ documented integration branch). A pin that is not that head means the package
 ships a component older than its reviewed branch, which is how a published
 package once kept a ctm-stack without its security fixes. --require-heads
 (implies --heads) exits 1 on such a pin or when a head cannot be read: it is
-the check that the publish job of examples-pages.yml runs before it builds the
-package that is published (and by release.yml before it publishes). A
+the check that release.yml runs before it builds the package that is published,
+and that the `heads` job of the nightly track-components.yml runs (a failed
+scheduled run is how the owner learns that a pin is behind). The everyday
+publication of the examples site does not run it. A
 component that has to stay behind its head for a recorded reason carries
 `"lags-head": {"head": "<the head commit that was reviewed>", "reason": "..."}` in
 repos.json. The exception holds only while the live head of the branch is that

@@ -193,6 +193,43 @@ class SourceSelection(unittest.TestCase):
         self.assertEqual(built[config['jsxgraph']['repository']], config['jsxgraph']['commit'])
         self.assertEqual(built['Erasmus-CTM/ctm-libs'], 'a' * 40)
 
+    def test_keep_pins_leaves_the_named_repository_at_its_pin_while_the_others_follow(self):
+        import tempfile
+        config = json.loads((builder.TEMPLATE / 'repos.json').read_text())['repositories']
+        built = {}
+
+        class Resolved(Exception):
+            pass
+
+        def snapshot(repository, sha, cache):
+            built[repository] = sha
+            if len(built) == len(config) - 1:
+                raise Resolved()
+            return Path(cache)
+        # The branch tip of jsxgraph contains its pin, so without --keep-pins it would be followed.
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(builder, 'remote_revision', return_value='b' * 40) as remote, \
+             patch.object(builder, 'descends', return_value=True), \
+             patch.object(builder, 'snapshot', side_effect=snapshot), \
+             patch.object(builder.subprocess, 'check_output', return_value='1.8.27'), \
+             patch('sys.argv', ['setup', '--follow-branches', '--keep-pins', 'jsxgraph', '--workspace', temp]):
+            with self.assertRaises(Resolved):
+                builder.main()
+        self.assertEqual(built[config['jsxgraph']['repository']], config['jsxgraph']['commit'])
+        self.assertEqual(built['Erasmus-CTM/ctm-libs'], 'b' * 40)
+        self.assertNotIn('jsxgraph', [call.args[0] for call in remote.call_args_list])
+
+    def test_keep_pins_needs_follow_branches_and_known_pinned_names(self):
+        for argv, message in ((['--keep-pins', 'jsxgraph'], 'use it with --follow-branches'),
+                              (['--follow-branches', '--keep-pins', 'nonesuch'], 'nonesuch'),
+                              (['--follow-branches', '--keep-pins', ','], 'none given'),
+                              (['--follow-branches', '--keep-pins', 'jsxgraph', '--keep-pins', 'ctm-libs'], 'given once')):
+            with self.subTest(argv=argv), patch.object(builder, 'remote_revision') as remote, patch('sys.argv', ['setup', *argv]):
+                with self.assertRaises(SystemExit) as stop:
+                    builder.main()
+                self.assertIn(message, str(stop.exception))
+                remote.assert_not_called()
+
     def test_only_needs_update_pins_and_known_names(self):
         for argv, message in ((['--only', 'ctm-libs'], 'use it with --update-pins'),
                               (['--update-pins', '--only', 'jsxgraph-fork'], 'jsxgraph-fork'),
