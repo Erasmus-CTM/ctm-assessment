@@ -25,7 +25,14 @@ A **policy** is a named set of instructions for the help. It says how long the a
 
 Paths are relative to the project folder. Loading a file only makes the policies available. It does not turn one on.
 
+{{< include ../_examples/feedback-ask-first-intro.qmd >}}
+
 {{< include ../_examples/feedback-ask-first.qmd >}}
+
+::: {.example-file src="_examples/feedback-ask-first.qmd" lang="markdown"}
+:::
+
+{{< include ../_examples/feedback-ask-first-outro.qmd >}}
 
 ## How the steps work
 

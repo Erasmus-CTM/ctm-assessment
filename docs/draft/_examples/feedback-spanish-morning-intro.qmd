@@ -1,0 +1,7 @@
+### Students write about their morning
+
+::: ai-feedback-ignore
+**Situation.** Spanish course 1, week 4. Students write two or three sentences and want to know what to improve.
+
+**Why this way.** The starter text has two typical beginner mistakes, so students get feedback on a real draft straight away. The criteria ask for small steps and keep the student's own words.
+:::

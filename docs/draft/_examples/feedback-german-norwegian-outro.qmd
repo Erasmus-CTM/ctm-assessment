@@ -1,0 +1,5 @@
+::: ai-feedback-ignore
+**Try this.** Press **Feedback**. In the message you find the German text marked as the source, and the Norwegian draft as the response. Now change "siden to år" to "i to år" and ask again. The advice should change too.
+
+**Make it your own.** Use your own languages. Leave out `.feedback-source` if students translate from a text they have on paper.
+:::

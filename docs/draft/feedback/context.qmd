@@ -30,7 +30,14 @@ What it skips:
 
 Put the text in a block with the class `.ai-context` and an id. Then point to the id with `context`.
 
+{{< include ../_examples/feedback-shared-notes-intro.qmd >}}
+
 {{< include ../_examples/feedback-shared-notes.qmd >}}
+
+::: {.example-file src="_examples/feedback-shared-notes.qmd" lang="markdown"}
+:::
+
+{{< include ../_examples/feedback-shared-notes-outro.qmd >}}
 
 | You write | Feedback reads |
 |---|---|

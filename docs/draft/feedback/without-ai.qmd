@@ -68,7 +68,7 @@ The page:
 The page holds the writing task from the [first example](index.qmd) and this exercise:
 
 ````markdown
-```{math-exercise}
+```{.math-exercise}
 #| label: no-ai-check
 #| tests:
 #|   - name: the right answer

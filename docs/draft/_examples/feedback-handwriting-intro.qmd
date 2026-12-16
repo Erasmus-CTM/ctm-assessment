@@ -1,0 +1,7 @@
+### Students photograph what they wrote on paper
+
+::: ai-feedback-ignore
+**Situation.** Spanish course 1. Students write three sentences by hand in class, then take a photo.
+
+**Why this way.** Writing by hand takes the keyboard out of the task. The criteria tell the AI to say so when a word is hard to read, so it does not guess.
+:::

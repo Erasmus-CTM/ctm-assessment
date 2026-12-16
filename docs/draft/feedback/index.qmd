@@ -10,11 +10,18 @@ In **copy mode** students paste that message into an AI chat they already use. T
 
 ## Copy mode in 5 minutes
 
-1. [Install the package](../start/install.qmd) and render a page.
+1. [Install the package](../start/index.qmd) and render a page.
 2. Paste the activity below into your page.
 3. Render the page, open it and press **Feedback**.
 
+{{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
+
 {{< include ../_examples/feedback-spanish-morning.qmd >}}
+
+::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
+:::
+
+{{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
 
 ## What the parts do
 

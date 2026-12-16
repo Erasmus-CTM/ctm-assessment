@@ -1,11 +1,3 @@
-### Students describe a picture
-
-::: {.ai-feedback-ignore}
-**Situation.** Spanish course 1. You want students to write for a reason, so they describe a picture.
-
-**Why this way.** The picture is the source (`image-role="source"`). The AI checks the Spanish and also whether the sentences fit the picture.
-:::
-
 ::: {.ai-feedback #describe-picture profile="language-quality" response-language="es" feedback-language="en" learner-level="Spanish course 1" image-upload="true" image-role="source" context="none"}
 Choose a photo of a room or a landscape with **Upload images**. Write three Spanish sentences about what you can see.
 
@@ -13,10 +5,4 @@ Choose a photo of a room or a landscape with **Upload images**. Write three Span
 Check the Spanish. Check that the sentences fit the picture. Do not invent
 details that cannot be seen. Do not write a full description.
 :::
-:::
-
-::: {.ai-feedback-ignore}
-**Try this.** Choose any picture and write two sentences about it. Add a third sentence about something that is not in the picture. Press **Feedback** and read the message. It tells the student to attach the picture in the AI chat as well.
-
-**Make it your own.** Use a diagram, a map or a graph from your course instead of a photo.
 :::

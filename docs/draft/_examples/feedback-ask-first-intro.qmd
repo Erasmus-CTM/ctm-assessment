@@ -1,0 +1,11 @@
+### Help in steps: a question first, the answer last
+
+::: ai-feedback-ignore
+**Situation.** Spanish course 1. Students write one sentence about two red houses. You want them to look for the mistake themselves before the AI shows it.
+
+**Why this way.** A policy can hold a list of steps. Each press of **Feedback** moves one step on. The first step only asks a question. The last step may show the corrected sentence. The policy lives in its own file:
+:::
+
+```yaml
+{{< include ../feedback/policies/ask-first.yml >}}
+```
