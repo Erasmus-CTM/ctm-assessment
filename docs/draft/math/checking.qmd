@@ -27,7 +27,7 @@ This is the default, `mode: equivalent`. A student's answer counts when it has t
 
 Type `9*pi`, `pi*9` or `3^2*pi`. All are correct. Type `36*pi` and it is not.
 
-Use this when the method matters more than the notation.
+Use this when only the value matters, not the notation.
 
 ## Refuse the question itself
 
@@ -71,6 +71,8 @@ The page refuses a decimal such as `0.75` when you expect `3/4`.
 
 {{< include ../_examples/math-check-exact.qmd >}}
 
+Type `3/4`. It is correct. Type `6/8` or `0.75` and it is not.
+
 Use `exact` for a single required notation. For "any equivalent form in lowest terms",
 use `form: lowest_terms` with the default mode.
 
@@ -89,16 +91,16 @@ Without one of these, the answer must match almost exactly.
 
 {{< include ../_examples/math-check-decplaces.qmd >}}
 
-Type `3.14`. It is correct. Type `3.15` and it is not.
+Type `2.04`. It is correct. Type `2.05` and it is not.
 
 {{< include ../_examples/math-check-sigfigs.qmd >}}
 
-Type `0.333`. It is correct. Type `0.33` and it is not.
+Type `2.69`. It is correct. Type `2.7` and it is not.
 
 Rounding follows school rules. So 5.395 becomes 5.40, and 0.125 becomes 0.13.
 A tolerance should be at most half a unit in the last digit you ask for.
-With `tolerance: 0.01` for two decimal places, a wrongly rounded `3.15` would pass.
-Use `decplaces` for rounding questions. See also [Accept a measured number](examples.qmd#accept-a-measured-number).
+With `tolerance: 0.01` in the wheel example, a wrongly rounded `2.05` would pass.
+Use `decplaces` or `sigfigs` when students calculate a value. Students can still type an expression with the right value, such as `0.65*pi`. To ask students to round a given number, use `mode: exact` with the rounded value, for example `_[3.14]`. See also [Accept a measured number](examples.qmd#accept-a-measured-number).
 
 ## Check words
 

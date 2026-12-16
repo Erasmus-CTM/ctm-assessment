@@ -3,6 +3,8 @@
 What is $6\cdot7$? _[42]
 ```
 
+Complete `add(a, b)` so that it returns the sum of `a` and `b`.
+
 ```{.py-exercise}
 #| label: add-two-numbers
 #| task: Complete add(a, b) so that it returns the sum of a and b.

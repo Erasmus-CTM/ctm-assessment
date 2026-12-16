@@ -1,5 +1,5 @@
 ::: {.ai-feedback-ignore}
 **Try this.** Enter 4 and 2, the answers you get by subtracting. **Check** marks them wrong. Press **Feedback**. In the message, find the heading and the paragraph about elimination. Enter 6 and 3 and **Check** marks them right.
 
-**Make it your own.** Write `#| context: none` as the first line of the exercise to leave the text out. Move the method into its own block and name it, as in the next example.
+**Make it your own.** Add the line `#| context: none` to the exercise to leave the text out. Move the method into its own block and name it, as in the next example.
 :::

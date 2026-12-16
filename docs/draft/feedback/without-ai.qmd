@@ -4,7 +4,7 @@ subtitle: "Build the same pages for exams or for courses that do not use AI"
 engine: markdown
 ---
 
-You can build the same pages without AI feedback. The Feedback buttons, the settings and the AI scripts are gone. Checks, **Run** and **Reset** work as before.
+You can build the same pages without AI feedback. The Feedback buttons, the AI settings and the AI scripts are gone. Checks, **Run** and **Reset** work as before.
 
 ## Switch AI off
 
@@ -39,7 +39,7 @@ ai-feedback:
 | Value | What students see |
 |---|---|
 | `text` | The task, with no answer box. A line says "This exercise has no automatic feedback in this version." |
-| `self-check` | The same as `text`. |
+| `self-check` | For now the same as `text`. |
 | `drop` | Nothing. The exercise is removed. Links to it stop working. |
 
 Use `text` unless the exercise makes no sense without feedback. Then `drop` is the way out. The build message names every exercise it changed.

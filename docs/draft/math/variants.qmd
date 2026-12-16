@@ -15,12 +15,12 @@ There are two ways to do it:
 ## Write a task pool
 
 Put several tasks in one exercise. Add `#| pool: true` and separate the tasks with a line that contains only `---`.
-Each student gets one task at random. The page remembers it. The **↻** button gives another.
+Each student gets one task at random. The page remembers it. The **New variant** button gives another.
 All tasks share the same options.
 
 {{< include ../_examples/math-circle-pool.qmd >}}
 
-Press **↻** to see another task.
+Press **New variant** to see another task.
 
 ## Generate variants from a template
 
@@ -29,12 +29,12 @@ Write one template with a `variables` block. The page picks values and works out
 ````markdown
 ```{.math-exercise}
 #| label: variant-triangle
+#| variants: 6
 #| variables: |
 #|   ab = pick([3, 4, 5])
 #|   offset = pick([1, 2])
 #|   bc = ab + offset
 #|   ratio = bc / sqrt(ab**2 + bc**2)
-#|   rounded = round(ratio, 3)
 #| field-labels: Ratio
 #| note: AB={#ab#}, BC={#bc#}
 #| mode: numeric
@@ -54,6 +54,7 @@ Pythagoras gives $AC=\sqrt{{@ab@}^2+{@bc@}^2}$, so $BC/AC={@ratio@}$.
 ```
 ````
 
+- `variants` is how many approved variants you want. The default is 25. This template can make only 6 (3 choices of `ab` times 2 of `offset`), so it asks for 6.
 - `variables` lists the values. `pick([3, 4, 5])` chooses one of them. Later lines can use earlier ones.
 - `field-labels` names each answer field. It is required.
 - `{@name@}` writes a value as math. `{#name#}` writes it as plain text.
@@ -82,8 +83,7 @@ You decide which ones students may see. The page saves your decisions in a file,
      --project . --file lesson.qmd --label variant-triangle
    ```
 
-3. Approve the variants you want, or reject them with a reason.
-   Approve them in the review page.
+3. In the review page, approve the variants you want, or reject them with a reason.
 4. Render again. Students now get one approved variant at random. They can ask for another.
 
 A changed question may need a new review.

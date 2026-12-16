@@ -25,7 +25,7 @@ Here is what each line does:
 - The text below the options is the question. Write math between `$` signs.
 - `_[2]` is an answer field. The `2` inside is the right answer.
 
-Students never see the right answer or the tests.
+Students do not see the right answer on the page. It is in the page source, so use math exercises for practice.
 
 ## Add a hint and a solution
 

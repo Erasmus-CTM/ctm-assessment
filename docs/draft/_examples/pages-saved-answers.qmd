@@ -16,6 +16,8 @@ $x=$ _[2]
 $y=$ _[3]
 ```
 
+Complete `double(x)` so that it returns twice `x`.
+
 ```{.py-exercise}
 #| label: saved-double
 #| task: Complete double(x) so that it returns twice x.

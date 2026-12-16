@@ -46,11 +46,11 @@ Make it your own: add a `{.reading-step title="Go deeper"}` block for a longer e
 
 *"Give students a loop to finish. They may not use `sum`."*
 
-Give the starting code, then `## TESTS ##`, then one `assert` for each case. Add a message to each assert. Students see the message when it fails. Cover the empty case, because that is where loops often fail.
+Give the starting code, then `## TESTS ##`, then one `assert` for each case. Add a message to each assert. Students see the message when it fails. Cover the empty list, and add a case such as `[2, 2]` that fails when the loop keeps only the last value.
 
 {{< include ../_examples/agents-python-total.qmd >}}
 
-Try it above. Press **Check** at once. The first test fails and shows its message. Finish the loop with `result = result + value` and check again. Replace the loop with `sum(values)` and students see that `sum` is not allowed.
+Try it above. Press **Check** at once. Two of the four tests fail, and the first one shows its message. Finish the loop with `result = result + value` and check again. Replace the loop with `sum(values)` and students see that `sum` is not allowed.
 
 The render does not run these tests. [Check them in plain Python](validate.qmd#python-exercises) before you hand the page back.
 
@@ -60,7 +60,7 @@ Make it your own: use `forbidden-imports: os, sys` to keep a module away from st
 
 *"Add the question 'Expand a product' from the Moodle export."*
 
-Keep the exported XML file in the project, for example in a `questions/` folder. `file:` is a path from the page. This page sits in `pages/`, so the path starts with `../`. Name the exact question and give the card a label.
+Keep the exported XML file in the project, for example in a `questions/` folder. `file:` is a path from the page. If the page sits in `pages/`, the path starts with `../`. Name the exact question and give the card a label.
 
 ````markdown
 ```{.stack-question}

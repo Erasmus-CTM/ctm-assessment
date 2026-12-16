@@ -20,6 +20,8 @@ explore with it. The exercise then asks them to write down what they found.
 {{< include ../_examples/pages-embed-applet.qmd >}}
 :::
 
+[Download the sample applet](assets/vector-sum.html){download="vector-sum.html"} and save it in an `assets/` folder next to your page.
+
 **Try this.** Drag the sliders until $\mathbf{b}=(-1,2)$. The page shows
 $\mathbf{a}+\mathbf{b}=(2,3)$. Type `4` and `3` in the exercise and press
 **Check**: "Not correct – try again." Then type `2` and `3`.
