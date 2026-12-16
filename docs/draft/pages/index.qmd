@@ -6,8 +6,7 @@ engine: markdown
 
 Reveals, links into tabs, saved answers and embedding.
 
-::: {.callout-note}
-## This section is being written
-
-The pages for "Page features" are not ready yet. Until they are, the README of each part on GitHub still describes it.
-:::
+- [Hints, solutions and reading modes](reveals-and-modes.qmd). Close help until students ask for it, and give a lecture view and a reading view.
+- [Links into tabs and closed blocks](links-into-tabs.qmd). Send students to a tab, a hint or a spot inside a closed block.
+- [Saved answers and progress](saving-and-progress.qmd). Decide what the page remembers and what it forgets.
+- [Embed an applet or another page](embed.qmd). Show an applet or a web page inside your page.

@@ -1,0 +1,29 @@
+::::: {.panel-tabset}
+### Theory {#fall-theory}
+
+A stone dropped from rest falls $s=\tfrac12 g t^2$ in time $t$.
+Ready? [Go to the exercise](#fall-exercise).
+
+### Exercise {#fall-exercise}
+
+How far does a stone fall in $2.0\,\mathrm{s}$? Use $g=9.8\,\mathrm{m/s^2}$.
+
+```{.math-exercise}
+#| label: fall-distance
+#| mode: numeric
+#| tolerance: 0.1
+#| tests:
+#|   - {name: right answer, answers: [raw("19.6")], expect: correct}
+#|   - {name: forgot the one half, answers: [raw("39.2")], expect: wrong}
+
+Distance: _[19.6] m
+```
+
+::: {.hint #fall-hint title="Hint"}
+Do not forget the factor $\tfrac12$.
+:::
+
+### Summary {#fall-summary}
+
+Stuck on the exercise? [Open the hint](#fall-hint).
+:::::
