@@ -245,5 +245,55 @@ class Vale(unittest.TestCase):
             self.assertTrue(pattern.startswith('{**/,}'), pattern)
 
 
+class CleanCheckout(unittest.TestCase):
+    """A clean checkout has no _generated/ (it is git-ignored), but `quarto add` in the install step reads every page."""
+
+    def test_the_included_generated_pages_exist_when_the_install_starts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / 'sub').mkdir()
+            (project / 'sub' / 'page.qmd').write_text('Text.\n\n{{< include ../_generated/migrate-exit-codes.md >}}\n', encoding='utf-8')
+            seen = []
+
+            def fake_run(command, **kwargs):
+                seen.append((project / '_generated' / 'migrate-exit-codes.md').is_file())
+                return mock.Mock(returncode=1)  # stop after the install step
+
+            with mock.patch.object(build, 'PROJECT', project), mock.patch.object(build, 'run', fake_run), \
+                    mock.patch.object(sys, 'argv', ['build.py']):
+                self.assertEqual(build.main(), 1)
+            self.assertEqual(seen, [True])
+
+    def test_an_existing_generated_page_is_kept(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / '_generated').mkdir()
+            (project / '_generated' / 'a.md').write_text('real', encoding='utf-8')
+            (project / 'page.qmd').write_text('{{< include _generated/a.md >}}\n{{< include _generated/b.md >}}\n', encoding='utf-8')
+            self.assertEqual(build.write_placeholders(project), ['b.md'])
+            self.assertEqual((project / '_generated' / 'a.md').read_text(encoding='utf-8'), 'real')
+
+    def test_includes_in_md_pages_get_a_placeholder_too(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / 'page.md').write_text('{{< include _generated/c.md >}}\n', encoding='utf-8')
+            self.assertEqual(build.write_placeholders(project), ['c.md'])
+
+    def test_a_placeholder_left_after_generate_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / '_generated').mkdir()
+            (project / '_generated' / 'real.md').write_text('| a |\n', encoding='utf-8')
+            (project / '_generated' / 'stray.md').write_text(build.PLACEHOLDER + '\n', encoding='utf-8')
+            self.assertEqual(build.leftover_placeholders(project), ['stray.md'])
+
+            def fake_run(command, **kwargs):
+                return mock.Mock(returncode=0)  # generate.py "succeeds" but leaves stray.md
+
+            with mock.patch.object(build, 'PROJECT', project), mock.patch.object(build, 'run', fake_run), \
+                    mock.patch.object(sys, 'argv', ['build.py', '--skip-install']):
+                self.assertEqual(build.main(), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
