@@ -4,7 +4,7 @@ description: "Every option of a math exercise and every math-exercise setting, w
 engine: markdown
 ---
 
-Use this list to look up an option. It is generated from the code, so it is always current.
+Use this list to look up an option. The code writes it, so it is always current.
 For how to use the options, start with [Check an answer](checking.qmd) and [Write your own check](custom-checkers.qmd).
 
 {{< include ../_generated/math-options.md >}}

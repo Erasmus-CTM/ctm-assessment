@@ -92,9 +92,9 @@ You only say what the space is.
 {{< include ../_examples/math-basis.qmd >}}
 
 Use the **+** next to the column count to add a column.
-Try one vector first. You see which columns are fine and that more are needed.
+Try one vector first. You see which columns are fine and that you need more.
 
-The matrix is named in the question with `mat{name=B, ...}`. The same name goes into `assess_basis`. These are the arguments:
+You name the matrix in the question with `mat{name=B, ...}`. The same name goes into `assess_basis`. These are the arguments:
 
 | Argument | Meaning |
 |---|---|

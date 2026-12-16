@@ -33,7 +33,7 @@ Use the headings to find the check you need:
 *Algebra. Students simplify a fraction.*
 
 Without `reject`, a student could type the question again and be marked right.
-`reject` refuses that one expression. Any other form is accepted.
+`reject` refuses that one expression. The check accepts any other form.
 
 {{< include ../_examples/math-simplify.qmd >}}
 
@@ -86,13 +86,13 @@ This example comes from a physics course in [ctm-demo](https://github.com/aacchh
 
 *Calculus. Students find a gradient.*
 
-`vec[...]` makes one field per component. Each field is checked on its own. With `partial-credit: true` the page shows a score.
+`vec[...]` makes one field per component. The page checks each field on its own. With `partial-credit: true` the page shows a score.
 `field-labels` names the fields in the feedback.
 
 {{< include ../_examples/math-gradient.qmd >}}
 
 **Try this.** Type `2*x+y` and `x`. It is correct. Type `2*x` and `x`.
-The first component is marked wrong, the second right, and the score is 50%.
+The page marks the first component wrong and the second right. The score is 50%.
 
 **Make it your own.** Use `vecdir: row` for a row vector. Add a third component for a function of three variables.
 
@@ -122,10 +122,10 @@ If students ask for AI feedback, it uses that text too.
 
 **Try this.** Enter `1`, `1`, `5` in the first row and `0`, `-3`, `-9` in the second. It is correct.
 Change the last entry to `1`. That is the common slip of leaving the right-hand side unchanged.
-That entry is marked wrong and the score is 83%.
+The page marks that entry wrong. The score is 83%.
 
 **Make it your own.** Add the next step as a second exercise that points to a second context block.
-This example is adapted from [ctm-demo](https://github.com/aacchhee/ctm-demo).
+This example comes from [ctm-demo](https://github.com/aacchhee/ctm-demo).
 
 ## Accept any answer that works
 

@@ -36,7 +36,7 @@ except the one you name. This suits "simplify" questions: students cannot just t
 
 {{< include ../_examples/math-simplify.qmd >}}
 
-Type `x+1`. It is correct. Type `(x^2-1)/(x-1)` and it is refused, however you space it.
+Type `x+1`. The page marks it correct. Type `(x^2-1)/(x-1)` and the page refuses it, however you space it.
 The page refuses only that one expression. Other unfinished forms can still pass.
 When the whole task is about the form, use `form` instead.
 
@@ -66,12 +66,12 @@ Type `3/4`. It is correct. Type `6/8`: the value is right, but it is not reduced
 ## Accept only one notation
 
 Use `#| mode: exact`. The answer must be written in the same form as yours. Terms in another order still count.
-A fraction that is not reduced is refused, even inside a longer expression such as `1/4+2/4`.
-A decimal such as `0.75` is refused when you expect `3/4`.
+The page refuses a fraction that is not reduced, even inside a longer expression such as `1/4+2/4`.
+The page refuses a decimal such as `0.75` when you expect `3/4`.
 
 {{< include ../_examples/math-check-exact.qmd >}}
 
-Use `exact` for a single required notation. For "any equivalent form that is reduced",
+Use `exact` for a single required notation. For "any equivalent form in lowest terms",
 use `form: lowest_terms` with the default mode.
 
 ## Accept a number within a margin
@@ -95,7 +95,7 @@ Type `3.14`. It is correct. Type `3.15` and it is not.
 
 Type `0.333`. It is correct. Type `0.33` and it is not.
 
-Rounding follows school rules: 5.395 becomes 5.40 and 0.125 becomes 0.13.
+Rounding follows school rules. So 5.395 becomes 5.40, and 0.125 becomes 0.13.
 A tolerance should be at most half a unit in the last digit you ask for.
 With `tolerance: 0.01` for two decimal places, a wrongly rounded `3.15` would pass.
 Use `decplaces` for rounding questions. See also [Accept a measured number](examples.qmd#accept-a-measured-number).
@@ -116,7 +116,7 @@ Type `pythagoras` or `PYTHAGORAS`. Both are correct.
 ## Accept a list in any order
 
 Use `#| mode: set` when the answer is a list separated by commas. The order does not matter.
-Each item is checked like the default mode. A missing item or an extra one makes the answer wrong.
+Each item gets the check of the default mode. A missing item or an extra one makes the answer wrong.
 Add `partial-credit: true` to give marks for the items found. See the
 [all solutions example](examples.qmd#list-all-solutions).
 

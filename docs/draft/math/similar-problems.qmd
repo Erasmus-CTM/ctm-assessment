@@ -10,10 +10,10 @@ It offers **Easier**, **Another one like this** and **Harder**.
 
 The new problem appears under the original and works like it. Students can check answers, ask for hints,
 and find their work again when they come back.
-It is marked as generated, it never counts towards scores, and it is switched off in exam builds.
+The page marks it as generated. It never counts towards scores. Exam builds switch it off.
 
 An AI service writes the problem. The page works out the answer with SymPy where it can.
-When it cannot, a second solve checks the first and the answer is labelled "unverified", so students know to be careful.
+When it cannot, a second solve checks the first and the answer carries the label "unverified", so students know to be careful.
 
 Similar problems are **off by default**. You turn them on.
 

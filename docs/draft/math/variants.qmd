@@ -12,7 +12,7 @@ There are two ways to do it:
 - A **task pool** is a list of tasks that you write yourself. It is simple and works everywhere.
 - **Generated variants** are made from a template. You review and approve them before students see them.
 
-Generated variants are still being redesigned. This page shows how they work today.
+We are still redesigning generated variants. This page shows how they work today.
 
 ## Write a task pool
 
@@ -67,8 +67,8 @@ This page shows the source only. A generated exercise cannot appear until someon
 
 ## Review and approve
 
-A normal render stops until at least one variant of each template is approved.
-You decide which ones students may see. The decisions are saved in a file, `_variants/<label>.yml`. Keep it with your course.
+A normal render stops until you approve at least one variant of each template.
+You decide which ones students may see. The page saves your decisions in a file, `_variants/<label>.yml`. Keep it with your course.
 
 1. Make candidates. This adds up to 25 tested variants:
 
