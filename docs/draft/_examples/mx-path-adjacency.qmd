@@ -1,0 +1,34 @@
+```{.math-exercise}
+#| label: mx-dynamic-path-adjacency
+#| caption: The adjacency matrix of a path
+#| mode: custom
+#| checker: |
+#|   def check(response, symbols):
+#|       P = response["inputs"]["Pth"]["matrix"]
+#|       square = P.rows == P.cols
+#|       target = Matrix(P.rows, P.cols, lambda i, j: int(abs(i-j) == 1)) if square else None
+#|       row_status = [
+#|           square and all(simplify(P[i, j] - target[i, j]) == 0 for j in range(P.cols))
+#|           for i in range(P.rows)
+#|       ]
+#|       score = sum(row_status) / P.rows if P.rows else 0
+#|       return {
+#|           "score": score,
+#|           "feedback": "" if score == 1 else "The matrix must be square. Put 1 exactly where consecutive vertices meet and 0 everywhere else.",
+#|           "assessment": {"Pth": {"rows": row_status}}
+#|       }
+#| tests: |
+#|   def test(check, symbols):
+#|       def score(P):
+#|           return check({"inputs": {"Pth": {"matrix": P}}}, symbols)["score"]
+#|       assert score(Matrix([[0,1],[1,0]])) == 1
+#|       assert score(Matrix([[0,1,0],[1,0,1],[0,1,0]])) == 1
+#|       assert score(eye(3)) < 1
+#|       assert score(ones(2,3)) == 0
+
+Choose between two and five ordered vertices. Enter the adjacency matrix of the
+path $v_1-v_2-\cdots-v_n$. The number of rows and columns chooses $n$.
+Consecutive vertices are joined; no other pair is joined:
+
+$P_n=$ mat{name=Pth, rows=auto, cols=auto, initial-rows=2, initial-cols=2, min-rows=2, max-rows=5, min-cols=2, max-cols=5}
+```

@@ -1,0 +1,16 @@
+```{.math-exercise}
+#| label: mx-basic-widths
+#| field-labels: Short answer, Medium answer, Long answer
+#| tests:
+#|   - name: all three right
+#|     answers: [raw("2"), raw("123456"), raw("(1+2+3+4+5)^2")]
+#|     expect: correct
+#|   - name: forgot the square
+#|     answers: [raw("2"), raw("123456"), raw("15")]
+#|     expect: [correct, correct, wrong]
+Enter $2$: _[2]
+
+Enter the six-digit number $123456$: __[123456]
+
+Enter the expression $(1+2+3+4+5)^2$: ___[(1+2+3+4+5)^2]
+```

@@ -1,0 +1,102 @@
+```{.jsxgraph assessment_id="pwl-monotonicity-board" width="800" height="420" style="border:1px solid #ddd; border-radius:8px; max-width:100%;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-0.1, 1.25, 1.1, -0.25],
+  axis: true,
+  pan: { enabled: false },
+  zoom: { enabled: false },
+  showNavigation: false
+});
+
+var xs = [0, 0.25, 0.5, 0.75, 1];
+var points = xs.map(function (x, index) {
+  var guide = board.create('line', [[x, 0], [x, 1]], {
+    visible: false,
+    fixed: true
+  });
+  return board.create('glider', [x, 0.35, guide], {
+    name: 'P_' + index,
+    size: 5,
+    color: '#2563eb',
+    showInfobox: false
+  });
+});
+
+for (var i = 0; i < points.length - 1; i++) {
+  board.create('segment', [points[i], points[i + 1]], {
+    strokeWidth: 3,
+    strokeColor: '#2563eb',
+    fixed: true
+  });
+}
+
+function pointData() {
+  return points.map(function (point) { return [point.X(), point.Y()]; });
+}
+
+JXG.QuartoAssessment.register({
+  board: board,
+  response: function () {
+    return {
+      representation: 'piecewise-linear',
+      interval: [0, 1],
+      points: pointData()
+    };
+  },
+  ai: {
+    render: true,
+    summary: function (data) {
+      var slopes = data.points.slice(1).map(function (point, i) {
+        return (point[1] - data.points[i][1]) / (point[0] - data.points[i][0]);
+      });
+      return {
+        representation: data.representation,
+        interval: data.interval,
+        segmentCount: slopes.length,
+        positiveSegments: slopes.filter(function (s) { return s > 1e-8; }).length,
+        flatSegments: slopes.filter(function (s) { return Math.abs(s) <= 1e-8; }).length,
+        decreasingSegments: slopes.filter(function (s) { return s < -1e-8; }).length,
+        minimumSlope: Math.min.apply(null, slopes)
+      };
+    }
+  }
+});
+```
+
+```{.math-exercise}
+#| label: mx-ex-jsxgraph-pwl-monotonicity
+#| caption: Construct a non-decreasing piecewise-linear function
+#| mode: custom
+#| response: jsxgraph:pwl-monotonicity-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       points = response.get("points", [])
+#|       if len(points) < 2:
+#|           return {"score": 0, "feedback": "Move the points to define a graph."}
+#|       try:
+#|           slopes = [
+#|               (float(b[1]) - float(a[1])) / (float(b[0]) - float(a[0]))
+#|               for a, b in zip(points, points[1:])
+#|           ]
+#|       except (TypeError, ValueError, ZeroDivisionError):
+#|           return {"score": 0, "feedback": "The board returned invalid point data."}
+#|       nondecreasing = sum(slope >= -1e-8 for slope in slopes)
+#|       rise = float(points[-1][1]) - float(points[0][1])
+#|       score = 0.8 * nondecreasing / len(slopes) + 0.2 * min(max(rise / 0.1, 0), 1)
+#|       if nondecreasing == len(slopes) and rise > 1e-8:
+#|           return {"score": 1, "feedback": "No segment decreases and the graph rises overall."}
+#|       return {
+#|           "score": score,
+#|           "feedback": f"{nondecreasing} of {len(slopes)} segments are non-decreasing; the graph must also rise overall."
+#|       }
+#| tests: |
+#|   def test(check, symbols):
+#|       assert check({"points": [[i/4,i/4] for i in range(5)]}, symbols)["score"] == 1
+#|       assert check({"points": [[i/4,0 if i < 3 else 1] for i in range(5)]}, symbols)["score"] == 1
+#|       assert check({"points": [[i/4,-i/4] for i in range(5)]}, symbols)["score"] < 1
+#|       assert check({"points": [[i/4,0] for i in range(5)]}, symbols)["score"] < 1
+#|       assert check({"points": []}, symbols)["score"] == 0
+
+Use the movable points to construct a non-decreasing
+piecewise-linear function on $[0,1]$.
+```

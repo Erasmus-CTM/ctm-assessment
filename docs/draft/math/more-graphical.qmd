@@ -1,0 +1,92 @@
+---
+title: "Answers on a graph or a diagram"
+description: "Students move points, draw curves or adjust sliders, and the page checks the result."
+engine: markdown
+---
+
+In these exercises students answer on a JSXGraph board. The exercise reads the board with `#| response: jsxgraph:BOARD-ID`. Read [Write your own check](custom-checkers.qmd) first. Each exercise is live. The checks run on the board data, so each exercise also has `tests` that give the board data directly. To learn how to build a board, read [JSXGraph boards](../jsxgraph/index.qmd) and [Graph editor](../inputs/graphs.qmd).
+
+### Click every local maximum
+
+*Calculus. Students mark the crests of a sinusoidal graph.*
+
+Students click on the plot. Each click is a point in the answer. The page picks one of four functions when it loads.
+
+::: {.example-file src="_examples/mx-local-maxima.qmd" lang="markdown"}
+{{< include ../_examples/mx-local-maxima.qmd >}}
+:::
+
+**Try this.** Click once on every crest of the curve, then press **Check**. Missing a crest or clicking a trough is wrong. **Clear clicks** starts again.
+
+### Mark exactly one period
+
+*Functions. Students mark one full period of a periodic graph.*
+
+Two orange dots set the left and right edge of a frame. The answer is right when the frame spans exactly one period, wherever it starts.
+
+::: {.example-file src="_examples/mx-period.qmd" lang="markdown"}
+{{< include ../_examples/mx-period.qmd >}}
+:::
+
+**Try this.** Move L and R so that the frame holds exactly one repeat of the curve. Press **Check**. A frame of two periods, or of half a period, is wrong.
+
+### Build a non-decreasing piecewise-linear function
+
+*Analysis. Students drag five points to build a function that never decreases.*
+
+Straight segments join consecutive points. Flat segments are fine, but no segment may go down and the last point must be higher than the first.
+
+::: {.example-file src="_examples/mx-pwl.qmd" lang="markdown"}
+{{< include ../_examples/mx-pwl.qmd >}}
+:::
+
+**Try this.** Drag the points up from left to right and press **Check**. It is correct. Drag one point so that a segment goes down and the page gives part of the credit.
+
+### Draw a non-decreasing curve
+
+*Analysis. Students draw one stroke from $x=0$ to $x=1$.*
+
+The red curve is the answer: a degree-five fit of the stroke. The check looks at the fit, not at the stroke.
+
+::: {.example-file src="_examples/mx-freehand.qmd" lang="markdown"}
+{{< include ../_examples/mx-freehand.qmd >}}
+:::
+
+**Try this.** Draw a stroke that rises from left to right. It is correct. Draw a stroke that goes down and it is wrong.
+
+### Draw and refine a non-decreasing curve
+
+*Analysis. Students draw a curve and then adjust blue control points.*
+
+After the stroke, blue points appear on the red curve. Dragging one refits the curve.
+
+::: {.example-file src="_examples/mx-freehand-editable.qmd" lang="markdown"}
+{{< include ../_examples/mx-freehand-editable.qmd >}}
+:::
+
+**Try this.** Draw a rising stroke, then drag a blue point downwards so that the curve falls. The check says the curve must never decrease.
+
+### Transform a cuboid in 3D
+
+*Geometry. Students match a cuboid to a target with five sliders: move, scale and turn.*
+
+The map is $T(p)=sR_z(\theta)p+t$. The check reads only the slider values. You can still turn the 3D view.
+
+::: {.example-file src="_examples/mx-cuboid.qmd" lang="markdown"}
+{{< include ../_examples/mx-cuboid.qmd >}}
+:::
+
+**Try this.** Move the sliders until the orange cuboid covers the green one, then press **Check**. A cuboid that points the wrong way is wrong.
+
+### Match a polar-coordinate region
+
+*Calculus. Students find the polar bounds of a region.*
+
+Four sliders set $r_{\min}$, $r_{\max}$, $\varphi_{\min}$ and $\varphi_{\max}$. The angles are multiples of $\pi$.
+
+::: {.example-file src="_examples/mx-polar.qmd" lang="markdown"}
+{{< include ../_examples/mx-polar.qmd >}}
+:::
+
+**Try this.** Move the sliders until the orange outline covers the blue sector, then press **Check**. A sector with the wrong radii is wrong.
+

@@ -1,0 +1,79 @@
+```{.jsxgraph assessment_id="polar-sector-board" width="900" height="570" style="border:1px solid #ddd; border-radius:8px; max-width:100%;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-5.2, 5.2, 5.2, -6.2], axis: true,
+  pan: { enabled: false }, zoom: { enabled: false }, showNavigation: false
+});
+var rMin = board.create('slider', [[-4.7,-4.2],[-0.5,-4.2],[0,0.75,3.5]], { name:'r min', snapWidth:0.25, precision:2 });
+var rMax = board.create('slider', [[0.6,-4.2],[4.8,-4.2],[0.5,2.25,4]], { name:'r max', snapWidth:0.25, precision:2 });
+var aMin = board.create('slider', [[-4.7,-5.25],[-0.5,-5.25],[0,0.1,1.75]], { name:'angle min / pi', snapWidth:0.05, precision:2 });
+var aMax = board.create('slider', [[0.6,-5.25],[4.8,-5.25],[0.25,0.65,2]], { name:'angle max / pi', snapWidth:0.05, precision:2 });
+var target = { r0: 1.5, r1: 3, a0: 0.25, a1: 0.75 };
+
+function addSector(getBounds, color, width) {
+  function angle(t) { var b=getBounds(); return Math.PI*(b.a0+t*(b.a1-b.a0)); }
+  function radius(t) { var b=getBounds(); return b.r0+t*(b.r1-b.r0); }
+  [0,1].forEach(function (outer) {
+    board.create('curve', [
+      function (t) { var b=getBounds(); var r=outer ? b.r1 : b.r0; return r*Math.cos(angle(t)); },
+      function (t) { var b=getBounds(); var r=outer ? b.r1 : b.r0; return r*Math.sin(angle(t)); },
+      0, 1
+    ], { strokeColor:color, strokeWidth:width, fixed:true, highlight:false });
+  });
+  [0,1].forEach(function (upper) {
+    board.create('curve', [
+      function (t) { var b=getBounds(); return radius(t)*Math.cos(Math.PI*(upper ? b.a1 : b.a0)); },
+      function (t) { var b=getBounds(); return radius(t)*Math.sin(Math.PI*(upper ? b.a1 : b.a0)); },
+      0, 1
+    ], { strokeColor:color, strokeWidth:width, fixed:true, highlight:false });
+  });
+}
+addSector(function () { return target; }, '#2563eb', 7);
+addSector(function () { return { r0:rMin.Value(), r1:rMax.Value(), a0:aMin.Value(), a1:aMax.Value() }; }, '#f97316', 4);
+board.create('text', [-4.8,4.65,'<b style="color:#1d4ed8">Blue:</b> target &nbsp; <b style="color:#c2410c">Orange:</b> your region'], { fixed:true, fontSize:16 });
+
+JXG.QuartoAssessment.register({
+  board: board,
+  response: function () { return { representation:'polar-sector-bounds',
+    radius:[rMin.Value(),rMax.Value()], anglePi:[aMin.Value(),aMax.Value()] }; },
+  ai: { render:true, summary:function (data) { return {
+    representation:data.representation, radius:data.radius, anglePi:data.anglePi,
+    feedbackPolicy:'Discuss radial and angular bounds separately without revealing target values.'
+  }; }}
+});
+```
+
+```{.math-exercise}
+#| label: mx-jsxgraph-polar-sector
+#| caption: Match the annular sector
+#| mode: custom
+#| response: jsxgraph:polar-sector-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       try:
+#|           values = [*map(float, response["radius"]), *map(float, response["anglePi"])]
+#|       except (KeyError, TypeError, ValueError):
+#|           return {"score": 0, "feedback": "The sliders returned invalid bounds."}
+#|       import math
+#|       if len(values) != 4 or not all(math.isfinite(v) for v in values):
+#|           return {"score": 0, "feedback": "The board returned incomplete or non-finite coordinates."}
+#|       # Swapping the min/max sliders draws the same sector, so compare intervals.
+#|       values = sorted(values[:2]) + sorted(values[2:])
+#|       target = [1.5, 3.0, 0.25, 0.75]
+#|       tolerance = [0.13, 0.13, 0.026, 0.026]
+#|       correct = [abs(x-y) <= t for x,y,t in zip(values,target,tolerance)]
+#|       if all(correct):
+#|           return {"score": 1, "feedback": "The radial and angular bounds match the target sector."}
+#|       groups = []
+#|       if not all(correct[:2]): groups.append("radial bounds")
+#|       if not all(correct[2:]): groups.append("angular bounds")
+#|       return {"score": sum(correct)/4, "feedback": "Still adjust the " + " and ".join(groups) + "."}
+#| tests: |
+#|   def test(check, symbols):
+#|       assert check({'radius': [1.5, 3], 'anglePi': [0.25, 0.75]}, symbols)["score"] == 1
+#|       assert check({'radius': [], 'anglePi': []}, symbols)["score"] == 0
+#|       assert check({'radius': [3, 1.5], 'anglePi': [0.75, 0.25]}, symbols)["score"] == 1
+#|       assert check({'radius': [1.5, 3], 'anglePi': [0.25, 1.75]}, symbols)["score"] < 1
+
+Use the sliders so that the orange outline coincides with the blue polar region.
+```

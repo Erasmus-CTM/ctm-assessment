@@ -1,0 +1,18 @@
+---
+title: "More math examples"
+description: "More math exercises to copy, grouped by topic."
+engine: markdown
+---
+
+These pages hold more math exercises to copy, grouped by topic. Each example shows an idea that the other pages do not. Most are live. The variant templates show source only. Each live example has a one-line "what this shows" and a **Try this** line. Where tests are possible, the build checks the right answer and a typical mistake. The first examples to read are on [Math examples](examples.qmd). An equivalence argument that starts anywhere is on [Equivalence reasoning](../inputs/equivalence-reasoning.qmd#let-students-start-anywhere).
+
+| Page | What you find there |
+|---|---|
+| [More ways to check an answer](more-checks.qmd) | Field widths, a collapsible exercise, one fraction and a draft answer in the field. |
+| [Algebra and calculus drills](more-algebra.qmd) | Radicals, a logarithm derivative, a trigonometric value and complex numbers. |
+| [Answers that can be right in many ways](more-open-ended.qmd) | A relation between fields, a field that holds an expression, and a process. |
+| [Linear algebra with matrices of any size](more-linear-algebra.qmd) | Bases of subspaces and of a space of polynomials, a Hessian, an adjacency matrix and a list of points. |
+| [Answers on a graph or a diagram](more-graphical.qmd) | Points, curves, sliders and 3D regions on a board. |
+| [Variants and similar problems](more-variants.qmd) | Generated variants from a template and practice problems that an AI makes. |
+| [Feedback that uses the lesson](more-feedback-context.qmd) | AI feedback that reads a named note, or no note at all. |
+| [Vektorer og matriser](more-norwegian.qmd) | The Norwegian setup: the same fields on a page in Norwegian, where only the buttons and messages change. |

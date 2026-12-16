@@ -1,0 +1,82 @@
+---
+title: "Variants and similar problems"
+description: "Generated variants from a template, and practice problems that an AI makes from an exercise."
+engine: markdown
+---
+
+Two ways to give students more than one version of a problem. A **variant template** writes many versions of one exercise. You review and approve them before students see them. **Similar problems** are practice problems that an AI service makes on request. Read [Variants](variants.qmd) and [Similar problems](similar-problems.qmd) first. The variant templates need approvals before a page can be published, so this page gives them as source only.
+
+### A vector perpendicular to a given one
+
+*Linear algebra. The given vector changes from variant to variant.*
+
+The checker accepts any non-zero real vector with a dot product of zero. The tests include a zero vector and a complex vector as typical mistakes.
+
+::: {.example-file src="_examples/mx-var-perpendicular.qmd" lang="markdown"}
+:::
+
+This example is source only. A generated exercise can appear on a page only after someone approves a variant.
+
+**Try this.** After approval, type `-b` and `a` for the vector $(a,b)$. It is correct. Type `0` and `0` and it is wrong.
+
+### A matrix whose square is a multiple of the identity
+
+*Linear algebra. Students find a 2 by 2 matrix with $A^2=a^2I$.*
+
+Four labelled fields hold the four entries. The checker builds the matrix and tests $A^2$.
+
+::: {.example-file src="_examples/mx-var-matrix.qmd" lang="markdown"}
+:::
+
+This example is source only. A generated exercise can appear on a page only after someone approves a variant.
+
+**Try this.** After approval, type `a`, `0`, `0`, `-a`. It is correct. Type the zero matrix and it is wrong.
+
+### Two numbers with a given sum
+
+*Algebra. Students give two positive numbers with a sum that changes from variant to variant.*
+
+The checker looks at both fields together.
+
+::: {.example-file src="_examples/mx-var-coupled.qmd" lang="markdown"}
+:::
+
+This example is source only. A generated exercise can appear on a page only after someone approves a variant.
+
+**Try this.** After approval, type `1` and `total-1`. It is correct. Type `0` and `total`: zero is not positive.
+
+### A point on a circle
+
+*Geometry. The radius of the circle changes from variant to variant.*
+
+The board is only a picture. The exercise grades the typed coordinates, with a margin for a drawn point.
+
+::: {.example-file src="_examples/mx-var-geometry.qmd" lang="markdown"}
+:::
+
+This example is source only. A generated exercise can appear on a page only after someone approves a variant.
+
+**Try this.** After approval, type the radius and `0`. It is correct. Type `0` and `0` and it is wrong.
+
+### Similar problems for linear independence
+
+*Linear algebra. Students decide whether the columns of a matrix are independent.*
+
+The matrix comes from a `variables` block, so this exercise needs approved variants. A trusted checker tests the answer. This page gives it as source only.
+
+::: {.example-file src="_examples/mx-sim-independence.qmd" lang="markdown"}
+:::
+
+This example is source only. A generated exercise can appear on a page only after someone approves a variant.
+
+**Try this.** Copy the source into a page and approve a variant as in [Variants](variants.qmd#review-and-approve).
+
+### Similar problems for a tangent line
+
+*Calculus. Students find the tangent to $x\ln x$ at $x=e$.*
+
+`#| givens:` fixes the function and the point, and `#| similar-data:` says which of them the AI may change.
+
+{{< include ../_examples/mx-sim-tangent.qmd >}}
+
+**Try this.** Type `2*x-E`, with a capital `E` for Euler's number. It is correct. The page refuses a small `e`. Type `x` and it is wrong.

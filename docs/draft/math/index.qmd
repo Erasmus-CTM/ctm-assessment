@@ -49,7 +49,7 @@ See [AI feedback](../feedback/index.qmd).
 
 | You want to | Read |
 |---|---|
-| See more exercises to copy | [Examples](examples.qmd) |
+| See more exercises to copy | [Examples](examples.qmd) and [More examples](more-examples.qmd) |
 | Know what students can type | [What students can type](answers.qmd) |
 | Choose how an answer is checked | [Check an answer](checking.qmd) |
 | Check something a simple answer cannot show | [Write your own check](custom-checkers.qmd) |

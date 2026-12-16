@@ -1,0 +1,132 @@
+::: {#mini-machine-representation .ai-context}
+
+### Mini-machine number representation
+
+The mini-machine uses the simplified floating-point format
+
+$$
+\boxed{S}\quad\boxed{EEE}\quad\boxed{MMMM},
+$$
+
+where:
+
+- $S$ is one sign bit;
+- $E$ is a three-bit exponent field;
+- $M$ is a four-bit mantissa field;
+- the exponent bias is $3$.
+
+This mini-machine uses only normalized numbers with $E=1,2,\ldots,6$. It leaves out the bit patterns
+$E=0$ and $E=7$, so it ignores subnormal numbers,
+infinities, and NaNs.
+
+A bit pattern represents the number
+
+$$
+(-1)^S\left(1+\frac{M}{16}\right)2^{E-3},
+$$
+
+where $M$ is the integer value of the four mantissa bits.
+
+For example,
+
+$$
+0\;|\;100\;|\;0110
+$$
+
+has $S=0$, $E=(100)_2=4$, $e=4-3=1$, and $M=(0110)_2=6$. Therefore,
+
+$$
+x=(1+6/16)2^1=2.75.
+$$
+
+To encode a representable number, first write it as
+
+$$
+\pm(1.MMMM)_2\,2^e.
+$$
+
+Then determine the sign bit, calculate the stored exponent $E=e+3$, and write
+$S$, $E$, and $M$ as bit fields.
+
+:::
+
+
+```{.math-exercise}
+#| label: mx-ex-mini-decode
+#| caption: Decode a mini floating-point number
+#| pool: true
+#| mode: equivalent
+#| context: mini-machine-representation
+#| tests:
+#|   - name: the five values
+#|     answers: [raw("11/4"), raw("11/2"), raw("-2"), raw("3/2"), raw("5/8")]
+#|     expect: correct
+#|   - name: leading 1 forgotten
+#|     answers: [raw("3/4"), raw("3/2"), raw("0"), raw("1/2"), raw("1/8")]
+#|     expect: [wrong, wrong, wrong, wrong, wrong]
+
+$$0\;|\;100\;|\;0110$$
+
+The represented value is: _[11/4]
+
+---
+
+$$0\;|\;101\;|\;0110$$
+
+The represented value is: _[11/2]
+
+---
+
+$$1\;|\;100\;|\;0000$$
+
+The represented value is: _[-2]
+
+---
+
+$$0\;|\;011\;|\;1000$$
+
+The represented value is: _[3/2]
+
+---
+
+$$0\;|\;010\;|\;0100$$
+
+The represented value is: _[5/8]
+```
+
+```{.math-exercise}
+#| label: mx-ex-mini-encode
+#| caption: Encode a number in the mini-machine format
+#| pool: true
+#| mode: string
+#| field-labels: S, E, M
+#| context: mini-machine-representation
+
+$$x=3$$
+
+$S=$ _[0]    $E=$ _[100]    $M=$ _[1000]
+
+---
+
+$$x=5.5$$
+
+$S=$ _[0]    $E=$ _[101]    $M=$ _[0110]
+
+---
+
+$$x=-0.75$$
+
+$S=$ _[1]    $E=$ _[010]    $M=$ _[1000]
+
+---
+
+$$x=0.3125$$
+
+$S=$ _[0]    $E=$ _[001]    $M=$ _[0100]
+
+---
+
+$$x=12$$
+
+$S=$ _[0]    $E=$ _[110]    $M=$ _[1000]
+```

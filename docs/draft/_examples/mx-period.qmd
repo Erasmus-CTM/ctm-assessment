@@ -1,0 +1,128 @@
+```{.jsxgraph assessment_id="period-window-board" width="900" height="430" style="border:1px solid #ddd; border-radius:8px; max-width:100%;"}
+var truePeriod = 2.5;
+var plotEnd = 5 * truePeriod;
+var yLow = -1.25;
+var yHigh = 1.25;
+
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-0.5, 1.85, plotEnd + 0.5, -1.85],
+  axis: true,
+  pan: { enabled: false },
+  zoom: { enabled: false },
+  showNavigation: false
+});
+
+function periodicFunction(x) {
+  return 0.85 * Math.sin(2 * Math.PI * x / truePeriod + 0.35)
+       + 0.18 * Math.cos(4 * Math.PI * x / truePeriod + 0.70);
+}
+
+board.create('functiongraph', [periodicFunction, 0, plotEnd], {
+  strokeColor: '#2563eb',
+  strokeWidth: 3,
+  fixed: true,
+  highlight: false
+});
+
+var handleGuide = board.create('line', [[0, -1.48], [1, -1.48]], {
+  visible: false,
+  fixed: true
+});
+var leftHandle = board.create('glider', [0.8, -1.48, handleGuide], {
+  name: 'L',
+  size: 6,
+  color: '#f59e0b',
+  showInfobox: false
+});
+var rightHandle = board.create('glider', [4.8, -1.48, handleGuide], {
+  name: 'R',
+  size: 6,
+  color: '#f59e0b',
+  showInfobox: false
+});
+
+function leftX() { return Math.max(0, Math.min(plotEnd, Math.min(leftHandle.X(), rightHandle.X()))); }
+function rightX() { return Math.max(0, Math.min(plotEnd, Math.max(leftHandle.X(), rightHandle.X()))); }
+
+var corners = [
+  board.create('point', [leftX, yLow], { visible: false }),
+  board.create('point', [rightX, yLow], { visible: false }),
+  board.create('point', [rightX, yHigh], { visible: false }),
+  board.create('point', [leftX, yHigh], { visible: false })
+];
+var frame = board.create('polygon', corners, {
+  fillColor: '#f59e0b',
+  fillOpacity: 0.16,
+  highlight: false,
+  fixed: true
+});
+frame.borders.forEach(function (border) {
+  border.setAttribute({ strokeColor: '#d97706', strokeWidth: 3, fixed: true, highlight: false });
+});
+
+board.create('text', [plotEnd * 0.55, 1.55, function () {
+  return 'Selected width: ' + (rightX() - leftX()).toFixed(2);
+}], {
+  fixed: true,
+  fontSize: 16,
+  color: '#92400e'
+});
+
+JXG.QuartoAssessment.register({
+  board: board,
+  response: function () {
+    return {
+      representation: 'period-selection-window',
+      left: leftX(),
+      right: rightX(),
+      width: rightX() - leftX(),
+      visibleInterval: [0, plotEnd]
+    };
+  },
+  ai: {
+    render: true,
+    summary: function (data) {
+      return {
+        representation: data.representation,
+        selectedWidth: data.width,
+        visibleInterval: data.visibleInterval,
+        feedbackPolicy: 'Discuss matching repeated features and measuring one cycle. Do not reveal the exact period.'
+      };
+    }
+  }
+});
+```
+
+```{.math-exercise}
+#| label: mx-jsxgraph-period-window
+#| caption: Mark one complete period with the orange dots
+#| mode: custom
+#| response: jsxgraph:period-window-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       import math
+#|       try:
+#|           left, right = float(response["left"]), float(response["right"])
+#|           if not all(math.isfinite(v) for v in (left, right)) or not 0 <= left <= right <= 12.5:
+#|               raise ValueError()
+#|       except (KeyError, TypeError, ValueError):
+#|           return {"score": 0, "feedback": "Place both frame edges on the visible graph."}
+#|       target = 2.5
+#|       width = right - left
+#|       error = abs(width - target)
+#|       if error <= 0.03 * target:
+#|           return {"score": 1, "feedback": "The visible frame spans one complete period."}
+#|       score = max(0, 1 - error/target)
+#|       direction = "narrower" if width > target else "wider"
+#|       return {"score": score,
+#|               "feedback": f"Move one handle to make the frame {direction}; align repeated features to judge one cycle."}
+#| tests: |
+#|   def test(check, symbols):
+#|       assert check({"left": 4, "right": 6.5, "width": 2.5}, symbols)["score"] == 1
+#|       assert check({"left": 0, "right": 0.5, "width": 2.5}, symbols)["score"] < 1
+#|       assert check({"left": -1, "right": 1.5, "width": 2.5}, symbols)["score"] == 0
+
+Move the orange dots L and R so that the shaded frame between them spans
+exactly one period. The frame may be placed anywhere on the visible graph.
+```

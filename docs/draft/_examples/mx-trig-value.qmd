@@ -1,0 +1,11 @@
+```{.math-exercise}
+#| label: mx-sympy-trig-value
+#| tests:
+#|   - name: exact
+#|     answers: [raw("1/2")]
+#|     expect: correct
+#|   - name: the value for 60 degrees
+#|     answers: [raw("sqrt(3)/2")]
+#|     expect: wrong
+Give the exact value of $\sin(\pi/6)$: _[1/2]
+```

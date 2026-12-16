@@ -33,6 +33,14 @@ Add one more edge to make a cycle and see "A tree has no cycle."
 **Make it your own.** Change the number `5`. Ask for a graph with a cycle instead.
 The tests build graphs from a list of edges. Change them with the check.
 
+Other properties need one line of NetworkX in the checker. Use `graph` for the graph that `graph_from_response` returns.
+
+| Ask for | Check |
+|---|---|
+| A graph with an Euler circuit | `nx.is_eulerian(graph)` |
+| A graph that is not planar | `not nx.check_planarity(graph)[0]` |
+| A bipartite graph in one piece | `nx.is_bipartite(graph) and nx.is_connected(graph)` |
+
 How students work:
 
 | Action | Result |

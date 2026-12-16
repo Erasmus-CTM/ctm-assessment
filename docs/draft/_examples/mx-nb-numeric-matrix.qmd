@@ -1,0 +1,16 @@
+```{.math-exercise}
+#| label: mx-nb-numerisk-matrise
+#| caption: Numeriske celler med absolutt toleranse
+#| mode: numeric
+#| tolerance: 0.01
+#| tests:
+#|   - name: riktig
+#|     answers: [raw("0"), raw("-1"), raw("1"), raw("0")]
+#|     expect: correct
+#|   - name: med klokka
+#|     answers: [raw("0"), raw("1"), raw("-1"), raw("0")]
+#|     expect: wrong
+Oppgi rotasjonsmatrisen for $90^\circ$ mot klokka (positiv omløpsretning)
+med desimaltall:
+mat[0,-1;1,0]
+```

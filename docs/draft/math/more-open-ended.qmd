@@ -1,0 +1,28 @@
+---
+title: "Answers that can be right in many ways"
+description: "Exercises with a checker that accepts many answers: a relation between fields and a process."
+engine: markdown
+---
+
+These exercises have no single right answer. A checker written in Python looks at the whole response. Read [Write your own check](custom-checkers.qmd) first. The checker runs in the student's browser, so use these for practice, not for marks that count.
+
+### A Pythagorean triple
+
+*Number theory. Students find three whole numbers with $a^2+b^2=c^2$.*
+
+The checker looks at the three fields together, so $(3,4,5)$ and $(5,12,13)$ are both accepted. A field can also hold an expression, such as a polynomial in `x`. Declare `x` with `#| vars: x`, and the checker gets every field as a SymPy expression in `response["expressions"]`.
+
+{{< include ../_examples/mx-pythagorean.qmd >}}
+
+**Try this.** Type `5`, `12` and `13`. It is correct. Type `3`, `4` and `6`. The page gives part of the credit: the numbers are in order, but $9+16\ne36$.
+
+### Two steps of a numerical process
+
+*Numerical methods. Students start Newton's method for $\sqrt2$ wherever they like.*
+
+The checker applies the formula to the first value and compares it with the second, and the second with the third.
+
+{{< include ../_examples/mx-newton-steps.qmd >}}
+
+**Try this.** Type `1`, `3/2` and `17/12`. It is correct. Type `1`, `3/2` and `1.4167`: the last value is too far from the exact step, so the page gives part of the credit.
+

@@ -1,0 +1,53 @@
+---
+title: "Feedback that uses the lesson"
+description: "Math exercises with AI feedback that reads a named note, several notes, or nothing at all."
+engine: markdown
+---
+
+A hint helps more when it uses what you just taught. These examples show how a math exercise passes the lesson text to the AI feedback. Read [Lesson text](../feedback/context.qmd) and [Hints and policies](../feedback/hints-and-policies.qmd) first. **Check** tests the answer. **Feedback** prepares a message for an AI chat. Two earlier examples are already in the docs: the same exercise with two kinds of help is in [AI feedback examples](../feedback/examples.qmd#same-exercise-two-kinds-of-help), and the shared-notes example is in [Lesson text](../feedback/context.qmd#name-a-note-and-use-it-where-you-need-it).
+
+### Send no lesson text
+
+*Arithmetic. The text around this exercise has nothing to do with it.*
+
+`#| context: none` stops both the automatic context and the context of the current section.
+
+{{< include ../_examples/mx-ai-none.qmd >}}
+
+**Try this.** Type `4`. It is correct. Type `36` and it is wrong.
+
+### Math in the note
+
+*Physics. The note defines the turn density of a solenoid with formulas.*
+
+The feedback can use the same formulas the students see. This helps when a course introduces new symbols.
+
+::: {.example-file src="_examples/mx-ai-solenoid.qmd" lang="markdown"}
+{{< include ../_examples/mx-ai-solenoid.qmd >}}
+:::
+
+**Try this.** Type `N/l`. It is correct. Type `l/N` and it is wrong. Press **Feedback** and check that the message uses the symbols of the note.
+
+### Two notes in one exercise
+
+*Computing. One note defines a floating-point format, outside the exercise's own section.*
+
+`#| context: ieee-half, ieee-bias` names two notes. The feedback reads them in that order.
+
+::: {.example-file src="_examples/mx-ai-ieee.qmd" lang="markdown"}
+{{< include ../_examples/mx-ai-ieee.qmd >}}
+:::
+
+**Try this.** Type `true exponent plus 15`. It is correct. Type `true exponent` and it is wrong. The page compares the words one by one, so the page also refuses `true exponent + 15`. Ask for a number when you can, so that students do not have to guess your phrase.
+
+### A long note for two pools of tasks
+
+*Computing. Students decode a bit pattern, then encode a number, in a small floating-point format.*
+
+The note defines the format once, and both exercises read it. Each exercise has a pool of tasks, so each student gets one task. The decode exercise grades a number. The encode exercise uses `mode: string` for its three fields, `S`, `E` and `M`.
+
+::: {.example-file src="_examples/mx-mini-machine.qmd" lang="markdown"}
+{{< include ../_examples/mx-mini-machine.qmd >}}
+:::
+
+**Try this.** Answer the decode task you see: `11/4`, `11/2`, `-2`, `3/2` or `5/8`. A value that forgets the leading 1, such as `3/4` for the first pattern, gets no credit. Then answer the encode task, for example `0`, `100`, `1000` for 3. Give a wrong sign bit and only that field is wrong.

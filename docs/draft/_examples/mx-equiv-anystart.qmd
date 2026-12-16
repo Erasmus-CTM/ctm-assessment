@@ -1,0 +1,10 @@
+```{.math-exercise}
+#| label: mx-equiv-anystart
+Solve $x^2=9$. Start from the equation in the form you like.
+
+::: {.equiv #solve firstline=false}
+:::
+#| answer: |
+#|   x^2=9
+#|   x=3 or x=-3
+```
