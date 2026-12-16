@@ -1,0 +1,30 @@
+```{.math-exercise}
+#| label: mx-custom-pythagorean
+#| caption: A Pythagorean triple
+#| mode: custom
+#| field-labels: a, b, c
+#| checker: |
+#|   def check(response, symbols):
+#|       # A typed decimal is the exact number it denotes: 3.0 is the integer 3.
+#|       exact = lambda value: value.xreplace({f: Rational(str(f)) for f in value.atoms(Float)})
+#|       a, b, c = map(exact, response["expressions"])
+#|       integers = all(v.is_integer is True and v.is_positive is True for v in (a, b, c))
+#|       real = all(v.is_real is True and v.is_finite is True for v in (a, b, c))
+#|       ordered = real and (a < b) is S.true and (b < c) is S.true
+#|       equation = simplify(a**2 + b**2 - c**2) == 0
+#|       score = (int(integers) + int(ordered) + int(equation)) / 3
+#|       return {"score": score,
+#|               "feedback": "Check positivity, a < b < c, and the equation a²+b²=c²."}
+#| tests: |
+#|   def test(check, symbols):
+#|       for values in ((3,4,5), (5,12,13)):
+#|           assert check({"expressions": list(map(sympify, values))}, symbols)["score"] == 1
+#|       for values in ((0,0,0), (4,3,5), (I,2,3), (3,4,6)):
+#|           assert check({"expressions": list(map(sympify, values))}, symbols)["score"] < 1
+#|       # Browser input "3.0" is parsed as a SymPy Float.
+#|       assert check({"expressions": [Float("3.0"), Float("4.0"), Integer(5)]}, symbols)["score"] == 1
+#|       assert check({"expressions": [Float("3.5"), Integer(4), Integer(5)]}, symbols)["score"] < 1
+
+Enter positive integers $a<b<c$ satisfying $a^2+b^2=c^2$:
+$a=$ _[], $b=$ _[], $c=$ _[]
+```

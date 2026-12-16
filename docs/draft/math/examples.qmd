@@ -4,7 +4,7 @@ description: "Math exercises to copy. Each one comes from a real teaching situat
 engine: markdown
 ---
 
-Every example is live. Try it, then open the source below it and copy it into your page.
+Every example is live. Try it, then open the source below it and copy it into your page. For more, see [More examples](more-examples.qmd).
 
 Each example has a **Try this** line with a right answer and a typical mistake.
 Each also has `tests` for that mistake. The build runs them, so the example you copy works.

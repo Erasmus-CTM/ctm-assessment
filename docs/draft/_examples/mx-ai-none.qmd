@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: mx-ai-no-context
+#| context: none
+#| tests:
+#|   - name: quotient
+#|     answers: [raw("4")]
+#|     expect: correct
+#|   - name: product
+#|     answers: [raw("36")]
+#|     expect: wrong
+Compute $12/3$: _[4]
+```

@@ -1,0 +1,129 @@
+```{.jsxgraph assessment_id="cube-transform-board" width="900" height="650" style="border:1px solid #ddd; border-radius:8px; max-width:100%;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-8, 8, 8, -8],
+  axis: false,
+  pan: { enabled: false },
+  zoom: { enabled: false },
+  showNavigation: false
+});
+var view = board.create('view3d', [[-7.3, -2.2], [14.6, 9.5],
+  [[-4, 4], [-4, 4], [-3, 4]]], {
+  xPlaneRear: { visible: false },
+  yPlaneRear: { visible: false },
+  zPlaneRear: { fillOpacity: 0.08 }
+});
+
+var tx = board.create('slider', [[-7, -3.4], [-1.5, -3.4], [-2, -0.5, 2]], {
+  name: 'x', snapWidth: 0.25, precision: 2
+});
+var ty = board.create('slider', [[1, -3.4], [6.5, -3.4], [-2, 0.75, 2]], {
+  name: 'y', snapWidth: 0.25, precision: 2
+});
+var tz = board.create('slider', [[-7, -4.7], [-1.5, -4.7], [-1, 0, 2]], {
+  name: 'z', snapWidth: 0.25, precision: 2
+});
+var scale = board.create('slider', [[1, -4.7], [6.5, -4.7], [0.5, 0.75, 1.75]], {
+  name: 'scale', snapWidth: 0.05, precision: 2
+});
+var angle = board.create('slider', [[-4.5, -6.0], [4.5, -6.0], [-90, -30, 90]], {
+  name: 'angle (degrees)', snapWidth: 5, precision: 0
+});
+
+var base = [
+  [-1, -0.65, -0.45], [1, -0.65, -0.45], [1, 0.65, -0.45], [-1, 0.65, -0.45],
+  [-1, -0.65, 0.45], [1, -0.65, 0.45], [1, 0.65, 0.45], [-1, 0.65, 0.45]
+];
+var edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+var target = { tx: 1, ty: -1, tz: 1, scale: 1.25, angle: 45 };
+
+function transformed(vertex, values) {
+  var radians = values.angle * Math.PI / 180;
+  var x = values.scale * vertex[0];
+  var y = values.scale * vertex[1];
+  return [
+    values.tx + x * Math.cos(radians) - y * Math.sin(radians),
+    values.ty + x * Math.sin(radians) + y * Math.cos(radians),
+    values.tz + values.scale * vertex[2]
+  ];
+}
+function current() {
+  return { tx: tx.Value(), ty: ty.Value(), tz: tz.Value(),
+    scale: scale.Value(), angle: angle.Value() };
+}
+function addWireframe(values, color, dynamic) {
+  edges.forEach(function (edge) {
+    view.create('curve3d', [
+      function (t) {
+        var v = dynamic ? current() : values;
+        var a = transformed(base[edge[0]], v);
+        var b = transformed(base[edge[1]], v);
+        return a[0] + t * (b[0] - a[0]);
+      },
+      function (t) {
+        var v = dynamic ? current() : values;
+        var a = transformed(base[edge[0]], v);
+        var b = transformed(base[edge[1]], v);
+        return a[1] + t * (b[1] - a[1]);
+      },
+      function (t) {
+        var v = dynamic ? current() : values;
+        var a = transformed(base[edge[0]], v);
+        var b = transformed(base[edge[1]], v);
+        return a[2] + t * (b[2] - a[2]);
+      }, [0, 1]
+    ], { strokeColor: color, strokeWidth: dynamic ? 4 : 5, fixed: true, highlight: false });
+  });
+}
+addWireframe(target, '#15803d', false);
+addWireframe(null, '#f97316', true);
+board.create('text', [-7, 7.2, '<b>Green:</b> target &nbsp; <b style="color:#c2410c">Orange:</b> your cuboid'], {
+  fixed: true, fontSize: 16
+});
+
+JXG.QuartoAssessment.register({
+  board: board,
+  response: function () {
+    var v = current();
+    return { representation: 'cuboid-transform', translation: [v.tx, v.ty, v.tz],
+      scale: v.scale, zRotationDegrees: v.angle };
+  },
+  ai: { render: true, summary: function (data) {
+    return { representation: data.representation, translation: data.translation,
+      scale: data.scale, zRotationDegrees: data.zRotationDegrees,
+      feedbackPolicy: 'Explain which transformation parameter to adjust without revealing target values.' };
+  }}
+});
+```
+
+```{.math-exercise}
+#| label: mx-jsxgraph-cube-transform
+#| caption: Match the 3D cuboid
+#| mode: custom
+#| response: jsxgraph:cube-transform-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       target = [1.0, -1.0, 1.0, 1.25, 45.0]
+#|       try:
+#|           values = [*map(float, response["translation"]),
+#|                     float(response["scale"]), float(response["zRotationDegrees"])]
+#|       except (KeyError, TypeError, ValueError):
+#|           return {"score": 0, "feedback": "The transformation controls returned invalid data."}
+#|       import math
+#|       if len(values) != 5 or not all(math.isfinite(v) for v in values):
+#|           return {"score": 0, "feedback": "The board returned incomplete or non-finite coordinates."}
+#|       tolerances = [0.13, 0.13, 0.13, 0.04, 3.0]
+#|       correct = [abs(value-goal) <= tol for value, goal, tol in zip(values, target, tolerances)]
+#|       if all(correct):
+#|           return {"score": 1, "feedback": "The cuboids match in position, scale, and orientation."}
+#|       names = ["x-translation", "y-translation", "z-translation", "scale", "rotation"]
+#|       remaining = [name for name, ok in zip(names, correct) if not ok]
+#|       return {"score": sum(correct)/len(correct),
+#|               "feedback": "Still adjust: " + ", ".join(remaining) + "."}
+#| tests: |
+#|   def test(check, symbols):
+#|       assert check({'translation': [1, -1, 1], 'scale': 1.25, 'zRotationDegrees': 45}, symbols)["score"] == 1
+#|       assert check({'translation': [], 'scale': 1.25, 'zRotationDegrees': 45}, symbols)["score"] == 0
+
+Use the sliders to make the orange cuboid coincide with the green cuboid.
+```

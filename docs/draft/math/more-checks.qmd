@@ -1,0 +1,47 @@
+---
+title: "More ways to check an answer"
+description: "Fields of different widths, a collapsible exercise, one fraction and a draft answer in the field."
+engine: markdown
+---
+
+These examples add to [Check an answer](checking.qmd). Each one is live. Open the source under it and copy it into your page. Each has `tests` with the right answer and a typical mistake, and the build runs them. The other check modes, such as `numeric`, `exact`, `set` and `string`, have their examples on [Check an answer](checking.qmd).
+
+### Answer fields of different widths
+
+*Arithmetic. Students enter a short, a medium and a long answer.*
+
+`_[...]`, `__[...]` and `___[...]` make a short field, a medium field and a wide field with two lines. Choose the marker by how long you expect the answer to be.
+
+{{< include ../_examples/mx-widths.qmd >}}
+
+**Try this.** Type `2`, `123456` and `(1+2+3+4+5)^2`. All three are correct. Type `15` in the last field, the sum without the square. The page marks that field wrong.
+
+### A collapsible exercise
+
+*Powers. A short question that stays closed until a student opens it.*
+
+`#| caption:` gives the exercise a title. The exercise stays closed until a student clicks the title.
+
+{{< include ../_examples/mx-caption.qmd >}}
+
+**Try this.** Click the title to open the exercise. Type `25`. It is correct. Type `10`, the product of 5 and 2, and it is wrong.
+
+### Ask for one fraction
+
+*Algebra. Students add two fractions with letters.*
+
+`form: single_fraction` accepts only one fraction. `form: lowest_terms` works the same way for fractions with letters, so the page refuses `(x^2-1)/(x^2-x)` until you reduce it.
+
+{{< include ../_examples/mx-form-single-fraction.qmd >}}
+
+**Try this.** Type `(x+y)/(x*y)`. It is correct. Type `1/x+1/y`: the value is right, but it is two fractions.
+
+### Start the field with a draft answer
+
+*Revision. Students correct a wrong answer that is already in the field.*
+
+`#| initial-values:` puts text in the field when the page opens. Use it for a draft that students improve.
+
+{{< include ../_examples/mx-initial-values.qmd >}}
+
+**Try this.** The field starts with `40`. Press **Check**: it is wrong. Change it to `42` and it is correct.

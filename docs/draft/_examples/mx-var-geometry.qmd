@@ -1,0 +1,37 @@
+```{.jsxgraph assessment_id="variant-point" width="480" height="360"}
+var board=JXG.JSXGraph.initBoard(BOARDID,{boundingbox:[-3,3,3,-3],axis:true,keepaspectratio:true});
+board.create('point',[0.5,0.5],{name:'P',snapToGrid:false});
+```
+
+```{.math-exercise}
+#| label: mx-variant-geometry
+#| variables: |
+#|   radius = pick([1, 2])
+#| field-labels: x,y
+#| note: radius={#radius#}
+#| mode: custom
+#| context: none
+#| tests:
+#|   - name: point on circle
+#|     answers: [radius, 0]
+#|     expect: correct
+#|   - name: within drawing tolerance
+#|     answers: [radius, 1/25]
+#|     expect: correct
+#|   - name: visibly off circle
+#|     answers: [radius+1/10, 0]
+#|     expect: wrong
+#|   - name: origin
+#|     answers: [0, 0]
+#|     expect: wrong
+#| checker: |
+#|   def check(response, symbols):
+#|       import math
+#|       radius = float(response['variables']['radius'])
+#|       x, y = float(response['answers']['x']), float(response['answers']['y'])
+#|       return {'correct': math.isfinite(x) and math.isfinite(y) and abs(math.hypot(x,y)-radius) <= 0.05}
+
+Choose a point on $x^2+y^2={@radius@}^2$.
+Enter its coordinates: $x=$ _[{@radius@}], $y=$ _[0].
+The drawing above is an illustration; Check grades these coordinate fields.
+```

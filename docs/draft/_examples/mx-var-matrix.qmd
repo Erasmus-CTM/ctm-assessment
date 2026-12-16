@@ -1,0 +1,26 @@
+```{.math-exercise}
+#| label: mx-variant-matrix
+#| variables: |
+#|   a = pick([2, 3])
+#| field-labels: A11,A12,A21,A22
+#| note: a={#a#}
+#| mode: custom
+#| context: none
+#| tests:
+#|   - name: diagonal solution
+#|     answers: [a, 0, 0, -a]
+#|     expect: correct
+#|   - name: zero matrix
+#|     answers: [0, 0, 0, 0]
+#|     expect: wrong
+#| checker: |
+#|   def check(response, symbols):
+#|       a = response['variables']['a']
+#|       entries = response['answers']
+#|       A = Matrix([[entries['A11'], entries['A12']], [entries['A21'], entries['A22']]])
+#|       return {'correct': simplify(A*A-a*a*eye(2)) == zeros(2)}
+
+Find a $2\times2$ matrix $A$ with $A^2={@a@}^2I$.
+Enter its four entries in row order:
+$A_{11}=$ _[{@a@}], $A_{12}=$ _[0], $A_{21}=$ _[0], $A_{22}=$ _[{@-a@}].
+```

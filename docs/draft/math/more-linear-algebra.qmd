@@ -1,0 +1,74 @@
+---
+title: "Linear algebra with matrices of any size"
+description: "Matrix fields whose size students choose: bases of subspaces, a Hessian, an adjacency matrix and a list of points."
+engine: markdown
+---
+
+A matrix field can let students choose the number of rows or columns. Use this when the size is part of the answer, for example the dimension of a subspace. Students change the size with the **+** and **−** buttons beside the field. Read [Write your own check](custom-checkers.qmd) first. To learn the matrix field, read [Matrix answers](../inputs/matrices.qmd). Each exercise is live.
+
+### A basis of a null space
+
+*Linear algebra. Students find how many vectors a null space needs, and which.*
+
+`mat{name=Z, rows=3, cols=auto, ...}` is a matrix with a free number of columns. The checker uses `assess_basis`.
+
+::: {.example-file src="_examples/mx-nullspace.qmd" lang="markdown"}
+{{< include ../_examples/mx-nullspace.qmd >}}
+:::
+
+The exercise names a note with `#| context: dynamic-basis-method`. The note sits above the exercise and tells the AI feedback how to check a basis. Copy the note into your page too, or the feedback does not find it.
+
+**Try this.** Press **+** once to get two columns. Fill the columns with `-2`, `1`, `0` and `-3`, `0`, `1`. It is correct. With one column only, the basis is not complete and the page gives part of the credit.
+
+### A basis of a row space
+
+*Linear algebra. This time the vectors are the rows of the answer.*
+
+`rows=auto` makes the number of rows free, and the checker reads each row as a vector.
+
+{{< include ../_examples/mx-rowspace.qmd >}}
+
+This exercise uses the note of the null-space example. Copy that note into your page too.
+
+**Try this.** Press **+** once to get two rows. Type `1`, `0`, `1`, `2` and `0`, `1`, `1`, `1`. It is correct. One row alone is not a complete basis.
+
+### A basis of a space of polynomials
+
+*Linear algebra. Students write polynomials as coefficient vectors.*
+
+The same checker works when each vector stands for a polynomial $a+bx+cx^2+dx^3$. The conditions are $p(1)=0$ and $p'(-1)=0$. This exercise also uses the note of the null-space example. Copy that note into your page too.
+
+{{< include ../_examples/mx-polynomial-subspace.qmd >}}
+
+**Try this.** Press **+** once to get two columns. Enter two independent coefficient vectors that satisfy both conditions, for example $(-3,2,1,0)$ and $(2,-3,0,1)$. It is correct. Give only one column and the answer is not complete.
+
+### A Hessian of a different size than it starts with
+
+*Calculus of several variables. Students first fix the size of the matrix, then fill it.*
+
+`initial-rows` and `initial-cols` start the field at a size that is wrong on purpose. The student has to change it.
+
+{{< include ../_examples/mx-hessian.qmd >}}
+
+**Try this.** Press **+** on rows and on columns. Type `2`, `1`, `0` in the first row, `1`, `4`, `1` in the second and `0`, `1`, `6` in the third. It is correct. Leave the size at 2 by 2 and it is wrong.
+
+### The adjacency matrix of a path
+
+*Graph theory. Students choose the number of vertices, and so the size of the matrix.*
+
+The checker accepts every size from 2 to 5 and builds the right matrix for that size.
+
+{{< include ../_examples/mx-path-adjacency.qmd >}}
+
+**Try this.** Keep the size 2 by 2 and type `0`, `1`, `1`, `0`. It is correct. Type `1`, `0`, `0`, `1` (the identity) and it is wrong.
+
+### A list of points, one per row
+
+*Geometry. Students give two to four different points of a line.*
+
+`rows=auto` with two fixed columns gives a list of points. The checker tests that every point is on the line and that the points differ.
+
+{{< include ../_examples/mx-point-rows.qmd >}}
+
+**Try this.** Type `0`, `0` and `1`, `2`. It is correct. Type `1`, `2` twice and the page gives part of the credit, because the points must differ.
+

@@ -1,0 +1,48 @@
+---
+title: "Algebra and calculus drills"
+description: "Short symbolic exercises with roots, logarithms, trigonometry and complex numbers."
+engine: markdown
+---
+
+These short exercises show that the default check accepts any equivalent expression. `2*(x+1)` and `2*x+2` are the same answer. Where a form matters, the exercise says so.
+
+### Simplify a square root
+
+*Algebra. Students simplify $\sqrt{72}$.*
+
+The default check accepts any answer with the same value, such as `6*sqrt(2)` or `sqrt(72)`.
+
+{{< include ../_examples/mx-radicals.qmd >}}
+
+**Try this.** Type `6*sqrt(2)`. It is correct. Type `36*sqrt(2)`, which forgets to take the root of 36, and it is wrong.
+
+### Differentiate a logarithm
+
+*Calculus. Students use the chain rule on $\log(x^2)$.*
+
+`vars: x` tells the page that `x` is a variable.
+
+{{< include ../_examples/mx-log-derivative.qmd >}}
+
+**Try this.** Type `2/x`. It is correct. Type `1/x^2`, which forgets the chain rule, and it is wrong.
+
+### An exact trigonometric value
+
+*Trigonometry. Students give $\sin(\pi/6)$ as an exact number.*
+
+The default check accepts `1/2`, `0.5` and `sin(pi/6)`.
+
+{{< include ../_examples/mx-trig-value.qmd >}}
+
+**Try this.** Type `1/2`. It is correct. Type `sqrt(3)/2`, the value for 60 degrees, and it is wrong.
+
+### Multiply complex numbers
+
+*Complex numbers. Students multiply $(1+2i)(3-i)$.*
+
+Students type a capital `I` for the imaginary unit.
+
+{{< include ../_examples/mx-complex.qmd >}}
+
+**Try this.** Type `5+5*I`. It is correct. Type `1+5*I`, which forgets that $i^2=-1$ in one term, and it is wrong.
+

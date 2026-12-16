@@ -31,6 +31,7 @@ Enter the matrix without dividing by the determinant: `4`, `-2`, `-3`, `1`. The 
 **Make it your own.** Use a 3 by 3 matrix. Ask for $A^T$ or $A^2$.
 
 Each entry accepts any equivalent value, so `3/2` and `1.5` both count.
+The size follows what you write: `mat[1,2,3;4,5,6]` gives two rows of three fields, and the matrix does not have to be square.
 A screen reader reads "Row 1, column 2" for each field.
 Use `field-labels` to give the fields other names. List one name for each entry, row by row.
 
