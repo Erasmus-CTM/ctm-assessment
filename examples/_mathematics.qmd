@@ -18,7 +18,7 @@ a useful starting point for explaining why a method works.
 
 Calculate the product and check your result.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: integration-math
 #| feedback-policy: practice-feedback
 #| context: none
@@ -33,7 +33,7 @@ What is $6\cdot7$? _[42]
 
 Complete both stages of the calculation.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: practice-math-fields
 #| context: none
 For $3(x+2)=15$, first divide by $3$: $x+2=$ _[5]. Then $x=$ _[3].
@@ -47,7 +47,7 @@ For $3(x+2)=15$, first divide by $3$: $x+2=$ _[5]. Then $x=$ _[3].
 
 Calculate both components of the gradient.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: practice-math-vector
 #| context: none
 #| vars: x,y
@@ -62,7 +62,7 @@ For $f(x,y)=x^2+xy$, enter the gradient: $\nabla f=$ vec[2*x+y,x].
 
 Enter the transpose and check all four entries.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: practice-math-matrix
 #| context: none
 For $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$, enter $A^T=$ mat[1,3;2,4].
@@ -77,7 +77,7 @@ For $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$, enter $A^T=$ mat[1,3;2,4].
 Enter a vector, then add or remove columns until the columns form a basis.
 Check your work more than once if needed.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: practice-math-basis
 #| context: none
 #| mode: custom
@@ -118,7 +118,7 @@ compare the messages. Open the source to see the two sets of instructions.
 
 #### A — Guiding question
 
-```{math-exercise}
+```{.math-exercise}
 #| label: policy-question
 #| initial-values: ["3"]
 #| context: none
@@ -128,7 +128,7 @@ Solve $3x+2=14$: $x=$ _[4].
 
 #### B — Worked explanation
 
-```{math-exercise}
+```{.math-exercise}
 #| label: policy-worked
 #| initial-values: ["3"]
 #| context: none

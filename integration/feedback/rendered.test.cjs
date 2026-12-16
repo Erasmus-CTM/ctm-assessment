@@ -44,7 +44,7 @@ test('common page renders the active extensions and keeps local dependencies res
   }
   for (const diagram of doc.querySelectorAll('details[data-source-kind="jsxgraph"]')) {
     assert.match(diagram.textContent, /JXG\.QuartoAssessment\.register/);
-    assert.doesNotMatch(diagram.textContent, /```\{math-exercise\}|\.ai-feedback|ai-feedback:\n/);
+    assert.doesNotMatch(diagram.textContent, /```\{\.?math-exercise\}|\.ai-feedback|ai-feedback:\n/);
     assert.equal(diagram.parentElement.querySelectorAll('details').length, 3);
   }
   assert.equal(panels[0].querySelectorAll('.ai-feedback-activity').length, 6);
