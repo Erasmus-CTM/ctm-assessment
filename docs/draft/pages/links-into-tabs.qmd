@@ -20,8 +20,8 @@ You can link to:
 
 ## Set up tab titles once
 
-Quarto drops the ids of tab headings. To link to a tab title, add one filter
-line to `_quarto.yml`, before `ctm-assessment`:
+Quarto drops the ids of tab headings. To link to a tab title, add these
+lines to `_quarto.yml`, before `ctm-assessment`:
 
 ```yaml
 filters:
@@ -81,6 +81,8 @@ Add the page name before the id:
 {{< include ../_examples/pages-link-other-page.qmd >}}
 :::
 
+Use the name of your own page and an id on it.
+
 **Try this.** Follow the link. The other page opens, the hint opens and the
 page scrolls to it.
 
@@ -99,10 +101,7 @@ ctm-assessment:
 
 ## Limits
 
-- An id that starts with `fig-`, `tbl-`, `thm-`, `sec-` or `eq-` (or another
-  Quarto cross-reference prefix) is not kept on a tab title. Quarto would turn it
-  into an empty figure or theorem. The render warns you. Use a different id.
-- An id that looks like Quarto's own tab id, such as `tabset-1-2`, is not kept
-  either, and the render warns you.
+- Do not start a tab id with `fig-`, `tbl-`, `thm-`, `sec-` or `eq-`. The render warns you.
+- Do not use an id such as `tabset-1-2`. Quarto uses these itself. The render warns you.
 - With `markdown-lint: true`, a page with tabs in a project without the
   `tab-ids.lua` line gets a warning.

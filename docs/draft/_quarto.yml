@@ -63,7 +63,7 @@ filters:
     at: pre-ast
   - _filters/example-source.lua
   - ctm-assessment
-# Quarto 1.11 needs this on the page too (see _tools/tests/test_site.py, which requires it in every page).
+# Quarto newer than 1.8 needs this on the page too (see _tools/tests/test_site.py, which requires it in every page).
 engine: markdown
 format:
   html:

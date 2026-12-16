@@ -130,7 +130,7 @@ jobs:
         run: node docs/draft/_tools/smoke.cjs docs/draft/_site docs/draft/_ctm-stack-native
 
   current-quarto:
-    # Nightly: does the site still build with the newest Quarto? (Quarto 1.11 needs engine: markdown on each page.)
+    # Nightly: does the site still build with the newest Quarto? (Quarto newer than 1.8 needs engine: markdown on pages that use the older exercise form.)
     if: ${{ github.event_name == 'schedule' }}
     runs-on: ubuntu-24.04
     steps:

@@ -80,7 +80,7 @@ The tests cover each outcome.
 
 {{< include ../_examples/math-logarithm.qmd >}}
 
-Type `2`, then `(a-2)/(1/2*a-1)`, then `5/2*ln(b)`. You see three different messages.
+Type `2`, then `(a-2)/(1/2*a-1)`, then `1/2`. You see three different messages.
 In a test, `expect: partial` with `score: 0.5` checks the half marks.
 
 ## Check a basis
@@ -133,6 +133,6 @@ Install the same package on your computer so the tests can run.
 
 - The check is part of the page. Students can read it. Do not put anything secret in it.
 - The check runs in the student's browser. Do not use it for marks that count.
-- Write checks and tests yourself. Student answers go through the math reader. They are never pasted into your check's code.
+- Students cannot change your check by what they type.
 - A check that takes longer than 20 seconds gives students a **Stop** button.
   Change the time with `ctm-assessment: stop-after: 30` in your project settings.

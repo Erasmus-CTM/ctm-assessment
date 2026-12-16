@@ -44,10 +44,10 @@ The same button works in other exercises.
 | Exercise | What to add |
 |---|---|
 | Math (`math-exercise`) | Nothing. The button is on. Turn it off with `math-exercise: feedback: false`. |
-| Python (`py-exercise`) | `py-exercise: feedback: true` in the page header, and a `#| task:` line in each exercise. |
+| Python (`py-exercise`) | `py-exercise: feedback: true` in the page header, and a `#| task:` line in each exercise. The AI reads the task line. Students do not see it. |
 | Python editor cell (`pyodide-python`) | Nothing. Add a `#| task:` line so the AI knows the assignment. |
 
-Quarto newer than 1.8 reads a `{pyodide-python}` cell as another language. A page with such cells needs `engine: markdown` in its page header.
+On Quarto newer than 1.8, a page with `{pyodide-python}` cells needs `engine: markdown` in its page header. Quarto reads such a cell as another language otherwise.
 
 ## What students see
 

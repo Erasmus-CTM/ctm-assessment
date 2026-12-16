@@ -40,7 +40,7 @@ test('every owner line names the repository owner and a path that exists', () =>
 test('the files that decide what the exam ZIP and the package ship are owned', () => {
   for (const file of [
     'scripts/build-course.py', 'scripts/install-project.py', 'scripts/release-check.py', 'scripts/test-package.py', 'scripts/p13_assets.py',
-    'tools/ci/check-component-pins.py', 'tools/ci/review-dependencies.py', 'tools/ci/assemble-pages.py', 'tools/ci/weekly-repin.py',
+    'tools/ci/check-component-pins.py', 'tools/ci/review-dependencies.py', 'tools/ci/assemble-pages.py',
     'tools/p13-webkit-stop.mjs', 'tools/p13-stop-idle.mjs', 'tools/p13-seb-profile.mjs', 'tools/p13-loading.cjs', 'tools/offline-ide-exercises.mjs',
     'docs/exam-site-zip.md', 'docs/exam-seb.md', 'docs/exam-server.md',
     'integration/feedback/jsxgraph-pins.yml', 'integration/feedback/repos.json', 'integration/p13-complete-assets.json', 'integration/offline-ide/_quarto.yml',
@@ -81,7 +81,7 @@ test('every workflow is owned, and so is every script or tool that the exam, rel
   const workflows = fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(name => /\.ya?ml$/.test(name));
   assert.ok(workflows.length > 10);
   for (const name of workflows) assert.deepEqual(ownerOf('.github/workflows/' + name), [OWNER], name);
-  const gating = workflows.filter(name => /^(exam-site-zip|release|p13-lock-review|weekly-repin|examples-pages|docs-draft)/.test(name));
+  const gating = workflows.filter(name => /^(exam-site-zip|release|p13-lock-review|track-components|examples-pages|docs-draft)/.test(name));
   assert.ok(gating.length >= 4);
   for (const name of gating) {
     const text = fs.readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8');

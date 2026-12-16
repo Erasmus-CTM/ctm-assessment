@@ -23,7 +23,6 @@ Use the headings to find the check you need:
 [Basis](#build-a-basis) ·
 [Diagram](#answer-on-a-diagram) ·
 [Task pool](#give-each-student-a-different-task) ·
-[Two kinds of help](#compare-two-kinds-of-feedback) ·
 [Tests](#test-a-check-with-partial-credit)
 
 ## Simplify without retyping the question
@@ -63,7 +62,7 @@ accepts anything within 2% of the right answer. Students may type `sqrt(73)` or 
 
 {{< include ../_examples/math-numeric.qmd >}}
 
-**Try this.** Type `8.5`. It is correct. Type `8`, the vertical part only, and you see "Not correct – try again."
+**Try this.** Type `8.5`. It is correct. Type `11`, the sum of the two parts, and you see "Not correct – try again."
 
 **Make it your own.** Change the percentage, or use `tolerance: 0.1` for a fixed margin.
 This example comes from a physics course in [ctm-demo](https://github.com/aacchhee/ctm-demo).
@@ -112,7 +111,7 @@ Now copy the original matrix instead: `1` and `2`, then `3` and `4`. The score i
 
 *Linear algebra. Students do Gaussian elimination, one row operation at a time.*
 
-Ask for one step so students see where their mistake is. A `.math-exercise-context` block holds the system and the instruction.
+Ask for one step so students see where their mistake is. An `.ai-context` block holds the system and the instruction.
 It stays visible on the page, and the exercise points to it with `context`.
 If students ask for AI feedback, it uses that text too.
 
@@ -178,21 +177,19 @@ Drag $P$ above the line and check again. It is correct.
 
 *Geometry. Students practise the area of a circle.*
 
-A pool has several tasks. Each student gets one at random, and the page remembers it. The **↻** button gives another.
+A pool has several tasks. Each student gets one at random, and the page remembers it. The **New variant** button gives another.
 Separate the tasks with a line that contains only `---`.
 
 {{< include ../_examples/math-circle-pool.qmd >}}
 
-**Try this.** Type the area for the radius you see. It is correct. The **↻** button gives another task.
+**Try this.** Type the area for the radius you see. It is correct. The **New variant** button gives another task.
 The typical mistake is the circumference, for example `6*pi` for radius 3. The tests mark it wrong for every task.
 
 **Make it your own.** Add more tasks. For numbers that change without you writing each one, see [Variants](variants.qmd).
 
-## Compare two kinds of feedback
+## See also
 
-*Algebra. One problem, two kinds of help.*
-
-Two feedback policies, a guiding question and a worked explanation, are an example in the AI feedback section. See [hints and policies](../feedback/hints-and-policies.qmd).
+Two kinds of help for one problem are an example in the AI feedback section. See [hints and policies](../feedback/hints-and-policies.qmd).
 
 ## Test a check with partial credit
 
@@ -205,7 +202,7 @@ too strict or too loose before students meet it.
 {{< include ../_examples/math-logarithm.qmd >}}
 
 **Try this.** Type `2`. It is correct. Type `(a-2)/(1/2*a-1)`. It is equal but not simple, so you see "Partially correct (50%)."
-Type `5/2*ln(b)` and you see "Not equal to the given expression."
+Type `1/2`, the answer you get by reading $\ln\sqrt{b}$ as $2\ln b$. You see "Not equal to the given expression."
 
 **Make it your own.** Change the expression and the size limit in the check. This example is a shorter version of an
 exercise in [freehand_ai_assessment](https://github.com/aacchhee/freehand_ai_assessment).

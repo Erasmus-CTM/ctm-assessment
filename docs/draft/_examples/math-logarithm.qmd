@@ -22,8 +22,8 @@
 #|     answers: [raw("(a-2)/(1/2*a-1)")]
 #|     expect: partial
 #|     score: 0.5
-#|   - name: a power taken out of the wrong logarithm
-#|     answers: [raw("5/2*ln(b)")]
+#|   - name: read the log of the square root as 2 ln b
+#|     answers: [raw("1/2")]
 #|     expect: wrong
 Write as simply as possible:
 $$\frac{a\cdot\ln b-\ln b^2}{(a-2)\cdot\ln\sqrt{b}}$$

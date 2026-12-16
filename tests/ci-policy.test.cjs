@@ -140,12 +140,30 @@ test('the examples site is published without the head check; it may lag behind t
   const workflow = load('examples-pages.yml');
   assert.ok(!JSON.stringify(workflow).includes('--require-heads'), 'no head check in the examples-site workflow');
   assert.ok(!JSON.stringify(workflow).includes('check-component-pins'));
-  // The only gate on the heads is the release; the pins are moved by a re-pin pull request (weekly-repin.yml, or --update-pins before a release).
+  // The only gate on the heads is the release; the pins move when a component change matters and at each release (--update-pins).
   const gated = fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(x => /\.ya?ml$/.test(x))
     .filter(x => fs.readFileSync(path.join(ROOT, '.github/workflows', x), 'utf8').split('\n').some(line => !/^\s*#/.test(line) && line.includes('--require-heads')));
-  assert.deepEqual(gated, ['release.yml']);
+  // The release stops a pin that is behind its head; the nightly run fails on one, so that the owner is told (no workflow moves the pins).
+  assert.deepEqual(gated, ['release.yml', 'track-components.yml']);
   const names = workflow.jobs.build.steps.map(step => step.name);
   assert.ok(names.includes('Render and exercise the examples'), 'main still renders and publishes');
+});
+
+test('the nightly run fails when a pin is behind the head of its branch, in a job of its own', () => {
+  const workflow = load('track-components.yml');
+  assert.ok(['schedule'].every(name => workflow.on[name] !== undefined));
+  const job = workflow.jobs.heads;
+  assert.ok(job, 'a heads job');
+  assert.equal(needs(job).length, 0, 'it needs no other job: a needs on follow-branches would skip it when that fails');
+  assert.ok(!job.if, 'it runs every night, whatever the other job does');
+  assert.ok(job['timeout-minutes'] <= 10);
+  const check = job.steps.find(step => step.run === 'python3 tools/ci/check-component-pins.py --require-heads');
+  assert.ok(check, 'the head check, failing on a pin behind its head');
+  assert.ok(!check['continue-on-error'] && !check.if, 'its failure is not hidden');
+  assert.ok(!job['continue-on-error']);
+  assert.equal(check.env.GITHUB_TOKEN, '${{ github.token }}');
+  // The warnings-only report of the other job stays; it is not the check.
+  assert.ok(!JSON.stringify(workflow.jobs['follow-branches']).includes('--require-heads'));
 });
 
 test('a release stops before it is built or published when a shipped component is behind its head', () => {
@@ -190,6 +208,12 @@ test('nightly branch-tip tracking runs without confirmation, warns only and neve
   assert.equal(evaluate('workflow_dispatch', 'success'), true);
   assert.ok(job['timeout-minutes'] <= 40);
   assert.ok(job.steps.some(step => step.run === 'python3 tools/ci/check-component-pins.py' && step.if === 'always()'), 'pin report, warnings only');
+  // JSXGraph moves by hand after a review: the nightly run builds it at its pin, whatever its upstream tip is.
+  const follow = job.steps.find(step => /--follow-branches/.test(String(step.run)));
+  assert.ok(follow, 'the follow-branches step');
+  assert.match(follow.run, /--keep-pins jsxgraph\b/);
+  assert.equal((follow.run.match(/--keep-pins/g) || []).length, 1, 'the flag is given once');
+  assert.doesNotMatch(follow.run, /--keep-pins[ =][^ ]*,/, 'only jsxgraph is kept');
   assert.ok(job.steps.every(step => !String(step.uses || '').includes('pages') && !String(step.run || '').includes('--strict')));
 });
 
@@ -235,176 +259,16 @@ test('the weekly campaign builds with every test and re-renders the demo site, w
   assert.ok(!JSON.stringify(workflow).includes('pages'), 'never deploys');
 });
 
-test('the weekly re-pin opens one pull request, never merges, and names the setting it needs', () => {
-  const workflow = load('weekly-repin.yml');
-  assert.deepEqual(Object.keys(workflow.on).sort(), ['schedule', 'workflow_dispatch']);
-  assert.equal(workflow.on.schedule.length, 1);
-  const [minute, hour, , , weekday] = workflow.on.schedule[0].cron.split(' ');
-  assert.match(weekday, /^[0-6]$/, 'weekly');
-  assert.match(minute, /^\d+$/);
-  assert.ok(!(Number(hour) >= 6 && Number(hour) <= 9), 'not between 06 and 09 UTC');
-  assert.deepEqual(workflow.permissions, {contents: 'write', 'pull-requests': 'write', actions: 'write'});
-  const text = fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8');
-  assert.doesNotMatch(text.replace(/^\s*#.*$/gm, ''), /--auto|auto-merge|gh pr merge|\/merge|pages\b.*deploy/i);
-  assert.doesNotMatch(text, /graphql/i);
-  const steps = workflow.jobs.repin.steps;
-  const move = steps.find(step => step.id === 'repin');
-  assert.match(move.run, /^python3 tools\/ci\/weekly-repin\.py /m);
-  assert.equal(workflow.jobs.repin.env.BRANCH, 'bot/weekly-repin');
-  assert.equal(workflow.jobs.repin.env.GH_TOKEN, '${{ github.token }}');
-  for (const name of ['Commit on the re-pin branch and push it (no force)', 'Open or update the re-pin pull request']) {
-    assert.equal(steps.find(step => step.name === name).if, "steps.repin.outputs.moved == 'true'", name);
-  }
-  assert.ok(steps.indexOf(move) < steps.findIndex(step => step.name === 'Commit on the re-pin branch and push it (no force)'));
-  const commit = steps.find(step => step.name === 'Commit on the re-pin branch and push it (no force)').run;
-  assert.match(commit, /add integration\/feedback\/repos\.json\n/, 'only the pin file is added');
-  const open = steps.find(step => step.name === 'Open or update the re-pin pull request').run;
-  assert.match(open, /Allow GitHub Actions to create and approve pull requests/, 'the failure names the repository setting');
-  assert.match(open, /exit 1/);
-  assert.doesNotMatch(open, /gh pr |gh api graphql|gh repo edit|actions\/permissions/, 'REST only; settings are not changed');
-});
-
 test('the P13 lock stays a reviewed step: no workflow regenerates it on a schedule', () => {
   const dispatchOnly = load('p13-lock-review.yml');
   assert.ok(dispatchOnly.on.workflow_dispatch !== undefined);
-  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8').replace(/^\s*#.*$/gm, ''), /p13|build-p13-assets/);
-});
-
-test('the weekly re-pin never rewrites history: merge path, create path, normal push', () => {
-  const text = fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8');
-  const code = text.replace(/^\s*#.*$/gm, '');
-  assert.doesNotMatch(code, /--force|--force-with-lease|push\s+-f\b|push\s+\S*\s*\+|reset --hard|rebase|--amend/);
-  const steps = load('weekly-repin.yml').jobs.repin.steps;
-  const prepare = steps.find(step => /merge --no-edit origin\/main/.test(String(step.run))).run;
-  // Existing branch: check it out, merge main with a normal merge commit, abort and fail with a message on a conflict.
-  assert.match(prepare, /rev-parse --verify -q "refs\/remotes\/origin\/\$BRANCH"/);
-  assert.match(prepare, /git worktree add -q -B "\$BRANCH" "\$RUNNER_TEMP\/branch" "origin\/\$BRANCH"/);
-  assert.match(prepare, /merge --abort/);
-  assert.match(prepare, /::error title=Cannot merge main into[^\n]*\n?[^\n]*exit 1/s);
-  // Missing branch: created from main.
-  assert.match(prepare, /else\s+git worktree add -q -B "\$BRANCH" "\$RUNNER_TEMP\/branch" origin\/main/);
-  assert.equal(steps.find(step => step.uses === 'actions/checkout@v7').with['fetch-depth'], 0, 'the remote branches are present');
-  const push = steps.find(step => step.id === 'push').run;
-  assert.match(push, /git -C "\$RUNNER_TEMP\/branch" push origin "\$BRANCH"/);
-  assert.doesNotMatch(push, /git [^\n]*push [^\n]*(-f|--force)/);
-  // The update runs on the branch after the merge, and the body is computed against main.
-  const names = steps.map(step => step.name);
-  assert.ok(names.findIndex(n => /merge main into it/.test(n)) < names.indexOf('Move the Erasmus-CTM pins to their branch heads'));
-  assert.match(steps.find(step => step.id === 'repin').run, /--base "\$RUNNER_TEMP\/base-repos\.json"/);
-});
-
-test('the weekly re-pin dispatches the dispatchable pull-request workflows on the branch', () => {
-  const steps = load('weekly-repin.yml').jobs.repin.steps;
-  const dispatch = steps.find(step => /gh workflow run/.test(String(step.run)));
-  assert.equal(dispatch.if, "steps.push.outputs.pushed == 'true'", 'only after a push');
-  const listed = [...dispatch.run.matchAll(/\b([\w-]+\.yml)\b/g)].map(match => match[1]);
-  assert.match(dispatch.run, /gh workflow run "\$workflow" --ref "\$BRANCH"/);
-  assert.deepEqual(listed.sort(), ['assets-complete-candidate.yml', 'assets-compose.yml', 'docs-draft.yml', 'exam-site-zip.yml', 'similar-problems.yml']);
-  assert.ok(steps.indexOf(dispatch) > steps.findIndex(step => step.id === 'push'));
-  for (const file of listed) {
+  // No workflow that starts on a schedule or a push touches the lock.
+  for (const file of workflowFiles()) {
+    if (file === 'p13-lock-review.yml') continue;
     const workflow = load(file);
-    // Dispatchable without a confirmation input, and it also runs on the pull request the dispatch stands in for.
-    assert.ok(Object.hasOwn(workflow.on, 'workflow_dispatch'), file);
-    assert.ok(!(workflow.on.workflow_dispatch || {}).inputs, `${file} needs no input`);
-    assert.ok(Object.hasOwn(workflow.on, 'pull_request'), file);
-    // The jobs do not branch on the event: a dispatch runs what the pull request runs.
-    // (docs-draft.yml is the exception: its browser smoke test runs on a dispatch, as it does nightly.)
-    if (file !== 'docs-draft.yml') assert.doesNotMatch(JSON.stringify(workflow.jobs), /github\.event_name/, file);
+    if (!triggers(workflow).some(name => ['schedule', 'push'].includes(name))) continue;
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '.github/workflows', file), 'utf8').replace(/^\s*#.*$/gm, ''), /build-p13-assets/, file);
   }
-  // examples-pages.yml is dispatched only with the broad-campaign confirmation: the re-pin never supplies it.
-  assert.ok(!listed.includes('examples-pages.yml'));
-  assert.doesNotMatch(dispatch.run, /confirmation|broad testing campaign|-f |--field/);
-  // A workflow that a dispatch starts without a confirmation is a workflow the owner has not guarded: none of the listed ones has an input.
-  assert.equal(load('weekly-repin.yml').permissions.actions, 'write');
-});
-
-test('the weekly re-pin runs only the code of main: the branch is data in its own folder', () => {
-  const workflow = load('weekly-repin.yml');
-  const steps = workflow.jobs.repin.steps;
-  const checkout = steps.find(step => step.uses === 'actions/checkout@v7');
-  assert.equal(checkout.with.ref, 'main');
-  assert.equal(checkout.with.path, undefined, 'main is the workspace, and the scripts that run come from it');
-  const code = fs.readFileSync(path.join(ROOT, '.github/workflows/weekly-repin.yml'), 'utf8').replace(/^\s*#.*$/gm, '');
-  // The branch folder is touched only by git and by copying the one pin file; nothing in it is run or sourced.
-  const lines = code.split('\n').filter(line => /RUNNER_TEMP\/branch|\$BRANCH\b/.test(line));
-  assert.ok(lines.length > 0);
-  for (const line of lines) {
-    assert.doesNotMatch(line, /\b(python3?|node|bash|sh|npm|npx|source|make)\b[^\n]*\$RUNNER_TEMP\/branch|\$RUNNER_TEMP\/branch\/[^\s"]*\.(py|js|mjs|cjs|sh)\b/, line);
-    assert.doesNotMatch(line, /cd "?\$RUNNER_TEMP\/branch/, 'no step works inside the branch folder');
-    assert.match(line, /git -C "\$RUNNER_TEMP\/branch"|git worktree add|cp [^\n]*integration\/feedback\/repos\.json|gh workflow run|gh api|BRANCH: bot|git rev-parse|--verify|::error|echo/, line);
-  }
-  for (const step of steps) {
-    const run = String(step.run || '');
-    // The scripts that run are main's, by a path relative to the workspace.
-    for (const match of run.matchAll(/\b(?:python3?|node)\s+(\S+)/g)) assert.match(match[1], /^(tools|scripts)\/|^-c$/, match[1]);
-  }
-  // Nothing is run before main's script has the branch's pin file, and the branch's own copies of the scripts are never copied in.
-  const copies = code.split('\n').filter(line => /^\s*cp /.test(line));
-  for (const line of copies) assert.match(line, /integration\/feedback\/repos\.json/, line);
-});
-
-test('the weekly re-pin branch step: created from main, or main merged into the existing branch, conflicts fail', () => {
-  const {spawnSync} = require('node:child_process');
-  const os = require('node:os');
-  const script = load('weekly-repin.yml').jobs.repin.steps.find(step => /merge --no-edit origin\/main/.test(String(step.run))).run;
-  const sh = (cwd, command, env = {}) => spawnSync('bash', ['-ec', command], {cwd, encoding: 'utf8', env: {...process.env, GIT_CONFIG_GLOBAL: '/dev/null', ...env}});
-  const setup = () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'repin-'));
-    const run = (cwd, command) => { const r = sh(cwd, command); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
-    run(dir, 'git init -q --bare remote.git && git init -q -b main work && cd work && git config user.email a@b && git config user.name a && mkdir -p integration/feedback && echo base > integration/feedback/repos.json && git add . && git commit -qm base && git remote add origin ../remote.git && git push -q origin main');
-    return {dir, work: path.join(dir, 'work'), run, runner: fs.mkdtempSync(path.join(dir, 'runner-'))};
-  };
-  const step = ctx => sh(ctx.work, script, {BRANCH: 'bot/weekly-repin', RUNNER_TEMP: ctx.runner});
-  const branch = ctx => path.join(ctx.runner, 'branch');
-  // Create path: no remote branch.
-  let ctx = setup();
-  let result = step(ctx);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(ctx.run(branch(ctx), 'git rev-parse --abbrev-ref HEAD'), 'bot/weekly-repin');
-  assert.equal(ctx.run(branch(ctx), 'git rev-parse HEAD'), ctx.run(ctx.work, 'git rev-parse origin/main'));
-  assert.equal(ctx.run(ctx.work, 'git rev-parse --abbrev-ref HEAD'), 'main', 'the workspace stays on main');
-  assert.equal(fs.readFileSync(path.join(ctx.runner, 'base-repos.json'), 'utf8').trim(), 'base');
-  // Merge path: the remote branch holds a hand-pushed commit and main moved on; both survive, as a normal merge commit.
-  ctx = setup();
-  ctx.run(ctx.work, 'git checkout -q -b bot/weekly-repin && echo lock > lock.json && git add lock.json && git commit -qm lock && git push -q origin bot/weekly-repin && git checkout -q main && git branch -q -D bot/weekly-repin && echo more > other.txt && git add other.txt && git commit -qm main-moved && git push -q origin main');
-  const lock = ctx.run(ctx.work, 'git rev-parse origin/bot/weekly-repin');
-  result = step(ctx);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(ctx.run(branch(ctx), 'git rev-parse --abbrev-ref HEAD'), 'bot/weekly-repin');
-  assert.equal(ctx.run(branch(ctx), 'git merge-base --is-ancestor origin/main HEAD && git merge-base --is-ancestor ' + lock + ' HEAD && echo yes'), 'yes');
-  assert.equal(ctx.run(branch(ctx), 'git rev-list --parents -n1 HEAD').split(' ').length, 3, 'a merge commit');
-  assert.ok(fs.existsSync(path.join(branch(ctx), 'lock.json')) && fs.existsSync(path.join(branch(ctx), 'other.txt')));
-  assert.ok(!fs.existsSync(path.join(ctx.work, 'lock.json')), 'the branch files are not in the workspace that runs the scripts');
-  // Conflict: the step fails with a message that names the branch, and leaves no merge in progress.
-  ctx = setup();
-  ctx.run(ctx.work, 'git checkout -q -b bot/weekly-repin && echo branch > integration/feedback/repos.json && git commit -qam b && git push -q origin bot/weekly-repin && git checkout -q main && git branch -q -D bot/weekly-repin && echo main2 > integration/feedback/repos.json && git commit -qam m && git push -q origin main');
-  result = step(ctx);
-  assert.notEqual(result.status, 0);
-  assert.match(result.stdout + result.stderr, /Cannot merge main into bot\/weekly-repin/);
-  assert.equal(sh(branch(ctx), 'test ! -e "$(git rev-parse --git-dir)/MERGE_HEAD"').status, 0, 'merge aborted');
-});
-
-test('a branch script is never run: a re-pin branch that carries its own weekly-repin.py still runs main\'s', () => {
-  // The step that moves the pins runs `python3 tools/ci/weekly-repin.py` in the workspace, which is main; the branch folder holds
-  // the branch's copy, and only repos.json crosses between the two folders.
-  const {spawnSync} = require('node:child_process');
-  const os = require('node:os');
-  const workflow = load('weekly-repin.yml');
-  const prepare = workflow.jobs.repin.steps.find(step => /merge --no-edit origin\/main/.test(String(step.run))).run;
-  const move = workflow.jobs.repin.steps.find(step => step.id === 'repin').run
-    .replace(/python3 tools\/ci\/weekly-repin\.py[^\n]*/, 'python3 tools/ci/weekly-repin.py');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'repin-'));
-  const env = {...process.env, GIT_CONFIG_GLOBAL: '/dev/null', BRANCH: 'bot/weekly-repin', RUNNER_TEMP: fs.mkdtempSync(path.join(dir, 'runner-'))};
-  const sh = (cwd, command) => spawnSync('bash', ['-ec', command], {cwd, encoding: 'utf8', env});
-  const ok = (cwd, command) => { const r = sh(cwd, command); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
-  ok(dir, 'git init -q --bare remote.git && git init -q -b main work && cd work && git config user.email a@b && git config user.name a && mkdir -p integration/feedback tools/ci && echo base > integration/feedback/repos.json && echo "print(\'main script\')" > tools/ci/weekly-repin.py && git add . && git commit -qm base && git remote add origin ../remote.git && git push -q origin main');
-  const work = path.join(dir, 'work');
-  ok(work, 'git checkout -q -b bot/weekly-repin && echo "print(\'BRANCH SCRIPT RAN\')" > tools/ci/weekly-repin.py && echo pinned > integration/feedback/repos.json && git commit -qam branch && git push -q origin bot/weekly-repin && git checkout -q main && git branch -q -D bot/weekly-repin');
-  ok(work, prepare);
-  const out = ok(work, move);
-  assert.match(out, /main script/);
-  assert.doesNotMatch(out, /BRANCH SCRIPT RAN/);
-  assert.equal(fs.readFileSync(path.join(work, 'integration/feedback/repos.json'), 'utf8').trim(), 'pinned', 'the branch pin file is the data main\'s script works on');
 });
 
 test('the exam lock, receipts, pins and workflows have a code owner', () => {
@@ -426,12 +290,10 @@ const writes = permissions => typeof permissions === 'string' ? (permissions ===
 // The jobs that may write, with the scopes they may have. Each is small and uses only the files of an earlier read-only job, or main.
 //   deploy: GitHub's Pages deploy action (the github-pages environment checks where it runs; the job itself runs only on main)
 //   release / exam-site-zip-release publish: create the release and attach the ZIP, on a version tag only
-//   weekly-repin repin: moves the pins with main's scripts, pushes one branch and opens one pull request (never merges)
 const WRITERS = {
   'examples-pages.yml': {deploy: ['id-token', 'pages']},
   'release.yml': {publish: ['contents']},
   'exam-site-zip-release.yml': {'publish-release-zip': ['contents']},
-  'weekly-repin.yml': {repin: ['actions', 'contents', 'pull-requests']},
 };
 // Only these start a workflow: a commit, a pull request, the clock, a person, or a call from another workflow. Every other event
 // (pull_request_target, workflow_run, issue_comment, issues, reviews, ...) can run with the base token or on text a stranger wrote.
@@ -446,8 +308,8 @@ test('every workflow is read-only except the named deploy and publish jobs, and 
     assert.ok(!/secrets:\s*inherit/.test(fs.readFileSync(path.join(ROOT, '.github/workflows', file), 'utf8')), file + ' passes every secret on with secrets: inherit');
     const named = WRITERS[file] || {};
     const top = writes(workflow.permissions);
-    // weekly-repin.yml declares its scopes at the top, for its one job; every other file declares none.
-    assert.deepEqual([...top].sort(), file === 'weekly-repin.yml' ? named.repin : [], file + ': top-level permissions');
+    // No file asks for a write scope at the top; the jobs that write say so themselves.
+    assert.deepEqual([...top].sort(), [], file + ': top-level permissions');
     for (const [name, job] of Object.entries(workflow.jobs)) {
       const allowed = named[name] || [];
       assert.deepEqual(writes(job.permissions).filter(scope => !allowed.includes(scope)), [], file + ': job ' + name);
@@ -462,7 +324,7 @@ test('every workflow is read-only except the named deploy and publish jobs, and 
   }
 });
 
-test('the jobs that write run only for main or a version tag, and the weekly re-pin only on its schedule', () => {
+test('the jobs that write run only for main or a version tag', () => {
   const only = (file, job) => String(load(file).jobs[job].if || '');
   assert.match(only('examples-pages.yml', 'deploy'), /github\.ref == 'refs\/heads\/main'/);
   assert.match(only('examples-pages.yml', 'deploy'), /github\.event_name != 'pull_request'/);
@@ -470,7 +332,6 @@ test('the jobs that write run only for main or a version tag, and the weekly re-
   assert.deepEqual(triggers(load('release.yml')), ['push']);
   assert.deepEqual(triggers(load('exam-site-zip-release.yml')), ['push']);
   assert.match(only('exam-site-zip-release.yml', 'publish-release-zip'), /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
-  assert.deepEqual(triggers(load('weekly-repin.yml')).sort(), ['schedule', 'workflow_dispatch']);
   // The release job that builds and tests cannot write, and the one that writes runs nothing from the repository.
   assert.deepEqual(writes(load('release.yml').permissions), []);
   assert.deepEqual(writes(load('release.yml').jobs.release.permissions), []);

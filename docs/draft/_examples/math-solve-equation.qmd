@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: solve-linear
+#| label: solve-for-x
 #| tests:
 #|   - name: the correct answer
 #|     answers: [raw("2")]

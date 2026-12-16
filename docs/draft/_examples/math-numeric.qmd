@@ -9,9 +9,9 @@
 #|   - name: a rounded value
 #|     answers: [raw("8.5")]
 #|     expect: correct
-#|   - name: only the vertical part
-#|     answers: [raw("8")]
+#|   - name: added the two parts
+#|     answers: [raw("11")]
 #|     expect: wrong
-A particle has velocity components $3\,\mathrm{m/s}$ and $8\,\mathrm{m/s}$.
+A particle moves with $3\,\mathrm{m/s}$ horizontally and $8\,\mathrm{m/s}$ vertically.
 Its speed is $|\mathbf v|=$ __[sqrt(73)] m/s
 ```

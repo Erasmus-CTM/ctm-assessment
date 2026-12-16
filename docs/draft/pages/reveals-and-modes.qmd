@@ -8,7 +8,7 @@ Students learn more when they try first and look second. Hints, solutions and
 deeper explanations stay closed until a student opens them. You write them in
 plain Markdown.
 
-| You want to… | Write | Follows the switch |
+| You want to… | Write | Opens with **Go deeper** |
 |---|---|---|
 | Give a nudge | `::: {.hint}` | no |
 | Show a worked solution | `::: {.solution}` | no |

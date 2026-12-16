@@ -74,7 +74,7 @@ jobs:
         with:
           fetch-depth: 2
       # No head check here: the examples site may lag behind the component heads between
-      # releases (a weekly re-pin PR and the pre-release `--update-pins` PR move the pins).
+      # releases (a pull request that runs `--update-pins` moves the pins, when a change matters and at each release).
       # release.yml runs `check-component-pins.py --require-heads` before anything is published.
       - name: Select explicit review dependencies (main keeps normal defaults)
         id: review

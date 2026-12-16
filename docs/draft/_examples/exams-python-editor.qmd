@@ -1,0 +1,8 @@
+```{pyodide-python}
+#| label: exams-python-editor
+#| autorun: false
+import sys
+
+print("Python", sys.version.split()[0])
+print("Ready to write Python")
+```
