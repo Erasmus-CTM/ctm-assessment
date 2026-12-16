@@ -3,7 +3,14 @@
 ::: {.ai-feedback-ignore}
 **Situation.** Spanish course 1. Students write one sentence about two red houses. You want them to look for the mistake themselves before the AI shows it.
 
-**Why this way.** A policy can hold a list of steps. Each press of **Feedback** moves one step on. The first step only asks a question. The last step may show the corrected sentence. The policy lives in its own file:
+**Why this way.** A policy can hold a list of steps. Each press of **Feedback** moves one step on. The first step only asks a question. The last step may show the corrected sentence. The policy lives in its own file. Save it as `feedback/ask-first.yml` in your project, and add this to the page header:
+
+```yaml
+ai-feedback:
+  policy-files: feedback/ask-first.yml
+```
+
+This is the policy file:
 :::
 
 ```yaml

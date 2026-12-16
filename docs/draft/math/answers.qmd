@@ -17,6 +17,7 @@ The last one is a common slip.
 
 Type `x^(5/2)`, `x**2*sqrt(x)` or `x^2 sqrt(x)`. They are correct.
 Type `x^5/2` and you see "Not correct – try again", because it means $x^5$ divided by 2.
+Type an answer, not an equation: `x=2` gives a syntax error. Type `2`.
 
 ## The table
 

@@ -28,7 +28,7 @@ What Feedback reads:
 What it skips:
 
 - Code, other exercises, your criteria and starters.
-- Author notes (`.example-author-notes`) and anything in `.ai-feedback-ignore`.
+- Notes for teachers, and anything in `.ai-feedback-ignore`.
 - Hidden content and output from code cells.
 - Closed boxes such as hints, solutions and reading steps. Their text is used only for an exercise inside the box.
 
@@ -53,7 +53,7 @@ Put the text in a block with the class `.ai-context` and an id. Then point to th
 
 In a writing activity, write `context="tax-notes"` as an attribute. In a code cell, write `#| context: tax-notes`.
 
-A note can be used by any exercise on the same page, also in another tab. Notes can hold up to about 6,000 characters in total. Feedback skips a note that is missing, empty or too long. The browser console says which one.
+A note can be used by any exercise on the same page, also in another tab. Notes can hold up to about 6,000 characters in total. Feedback skips a note that is missing, empty or too long. If the AI does not seem to see a note, check the note's id and length.
 
 ## Python editor cells
 

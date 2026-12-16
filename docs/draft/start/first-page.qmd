@@ -56,7 +56,8 @@ written. Choose a stricter check only when the form is the learning goal.
 **Make it your own.** Change `25%` and `1.25*p` to another rate, for example
 `8%` and `1.08*p`, and change the tests to match. To ask for a number instead of a formula, give a price,
 for example "A price of 80 gets 25% tax. The price with tax is _[100]", and
-remove `#| vars: p`.
+remove `#| vars: p`. Change the tests too, for example `answers: [raw("100")]` for the right answer
+and `answers: [raw("80.25")]` for the typical mistake.
 
 The `#| tests:` lines are for you, not for students. When you render the page,
 Quarto checks that your model answer is right and your typical mistake is
@@ -90,6 +91,9 @@ rounding too early shows up.
 **Make it your own.** Use another rate, for example `0.08`, in the tests. Add a
 test for a price of `0`. For a harder version, give students only the
 function line and the task text.
+
+`#| task:` is for AI feedback only. Students do not see it, so also write the task
+above the exercise in plain text, as this example does.
 
 ## Add help students can open
 

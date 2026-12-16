@@ -8,5 +8,8 @@
 #|   - name: not reduced
 #|     answers: [raw("6/8")]
 #|     expect: wrong
-Write $\frac{6}{8}$ in lowest terms: _[3/4]
+#|   - name: decimal instead of a fraction
+#|     answers: [raw("0.75")]
+#|     expect: wrong
+Write $\frac{6}{8}$ as a fraction in lowest terms: _[3/4]
 ```

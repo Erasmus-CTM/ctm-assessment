@@ -1,13 +1,14 @@
 ```{.math-exercise}
-#| label: three-figures
+#| label: stone-density
 #| mode: numeric
 #| sigfigs: 3
 #| tests:
 #|   - name: three figures
-#|     answers: [raw("0.333")]
+#|     answers: [raw("2.69")]
 #|     expect: correct
-#|   - name: two figures
-#|     answers: [raw("0.33")]
+#|   - name: divided the wrong way round
+#|     answers: [raw("0.372")]
 #|     expect: wrong
-Give $\frac13$ to three significant figures: _[1/3]
+A stone of $250\,\mathrm{g}$ has a volume of $93\,\mathrm{cm^3}$.
+Give its density in $\mathrm{g/cm^3}$ to three significant figures: _[250/93]
 ```
