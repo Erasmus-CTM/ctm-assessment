@@ -1,0 +1,20 @@
+```{pyodide-python}
+#| label: explore-data-file
+#| context: setup
+# The measurements, written to a file in the page's working folder.
+with open("measurements.csv", "w") as f:
+    f.write("time,distance\n")
+    for t, d in enumerate([0.2, 2.1, 3.8, 6.3, 7.9, 10.2, 11.8, 14.1, 16.0, 17.9, 20.2]):
+        f.write(f"{t},{d}\n")
+```
+
+```{pyodide-python}
+#| label: explore-data-fit
+#| task: Read measurements.csv, fit a straight line and print the speed.
+import numpy as np
+
+data = np.loadtxt("measurements.csv", delimiter=",", skiprows=1)
+time, distance = data[:, 0], data[:, 1]
+speed, start = np.polyfit(time, distance, 1)
+print("speed:", round(speed, 2), "m/s")
+```

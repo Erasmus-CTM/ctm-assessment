@@ -1,0 +1,22 @@
+```{.math-exercise}
+#| label: inputs-parsons-any-order
+#| tests: |
+#|   - name: first assumption first
+#|     answers: {proof: [a, b, c, d]}
+#|     expect: correct
+#|   - name: second assumption first
+#|     answers: {proof: [b, a, c, d]}
+#|     expect: correct
+#|   - name: conclusion before the sum
+#|     answers: {proof: [a, b, d, c]}
+#|     expect: wrong
+Prove that the sum of two even numbers is even. The two assumptions can come in either order.
+
+::: {.parsons #proof}
+- a: Let $m$ be even, so $m=2j$.
+- b: Let $n$ be even, so $n=2k$.
+- c: Then $m+n=2j+2k=2(j+k)$.
+- d: Hence $m+n$ is even.
+:::
+#| answer: [c(a, b), c, d]
+```

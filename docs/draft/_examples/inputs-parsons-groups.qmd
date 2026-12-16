@@ -1,0 +1,20 @@
+```{.math-exercise}
+#| label: inputs-parsons-groups
+#| partial-credit: true
+#| tests: |
+#|   - name: all four sorted
+#|     answers: {series: {Converges: [a, c], Diverges: [b, d]}}
+#|     expect: correct
+#|   - name: the harmonic series in the wrong column
+#|     answers: {series: {Converges: [a, b, c], Diverges: [d]}}
+#|     expect: partial
+Sort the series by what they do. Drag each one into a column.
+
+::: {.parsons #series columns="Converges|Diverges"}
+- a: $\sum 1/n^2$
+- b: $\sum 1/n$
+- c: $\sum (1/2)^n$
+- d: $\sum n/(n+1)$
+:::
+#| answer: {Converges: [a, c], Diverges: [b, d]}
+```

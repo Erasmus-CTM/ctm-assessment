@@ -1,0 +1,20 @@
+```{.math-exercise}
+#| label: inputs-matrix-det-one
+#| mode: custom
+#| checker: |
+#|   def check(response, symbols):
+#|       a, b, c, d = response["expressions"]
+#|       if a*d - b*c != 1:
+#|           return {"score": 0, "feedback": "The determinant is %s, not 1." % (a*d - b*c)}
+#|       if (a, b, c, d) == (1, 0, 0, 1):
+#|           return {"score": 0, "feedback": "That is the identity matrix. Find another one."}
+#|       return {"score": 1}
+#| tests: |
+#|   def test(check, symbols):
+#|       one = lambda *v: check({"expressions": [Integer(x) for x in v]}, symbols)
+#|       assert one(1, 1, 0, 1)["score"] == 1
+#|       assert one(2, 1, 1, 1)["score"] == 1
+#|       assert one(1, 0, 0, 1)["score"] == 0
+#|       assert one(2, 0, 0, 2)["score"] == 0
+Enter a $2\times2$ matrix with determinant 1 that is not the identity matrix: mat[1,1;0,1]
+```

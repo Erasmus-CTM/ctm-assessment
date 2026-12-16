@@ -1,0 +1,21 @@
+Write `factorial(n)` so that the function calls itself. Loops are not allowed. The factorial of 0 is 1.
+
+```{.py-exercise}
+#| label: py-factorial-recursion
+#| forbidden-keywords: for, while
+def factorial(n):
+    pass
+
+## TESTS ##
+assert factorial(0) == 1, "factorial(0) should be 1"
+assert factorial(5) == 120, "factorial(5) should be 120"
+try:
+    _original, _calls = factorial, []
+    def factorial(*args):
+        _calls.append(args)
+        return _original(*args)
+    _original(7)
+    assert _calls, "factorial should call itself"
+finally:
+    factorial = _original
+```

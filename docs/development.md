@@ -451,8 +451,19 @@ that every component in `repos.json` is pinned by commit and that
 `CHANGELOG.md` has the version's section; it builds and tests the package from
 the pins (including the browser tests) and publishes `ctm-assessment.zip`,
 `ctm-assessment.tar.gz` and `resolved-repos.json` as a GitHub release with that section as notes. For
-a release: update `CHANGELOG.md` and the version in both files, merge, then
-tag `main`. Pages keep deploying from `main`.
+a release: move the pins (see below), update `CHANGELOG.md` and the version in
+both files, merge, then tag `main`. Pages keep deploying from `main`.
+
+Pins move when a component change matters, and at each release: one pull request
+runs `scripts/setup-feedback-integration.py --update-pins`. When ctm-libs or
+pyodide-interaktiv moved, it also needs a new P13 receipt: dispatch
+`p13-lock-review.yml` on that branch, read the summary and the lock diff from
+the job log or from the artifact `unapproved-p13-lock-review` (the job log if the artifact is unavailable), review the diff,
+and commit the regenerated `integration/p13-complete-assets.json` and the
+matching hashes in `docs/exam-site-zip.md`. No workflow moves the pins by
+itself. The nightly **Track component branches** run fails in its `heads` job
+when a pin is behind the head of its branch, so that the owner is told; the
+release stops if a pin is behind its head.
 
 PR builds upload rendered examples; only a successful main build deploys Pages.
 Consumer migration PRs follow acceptance of the combined examples. This README describes the current integration branches.
@@ -466,7 +477,7 @@ The Pyodide parity harness and the build comparison have a workflow of their own
 It uploads the rendered site and installable archive as artifacts. A successful
 **main** build deploys both examples and archive to GitHub Pages; PRs never deploy.
 Concurrent deploys are serialized. Failed tests prevent deployment.
-The separate **Track component branches** workflow (weekly and on demand) builds
+The separate **Track component branches** workflow (nightly and on demand) builds
 and tests against the components' branch tips with `--follow-branches`; it never
 deploys. A red run there means `repos.json` cannot be advanced yet. A pin that
 its branch does not contain stays, with a log line.

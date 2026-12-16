@@ -1,0 +1,11 @@
+```{.math-exercise}
+#| label: inputs-equiv-positive
+The side of a square is $x>0$ and its area is 9. Solve $x^2=9$.
+
+::: {.equiv #steps assume_pos=true}
+x^2=9
+:::
+#| answer: |
+#|   x^2=9
+#|   x=3
+```

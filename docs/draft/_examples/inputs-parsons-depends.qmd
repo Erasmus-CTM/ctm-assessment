@@ -1,0 +1,24 @@
+```{.math-exercise}
+#| label: inputs-parsons-depends
+#| partial-credit: true
+#| depends: [[plus-write, plus-expand, subtract], [minus-write, minus-expand, subtract]]
+#| tests: |
+#|   - name: first square, then second square
+#|     answers: {proof: [plus-write, plus-expand, minus-write, minus-expand, subtract]}
+#|     expect: correct
+#|   - name: the two squares worked out together
+#|     answers: {proof: [plus-write, minus-write, plus-expand, minus-expand, subtract]}
+#|     expect: correct
+#|   - name: expanded before it was written as a product
+#|     answers: {proof: [plus-expand, plus-write, minus-write, minus-expand, subtract]}
+#|     expect: partial
+Show that $(a+b)^2-(a-b)^2=4ab$. Work out each square in two steps, then subtract.
+
+::: {.parsons #proof}
+- plus-write: Write $(a+b)^2=(a+b)(a+b)$.
+- plus-expand: Expand: $(a+b)^2=a^2+2ab+b^2$.
+- minus-write: Write $(a-b)^2=(a-b)(a-b)$.
+- minus-expand: Expand: $(a-b)^2=a^2-2ab+b^2$.
+- subtract: Subtract: $(a+b)^2-(a-b)^2=4ab$.
+:::
+```

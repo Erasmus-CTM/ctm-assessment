@@ -1,0 +1,136 @@
+---
+title: "Matrix answers"
+description: "Let students fill in a matrix, or choose how many rows and columns their answer has."
+engine: markdown
+---
+
+A matrix answer is a grid of fields. You can fix the size, or let students choose it.
+
+- **Fixed matrix.** One field for each entry. The page checks each entry on its own.
+- **Any matrix that works.** A short check decides, so many different matrices count.
+- **A size the students choose.** Students add and remove rows or columns, for example to give a basis.
+
+Vectors work the same way. `vec[a, b, c]` makes one field for each component.
+See [Answer with a vector](../math/examples.qmd#answer-with-a-vector).
+
+## Fill in a fixed matrix
+
+*Linear algebra, week 5. Students find the inverse of a 2 by 2 matrix.*
+
+Write `mat[...]` in the question. Commas separate the entries of a row. Semicolons separate the rows.
+The text between the brackets is the right answer for that entry.
+With `partial-credit: true`, a student who gets some entries right gets part of the marks,
+and the page shows which entries are wrong.
+
+{{< include ../_examples/inputs-matrix-inverse.qmd >}}
+
+**Try this.** Enter `-2`, `1` in the first row and `3/2`, `-1/2` in the second. It is correct.
+Get the signs of the second row wrong: `-3/2`, `1/2`. The page marks those two entries wrong and shows "Overall score: 50%."
+Enter the matrix without dividing by the determinant: `4`, `-2`, `-3`, `1`. The page marks every entry wrong.
+
+**Make it your own.** Use a 3 by 3 matrix. Ask for $A^T$ or $A^2$.
+
+Each entry accepts any equivalent value, so `3/2` and `1.5` both count.
+A screen reader reads "Row 1, column 2" for each field.
+Use `field-labels` to give the fields other names. List one name for each entry, row by row.
+
+## Accept any matrix that works
+
+*Linear algebra. Students find a matrix with determinant 1.*
+
+Many matrices have determinant 1. A fixed answer would reject most of them.
+A custom check reads the entries and decides. `response["expressions"]` holds the entries, row by row.
+For a 2 by 2 matrix that is `a, b, c, d`.
+
+{{< include ../_examples/inputs-matrix-det-one.qmd >}}
+
+**Try this.** Enter `2`, `1`, `1`, `1`. The determinant is 1. It is correct.
+Enter the identity matrix, `1`, `0`, `0`, `1`. You see "That is the identity matrix. Find another one."
+Enter `2`, `0`, `0`, `2`. You see "The determinant is 4, not 1."
+
+**Make it your own.** Ask for a matrix with determinant 0 and no zero entry. See [Write your own check](../math/custom-checkers.qmd).
+
+## Let students choose the size
+
+*Linear algebra, null spaces. Students find a basis. They decide how many vectors it has.*
+
+Write `mat{name=Z, rows=3, cols=auto}` to get a matrix with buttons for adding and removing columns.
+Students choose the number of columns. The rows stay at 3.
+
+The check reads the matrix with `response["inputs"]["Z"]["matrix"]`.
+The helper `assess_basis` does the rest. It colors the columns that belong to the space, tells students if vectors depend on each other,
+and says if a vector is missing. See [Write your own check](../math/custom-checkers.qmd#check-a-basis).
+
+{{< include ../_examples/inputs-matrix-nullspace.qmd >}}
+
+**Try this.** Add a column with the **+** button. Enter `-2`, `1`, `0` in the first column and `-3`, `0`, `1` in the second. It is correct.
+Check with only the first column. You see "Partially correct. The green columns are valid and independent. Add more independent columns until they span the whole null space."
+Enter `1`, `2`, `3`, a row of the matrix, in one column. It is not in the null space. You see "Not correct" and "Remove or replace the red columns."
+
+**Make it your own.** Change the matrix. Use `axis="rows"` to ask for the row space.
+
+These options go inside the braces. Separate them with commas.
+
+| Option | What it does |
+|---|---|
+| `name` | The name of the matrix. Needed. The check uses it. |
+| `rows`, `cols` | A whole number for a fixed size, or `auto` for a size that students choose. Needed. |
+| `initial-rows`, `initial-cols` | The size when the page opens. For an `auto` side. |
+| `min-rows`, `min-cols` | The smallest size. The default is 0. |
+| `max-rows`, `max-cols` | The largest size. The default is 8. The limit is 12. |
+
+`mat{...}` always needs `mode: custom`. To check it with your own code, see [Write your own check](../math/custom-checkers.qmd).
+
+## An answer with no vectors
+
+*Linear algebra. Students find the null space of an invertible matrix.*
+
+Set `min-cols=0` to let students remove every column. The matrix is then empty.
+The check receives an empty `Matrix(0, 0, [])`. This is how a student says "there are no basis vectors".
+
+{{< include ../_examples/inputs-matrix-empty-basis.qmd >}}
+
+**Try this.** Press **−** until no column is left. It is correct, because the only vector that $A$ sends to zero is the zero vector.
+Keep one column and enter `1`, `2`. You see "The null space is trivial, so its basis is empty. Remove every column."
+
+**Make it your own.** Use a matrix with a zero column, such as $\begin{pmatrix}1&0\\2&0\end{pmatrix}$, and ask for a basis again.
+
+## Matrices in a STACK question
+
+A STACK question uses a `matrix` input. The model answer sets the size of a fixed matrix.
+For a size that students choose, add a `<matrix>` block to the input.
+Here `A` is a matrix from the question variables, and the model answer is a basis of its null space:
+
+```xml
+<input>
+  <name>ans1</name>
+  <type>matrix</type>
+  <tans>nullspace_basis(A)</tans>
+  <matrix>
+    <rows initial="3" min="3" max="3" resizable="0"/>
+    <cols initial="1" min="1" max="3" resizable="1"/>
+  </matrix>
+</input>
+```
+
+Each side needs `initial`, `min`, `max` and `resizable`. A fixed side has `resizable="0"` and the same value three times.
+The two `max` values may not multiply to more than 64.
+
+The choice of check depends on the question.
+These work on your pages. Moodle STACK does not know them.
+
+| The question asks for | Use |
+|---|---|
+| One particular matrix | The answer test `AlgEquiv`. `EqualComAss` also checks how the matrix is written. |
+| Any basis of a null space, column space or row space | A Python check named `basis`. See the [STACK section](../stack/index.qmd). |
+| A matrix with a property, such as determinant 1 | A Python check named `matrix_property`. |
+
+Students press **Validate answers** to see how their matrix was read, then **Check answer** to mark it.
+Empty cells are not accepted. After a basis check, the page colors the vectors to show which belong to the space and which depend on others.
+
+## Limits
+
+- A matrix with a size that students choose has at most 12 rows and 12 columns.
+- `mat{...}` always needs `mode: custom`. A fixed `mat[...]` does not.
+- The page keeps the entries in the browser. A student who reloads finds them again.
+- The right answer is in the page source. Use matrix exercises for practice, not for marks that count.

@@ -1,0 +1,19 @@
+```{.math-exercise}
+#| label: inputs-parsons-clone
+#| partial-credit: true
+#| tests: |
+#|   - name: 360 as a product of primes
+#|     answers: {primes: [p2, p2, p2, p3, p3, p5]}
+#|     expect: correct
+#|   - name: one factor 2 missing
+#|     answers: {primes: [p2, p2, p3, p3, p5]}
+#|     expect: partial
+Write $360$ as a product of primes, smallest first. A prime can be used as often as you need.
+
+::: {.parsons #primes clone="true"}
+- p2: $2$
+- p3: $3$
+- p5: $5$
+:::
+#| answer: [p2, p2, p2, p3, p3, p5]
+```

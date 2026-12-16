@@ -1,0 +1,11 @@
+```{.math-exercise}
+#| label: inputs-equiv-lost-root
+Solve $x^2=4$. Write one step on each line.
+
+::: {.equiv #steps}
+x^2=4
+:::
+#| answer: |
+#|   x^2=4
+#|   x=2 or x=-2
+```

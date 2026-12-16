@@ -1,0 +1,83 @@
+---
+title: "Python examples"
+description: "Python exercises to copy. Each one comes from a real teaching situation and has tests for a typical mistake."
+engine: markdown
+---
+
+Every example is live. Try it, then open the source below it and copy it into your page.
+
+Each example has a **Try this** line with the usual mistake and what students then see.
+Change the task, the starter code and the tests together.
+
+Use the headings to find the idea you need:
+
+[Print and return](#print-or-return-a-value) ·
+[Running total](#keep-a-running-total) ·
+[Empty list](#handle-the-empty-list)
+
+More examples are on other pages:
+[names the mistake](tests.qmd#say-what-went-wrong) ·
+[no `for`](rules.qmd#forbid-a-loop) ·
+[no `import`](rules.qmd#forbid-an-import) ·
+[vectors](plots-and-numpy.qmd#work-with-arrays) ·
+[plot](plots-and-numpy.qmd#show-a-plot) ·
+[recursion](checkers.qmd#check-that-a-function-calls-itself) ·
+[printed output](checkers.qmd#check-what-a-function-prints) ·
+[many inputs](checkers.qmd#find-the-inputs-that-fail) ·
+[AI help](ai-feedback.qmd).
+
+## Print or return a value
+
+*Programming, week 1. Students meet functions.*
+
+Many beginners print a result and stop there. The function then returns `None`.
+Here the starter prints the greeting. The task asks for a return value.
+The first test checks that something came back. The next tests check the value.
+
+::: {.example-file src="_examples/python-print-return.qmd" lang="markdown"}
+{{< include ../_examples/python-print-return.qmd >}}
+:::
+
+**Try this.** Press **Check**. Below the output `Hello, Ada!` you see that no test passed.
+The first message says the function returned `None`.
+Replace the `print` line with `return f"Hello, {name}!"`. All three tests pass, and the output box disappears: nothing prints the text any more.
+Add `print(greet("Ada"))` below the function and the text is back.
+
+**Make it your own.** Ask for a different text, or for a function with two arguments.
+
+## Keep a running total
+
+*Programming, week 3. Students learn the loop that adds up a list.*
+
+The starter writes `result = value`. It keeps only the last value. That is the usual slip.
+Two of the four tests pass anyway, a list with one value and the empty list, so students see that part of their code works.
+`forbidden-keywords: sum` removes the shortcut. Students must use the loop. See [Limit what students may use](rules.qmd).
+
+::: {.example-file src="_examples/python-total-loop.qmd" lang="markdown"}
+{{< include ../_examples/python-total-loop.qmd >}}
+:::
+
+**Try this.** Press **Check**. Two tests pass and two fail.
+Change the line to `result = result + value`. All four pass.
+Now try `return sum(values)`. Students see "Not allowed: Forbidden function: 'sum'", and the code does not run.
+
+**Make it your own.** Ask for the product, or for the largest value. Change the tests with it.
+
+## Handle the empty list
+
+*Programming, week 4. Students meet the case that has no data.*
+
+The starter already works for ordinary lists. It breaks for an empty list, because it divides by zero.
+This is a boundary case. The test shows the error, and students learn to ask "what if there is nothing to add up?"
+
+::: {.example-file src="_examples/python-empty-list.qmd" lang="markdown"}
+{{< include ../_examples/python-empty-list.qmd >}}
+:::
+
+**Try this.** Press **Check**. Two tests pass. The last one fails with "Error: division by zero".
+Add `if not values: return 0` before the `return` line. All three pass.
+If you return `None` instead, the message is "An empty list should give 0".
+
+**Make it your own.** Return `None` for the empty list and change the test to `average([]) is None`.
+
+The example code on this page is free to copy and change (CC0).
