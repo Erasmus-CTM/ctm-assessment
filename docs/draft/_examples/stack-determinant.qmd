@@ -1,17 +1,17 @@
 ```{.stack-question}
 #| label: stack-determinant
-#| file: questions/determinant-one.xml
-#| question: A nonidentity integer matrix with determinant one
+#| file: questions/integer-matrix-det-two.xml
+#| question: An integer matrix with determinant two
 #| cas: sympy
 #| variants: 1
 #| tests:
 #|   - name: an allowed matrix
-#|     answers: {ans: 'matrix([1,1],[0,1])'}
+#|     answers: {ans: 'matrix([1,0],[0,2])'}
 #|     expect: correct
-#|   - name: the identity matrix
-#|     answers: {ans: 'matrix([1,0],[0,1])'}
+#|   - name: determinant 1
+#|     answers: {ans: 'matrix([2,1],[1,1])'}
 #|     expect: partial
-#|   - name: determinant 2
-#|     answers: {ans: 'matrix([2,0],[0,1])'}
+#|   - name: entries that are fractions
+#|     answers: {ans: 'matrix([1/2,0],[0,4])'}
 #|     expect: partial
 ```

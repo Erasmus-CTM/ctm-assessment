@@ -5,7 +5,7 @@ name: Pyodide parity and goldens
 # list) with a pinned commit (ctm-demo and ingmat3a):
 # - parity: every exercise graded under Pyodide 0.27.2 and 0.28.3 (D4 gate;
 #   any difference in status or score fails), with the golden capture for
-#   ctm-checkers (step-2 design §6, §13): artifact goldens-export (the rows
+#   ctm-checkers: artifact goldens-export (the rows
 #   ctm-checkers may commit: math-exercise's own examples) and goldens-umbrella
 #   (rows from the courses and the umbrella's examples, which stay here).
 #   The capture runs with PYTHONHASHSEED 0 and is repeated with seed 1 for
@@ -19,7 +19,7 @@ name: Pyodide parity and goldens
 #   (ingmat3a's linalg-branch at its tip; skipped with a notice once the branch
 #   is gone) graded the same way, and on pull requests compared with the base;
 #   a problem there is a warning, so work in progress on a course branch never
-#   turns main or a pull request red (round-2 review N1).
+#   turns main or a pull request red.
 # Only on an explicitly confirmed broad campaign, with frozen package and
 # course refs. Automatic campaigns and the weekly schedule are disabled.
 # Broad campaigns remain explicit; the focused prerequisite closure has its own gate.

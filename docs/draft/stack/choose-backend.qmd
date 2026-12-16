@@ -24,7 +24,7 @@ First on Maxima. This is the default, so the card needs no engine line.
 
 {{< include ../_examples/stack-rational.qmd >}}
 
-Now on SymPy. The only difference is `#| cas: sympy`.
+Now on SymPy. The only difference in the source is `#| cas: sympy`. On a SymPy card, press **Validate answers** first. Then **Check answer** is enabled.
 
 {{< include ../_examples/stack-rational-sympy.qmd >}}
 
@@ -48,7 +48,7 @@ Use `cas: sympy` for SymPy. Set it on one card with `#| cas: sympy`. Always name
 
 ## Pick one engine for each card and keep it
 
-Variants that you approve with one engine are not used by the other. A card that moves from SymPy to Maxima needs a new review. The move is one way: the history of the card keeps the old approvals, but only for the old engine.
+Variants that you approve with one engine are not used by the other. A card that moves from SymPy to Maxima needs a new review. If you switch a card back, the approvals that you made for the old engine count again.
 If an old course used SymPy and you update the package, set `stack: cas: sympy` first. Then your approved variants stay valid.
 
 You can use both engines on one page. You review each card for its own engine.
@@ -61,5 +61,5 @@ Try the other engine. The [Python checks](python-checkers.qmd) page uses SymPy f
 ## Limits
 
 - Neither engine works in an [exam build](../exams/index.qmd).
-- Both engines load Python in the browser at the first Check. Students need internet for that.
+- Both engines load Python in the browser when a student starts to answer. Students need internet for that.
 - The first **Check answer** on a page can take a few seconds on either engine.

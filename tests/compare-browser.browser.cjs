@@ -2,9 +2,9 @@
 // on small sites, old against new (npm run test:browser; needs Playwright's
 // Chromium). The reveals check and the console comparison:
 //  - a reveal that swallowed the heading after it fails, also when a callout
-//    inside the old <details> has a heading (review A2c S1);
+//    inside the old <details> has a heading;
 //  - our own page's console error is not hidden by a JSXGraph board's error
-//    with the same text, on another page or on the same one (review A2c S3).
+//    with the same text, on another page or on the same one.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

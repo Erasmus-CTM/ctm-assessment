@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Project example, CC BY-SA 4.0. Uses matrix-checkers.py selected in Quarto. -->
+<!-- From the CTM Assessment project (Erasmus-CTM/ctm-checkers, examples/stack); CC BY-SA 4.0. -->
 <quiz>
   <question type="stack">
     <name>
@@ -46,6 +46,7 @@
         <falsescore>0</falsescore>
         <falsenextnode>-1</falsenextnode>
         <falseanswernote>spd-F</falseanswernote>
+        <falsefeedback format="html"><text><![CDATA[<p>Check two things. The matrix must be symmetric. All its leading minors must be positive.</p>]]></text></falsefeedback>
       </node>
     </prt>
     <qtest>

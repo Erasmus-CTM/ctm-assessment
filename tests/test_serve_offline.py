@@ -90,7 +90,7 @@ class OfflineHTTPTests(unittest.TestCase):
         self.check_headers(headers, assets=True)
 
     def test_assets_below_a_prefix_keep_cors_and_immutable_cache(self):
-        # R-03 of the 30 Oct audit: a site served below /dept/python/.
+        # A site served below /dept/python/.
         status, headers, body = self.request("/dept/python/_ctm-assets/pyodide/module.mjs")
         self.assertEqual(status, 200)
         self.assertEqual(body, b"export const y=2;")
@@ -148,7 +148,7 @@ class OfflineHTTPTests(unittest.TestCase):
         return b"".join(chunks)
 
     def test_a_request_body_is_never_read_as_the_next_request(self):
-        # Audit of 20 Nov: with keep-alive, a GET body was served as a second request.
+        # With keep-alive, a GET body was once served as a second request.
         smuggled = b"GET /site_libs/quarto.js HTTP/1.1\r\nHost: x\r\n\r\n"
         for headers in (b"Content-Length: %d\r\n" % len(smuggled),
                         b"Content-Length: %d\r\nExpect: 100-continue\r\n" % len(smuggled),

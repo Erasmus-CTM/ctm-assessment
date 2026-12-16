@@ -4,7 +4,7 @@ description: "Check a basis, a matrix property or your own rule with a short Pyt
 engine: markdown
 ---
 
-Some tasks have many right answers. Take "Give any basis of this null space." or "Give any matrix with determinant 1."
+Some tasks have many right answers. Take "Give any basis of this null space." or "Give any matrix with determinant 2."
 A normal answer test compares the student's answer with one model answer, so it cannot mark these.
 
 A Python check can. It looks at the student's answer and decides if it has the property you ask for.
@@ -20,10 +20,10 @@ Matrix checks need exact numbers: integers or fractions such as `1/2`.
 
 ## Check any basis
 
-**Situation.** Week 3, linear algebra. Students find a basis of the null space of a matrix. Many bases are right. This question comes from the lecture notes of a course at NTNU, in [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu).
+**Situation.** Week 3, linear algebra. Students find a basis of the null space of a matrix. Many bases are right. This question comes from the lecture notes of a course at NTNU, in [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu) by Andrey Chesnokov (CC BY-SA 4.0).
 
 The check is built in. It tests that every vector is in the null space and that the vectors are independent. It does not care about order or scaling.
-The question sits in an XML file. Save [course-b-nullspace.xml](questions/course-b-nullspace.xml) as `questions/course-b-nullspace.xml` first.
+The question sits in an XML file. Save [nullspace-basis.xml](questions/nullspace-basis.xml) as `questions/nullspace-basis.xml` first.
 
 {{< include ../_examples/stack-nullspace.qmd >}}
 
@@ -34,19 +34,19 @@ Type `-1`, `-1`, `1` in the three cells. It is correct. Type `2`, `2`, `-2`: als
 
 **Make it your own.** Use `rowspace` or `columnspace` in the XML instead of `nullspace`, for a basis of another space.
 
-This card sets `#| cas: sympy`. All cards on this page do. Use SymPy for Python checks. On Maxima, your approval fits one exact Python version. It stops working on a machine with another Python.
+On a SymPy card, press **Validate answers** first. Then press **Check answer**. This card sets `#| cas: sympy`. All cards on this page do. Use SymPy for Python checks. On Maxima, your approval fits one exact Python version. It stops working on a machine with another Python.
 
 ## Give separate marks for matrix properties
 
-**Situation.** Linear algebra, week 4. Students find any integer $2\times2$ matrix $A\neq I$ with $\det A=1$.
+**Situation.** Linear algebra, week 4. Students find any integer $2\times2$ matrix $A$ with $\det A=2$.
 
-The question has three checks with one mark each. The entries are integers. The determinant is 1. The matrix is not the identity. A student who meets two of them gets two thirds.
-Save [determinant-one.xml](questions/determinant-one.xml) as `questions/determinant-one.xml`. It comes from a math exercise in this package.
+The question has two checks with one mark each. The entries are integers. The determinant is 2. A student who meets one of them gets half marks.
+Save [integer-matrix-det-two.xml](questions/integer-matrix-det-two.xml) as `questions/integer-matrix-det-two.xml`. It is a new question, CC0.
 
 {{< include ../_examples/stack-determinant.qmd >}}
 
-**Try this.** Type `1`, `1`, `0`, `1` in the four cells. It is correct. Type the identity matrix: the determinant is 1, but you get two thirds and a message that it is the identity.
-Type `2`, `0`, `0`, `1`: the determinant is 2, so you lose that third.
+**Try this.** Type `1`, `0`, `0`, `2` in the four cells. It is correct. Type `2`, `1`, `1`, `1`: the determinant is 1, so you get half marks and the hint "Check that ad-bc=2."
+Type `1/2`, `0`, `0`, `4`: the determinant is 2, but the entries are not integers, so you lose the other half.
 
 **Make it your own.** Ask for another determinant. Change the determinant in the question's checks.
 

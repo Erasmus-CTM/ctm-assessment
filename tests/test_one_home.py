@@ -1,4 +1,4 @@
-"""Checker code has one home, ctm-checkers (step-2 design §3.6): check_one_home."""
+"""Checker code has one home, ctm-checkers: check_one_home."""
 import importlib.util
 from pathlib import Path
 import tempfile

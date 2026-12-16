@@ -64,15 +64,15 @@ renders).
 courses with the pages' own math-exercise.js in jsdom (`cases.cjs`):
 
 - cells with answer keys: the keys, perturbations of each key (for a custom
-  checker also all keys wrong at once), the audit's challenge answers
+  checker also all keys wrong at once), the challenge answers
   (`challenges.json`), and for numeric cells with decimal
   places, significant figures or a tolerance boundary probes in a cell's
-  first two variants (step-2 review S7): the two half-way values next to the
+  first two variants: the two half-way values next to the
   key's rounding (one of them shows the tie rule) and answers exactly at the
   tolerance (where the binary difference equals it) and just inside and
   outside it;
-- cells that decide without answer keys (custom checkers, dynamic matrices;
-  step-2 finding 1 and review S1): the teacher answers of `answers.json`
+- cells that decide without answer keys (custom checkers, dynamic matrices):
+  the teacher answers of `answers.json`
   (by corpus and label, each with the verdict it must get), the challenge
   answers, a fixed probe set in the fields without a key (`PROBES`: numbers,
   symbols, expressions, collections, a matrix, invalid input, a dunder), and
@@ -113,7 +113,7 @@ authored response reaches, and authored responses the page cannot send
 (today two, matrices of a size the page does not offer).
 
 A run fails when a case has no result, timed out or ended in a harness error
-(in either run, step-2 review S6), or when a teacher answer gets another
+(in either run), or when a teacher answer gets another
 verdict than its `expect`, does not fit its cell, or its label is on no page
 of its corpus (for a course that follows its branch these are reported
 only). Two runs are compared. **Versions** (default): the same sites under
@@ -155,7 +155,7 @@ spelling (this needs Node 21 or later, for `JSON.parse`'s source text) and
 the checker's own number types (`{"$type": "Rational", "value": "1/3"}`); an
 output with a Python error message, or one that differs between the
 versions, is kept per Python minor version (`by_python`). The capture is
-split by provenance (step-2 design §13 item 7; `corpora.json`): `export/`
+split by provenance (`corpora.json`): `export/`
 holds only math-exercise's own examples (AGPL-3.0-or-later), which
 ctm-checkers may commit, with a `manifest.json` and `PROVENANCE.md` of its own;
 the courses' rows and the umbrella's example site stay in `umbrella/`,
@@ -178,7 +178,7 @@ that differs. Under these fixed seeds the boundary probes make the exported
 rows sensitive to the numeric comparison itself: changing `_round_places` to
 round half to even, or the tolerance test from `<=` to `<`, changes rows of
 math-exercise's corpus (checked by hand on 19 Oct 2026); ctm-checkers' own
-rounding grid (step-2 design §6.2) remains the systematic test of these paths.
+rounding grid remains the systematic test of these paths.
 
 The workflow **Pyodide parity and goldens** runs both: the parity run with the
 capture (artifacts `goldens-export` and `goldens-umbrella`) and, on pull
@@ -287,7 +287,7 @@ A course's migration PR is checked with `course` = the course,
 
 `tools/compare-browser.mjs --old DIR --new DIR --browser chromium|firefox|webkit`
 serves two rendered sites from one origin and compares them with Playwright
-(design §6.3): reveals (kinds, titles, initial state, and the words each
+: reveals (kinds, titles, initial state, and the words each
 holds: never fewer than on old), the switch (per block, `aria-pressed`,
 status texts, kept on reload and on another page, a new tab in lecture,
 where old's stood or at the top of the page), the keyboard (Tab to the
@@ -433,8 +433,7 @@ longer than that for pyodide-interaktiv's background packages.
 
 ### Merging a set of pull requests
 
-Cross-repository work goes to AC as a stacked set (consolidation step-1 design
-§12.1): the umbrella pull request pins the reviewed heads of the components
+Cross-repository work goes to AC as a stacked set: the umbrella pull request pins the reviewed heads of the components
 (the components no longer pin each other: their CI tests the current `main` of
 their Erasmus-CTM dependencies, or a dependency branch named by the
 `CTM-Review-Refs` trailer), every branch is up to date with its base, and the

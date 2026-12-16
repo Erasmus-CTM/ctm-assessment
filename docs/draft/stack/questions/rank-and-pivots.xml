@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Adapted from Andrey Chesnokov, ingmat3a_ntnu, section 3.8; CC BY-SA 4.0. See course-examples-provenance.json. -->
+<!-- Adapted from Andrey Chesnokov, ingmat3a_ntnu (https://github.com/aacchhee/ingmat3a_ntnu), section 3.8; CC BY-SA 4.0. -->
 <quiz><question type="stack">
 <name><text>Rank and pivot columns of B</text></name>
 <questionvariables><text>B:matrix([1,0,1],[0,1,1],[1,1,2]); r:2; P:matrix([1,2]);</text></questionvariables>

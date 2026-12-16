@@ -18,7 +18,7 @@ Try the card. Press **New variant** to see other numbers.
 {{< include ../_examples/stack-expand-product.qmd >}}
 
 The question's numbers come from the question variables in the XML. `a:rand(4)+2;` picks a number from 2 to 5.
-The first variants use the seeds that Moodle had deployed for the question. The tool adds more seeds after them.
+On Maxima, the first variants use the seeds that Moodle had deployed for the question. The tool adds more seeds after them.
 
 ## Approve variants
 
@@ -60,12 +60,14 @@ Write the note so that it shows the numbers that change. Then each draw is its o
 
 - Fixing the wording of the question keeps your approvals.
 - Changing the mathematics or the marking needs a new review. The page tells you which cards are affected.
+- After you update the package, open the review page for each Maxima card and approve its variants again. If the answers did not change, you can approve them all at once.
 - A student's saved answer is kept only for the same variant. If you change a variant, the old answer stays readable but does not count for the new one.
 
 ## See unapproved variants while you write
 
 To look at a page before you approve anything, add this to the page header. The render shows the unapproved variants and marks them.
-It prints a warning for each card. Do not publish a page built this way.
+It prints two warnings for each card. Do not publish a page built this way.
+The docs site you are reading does exactly this: it shows its cards without approval. On your own pages, a person should approve each variant.
 
 ```yaml
 ctm-assessment:

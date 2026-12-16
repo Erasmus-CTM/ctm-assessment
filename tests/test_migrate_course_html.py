@@ -302,7 +302,7 @@ class Migrate(unittest.TestCase):
 
     def test_nested_includes_resolve_against_the_page(self):
         # Quarto resolves an include inside an included file against the page's
-        # folder (review A2 S2): ../_includes/… from pages/, not from _includes/.
+        # folder: ../_includes/… from pages/, not from _includes/.
         week = self.dir / '_includes/uke5.md'
         week.write_text(week.read_text(encoding='utf-8') + '\n{{< include ../_includes/oppgaver/uke5_ex.md >}}\n', encoding='utf-8')
         nested = self.dir / '_includes/oppgaver/uke5_ex.md'
@@ -381,8 +381,8 @@ class Migrate(unittest.TestCase):
 
     def test_an_include_outside_the_project_puts_nothing_in(self):
         # A line that includes a file outside the project brings in nothing
-        # the tool reads, also when that file includes one inside (review A2c
-        # S2: the probes' "second file listed" was then the nested file).
+        # the tool reads, also when that file includes one inside (the probes' "second file listed"
+        # was then the nested file).
         shared = Path(tempfile.mkdtemp(prefix='shared-', dir=self.dir.parent))
         self.addCleanup(shutil.rmtree, shared, True)
         # (Its include resolves against the page's folder, as every include.)
@@ -397,7 +397,7 @@ class Migrate(unittest.TestCase):
     def test_the_tool_writes_nothing_into_a_read_only_course(self):
         # --check (the courses' lint), --dry-run and --reveal-ends read the
         # course and write nothing into it: they work on a read-only checkout
-        # (review A2c S2; as root, which may write anyway, the tree is compared).
+        # (as root, which may write anyway, the tree is compared).
         before = self.tree()
         modes = {path: path.stat().st_mode for path in [self.dir, *self.dir.rglob('*')]}
         for path in modes:
@@ -464,7 +464,7 @@ class Migrate(unittest.TestCase):
             self.assertEqual({file for file, _, _ in project.expanded(page)}, set(listed[page]), page)
 
     def test_reveal_ends_records_which_details_a_heading_closed(self):
-        # For the rendered comparison (review A2b S1): a raw <details> with a
+        # For the rendered comparison: a raw <details> with a
         # heading of its section's level (or higher) inside is closed by the
         # browser at that heading; one closed before the heading, or with a
         # deeper heading inside (a section within it), is not.
@@ -486,7 +486,7 @@ class Migrate(unittest.TestCase):
     def test_reveal_ends_counts_only_headings_at_the_depth_of_the_details(self):
         # A heading inside a ::: div (a callout's title) is sectioned inside
         # that div: it closes neither the section nor the raw <details> around
-        # the div (review A2c S1: linalg-branch's m1_3.md and m2_4.md). A
+        # the div (linalg-branch's m1_3.md and m2_4.md). A
         # heading at the depth where the <details> opened, in a tab too, does.
         (self.dir / 'pages/uke8.qmd').write_text(
             '---\ntitle: Uke 8\n---\n\n## 8.1 A\n\n<details class="reading-step">\n<summary>Gå i dybden</summary>\n\n'
@@ -519,7 +519,7 @@ class Migrate(unittest.TestCase):
     def test_an_anchor_that_repeats_its_tab_heading_id_is_removed_with_the_tab_ids_line(self):
         # A hand anchor first in a tab whose heading has the same id (written or
         # automatic, also across an include): with tab-ids.lua the page would
-        # have the id twice (review A2 S3), so --config removes it.
+        # have the id twice, so --config removes it.
         (self.dir / 'pages/uke6.qmd').write_text(
             '---\ntitle: "Uke 6"\n---\n\n::: {.panel-tabset}\n\n'
             '## 6.1 Del {#uke6-del1}\n\n<div id="uke6-del1"></div>\n\nTekst.\n\n'

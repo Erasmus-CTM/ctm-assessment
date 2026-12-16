@@ -4,7 +4,7 @@
 # raw <details> right after a list line. The browser closed it at the end of
 # that list item, so its content stood outside it, always shown. The
 # converted ::: {.details} holds its content and follows the list (the
-# converter put a blank line before its fence, review M4).
+# converter put a blank line before its fence).
 categories:
   - id: week7-details-after-a-list
     title: project_week7 B2's optional <details> no longer cut short by its list item

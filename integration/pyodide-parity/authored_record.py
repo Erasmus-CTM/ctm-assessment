@@ -7,7 +7,7 @@ page would send it (page_shaped(): SymPy values as text, a dynamic matrix as
 its shape and entries), taken when check() is called, since a test may
 change its matrix afterwards; `random` is seeded per question.
 
-The one copy (step-2 review of ctm-checkers C1, S4): the harness runs this
+The one copy: the harness runs this
 file in Pyodide (worker.cjs), and ctm-checkers imports it from the pinned
 umbrella checkout (tools/golden.py), so both record authored rows the same
 way. Standard library only.

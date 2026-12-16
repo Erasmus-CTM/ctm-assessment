@@ -34,7 +34,14 @@ Add Node and the download step before the render step of your workflow. Store th
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - name: Cache the Maxima files
+        id: maxima
+        uses: actions/cache@v6
+        with:
+          path: _ctm-stack-native
+          key: maxima-${{ hashFiles('_extensions/ctm-stack/native/release.json', '_extensions/ctm-stack/native/stack-pin.json') }}
       - name: Download the Maxima files
+        if: steps.maxima.outputs.cache-hit != 'true'
         run: python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
       - name: Render the site
         run: quarto render

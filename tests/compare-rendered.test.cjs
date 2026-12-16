@@ -1,5 +1,5 @@
 // tools/compare-rendered.mjs: the invariants that no expected category can
-// explain (review A2 S1, S3; A2b S1). A reveal keeps its words (more only as
+// explain: a reveal keeps its words (more only as
 // the words that followed a raw <details> closed early by a heading), the
 // lecture/reading switch stays where it was or goes to the top of the page,
 // and no id occurs more often than before. Small sites, old against new.

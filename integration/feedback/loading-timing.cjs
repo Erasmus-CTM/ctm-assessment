@@ -18,7 +18,7 @@
 // fast and the slow profile; also when Python is ready (stage 1) and when
 // Pyodide's cells are (stage 2). With CTM_TIMING_D2_LIMIT_S set, the job
 // fails when the first check comes later than that many seconds after the
-// page without stage 2 (design §18.5: 2 s on both profiles).
+// page without stage 2 (2 s on both profiles).
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');

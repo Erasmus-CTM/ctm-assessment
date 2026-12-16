@@ -111,7 +111,7 @@ Now copy the original matrix instead: `1` and `2`, then `3` and `4`. The score i
 
 *Linear algebra. Students do Gaussian elimination, one row operation at a time.*
 
-Ask for one step so students see where their mistake is. An `.ai-context` block holds the system and the instruction.
+Ask for one step so students see where their mistake is. An `.ai-context` block holds the system and the instruction. It is a named note that the AI feedback can read; see [Lesson text](../feedback/context.qmd#name-a-note-and-use-it-where-you-need-it).
 It stays visible on the page, and the exercise points to it with `context`.
 If students ask for AI feedback, it uses that text too.
 

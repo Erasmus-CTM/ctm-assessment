@@ -31,6 +31,6 @@ Start with the [authoring guide](authoring.md) to adapt an activity to your teac
 ## Project records
 
 Dated designs and work logs. They describe decisions at the time they were written; the guides
-above describe the current package. Earlier audits, consolidation notes and release plans are kept in the private audit repository and in this repository's git history.
+above describe the current package. Earlier consolidation notes and release plans are kept in this repository's git history.
 
 - **Similar practice problems:** [design of 23 to 25 October 2026](similar-problems.md)

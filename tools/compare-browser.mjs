@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Old against new in real browsers (consolidation step 4, design §6.3): a
+// Old against new in real browsers (consolidation step 4): a
 // course before its migration ("old": its raw HTML, its own site scripts and
 // the package it pins) and after it ("new"), served from one origin
 // (/old/ and /new/), in Chromium, Firefox or WebKit (Playwright).
@@ -427,7 +427,7 @@ class Run {
   // ports, sides and random ids (the URLs coi-serviceworker's fetches name).
   // A message without its frame is an iframe's only when an iframe of the
   // same page load reported that very text and the page itself did not
-  // (review A2c S3): a board's error elsewhere hides nothing.
+  // a board's error elsewhere hides nothing.
   consoleErrors(side) {
     const found = new Map();
     for (const {text, page, frame, load} of this.errors[side]) {

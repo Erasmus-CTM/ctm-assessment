@@ -1,6 +1,6 @@
 ```{.stack-question}
 #| label: stack-nullspace
-#| file: questions/course-b-nullspace.xml
+#| file: questions/nullspace-basis.xml
 #| question: A basis for the null space of B
 #| cas: sympy
 #| variants: 1

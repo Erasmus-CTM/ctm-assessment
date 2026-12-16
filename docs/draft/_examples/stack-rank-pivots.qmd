@@ -1,6 +1,6 @@
 ```{.stack-question}
 #| label: stack-rank-pivots
-#| file: questions/course-b-rank-pivots.xml
+#| file: questions/rank-and-pivots.xml
 #| question: Rank and pivot columns of B
 #| variants: 1
 #| tests:

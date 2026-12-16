@@ -43,14 +43,14 @@ Type `19` for the perimeter. It is outside 0.25 cm, so you lose that box.
 
 **Why.** The numerical answer tests compare the value. Only `NumDecPlaces` looks at how the number is written. It tells `17.50` from `17.5`.
 
-**Make it your own.** Change the margins, or make the sides random with `rand` in the question variables.
+**Make it your own.** Change the margins, or make the sides random with `rand` in the question variables. Put the sides in the question note too.
 
 ## Mark two parts separately
 
-**Situation.** Week 3, linear algebra. Students find the rank of a matrix and its pivot columns. Each part is its own answer and has its own mark. This question comes from the lecture notes of a course at NTNU, in [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu).
+**Situation.** Week 3, linear algebra. Students find the rank of a matrix and its pivot columns. Each part is its own answer and has its own mark. This question comes from the lecture notes of a course at NTNU, in [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu) by Andrey Chesnokov (CC BY-SA 4.0).
 
 The matrix input lets students choose how many columns to type. The page marks the second part as a whole. The pivot columns must be in increasing order.
-Save [course-b-rank-pivots.xml](questions/course-b-rank-pivots.xml) as `questions/course-b-rank-pivots.xml`.
+Save [rank-and-pivots.xml](questions/rank-and-pivots.xml) as `questions/rank-and-pivots.xml`.
 
 {{< include ../_examples/stack-rank-pivots.qmd >}}
 
@@ -85,3 +85,13 @@ The board snaps to whole numbers, so the answer is exact. Save [point-on-grid.xm
 | Any basis of a space, a matrix with a property, a positive definite matrix | [Python checks](python-checkers.qmd) |
 | The same question on Maxima and SymPy | [Maxima or SymPy](choose-backend.qmd#same-question-both-engines) |
 | Drag-and-drop proofs and chains of equivalent steps | [Inputs](../inputs/index.qmd) |
+
+## Licences of the question files
+
+The text of these pages is CC BY 4.0. The question files in `stack/questions/` have their own licences. Each file names its licence in its first line.
+
+| File | Licence | Source |
+|---|---|---|
+| `polynomial-expansion.xml`, `rational-equivalence.xml`, `finite-collections.xml`, `numerical-measurement.xml`, `symmetric-positive-definite.xml` | CC BY-SA 4.0 | The CTM project, from the `examples/stack` folder of [ctm-checkers](https://github.com/Erasmus-CTM/ctm-checkers). |
+| `rank-and-pivots.xml`, `nullspace-basis.xml` | CC BY-SA 4.0 | Andrey Chesnokov, [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu), section 3.8. |
+| `integer-matrix-det-two.xml`, `multiple-of.xml`, `point-on-grid.xml` | CC0 | Written for these pages. |

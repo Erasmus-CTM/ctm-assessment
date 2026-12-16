@@ -2,7 +2,7 @@
 <!-- Example question written for the CTM Assessment documentation. CC0 1.0: use it as you like. -->
 <quiz><question type="stack">
 <name><text>Drag a point to a grid point</text></name>
-<questionvariables><text>a:rand(4)+1; b:rand(4)+1; ta:[a,b];</text></questionvariables>
+<questionvariables><text>a:rand(4)+1; b:mod(a+rand(3),4)+1; ta:[a,b];</text></questionvariables>
 <questionsimplify>1</questionsimplify>
 <questiontext format="html"><text><![CDATA[<p>Drag the point \(P\) to \(({@a@},{@b@})\). The box under the graph shows where it is.</p>
 [[jsxgraph input-ref-ans='ansRef' width='360px' height='360px']]

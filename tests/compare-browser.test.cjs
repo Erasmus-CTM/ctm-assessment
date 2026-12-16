@@ -1,6 +1,6 @@
 // CTM Assessment (AGPL-3.0-or-later): tools/compare-browser.mjs without a
 // browser. The first visit's sample of link targets is stratified: each kind
-// of place a target stands in, on each page, is loaded (review A2c S4: on
+// of place a target stands in, on each page, is loaded (on
 // linalg-branch targets inside a <details> and cross-page targets in nested
 // panes were never loaded).
 const test = require('node:test');

@@ -3,30 +3,52 @@
 # from Code Owners" turned on (Settings, Branches). With a single owner who also opens
 # the pull requests, that setting means an admin bypass for the owner's own pull requests.
 
-# The exam lock receipt and the reviewed digests it is checked against
-/integration/p13-complete-assets.json            @aacchhee
-/integration/p13-assets-reviewed-digests.json    @aacchhee
-/integration/assets-complete-reviewed-digests.json @aacchhee
-
-# The asset lock inputs and their licence texts
-/integration/assets-*.json                       @aacchhee
-/integration/assets-licences/                    @aacchhee
-
-# The component pins
-/integration/feedback/repos.json                 @aacchhee
-
-# The scripts that check, build and serve the exam site, and what they ship
-/scripts/p13_assets.py                           @aacchhee
-/scripts/ctm_assets.py                           @aacchhee
-/scripts/serve-offline.py                        @aacchhee
-/scripts/build-p13-assets.py                     @aacchhee
-/scripts/install-p13-site-assets.py              @aacchhee
-/scripts/setup-feedback-integration.py           @aacchhee
-/integration/offline-ide/                        @aacchhee
-/integration/p13-worker/                         @aacchhee
+# Whole folders: the scripts that build, install and check what ships (including the exam lock scripts and the pin setup), the CI
+# tools, the integration inputs (the component pins, the exam lock receipt and the reviewed digests, the asset lock inputs and
+# their licence texts, the offline IDE and worker), the exam tools and the extension. A file added later is covered without a new line.
+/scripts/                                        @aacchhee
+/tools/ci/                                       @aacchhee
 /tools/p13-*                                     @aacchhee
 /tools/offline-check.mjs                         @aacchhee
+/tools/offline-ide-exercises.mjs                 @aacchhee
+/integration/                                    @aacchhee
 /_extensions/ctm-assessment/                     @aacchhee
+
+# What the licence notices, the package and the release rest on, at the root
+/NOTICE                                          @aacchhee
+/LICENSE                                         @aacchhee
+/package.json                                    @aacchhee
+/package-lock.json                               @aacchhee
+/CHANGELOG.md                                    @aacchhee
+
+# What publishes the site and the documentation
+/docs/draft/_tools/                              @aacchhee
+/tests/test_assemble_pages.py                    @aacchhee
+
+# The text that becomes the IT instructions in the exam ZIP (README-IT.txt) and the SEB guide
+/docs/exam-*.md                                  @aacchhee
+# The teacher-facing exam guides of the documentation site
+/docs/draft/exams/                               @aacchhee
+
+# The tests that gate the exam site, the package, the releases and the CI rules
+/tests/ci-policy.test.cjs                        @aacchhee
+/tests/test_exam_docs.py                         @aacchhee
+/tests/codeowners.test.cjs                       @aacchhee
+/tests/test_p13_assets.py                        @aacchhee
+/tests/p13-*                                     @aacchhee
+/tests/offline-check.test.mjs                    @aacchhee
+/tests/offline-check/                            @aacchhee
+/tests/test_ctm_assets.py                        @aacchhee
+/tests/test_assets_*.py                          @aacchhee
+/tests/test_serve_offline.py                     @aacchhee
+/tests/test_release.py                           @aacchhee
+/tests/test_check_component_pins.py              @aacchhee
+/tests/test_review_dependencies.py               @aacchhee
+/tests/test_build_course.py                      @aacchhee
+/tests/test_install_project.py                   @aacchhee
+/tests/test_licence_notices.py                   @aacchhee
+/tests/notices.test.cjs                          @aacchhee
+/tests/test_public_text.py                       @aacchhee
 
 # What runs the checks, and this file
 /.github/workflows/                              @aacchhee
