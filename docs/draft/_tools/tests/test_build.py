@@ -245,5 +245,34 @@ class Vale(unittest.TestCase):
             self.assertTrue(pattern.startswith('{**/,}'), pattern)
 
 
+class CleanCheckout(unittest.TestCase):
+    """A clean checkout has no _generated/ (it is git-ignored), but `quarto add` in the install step reads every page."""
+
+    def test_the_included_generated_pages_exist_when_the_install_starts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / 'sub').mkdir()
+            (project / 'sub' / 'page.qmd').write_text('Text.\n\n{{< include ../_generated/migrate-exit-codes.md >}}\n', encoding='utf-8')
+            seen = []
+
+            def fake_run(command, **kwargs):
+                seen.append((project / '_generated' / 'migrate-exit-codes.md').is_file())
+                return mock.Mock(returncode=1)  # stop after the install step
+
+            with mock.patch.object(build, 'PROJECT', project), mock.patch.object(build, 'run', fake_run), \
+                    mock.patch.object(sys, 'argv', ['build.py']):
+                self.assertEqual(build.main(), 1)
+            self.assertEqual(seen, [True])
+
+    def test_an_existing_generated_page_is_kept(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / '_generated').mkdir()
+            (project / '_generated' / 'a.md').write_text('real', encoding='utf-8')
+            (project / 'page.qmd').write_text('{{< include _generated/a.md >}}\n{{< include _generated/b.md >}}\n', encoding='utf-8')
+            self.assertEqual(build.write_placeholders(project), ['b.md'])
+            self.assertEqual((project / '_generated' / 'a.md').read_text(encoding='utf-8'), 'real')
+
+
 if __name__ == '__main__':
     unittest.main()
