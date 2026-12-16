@@ -12,8 +12,6 @@ There are two ways to do it:
 - A **task pool** is a list of tasks that you write yourself. It is simple and works everywhere.
 - **Generated variants** are made from a template. You review and approve them before students see them.
 
-We are still redesigning generated variants. This page shows how they work today.
-
 ## Write a task pool
 
 Put several tasks in one exercise. Add `#| pool: true` and separate the tasks with a line that contains only `---`.
@@ -85,14 +83,14 @@ You decide which ones students may see. The page saves your decisions in a file,
    ```
 
 3. Approve the variants you want, or reject them with a reason.
-   Approve them in the review page, or in a pull request if your course uses the review bot.
+   Approve them in the review page.
 4. Render again. Students now get one approved variant at random. They can ask for another.
 
 A changed question may need a new review.
 The build needs Python with SymPy and PyYAML.
 
-To look at unapproved variants while you write, add this to the page settings.
-The render then shows them and prints warnings. Do not publish a page built this way.
+To look at unapproved variants while you write, add this to the page header.
+The render then shows them and prints two warnings for each template, for example "variant-triangle: 0 current approved variants; target 25". Do not publish a page built this way.
 
 ```yaml
 ctm-assessment:

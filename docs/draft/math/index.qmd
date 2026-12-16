@@ -32,7 +32,9 @@ Students never see the right answer or the tests.
 Hints and solutions are plain Markdown blocks after the exercise.
 They stay closed until a student opens them.
 
+::: {.example-file src="_examples/math-hint-solution.qmd" lang="markdown"}
 {{< include ../_examples/math-hint-solution.qmd >}}
+:::
 
 Try an answer first, then open the hint.
 

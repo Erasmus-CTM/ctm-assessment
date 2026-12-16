@@ -113,7 +113,9 @@ The student's answer can be a drawing. Give the board an `assessment_id`, and re
 In the exercise, name the board with `response: jsxgraph:<assessment_id>`.
 The check then receives that data as `response`.
 
+::: {.example-file src="_examples/math-point-on-board.qmd" lang="markdown"}
 {{< include ../_examples/math-point-on-board.qmd >}}
+:::
 
 Check with the point where it starts: it is below the line. Drag $P$ above the line and check again.
 

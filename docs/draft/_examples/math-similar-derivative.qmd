@@ -10,7 +10,7 @@
 #|     answers: [raw("2x")]
 #|     expect: correct
 #|   - name: forgot to lower the power
-#|     answers: [raw("x")]
+#|     answers: [raw("2x^2")]
 #|     expect: wrong
 Differentiate $f(x)=x^2$. $f'(x)=$ __[2*x]
 ```

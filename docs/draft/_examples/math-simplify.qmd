@@ -1,7 +1,7 @@
 ```{.math-exercise}
 #| label: simplify-fraction
 #| vars: x
-#| reject: (x**2-1)/(x-1)
+#| reject: (x^2-1)/(x-1)
 #| tests:
 #|   - name: simplified
 #|     answers: [raw("x+1")]

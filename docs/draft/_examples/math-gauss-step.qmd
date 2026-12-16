@@ -16,6 +16,5 @@ right-hand column too.
 #|   - name: forgot the right-hand column
 #|     answers: [raw("1"), raw("1"), raw("5"), raw("0"), raw("-3"), raw("1")]
 #|     expect: [correct, correct, correct, correct, correct, wrong]
-#|     score: 0.8333333333333334
 $[U\mid c]=$ mat[1,1,5;0,-3,-9]
 ```

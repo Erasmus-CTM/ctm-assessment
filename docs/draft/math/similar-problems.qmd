@@ -56,7 +56,7 @@ Add one line to the exercise for each direction. They apply only when students c
 #| same: Change the power and the coefficient. The power rule must be enough.
 ```
 
-For guidance that applies to a whole course, put it in a policy file. A policy is a named set of instructions.
+For guidance that applies to a whole course, put it in a policy file. A policy is a named set of instructions. The exercise option is `#| simpler:`. In a policy, the same field is `easier:`.
 
 ```yaml
 # feedback/similar-problems.yml
@@ -71,7 +71,7 @@ ai-feedback:
       same: Give a fresh problem that needs the same method.
 ```
 
-Load the file and select the policy in the page settings:
+Load the file and select the policy in the page header:
 
 ```yaml
 ai-feedback:
