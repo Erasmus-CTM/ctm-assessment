@@ -67,8 +67,8 @@ Write the note so that it shows the numbers that change. Then each draw is its o
 
 You can set this for the whole project or for one page.
 
-- **Ask first (the default).** A person looks at the variants and approves them. The render stops until at least one variant of each card is approved. Students see only approved variants. Choose this when a bad draw would cost you, for example in a graded course.
-- **Publish without approval.** Nobody approves anything. The card shows its variants as they come, and the render prints two warnings for each card. Choose this for practice pages, or while you write.
+- **Ask first (the default).** A person looks at the variants and approves them. The render stops until at least one variant of each card is approved. Students see only approved variants. Choose this when a bad draw would confuse students, for example when some numbers give a question with no sensible answer.
+- **Publish without approval.** Nobody approves anything. The card shows the variants that the tool proposes, with the label **Not approved** above it. The render also prints two warnings for each card. Choose this for practice pages, or while you write.
 
 To publish without approval, add this to `_quarto.yml` for the whole project, or to a page header for that page:
 
@@ -82,7 +82,7 @@ This documentation site uses it, so you can try its cards at once.
 
 ## What students see
 
-Students get one approved variant. **New variant** gives another and avoids repeats until they have seen them all.
+Students get one variant: an approved one if you ask first, otherwise one of the proposed ones. **New variant** gives another and avoids repeats until they have seen them all.
 If a student has typed an answer, the page asks before it clears it.
 
 ## Limits

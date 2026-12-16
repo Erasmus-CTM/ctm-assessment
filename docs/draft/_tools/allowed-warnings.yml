@@ -1,7 +1,7 @@
 # Warnings from the CTM filters that the documentation build accepts.
 # Every other warning stops the build (decision D13).
 # An entry names one page and a text the warning must contain. Add an entry only for a page
-# whose job is to show that message, and say why.
+# whose job is to show that message, or for a page that publishes without approval on purpose (approval: optional), and say why.
 allowed:
   - page: feedback/without-ai-demo.qmd
     contains: "AI feedback is off for this build"

@@ -92,6 +92,6 @@ The text of these pages is CC BY 4.0. The question files in `stack/questions/` h
 
 | File | Licence | Source |
 |---|---|---|
-| `polynomial-expansion.xml`, `rational-equivalence.xml`, `finite-collections.xml`, `numerical-measurement.xml`, `symmetric-positive-definite.xml` | CC BY-SA 4.0 | The CTM project, from the `examples/stack` folder of [ctm-checkers](https://github.com/Erasmus-CTM/ctm-checkers). |
+| `polynomial-expansion.xml`, `rational-equivalence.xml`, `finite-collections.xml`, `numerical-measurement.xml`, `symmetric-positive-definite.xml` | CC BY-SA 4.0 | Adapted from the CTM project, `examples/stack` folder of [ctm-checkers](https://github.com/Erasmus-CTM/ctm-checkers). `finite-collections.xml` and `numerical-measurement.xml` are unchanged. |
 | `rank-and-pivots.xml`, `nullspace-basis.xml` | CC BY-SA 4.0 | Andrey Chesnokov, [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu), section 3.8. |
 | `integer-matrix-det-two.xml`, `multiple-of.xml`, `point-on-grid.xml` | CC0 | Written for these pages. |

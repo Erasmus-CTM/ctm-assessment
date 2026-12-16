@@ -65,6 +65,7 @@ A question can use several tests in a row, each with its own marks and feedback.
 - Random numbers, with a separate set of variants to approve. See [Variants and review](variants-review.qmd).
 - Feedback for typical mistakes, and a worked solution.
 - Question tests, the examples that an author stores in the question. They run when you render.
+- Images in the question, when stored in the XML file (Maxima only).
 - Hints from AI feedback. See [AI feedback](../feedback/index.qmd).
 
 ## What does not work
@@ -77,7 +78,6 @@ On both engines:
 
 On the Maxima engine:
 
-- Images in the question work when they are stored in the XML file. The SymPy engine does not show images.
 - A question that calls `plot()` does not run. Use a JSXGraph board instead.
 - The question blocks `[[javascript]]`, `[[geogebra]]`, `[[reveal]]`, `[[foreach]]` and `[[include]]` are not supported.
 - The `Validator` answer test is not supported.
