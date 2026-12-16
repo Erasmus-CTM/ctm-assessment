@@ -69,16 +69,16 @@ local function code(el)
   return {el, source_block(fenced(opening, el.text))}
 end
 
--- The panel of an example-file div: the file's text. A div that holds an example gets the usual label; a div of its own (a policy
--- YAML, a .py file) is labelled with the file's name.
-local function file_panel(el, wrapped)
+-- The panel of an example-file div: the file's text. A markdown file (an example to copy into a page) gets the usual label; any other
+-- file (a policy YAML, a .py file) is labelled with its name.
+local function file_panel(el)
   local path = el.attributes['src']
   assert(path, 'example-file needs src="path from the project root"')
   local base = quarto.project.directory or pandoc.path.directory(quarto.doc.input_file)
   local file = io.open(pandoc.path.join({base, path}), 'rb')
   assert(file, 'example-file: cannot read ' .. path)
   local text = file:read('*a'); file:close()
-  local head = wrapped and label('Source of this example. Copy it into your own page.')
+  local head = el.attributes['lang'] == 'markdown' and label('Source of this example. Copy it into your own page.')
     or label('File ' .. pandoc.path.filename(path))
   return pandoc.Div({head, pandoc.CodeBlock((text:gsub('\n$', '')), pandoc.Attr('', {el.attributes['lang'] or 'text'}))},
     pandoc.Attr('', {'example-source'}))
@@ -87,15 +87,15 @@ end
 local function div(el)
   if not quarto.doc.is_format('html') then return nil end
   if el.classes:includes('example-file') then
-    if #el.content == 0 then return file_panel(el, false) end
+    if #el.content == 0 then return file_panel(el) end
     -- The div holds the live example (the page includes the file inside it): show it, then the file. false: do not look inside,
     -- so no exercise in it gets a panel of its own. The panel is the whole file, hints, solutions, notes and all.
     -- An empty example-file div inside it (a policy file the example needs) still becomes its panel.
     local inner = pandoc.Div(el.content):walk({Div = function(d)
-      if d.classes:includes('example-file') and #d.content == 0 then return file_panel(d, false) end
+      if d.classes:includes('example-file') and #d.content == 0 then return file_panel(d) end
     end})
     local blocks = pandoc.List(inner.content)
-    blocks:insert(file_panel(el, true))
+    blocks:insert(file_panel(el))
     return blocks, false
   end
   if el.classes:includes('ai-feedback') then

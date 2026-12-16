@@ -77,7 +77,9 @@ check.
 
 Add the page name before the id:
 
+::: {.example-file src="_examples/pages-link-other-page.qmd" lang="markdown"}
 {{< include ../_examples/pages-link-other-page.qmd >}}
+:::
 
 **Try this.** Follow the link. The other page opens, the hint opens and the
 page scrolls to it.

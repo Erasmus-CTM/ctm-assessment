@@ -30,7 +30,7 @@ last, below the exercise, so students can compare after they have checked.
 {{< include ../_examples/pages-hint-solution.qmd >}}
 :::
 
-**Try this.** Type `15`, the sum of speed and time, and press **Check**. You see "Not correct – try again."
+**Try this.** Type `122.5`, the height of the drop ($\tfrac12 \cdot 9.8 \cdot 5^2$), and press **Check**. You see "Not correct – try again."
 Open the hint, then type `50`. You see "Correct!". Open the solution to compare.
 
 **Make it your own.** Use `title="Hint 1"` and `title="Hint 2"` to give help in

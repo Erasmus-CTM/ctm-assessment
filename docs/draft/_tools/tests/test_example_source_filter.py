@@ -94,15 +94,22 @@ class ExampleSourceFilter(unittest.TestCase):
         self.assertIn('mode: demo', text)
         self.assertIn('File policy.yml', text)
 
+    def test_a_markdown_file_is_labelled_as_an_example_and_a_yaml_file_by_its_name(self):
+        text = re.sub(r'<[^>]+>', '', self.html)
+        self.assertNotIn('File activity.qmd', text)
+        self.assertIn('File policy.yml', text)
+
     def test_plain_code_gets_no_source_block(self):
-        self.assertEqual(self.html.count('Copy it into your own page.'), 2)
+        # The math exercise, the stack question and the markdown file of the activity.
+        self.assertEqual(self.html.count('Copy it into your own page.'), 3)
         self.assertEqual(re.sub(r'<[^>]+>', '', self.html).count('plain = 1'), 1)
 
     def shown(self, name):
         """The text of the code block under 'File NAME', as the reader gets it (tags and entities removed)."""
-        found = re.search(r'File %s</strong></p>.*?<code[^>]*>(.*?)</code></pre>' % re.escape(name), self.html, re.S)
-        self.assertIsNotNone(found, name)
-        return html.unescape(re.sub(r'<[^>]+>', '', found.group(1)))
+        label = 'Source of this example. Copy it into your own page.' if name.endswith('.qmd') else 'File ' + re.escape(name)
+        found = re.findall(r'%s</strong></p>.*?<code[^>]*>(.*?)</code></pre>' % label, self.html, re.S)
+        self.assertTrue(found, name)
+        return html.unescape(re.sub(r'<[^>]+>', '', found[-1]))
 
     def test_the_activity_source_is_the_file_byte_for_byte(self):
         # One trailing newline is the only difference: a code block does not keep its last line break.
@@ -116,8 +123,8 @@ class ExampleSourceFilter(unittest.TestCase):
     def test_a_file_with_other_bytes_shows_other_bytes(self):
         other = ACTIVITY.replace('First', 'Third').replace('model="demo" mode="second"', 'mode="second" model="demo"')
         html_other = render(activity=other)
-        found = re.search(r'File activity.qmd</strong></p>.*?<code[^>]*>(.*?)</code></pre>', html_other, re.S)
-        self.assertEqual(html.unescape(re.sub(r'<[^>]+>', '', found.group(1))).encode('utf-8'), other.encode('utf-8').rstrip(b'\n'))
+        found = re.findall(r'Source of this example. Copy it into your own page.</strong></p>.*?<code[^>]*>(.*?)</code></pre>', html_other, re.S)[-1]
+        self.assertEqual(html.unescape(re.sub(r'<[^>]+>', '', found)).encode('utf-8'), other.encode('utf-8').rstrip(b'\n'))
 
 
 WHOLE = '''::: {.hint}
@@ -271,9 +278,14 @@ class PageSources(unittest.TestCase):
 
     @staticmethod
     def file_div_bodies(text, path):
-        """The text between the opening line of each example-file div for path and the next line that is only `:::`."""
-        opening = r'^:{3,}[ \t]*\{[^}]*\.example-file[^}]*src="%s"[^}]*\}[ \t]*\n(.*?)^:::[ \t]*$' % re.escape(path)
+        """The text between the opening line of each example-file div for path and the next line that is only colons."""
+        opening = r'^:{3,}[ \t]*\{[^}]*\.example-file[^}]*src="%s"[^}]*\}[ \t]*\n(.*?)^:{3,}[ \t]*$' % re.escape(path)
         return [found.group(1) for found in re.finditer(opening, text, re.M | re.S)]
+
+    def test_the_closing_line_may_have_more_than_three_colons(self):
+        text = '::::: {.example-file src="_examples/a.qmd" lang="markdown"}\n{{< include ../_examples/a.qmd >}}\n:::::\nOther.\n'
+        self.assertEqual(len(self.file_div_bodies(text, '_examples/a.qmd')), 1)
+        self.assertIn('_examples/a.qmd', self.file_div_bodies(text, '_examples/a.qmd')[0])
 
     def test_an_empty_file_div_after_an_include_is_found_also_at_the_end_of_a_page(self):
         path = '_examples/a.qmd'
