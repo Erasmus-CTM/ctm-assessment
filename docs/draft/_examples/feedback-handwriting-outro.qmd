@@ -1,4 +1,4 @@
-::: ai-feedback-ignore
+::: {.ai-feedback-ignore}
 **Try this.** Save the sample photo and choose it with **Upload images**. Leave the text box empty and press **Feedback**. The page reminds you to attach the photo in your AI chat too. Without a text and without a photo, it asks for one of them first.
 
 **Make it your own.** Change the language and the criteria. Ask for feedback on a drawing, a table or a handwritten calculation.

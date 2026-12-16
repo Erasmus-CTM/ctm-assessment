@@ -1,4 +1,4 @@
-::: ai-feedback-ignore
+::: {.ai-feedback-ignore}
 **Try this.** Press **Feedback**. The box shows the message for the AI: your criteria, the student's text and the course level. Press **Copy prompt** and paste it into any AI chat. Then clear the text and press **Feedback** again. The page asks for a response first.
 
 **Make it your own.** Change the languages and the level. Make the starter easier, or remove it so students start with an empty box.

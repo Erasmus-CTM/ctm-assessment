@@ -1,4 +1,5 @@
 ::: {.ai-feedback #spanish-handwriting profile="language-quality" response-language="es" feedback-language="en" learner-level="Spanish course 1" image-upload="true" image-role="response" context="none"}
+
 Write three short Spanish sentences about yourself on paper. Take a photo and choose it with **Upload images**. You can also use the [sample photo](/feedback/images/spanish-handwriting.jpg){download="spanish-handwriting.jpg"}.
 
 ::: {.feedback-criteria}

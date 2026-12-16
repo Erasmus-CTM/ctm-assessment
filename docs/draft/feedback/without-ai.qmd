@@ -20,7 +20,7 @@ Use one of these:
 - **An environment variable.** Render with `CTM_FEEDBACK=off quarto render`.
 - **One page.** Put the same two lines in the header of the page.
 
-Any level can switch AI off. No page can switch it on again. Nothing about AI feedback is written to the HTML: no criteria, no starters, no policies.
+Any level can switch AI off. No page can switch it on again. The HTML holds nothing about AI feedback: no criteria, no starters, no policies.
 
 [Exam builds](../exams/index.qmd) switch AI off for you.
 
@@ -81,6 +81,6 @@ Solve $x+2=7$: $x=$ _[5].
 ```
 ````
 
-**Try this.** In the page above, enter 5 and press **Check**. It is marked right. Enter 9, the answer you get by adding 2, and it is marked wrong. There is no **Feedback** button. The writing task shows its task and the line from the table.
+**Try this.** In the page above, enter 5 and press **Check**. The page marks it right. Enter 9, the answer you get by adding 2. The page marks it wrong. There is no **Feedback** button. The writing task shows its task and the line from the table.
 
 **Make it your own.** Try `without-ai: drop` in the header of a copy of the page. The writing task disappears.

@@ -1,7 +1,7 @@
 ### Students translate a text and get advice in English
 
-::: ai-feedback-ignore
+::: {.ai-feedback-ignore}
 **Situation.** German course, unit 6. Students translate a short German text into Norwegian (Bokmål). Your students read English best, so the advice is in English.
 
-**Why this way.** Three languages are set apart: the text (`source-language`), the student's answer (`response-language`) and the advice (`feedback-language`). The criteria accept other good translations, so students are not pushed towards one "right" version.
+**Why this way.** The example keeps three languages apart: the text (`source-language`), the student's answer (`response-language`) and the advice (`feedback-language`). The criteria accept other good translations, so students are not pushed towards one "right" version.
 :::

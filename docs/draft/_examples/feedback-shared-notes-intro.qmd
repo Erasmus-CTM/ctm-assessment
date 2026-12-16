@@ -1,6 +1,6 @@
 ### One note, used by three kinds of exercise
 
-::: ai-feedback-ignore
+::: {.ai-feedback-ignore}
 **Situation.** Week 5. The same rule, adding tax, comes back in a writing task, a maths exercise and a Python exercise.
 
 **Why this way.** You write the rule once and give it a name. Each exercise points to it with `context`. If you change the rule, all three follow.

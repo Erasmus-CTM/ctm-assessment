@@ -1,6 +1,6 @@
 ### Students describe a picture
 
-::: ai-feedback-ignore
+::: {.ai-feedback-ignore}
 **Situation.** Spanish course 1. You want students to write for a reason, so they describe a picture.
 
 **Why this way.** The picture is the source (`image-role="source"`). The AI checks the Spanish and also whether the sentences fit the picture.

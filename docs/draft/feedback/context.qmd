@@ -10,7 +10,7 @@ The AI gives better help when it knows what you taught. Feedback can read the te
 
 ## Use the text before the exercise
 
-By default Feedback reads the text before the exercise, back to the last heading. The heading is included. Put your method there and you are done.
+By default Feedback reads the text before the exercise, back to the last heading. The heading counts too. Put your method there and that is all.
 
 {{< include ../_examples/feedback-lesson-text.qmd >}}
 
@@ -48,7 +48,7 @@ Put the text in a block with the class `.ai-context` and an id. Then point to th
 
 In a writing activity, write `context="tax-notes"` as an attribute. In a code cell, write `#| context: tax-notes`.
 
-A note can be used by any exercise on the same page, also in another tab. Notes can hold up to about 6,000 characters in total. A note that is missing, empty or too long is skipped. The browser console says which one.
+A note can be used by any exercise on the same page, also in another tab. Notes can hold up to about 6,000 characters in total. Feedback skips a note that is missing, empty or too long. The browser console says which one.
 
 ## Python editor cells
 

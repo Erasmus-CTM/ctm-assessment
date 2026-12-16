@@ -4,7 +4,7 @@ subtitle: "All settings and policy fields"
 engine: markdown
 ---
 
-These tables are generated from the code. For explanations and examples, start with [AI feedback](index.qmd).
+The code writes these tables. For explanations and examples, start with [AI feedback](index.qmd).
 
 ## Settings
 

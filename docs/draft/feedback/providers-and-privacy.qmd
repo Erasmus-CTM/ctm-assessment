@@ -38,7 +38,7 @@ Students open the ⚙ settings and fill in:
 
 The ▾ at the edge of the URL field lists services that work from a web page: OpenRouter, Cerebras, Google Gemini, Mistral, Claude (Anthropic), Ollama and LM Studio. The ⓘ button explains how to get a key for the chosen one. Any service with an OpenAI-compatible API works, for example your university's. If the service needs no key, leave the key field empty.
 
-Claude works directly. Students choose **Claude (Anthropic)**, paste a key from the Claude Console and pick a model. Use is billed per request. A Claude.ai subscription does not include API access.
+Claude works directly. Students choose **Claude (Anthropic)**, paste a key from the Claude Console and pick a model. Claude bills each request. A Claude.ai subscription does not include API access.
 
 Two things must be true for direct replies:
 
@@ -59,11 +59,11 @@ ai-feedback:
   storage: session
 ```
 
-`mode` is `copy` or `api`. `storage` is `session` or `local` (see below). A value that cannot be used gives a warning at render time and the default is used.
+`mode` is `copy` or `api`. `storage` is `session` or `local` (see below). A value that does not work gives a warning when you render, and the page uses the default.
 
 ## Keys
 
-Never put a key in your project. The project is published with the site. If a setting that looks like a key (`api-key`, `key`, `token`, `secret`, `password`, `authorization`) is in your header, the build stops. Students type their own key in the settings.
+Never put a key in your project. The site publishes the project. If a setting that looks like a key (`api-key`, `key`, `token`, `secret`, `password`, `authorization`) is in your header, the build stops. Students type their own key in the settings.
 
 By default the settings and the key are forgotten when the student closes the tab. To keep them on the computer, add `storage: local`. Do not use this on shared computers.
 

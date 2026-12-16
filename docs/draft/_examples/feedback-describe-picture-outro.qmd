@@ -1,4 +1,4 @@
-::: ai-feedback-ignore
+::: {.ai-feedback-ignore}
 **Try this.** Choose any picture and write two sentences about it. Add a third sentence about something that is not in the picture. Press **Feedback** and read the message. It tells the student to attach the picture in the AI chat as well.
 
 **Make it your own.** Use a diagram, a map or a graph from your course instead of a photo.
