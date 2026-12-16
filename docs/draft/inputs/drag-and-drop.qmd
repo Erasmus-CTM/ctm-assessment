@@ -77,10 +77,9 @@ Mix the steps of the two directions. You see "Not correct – try again. Steps t
 | `ind(a, [b], [c], d)` | A first step `a`, then the base `b` and the step `c` in either order, then `d` |
 
 You can put one inside another: `[a, iff([b, c], [d]), e]`.
-Put a key in quotes if it needs other characters: `"a b"`.
 
 The page counts the changes that turn the student's list into the right one.
-Adding, removing or moving a step is one change. Swapping two neighbours is one change.
+Adding, removing or replacing a step is one change. Swapping two neighbours is one change. Moving a step further away takes two changes.
 No change means correct. With `partial-credit: true`, the score is 1 minus the number of changes divided by the number of steps.
 Without it, anything else is wrong. Students see how many steps to change.
 
@@ -105,7 +104,7 @@ You see "Partially correct (80%). plus-write must come before plus-expand."
 *Calculus. Students sort series by what they do.*
 
 Add `columns="Converges|Diverges"` to the input. The answer lists the keys of each column.
-The order inside a column does not matter. Partial credit counts the items in the right column.
+The order inside a column does not matter. Each item in the right column counts for the student, and each item in a wrong column counts against. An item left out counts neither way.
 
 {{< include ../_examples/inputs-parsons-groups.qmd >}}
 
@@ -191,7 +190,7 @@ Put these on the input line, for example `::: {.parsons #series columns="Converg
 | `aspect-ratio` | The shape, for example `4/3`. Give it with `width` or `height`. |
 | `answer`, `depends`, `compare` | The same options as on the exercise. Use them on the input when one exercise has two inputs. |
 
-A wrong or unknown attribute stops the build with a message.
+An unknown attribute, or a size or number out of range, stops the build. A wrong `answer`, `depends` or `compare` only shows when you check, so add `tests`.
 
 One exercise can hold more than one drag-and-drop input. Give each its own name.
 The score of the exercise is the mean of their scores.

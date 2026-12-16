@@ -79,7 +79,7 @@ These options go inside the braces. Separate them with commas.
 | `min-rows`, `min-cols` | The smallest size. The default is 0. |
 | `max-rows`, `max-cols` | The largest size. The default is 8. The limit is 12. |
 
-A matrix with an `auto` side needs `mode: custom`. If you want to check it with your own code, see [Write your own check](../math/custom-checkers.qmd).
+`mat{...}` always needs `mode: custom`. To check it with your own code, see [Write your own check](../math/custom-checkers.qmd).
 
 ## An answer with no vectors
 
@@ -117,6 +117,7 @@ Each side needs `initial`, `min`, `max` and `resizable`. A fixed side has `resiz
 The two `max` values may not multiply to more than 64.
 
 The choice of check depends on the question.
+These work on your pages. Moodle STACK does not know them.
 
 | The question asks for | Use |
 |---|---|
@@ -124,11 +125,12 @@ The choice of check depends on the question.
 | Any basis of a null space, column space or row space | A Python check named `basis`. See the [STACK section](../stack/index.qmd). |
 | A matrix with a property, such as determinant 1 | A Python check named `matrix_property`. |
 
-Students press **Check answer** once to see how their matrix was read, and again to mark it.
+Students press **Validate answers** to see how their matrix was read, then **Check answer** to mark it.
 Empty cells are not accepted. After a basis check, the page colors the vectors to show which belong to the space and which depend on others.
 
 ## Limits
 
 - A matrix with a size that students choose has at most 12 rows and 12 columns.
-- A matrix with an `auto` side needs a custom check. A fixed `mat[...]` does not.
+- `mat{...}` always needs `mode: custom`. A fixed `mat[...]` does not.
+- The page keeps the entries in the browser. A student who reloads finds them again.
 - The right answer is in the page source. Use matrix exercises for practice, not for marks that count.

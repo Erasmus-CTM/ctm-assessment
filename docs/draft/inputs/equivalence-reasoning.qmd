@@ -39,7 +39,7 @@ This catches a student who guesses the answer without a method, and one who lose
 **Try this.** Add the lines `(x-2)*(x-3)=0` and `x=2 or x=3`. It is correct.
 Stop after the factored line. You see "The argument does not end with the result that the exercise asks for."
 Write `(x-2)(x-3)=0` without the `*`. The page says of the line "You seem to be missing * characters."
-Write `(x-2)*(x+3)=0` as the second line, a sign slip. The page says of the line "valid, but this step does not follow from the line before."
+Write `(x-2)*(x+3)=0` as the second line, a sign slip. The page puts a red **?** in front of the line and says "Some steps do not follow from the line before them."
 
 **Make it your own.** Change the equation and the model answer. Give the model answer the lines you want to see.
 
@@ -61,7 +61,7 @@ That step is not an equivalence, because the new line has fewer solutions. The p
 {{< include ../_examples/inputs-equiv-lost-root.qmd >}}
 
 **Try this.** Write `x=2 or x=-2`. It is correct. `x=-2 or x=2` and `x=+-2` are correct as well.
-Write only `x=2`. You see "Some steps do not follow from the line before them." The page says of the second line "valid, but this step does not follow from the line before."
+Write only `x=2`. You see "Some steps do not follow from the line before them." The page puts **⇐** in front of the second line, where the argument breaks.
 
 **Make it your own.** Try $x^2=x$. A student who divides both sides by $x$ loses the solution $x=0$.
 
@@ -143,7 +143,7 @@ Use it only when something else in the exercise checks the work.
 
 ## Test your exercise
 
-This input has no `tests`. A page with an `.equiv` input does not accept `#| tests:`, and it does not accept `checker`, `variables`, `pool` or `partial-credit`.
+This input has no `tests`. An exercise with an `.equiv` input does not accept `#| tests:`, and it does not accept `checker`, `variables`, `pool` or `partial-credit`.
 Instead, the build checks your model answer. It must be valid input and get full marks against itself.
 The build stops and names the exercise if it does not. The build takes about 15 seconds for the first cell on a page, and about 4 seconds for each further one.
 
@@ -174,7 +174,8 @@ The score of a STACK question comes from its response tree, so a STACK question 
 ## Limits
 
 - An exercise has one equivalence input. It does not mix with answer fields or drag-and-drop inputs.
-- An argument has at most 200 lines. A line has at most 500 characters.
+- An argument has at most 200 lines. A line of your model answer has at most 500 characters.
 - A comment may only use letters, digits, spaces and a few signs.
 - A line is a math expression. The page refuses a line that makes text, such as `concat`.
+- The page does not keep the lines. A student who reloads starts again.
 - The right answer is in the page source. Use these exercises for practice, not for marks that count.
