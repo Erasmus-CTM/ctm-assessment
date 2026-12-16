@@ -27,7 +27,7 @@ end
 
 local function source_block(markdown, language)
   local block = pandoc.CodeBlock(markdown, pandoc.Attr('', {language or 'markdown'}))
-  return pandoc.Div({label('Source of this example. Copy it into your own page.'), block}, pandoc.Attr('', {'example-source'}))
+  return pandoc.Div({label('Source of this example. Copy it into your own page.'), block}, pandoc.Attr('', {'example-source', 'ai-feedback-ignore'}))
 end
 
 -- A fence long enough that it cannot end inside the text.
@@ -81,7 +81,7 @@ local function file_panel(el)
   local head = el.attributes['lang'] == 'markdown' and label('Source of this example. Copy it into your own page.')
     or label('File ' .. pandoc.path.filename(path))
   return pandoc.Div({head, pandoc.CodeBlock((text:gsub('\n$', '')), pandoc.Attr('', {el.attributes['lang'] or 'text'}))},
-    pandoc.Attr('', {'example-source'}))
+    pandoc.Attr('', {'example-source', 'ai-feedback-ignore'}))
 end
 
 local function div(el)
