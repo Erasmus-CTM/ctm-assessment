@@ -61,6 +61,17 @@ class Parts(unittest.TestCase):
         self.assertFalse((self.out / 'docs').exists())
         self.assertFalse((self.out / 'runtime').exists())
 
+    def test_without_documentation_an_examples_site_with_its_own_docs_or_runtime_folder_is_refused(self):
+        for name in ('docs', 'runtime'):
+            with self.subTest(name):
+                write(self.examples / name / 'index.html', 'not the documentation')
+                code, err = self.run_main(docs=False)
+                self.assertEqual(code, 1)
+                self.assertIn('already has a %s folder' % name, err)
+                self.assertFalse(self.out.exists())
+                (self.examples / name / 'index.html').unlink()
+                (self.examples / name).rmdir()
+
     def test_without_documentation_a_missing_install_file_is_still_refused(self):
         (self.examples / 'ctm-assessment.zip').unlink()
         code, err = self.run_main(docs=False)

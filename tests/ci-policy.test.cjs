@@ -439,12 +439,17 @@ const WRITERS = {
   'exam-site-zip-release.yml': {'publish-release-zip': ['contents']},
   'weekly-repin.yml': {repin: ['actions', 'contents', 'pull-requests']},
 };
-const FORBIDDEN_TRIGGERS = ['pull_request_target', 'workflow_run', 'issue_comment', 'issues', 'pull_request_review', 'pull_request_review_comment'];
+// Only these start a workflow: a commit, a pull request, the clock, a person, or a call from another workflow. Every other event
+// (pull_request_target, workflow_run, issue_comment, issues, reviews, ...) can run with the base token or on text a stranger wrote.
+const ALLOWED_TRIGGERS = ['push', 'pull_request', 'schedule', 'workflow_dispatch', 'workflow_call'];
 
 test('every workflow is read-only except the named deploy and publish jobs, and none uses a trigger that runs with the base token', () => {
   for (const file of workflowFiles()) {
     const workflow = load(file);
-    for (const name of triggers(workflow)) assert.ok(!FORBIDDEN_TRIGGERS.includes(name), file + ': ' + name + ' runs with the base token');
+    for (const name of triggers(workflow)) assert.ok(ALLOWED_TRIGGERS.includes(name), file + ': the trigger ' + name + ' is not one of ' + ALLOWED_TRIGGERS.join(', '));
+    // An explicit top-level permissions block in every file: without one the repository's default (possibly write) applies.
+    assert.ok(workflow.permissions !== undefined && workflow.permissions !== null, file + ' has no top-level permissions');
+    assert.ok(!/secrets:\s*inherit/.test(fs.readFileSync(path.join(ROOT, '.github/workflows', file), 'utf8')), file + ' passes every secret on with secrets: inherit');
     const named = WRITERS[file] || {};
     const top = writes(workflow.permissions);
     // weekly-repin.yml declares its scopes at the top, for its one job; every other file declares none.
@@ -454,7 +459,13 @@ test('every workflow is read-only except the named deploy and publish jobs, and 
       assert.deepEqual(writes(job.permissions).filter(scope => !allowed.includes(scope)), [], file + ': job ' + name);
     }
   }
-  for (const [file, jobs] of Object.entries(WRITERS)) for (const name of Object.keys(jobs)) assert.ok(load(file).jobs[name], file + ' has the job ' + name);
+  for (const [file, jobs] of Object.entries(WRITERS)) for (const name of Object.keys(jobs)) {
+    const job = load(file).jobs[name];
+    assert.ok(job, file + ' has the job ' + name);
+    // A job that can write runs nothing that lives in the repository's workflow files or actions: no local action or workflow.
+    assert.ok(!String(job.uses || '').startsWith('./'), file + ': ' + name + ' calls a local workflow');
+    for (const step of job.steps || []) assert.ok(!String(step.uses || '').startsWith('./'), file + ': ' + name + ' uses a local action');
+  }
 });
 
 test('the jobs that write run only for main or a version tag, and the weekly re-pin only on its schedule', () => {
@@ -523,6 +534,10 @@ test('the Pages deploy publishes the examples site, the documentation and its Ma
   const uploads = pages.steps.filter(step => String(step.uses).startsWith('actions/upload-pages-artifact'));
   assert.equal(uploads.length, 1);
   assert.equal(uploads[0].with.path, '${{ runner.temp }}/pages');
+  // A re-run of failed jobs uploads another artifact: it is named by the attempt, and the deploy names the same one.
+  assert.equal(uploads[0].with.name, 'github-pages-${{ github.run_attempt }}');
+  const deployStep = workflow.jobs.deploy.steps.find(step => String(step.uses).startsWith('actions/deploy-pages'));
+  assert.equal(deployStep.with.artifact_name, uploads[0].with.name);
   assert.ok(assemble.includes('--out "$RUNNER_TEMP/pages"'));
   assert.ok(!JSON.stringify(workflow.jobs.build).includes('upload-pages-artifact'), 'one Pages artifact, made by the pages job');
   // The docs-draft jobs that the call runs upload the two artifacts that the pages job downloads.

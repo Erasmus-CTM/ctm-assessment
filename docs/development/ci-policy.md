@@ -43,13 +43,21 @@ must stay stable. This policy does not authorize changing or deploying that main
   the run is marked failed (the `docs-failed` job). The remedy for a flaky
   step is to re-run the failed docs job (Actions, "Re-run failed jobs"); the
   deploy then publishes the documentation too. A real failure is fixed on
-  `main`.
+  `main`. A deploy without the documentation removes the live `/docs/` until
+  that re-run or the next good push. The Pages artifact is named with the run
+  attempt (`github-pages-<attempt>`), so that a re-run of failed jobs does not
+  leave two artifacts of the same name.
 - **Write permissions.** A policy test checks that every workflow is read-only
   except the named jobs: the Pages `deploy` job, the release creation in
   `release.yml` and the ZIP upload in `exam-site-zip-release.yml` (each a small
   job that uses only the files the read-only build job uploaded), and the
-  weekly re-pin. No workflow may use `pull_request_target`, `workflow_run` or
-  `issue_comment`. The release workflows start only on a version tag, and
+  weekly re-pin. Every workflow declares its `permissions` at the top. The only
+  triggers are `push`, `pull_request`, `schedule`, `workflow_dispatch` and
+  `workflow_call` (so never `pull_request_target`, `workflow_run` or
+  `issue_comment`), no workflow uses `secrets: inherit`, and a job that can
+  write runs no local action or workflow. The owner should also set Settings,
+  Actions, General, Workflow permissions to "Read repository contents", so that
+  a workflow added later starts read-only. The release workflows start only on a version tag, and
   whoever can push a tag runs that tag's workflow with write access. The owner
   should add a tag ruleset on `refs/tags/v*` that restricts create, update and
   delete to the owner (Settings, Rules, Rulesets); a workflow cannot do that.

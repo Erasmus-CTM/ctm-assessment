@@ -86,12 +86,12 @@ def problems(examples, docs=None, runtime=None):
     missing = [name for name in REQUIRED_ROOT_FILES if not (examples / name).is_file()]
     if missing:
         found.append('the examples site lacks %s: publishing it would remove the install files' % ', '.join(missing))
-    if docs is None:
-        return found
-    docs, runtime = Path(docs), Path(runtime)
     for name in ('docs', 'runtime'):
         if (examples / name).exists():
             found.append('the examples site already has a %s folder; it belongs to another part of the site' % name)
+    if docs is None:
+        return found
+    docs, runtime = Path(docs), Path(runtime)
     if not (docs / 'index.html').is_file():
         found.append('the documentation lacks index.html')
     why = runtime_problem(runtime)
