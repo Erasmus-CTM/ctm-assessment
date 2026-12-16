@@ -1,0 +1,9 @@
+```{pyodide-python}
+#| label: explore-running-total
+#| task: Use a loop to add all the values and print their total. Do not use sum().
+values = [3, 5, 2]
+total = 0
+for value in values:
+    total = value  # TODO: keep the earlier values too
+print(total)
+```
