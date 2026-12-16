@@ -1,0 +1,15 @@
+Complete `greet(name)` so that it **returns** the text `Hello, <name>!`. Printing it is not enough.
+
+```{.py-exercise}
+#| label: py-print-return
+def greet(name):
+    print(f"Hello, {name}!")
+    # TODO: return the text instead
+
+greet("Ada")
+
+## TESTS ##
+assert greet("Ada") is not None, "greet('Ada') returned None. Does the function end with return?"
+assert greet("Ada") == "Hello, Ada!", "greet('Ada') should return 'Hello, Ada!'"
+assert greet("Lin") == "Hello, Lin!", "Use the name that was given"
+```

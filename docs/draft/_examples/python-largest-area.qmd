@@ -1,0 +1,12 @@
+Write `largest_area(p)`: the largest area of a rectangle with perimeter `p` cm. For example, `largest_area(20)` is `25`.
+
+```{.py-exercise}
+#| label: py-largest-area
+def largest_area(p):
+    pass
+
+## TESTS ##
+assert largest_area(20) is not None, "largest_area(20) returned None. Does the function end with return?"
+assert largest_area(20) == 25, f"largest_area(20) returned {largest_area(20)!r}, expected 25: a 5 cm by 5 cm square."
+assert largest_area(10) == 6.25, f"largest_area(10) returned {largest_area(10)!r}, expected 6.25: a 2.5 cm square. Integer division (//) would cut this off."
+```

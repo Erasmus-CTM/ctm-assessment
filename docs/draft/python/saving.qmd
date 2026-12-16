@@ -1,0 +1,99 @@
+---
+title: "Saving and hand-in"
+description: "Students keep their code when they come back, can download it, and can hand in their results."
+engine: markdown
+py-exercise:
+  submission: true
+  submission-key: python-docs-demo
+---
+
+Students rarely finish in one sitting. A page with Python exercises saves their code in their own browser.
+It also offers a download and, if you want, a hand-in string with their results.
+
+## What is saved
+
+The page saves the code in the editor, for each exercise, and the result of the last **Check**.
+When a student comes back, the code is there. The page shows "Last checked" with the date and the result, and does not run anything again.
+
+If you change an exercise after students used it, they see "The exercise has changed since you answered."
+They can choose **Show your saved answer** to see their old code.
+
+Saving works the same for all exercises. Read [Saved answers and progress](../pages/saving-and-progress.qmd) to see how students delete or export their answers.
+
+## Turn saving off
+
+Write `save: false` on one exercise:
+
+```text
+#| label: py-lab-task
+#| save: false
+```
+
+To turn it off for every Python exercise on a page or in a course, write this in the page header or in `_quarto.yml`:
+
+```yaml
+py-exercise:
+  save: none
+```
+
+Do this for lab computers and practice tests.
+`ctm-assessment: save: none` switches off saving for all kinds of exercises at once.
+
+## Download as JSON
+
+Under the last exercise on a page, students see **Download as JSON**.
+It saves a file with the current code and the result of the last **Check** since the page was opened, for their own notes.
+The browser makes the file on the student's computer. Nothing is sent anywhere.
+
+`caption` gives an exercise a name in this file. The caption does not show on the page.
+
+## Collect results
+
+Turn on a hand-in with `submission: true` in the page header:
+
+```yaml
+py-exercise:
+  submission: true
+  submission-key: my-course
+```
+
+The page then shows two boxes above the first exercise, **Student ID** and **Quiz ID**, and a button **Export results** below the last one.
+Students fill in the boxes and press the button. They get a string of letters and numbers, and send it to you.
+The string holds, for every exercise, how many tests passed. It does not hold their code.
+The string holds the checks made since the page was opened. After a reload, or after a change to the code, students press **Check** again before **Export results**.
+
+*Programming, week 3. A short quiz.*
+
+**Situation.** A short quiz. Students work in class and send you one string each.
+
+::: {.example-file src="_examples/python-hand-in.qmd" lang="markdown"}
+{{< include ../_examples/python-hand-in.qmd >}}
+:::
+
+This page has the two lines above in its header. If you copy the example, add them to your page too.
+
+**Try this.** Solve the first exercise and check it. Leave the second one alone.
+Fill in both boxes, for example `s123456` and `quiz-01`, and press **Export results**. Copy the string.
+
+To read the string, run this in Python. Use the same key as in the header, here `python-docs-demo`.
+
+```python
+import base64, json
+
+key = "python-docs-demo"
+string = "paste the string here"
+data = base64.b64decode(string)
+k = key.encode()
+text = bytes(b ^ k[i % len(k)] for i, b in enumerate(data))
+print(json.dumps(json.loads(text), indent=2))
+```
+
+You see the student ID (`sid`), the quiz ID (`qid`) and the time (`ts`). For each exercise you see its label, how many tests passed, how many there were, and for each test whether it passed (`tests`).
+An exercise that was not checked since the page was opened, or was changed after its check, shows 0 of 0. The file `decode.py` in the
+[py-exercise repository](https://github.com/Erasmus-CTM/py-exercise/blob/main/decode.py) does the same and asks for the key and the string.
+
+The key hides the results from a quick look. It is not a password.
+A student who reads the page source can make a string that looks right. Use the hand-in for practice, not for marks that count.
+
+**Make it your own.** Use one key for the whole course. Give each quiz its own quiz ID.
+The example code on this page is free to copy and change (CC0).
