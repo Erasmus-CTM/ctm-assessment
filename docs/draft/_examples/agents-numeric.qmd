@@ -1,0 +1,17 @@
+```{.math-exercise}
+#| label: falling-stone
+#| mode: numeric
+#| tolerance: 1%
+#| tests:
+#|   - name: the exact value
+#|     answers: [raw("sqrt(2*20/9.81)")]
+#|     expect: correct
+#|   - name: rounded to two decimals
+#|     answers: [raw("2.02")]
+#|     expect: correct
+#|   - name: left out the factor 2
+#|     answers: [raw("1.43")]
+#|     expect: wrong
+A stone falls from rest through $20\,\mathrm{m}$. Use $g=9.81\,\mathrm{m/s^2}$.
+How long does it fall? $t=$ __[sqrt(2*20/9.81)] s
+```
