@@ -1,0 +1,42 @@
+---
+title: "CTM Assessment"
+description: "Make room for practice: exercises with instant checks and hints, on pages you write in Quarto."
+engine: markdown
+---
+
+CTM Assessment gives your Quarto pages exercises that students can try, check and retry:
+math, Python, STACK questions, drag-and-drop proofs, figures and AI hints.
+
+This documentation is a draft. Pick the path that fits you.
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-6}
+### I teach
+
+Start with [Start](start/index.qmd): install the package and build your first page.
+Look at the examples for [math](math/index.qmd), [Python](python/index.qmd) or [STACK](stack/index.qmd) questions.
+:::
+
+::: {.g-col-12 .g-col-md-6}
+### I look after a course site
+
+Read [Start](start/index.qmd) for installing, updating and moving an older project.
+The [Help](help/index.qmd) section lists every setting, language and version.
+:::
+
+::: {.g-col-12 .g-col-md-6}
+### I run exams
+
+Read [Exams](exams/index.qmd) for a site that works without internet.
+:::
+
+::: {.g-col-12 .g-col-md-6}
+### I let an AI agent write pages
+
+Send the agent to [For AI agents](agents/index.qmd).
+:::
+
+:::
+
+Developers who change CTM Assessment or this documentation will find what they need under [For developers](contributing/index.qmd).

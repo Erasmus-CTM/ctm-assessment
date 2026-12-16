@@ -1,0 +1,7 @@
+extends: existence
+message: "Passive voice: '%s'. Say who does what (rule 2)."
+level: warning
+ignorecase: true
+scope: sentence
+raw:
+  - '\b(is|are|was|were|been|being)\s+(\w+ed|shown|given|made|done|taken|written|run|seen|set)\b'

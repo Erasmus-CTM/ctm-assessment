@@ -29,6 +29,7 @@ ctm-assessment:
   save: answers     # keep learners' answers in their browser: answers (default) or none
   progress: false   # the page's progress panel (default false; quiz panels appear anyway)
   export: true      # "Export my answers" in Settings (default true)
+  exam: false       # exam build: no AI feedback or similar problems, local assets required (default false)
   storage-key: my-course  # the course's name in browser storage (default: the site's root path)
   assets: cdn       # browser libraries from jsDelivr (cdn, default) or the site (local)
   variants:
@@ -60,7 +61,7 @@ The render stops when a CTM section holds a key that looks like a credential
 (`api-key`, `token`, `secret`, `password`, …, at any level), without showing
 its value: learners enter their own key in the Feedback settings. Unknown
 `ai-feedback:` and `ctm-assessment:` options, and values that were accepted
-loosely before, give a warning that they become errors in 1.0.
+loosely before, give a warning.
 
 ## Reveals, the switch and links into tabs
 
@@ -195,12 +196,12 @@ A tax rate of 25% means multiplying the price before tax by 1.25.
 Explain how to find the price including tax.
 :::
 
-```{math-exercise}
+```{.math-exercise}
 #| context: tax-notes
 A book costs 80 before tax. Its price including tax is _[100].
 ```
 
-```{py-exercise}
+```{.py-exercise}
 #| label: tax-function
 #| task: Return the price including 25% tax.
 #| context: tax-notes
@@ -230,7 +231,7 @@ page add up. `policy` activates a baseline, the nearest setting winning (a
 page's `policy` replaces the project's; extend the project's policy where the
 page should build on it), and `feedback-policy` selects a policy for one
 exercise. The keys `project-policy`, `page-policy` and `page-policy-files` of
-earlier versions keep working in 0.9, with a warning each.
+earlier versions still work, with a warning each.
 
 ```yaml
 # feedback.yml
@@ -280,7 +281,7 @@ ai-feedback:
   model: your-model-id
 ```
 
-Without `storage:` (with the ctm-libs of the audit part 2 fixes, F13) the settings, the
+Without `storage:` the settings, the
 personal key included, stay in the browser tab (session storage); `storage: local` keeps them on the device, shared across pages on
 the same origin, and is an explicit choice. A configuration that an earlier version
 saved in local storage stays there and is still read: nothing moves or deletes it

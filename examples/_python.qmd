@@ -27,7 +27,7 @@ Complete `price_with_tax(price, rate)` so that it returns the price plus tax.
 The rate is a decimal: `0.25` means 25%, so a price of `100` becomes `125`.
 Keep the existing tax calculation and finish the return value. Do not round it.
 
-```{py-exercise}
+```{.py-exercise}
 #| label: practice-price
 #| feedback-policy: practice-feedback
 #| task: Complete price_with_tax(price, rate) to return price plus tax. The rate is a decimal (0.25 means 25%). Keep the tax calculation and do not round the result.
@@ -59,7 +59,7 @@ Complete `total(values)` so that it returns the sum of a list of numbers.
 Use the existing loop to update `result`; do not use the built-in `sum()`.
 An empty list should return `0`.
 
-```{py-exercise}
+```{.py-exercise}
 #| label: practice-total
 #| task: Complete total(values) using the existing loop to sum the values. Do not use the built-in sum(). An empty list returns 0.
 #| forbidden-keywords: sum
@@ -92,7 +92,7 @@ Complete `greet(name)` so that it prints **and returns** `Hello, <name>!`.
 The message and `print` line are already there; add the missing return.
 Keep the example call below the function to see the output when you choose **Check**.
 
-```{py-exercise}
+```{.py-exercise}
 #| label: practice-greet
 #| task: Complete greet(name) so it prints and returns Hello, <name>! Keep the example call greet("Ada") to show output.
 def greet(name):
@@ -127,7 +127,7 @@ Complete `circle_area(radius)` using the formula $A = \pi r^2$ for a nonnegative
 radius. Use the supplied value `3.14159` for pi; do not import `math`.
 Correct the return expression. A radius of zero should give an area of zero.
 
-```{py-exercise}
+```{.py-exercise}
 #| label: practice-circle
 #| task: Complete circle_area(radius) for a nonnegative radius using area = pi * radius squared. Use pi = 3.14159 and do not import math. Zero radius gives zero area.
 #| forbidden-imports: math
@@ -163,7 +163,7 @@ ignored. The empty string counts as a palindrome.
 The lowercase version is ready. Fix the comparison with its reversed version.
 This exercise shows which checks pass without detailed hints.
 
-```{py-exercise}
+```{.py-exercise}
 #| label: practice-palindrome
 #| task: Complete is_palindrome(text) to test whether text reads the same forwards and backwards, ignoring letter case only. Keep spaces and punctuation. The empty string is a palindrome.
 #| show-test-hints: false
@@ -195,7 +195,7 @@ After correcting it, Reset lets students revisit the original mistake.
 Implement addition, then choose **Check**. The starter deliberately subtracts.
 Importing `os` is not allowed in this exercise. Use **Reset** to restore the starter.
 
-```{py-exercise}
+```{.py-exercise}
 #| label: integration-add
 #| task: Implement add(a, b) to return the sum of a and b. The starter subtracts. Do not import os.
 #| forbidden-imports: os
