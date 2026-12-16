@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: quick-product
 #| tests:
 #|   - {name: model answer, answers: [raw("42")], expect: correct}
@@ -6,7 +6,7 @@
 What is $6\cdot7$? _[42]
 ```
 
-```{py-exercise}
+```{.py-exercise}
 #| label: add-two-numbers
 #| task: Complete add(a, b) so that it returns the sum of a and b.
 def add(a, b):

@@ -20,7 +20,6 @@ that says what students will do:
 ---
 title: "Price with tax"
 filters: [ctm-assessment]
-engine: markdown
 ---
 
 Work out a price with tax, first as a formula and then as a program.

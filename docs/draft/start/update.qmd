@@ -1,6 +1,7 @@
 ---
 title: "Update CTM Assessment"
 description: "Move your course to a newer version of CTM Assessment and check that it still works."
+engine: markdown
 ---
 
 New versions fix problems and add features. You decide when your course moves

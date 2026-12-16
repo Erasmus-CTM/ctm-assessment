@@ -1,6 +1,7 @@
 ---
 title: "Move an older project"
 description: "Switch a project that added math-exercise, py-exercise, pyodide-interaktiv or ai-feedback one by one to the CTM Assessment package."
+engine: markdown
 ---
 
 Older projects installed each part on its own. New projects install one

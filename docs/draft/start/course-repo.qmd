@@ -1,6 +1,7 @@
 ---
 title: "Set up a course repository"
 description: "Put your course in a Git repository. Everyone who edits it gets the same CTM Assessment, and GitHub publishes the site."
+engine: markdown
 ---
 
 A course repository is a Quarto website in a Git repository. It gives you three
@@ -72,19 +73,17 @@ format:
 ````{.markdown filename="index.qmd"}
 ---
 title: "My course"
-engine: markdown
 ---
 
 Welcome. Try the exercise below, then replace it with your own.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: first-exercise
 What is $6\cdot7$? _[42]
 ```
 ````
 
-`engine: markdown` is needed on every page with exercises when you use
-Quarto 1.10 or newer. See the [Quick start](install.qmd).
+Exercises start with a dot, as in `{.math-exercise}`. See the [Quick start](install.qmd).
 
 ### The version: `quarto-extensions.yml`
 

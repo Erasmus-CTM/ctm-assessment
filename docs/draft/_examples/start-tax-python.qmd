@@ -1,4 +1,4 @@
-```{py-exercise}
+```{.py-exercise}
 #| label: with-tax
 #| task: Complete with_tax(price, rate) so that it returns the price plus tax. The rate is a decimal, so 0.25 means 25%.
 def with_tax(price, rate):

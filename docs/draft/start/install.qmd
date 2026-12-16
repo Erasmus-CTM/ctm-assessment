@@ -38,14 +38,14 @@ Make a file called `practice.qmd` and paste this at the top:
 ---
 title: "My first practice page"
 filters: [ctm-assessment]
-engine: markdown
 ---
 ```
 
 `filters: [ctm-assessment]` switches everything on. List only this one filter.
 
-`engine: markdown` keeps newer Quarto versions (1.10 and later) from running
-your page with Jupyter. Add it to every page that has exercises.
+An exercise starts with a dot: `{.math-exercise}` and `{.py-exercise}`. Use this
+form. The older form without the dot, `{math-exercise}`, still works on
+Quarto 1.8. On newer Quarto, add `engine: markdown` to the page header to use it.
 
 Below the header, paste this page body. It has a math check, a Python exercise
 and a hint that students can open.
@@ -89,7 +89,7 @@ need internet when they open the page. For exams without internet, see
 ## If something goes wrong
 
 - **Quarto cannot find the filter `ctm-assessment`.** Run `quarto add` again, in the folder that holds `practice.qmd` or its project folder. Check that `_extensions/ctm-assessment` exists.
-- **Quarto prints "Starting python3 kernel", or the page shows plain code.** Add `engine: markdown` to the page header, and check that the `filters` line is there.
+- **Quarto prints "Starting python3 kernel", or the page shows plain code.** Check that the exercise starts with a dot, as in `{.math-exercise}`, and that the `filters` line is there. If you use the older form without the dot, add `engine: markdown` to the page header.
 - **The page says an exercise is a duplicate.** Give every exercise its own `#| label:`.
 - **The render stops and mentions an API key.** Remove the key from your page or `_quarto.yml`. Students enter their own key in the Feedback settings.
 

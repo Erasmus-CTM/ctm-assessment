@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: solve-linear
 #| tests:
 #|   - {name: model answer, answers: [raw("4")], expect: correct}
