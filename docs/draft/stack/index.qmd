@@ -40,9 +40,10 @@ To follow this page, save [polynomial-expansion.xml](questions/polynomial-expans
 
 {{< include ../_examples/stack-expand-product.qmd >}}
 
-A card goes to students only after you approve its variants. A variant is one set of random numbers. The variants of the card above are already approved.
+A variant is one set of random numbers. You choose how the page treats variants. [Variants and review](variants-review.qmd) explains both ways.
 
-In your own project, you have approved nothing yet. To try the card now, add this to the page header:
+- **Ask first (the default).** The render stops until a person has approved at least one variant. The card shows only approved variants.
+- **Publish without approval.** Add this to your `_quarto.yml` or to a page header. The card shows its variants as they come, and the render prints two warnings for each card.
 
 ```yaml
 ctm-assessment:
@@ -50,7 +51,7 @@ ctm-assessment:
     approval: optional
 ```
 
-Then approve the variants as [Variants and review](variants-review.qmd) shows, and remove these lines.
+This site uses the second way. Add those lines to try the card in your own project before you review anything.
 
 **Try this.**
 

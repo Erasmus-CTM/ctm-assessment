@@ -75,3 +75,5 @@ format:
     include-before-body: _includes/draft-banner.html
 ctm-assessment:
   tab-links: true
+  variants:
+    approval: optional

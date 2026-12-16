@@ -44,9 +44,13 @@ class Warnings(unittest.TestCase):
         text = 'WARN: AI feedback is off for this build, so nothing shows.'
         self.assertEqual(len(build.unallowed([('pages/embed.qmd', text)], allowed)), 1)
 
-    def test_the_allow_list_has_one_narrow_entry_with_a_reason(self):
+    def test_the_allow_list_has_narrow_entries_with_a_reason(self):
         data = yaml.safe_load((TOOLS / 'allowed-warnings.yml').read_text(encoding='utf-8'))['allowed']
-        self.assertEqual([e['page'] for e in data], ['feedback/without-ai-demo.qmd'])
+        self.assertEqual(data[0]['page'], 'feedback/without-ai-demo.qmd')
+        # The STACK pages publish live cards without approval (approval: optional), and the filter warns once per card.
+        for entry in data[1:]:
+            self.assertTrue(entry['page'].startswith('stack/'), entry)
+            self.assertIn(entry['contains'], ['current approved variants', 'unapproved variants are visible'])
         self.assertTrue(all(e['reason'] and e['contains'] for e in data))
 
 

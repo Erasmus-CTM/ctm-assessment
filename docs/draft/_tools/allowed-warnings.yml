@@ -6,3 +6,45 @@ allowed:
   - page: feedback/without-ai-demo.qmd
     contains: "AI feedback is off for this build"
     reason: "The page is built with AI feedback switched off on purpose, to show what students see. The filter reports this once."
+  - page: stack/index.qmd
+    contains: "current approved variants"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/index.qmd
+    contains: "unapproved variants are visible"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/examples.qmd
+    contains: "current approved variants"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/examples.qmd
+    contains: "unapproved variants are visible"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/choose-backend.qmd
+    contains: "current approved variants"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/choose-backend.qmd
+    contains: "unapproved variants are visible"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/python-checkers.qmd
+    contains: "current approved variants"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/python-checkers.qmd
+    contains: "unapproved variants are visible"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/variants-review.qmd
+    contains: "current approved variants"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/variants-review.qmd
+    contains: "unapproved variants are visible"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/maxima-runtime.qmd
+    contains: "current approved variants"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/maxima-runtime.qmd
+    contains: "unapproved variants are visible"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/what-works.qmd
+    contains: "current approved variants"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."
+  - page: stack/what-works.qmd
+    contains: "unapproved variants are visible"
+    reason: "The docs site publishes its live cards without approval (approval: optional in _quarto.yml). The filter warns once for each card."

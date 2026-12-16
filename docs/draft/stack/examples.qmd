@@ -8,7 +8,7 @@ Every card is live. Try it, then copy its source under it into your page.
 
 Each example needs its XML file. Save the file under `questions/`, as the line above the example says.
 The `tests` lines run when you render. Each has a right answer and a typical mistake. Change the tests when you change the question.
-Before the page shows a card, you [approve its variants](variants-review.qmd). The cards here have approved variants already.
+By default, a person [approves the variants](variants-review.qmd) of a card before it shows. The cards here run without approval. [Variants and review](variants-review.qmd) shows how to choose.
 
 [Equal fractions](#accept-any-equal-fraction) ·
 [Written precision](#mark-written-precision) ·

@@ -7,7 +7,7 @@ engine: markdown
 A STACK question often has random numbers. One set of numbers is a **variant**.
 Students can press **New variant** to practise again, and neighbours do not get the same task.
 
-On a page, you decide which variants students see. You look at each one and approve it. The page shows only approved variants. This keeps a bad draw, such as a question with no sensible answer, away from students.
+By default, you decide which variants students see. You look at each one and approve it. The page then shows only approved variants. This keeps a bad draw, such as a question with no sensible answer, away from students.
 
 The page saves your decisions in a file, `_variants/<label>.yml`. Keep it in your course repository.
 
@@ -63,17 +63,22 @@ Write the note so that it shows the numbers that change. Then each draw is its o
 - After you update the package, open the review page for each Maxima card and approve its variants again. If the answers did not change, you can approve them all at once.
 - A student's saved answer is kept only for the same variant. If you change a variant, the old answer stays readable but does not count for the new one.
 
-## See unapproved variants while you write
+## Choose: ask first or publish without approval
 
-To look at a page before you approve anything, add this to the page header. The render shows the unapproved variants and marks them.
-It prints two warnings for each card. Do not publish a page built this way.
-The docs site you are reading does exactly this: it shows its cards without approval. On your own pages, a person should approve each variant.
+You can set this for the whole project or for one page.
+
+- **Ask first (the default).** A person looks at the variants and approves them. The render stops until at least one variant of each card is approved. Students see only approved variants. Choose this when a bad draw would cost you, for example in a graded course.
+- **Publish without approval.** Nobody approves anything. The card shows its variants as they come, and the render prints two warnings for each card. Choose this for practice pages, or while you write.
+
+To publish without approval, add this to `_quarto.yml` for the whole project, or to a page header for that page:
 
 ```yaml
 ctm-assessment:
   variants:
     approval: optional
 ```
+
+This documentation site uses it, so you can try its cards at once.
 
 ## What students see
 
