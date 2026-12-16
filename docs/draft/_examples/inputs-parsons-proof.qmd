@@ -1,0 +1,24 @@
+```{.math-exercise}
+#| label: inputs-parsons-proof
+#| partial-credit: true
+#| tests: |
+#|   - name: the proof in order
+#|     answers: {proof: [a, b, c, d]}
+#|     expect: correct
+#|   - name: two steps swapped
+#|     answers: {proof: [a, c, b, d]}
+#|     expect: partial
+#|   - name: the wrong conclusion
+#|     answers: {proof: [a, b, c, x]}
+#|     expect: partial
+Prove that the sum of two odd numbers is even. Put the steps in order.
+
+::: {.parsons #proof}
+- a: Let $m$ and $n$ be odd numbers.
+- b: Then $m=2j+1$ and $n=2k+1$ for some integers $j$ and $k$.
+- c: So $m+n=2j+2k+2=2(j+k+1)$.
+- d: Hence $m+n$ is even.
+- x: Hence $m+n$ is odd.
+:::
+#| answer: [a, b, c, d]
+```

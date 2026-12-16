@@ -1,0 +1,11 @@
+```{.math-exercise}
+#| label: inputs-equiv-expression
+Rewrite $x^2+2x+1$ as a square. Write one expression on each line, not an equation.
+
+::: {.equiv #steps}
+x^2+2*x+1
+:::
+#| answer: |
+#|   x^2+2*x+1
+#|   (x+1)^2
+```

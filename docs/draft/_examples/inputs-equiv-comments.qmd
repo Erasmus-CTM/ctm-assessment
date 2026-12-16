@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: inputs-equiv-comments
+Solve $x^2-9=0$. Say what you do in each step. Put a comment in double quotes on its own line.
+
+::: {.equiv #steps comments=true}
+x^2-9=0
+:::
+#| answer: |
+#|   x^2-9=0
+#|   "factorise the left side"
+#|   (x-3)*(x+3)=0
+#|   x=3 or x=-3
+```
