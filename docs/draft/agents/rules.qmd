@@ -111,11 +111,11 @@ Students type their own key in the Feedback settings. The default mode needs no 
 
 ## Let the teacher approve variants
 
-Generated variants (`variables:` in a math exercise, or a STACK card) need a person to approve them before they go on the page. The render stops without that approval.
+Generated variants (`variables:` in a math exercise, or a STACK card) need a person to approve them before they go on the page. By default the render stops without that approval.
 
 - You may generate proposals.
 - You may not approve them. Do not edit the approval files in `_variants/`.
-- Do not set `variants: {approval: optional}` to get past the stop.
+- Set `variants: {approval: optional}` only when the teacher chooses to publish variants that no person has checked.
 - Tell the teacher which labels wait for review.
 
 To look at proposals yourself, render with the environment variable `CTM_VARIANTS=review`. The page then marks unapproved proposals.

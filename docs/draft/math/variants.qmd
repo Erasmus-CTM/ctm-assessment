@@ -89,8 +89,9 @@ You decide which ones students may see. The page saves your decisions in a file,
 A changed question may need a new review.
 The build needs Python with SymPy and PyYAML.
 
-To look at unapproved variants while you write, add this to the page header.
-The render then shows them and prints two warnings for each template, for example "variant-triangle: 0 current approved variants; target 25". Do not publish a page built this way.
+To skip the approval step, add this to the page header.
+The render then shows variants that no person has checked, and prints two warnings for each template, for example "variant-triangle: 0 current approved variants; target 25".
+Use it while you write, or for pages where you accept unchecked variants, such as extra practice.
 
 ```yaml
 ctm-assessment:
@@ -100,6 +101,6 @@ ctm-assessment:
 
 ## Limits
 
-- Generated variants need Python at build time and an approval step. A pool needs no approval step.
+- Generated variants need Python at build time and, unless you set `approval: optional`, an approval step. A pool needs no approval step.
 - Do not approve variants without looking at them. Check the question, the answer and the worked solution.
 - STACK questions have their own variants. See [STACK questions](../stack/index.qmd).
