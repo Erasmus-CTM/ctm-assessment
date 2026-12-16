@@ -3,7 +3,7 @@
 
 Differentiate $x^3$.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: quiz-derivative
 #| vars: x
 #| tests:
@@ -15,7 +15,7 @@ $\dfrac{d}{dx}x^3=$ _[3x^2]
 
 Compute $\displaystyle\int_0^1 2x\,dx$.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: quiz-integral
 #| mode: numeric
 #| tests:

@@ -1,6 +1,7 @@
 ---
 title: "Hints, solutions and reading modes"
 description: "Keep help closed until students ask for it, and offer a lecture view and a reading view of the same page."
+engine: markdown
 ---
 
 Students learn more when they try first and look second. Hints, solutions and

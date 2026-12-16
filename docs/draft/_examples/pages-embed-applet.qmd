@@ -3,7 +3,7 @@ Move the sliders until $\mathbf{b}=(-1,2)$. The red arrow is $\mathbf{a}+\mathbf
 ::: {.embed src="assets/vector-sum.html" title="Adding two vectors: two sliders move b" height="420px"}
 :::
 
-```{math-exercise}
+```{.math-exercise}
 #| label: vector-sum
 #| field-labels: first entry, second entry
 #| tests:

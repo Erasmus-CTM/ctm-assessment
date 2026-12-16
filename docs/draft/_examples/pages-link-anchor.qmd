@@ -10,7 +10,7 @@ $n$ pairs. That counts everything twice.
 Check it with $n=4$: $1+2+3+4$.
 :::
 
-```{math-exercise}
+```{.math-exercise}
 #| label: sum-to-four
 #| mode: numeric
 #| tests:

@@ -1,6 +1,6 @@
 Practice test on a lab computer: nothing stays in the browser.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: lab-practice
 #| save: false
 #| mode: numeric

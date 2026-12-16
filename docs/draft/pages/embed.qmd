@@ -1,6 +1,7 @@
 ---
 title: "Embed an applet or another page"
 description: "Show an interactive page, a visualisation or a PDF inside your notes."
+engine: markdown
 ---
 
 Sometimes the best explanation is an applet you or a colleague already made.

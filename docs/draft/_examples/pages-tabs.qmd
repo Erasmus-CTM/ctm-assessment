@@ -8,7 +8,7 @@ Ready? [Go to the exercise](#fall-exercise).
 
 How far does a stone fall in $2.0\,\mathrm{s}$? Use $g=9.8\,\mathrm{m/s^2}$.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: fall-distance
 #| mode: numeric
 #| tolerance: 0.1

@@ -1,6 +1,7 @@
 ---
 title: "Links into tabs and closed blocks"
 description: "Link to something inside a tab, a hint or a reading step. The page opens it for the student."
+engine: markdown
 ---
 
 Long pages often hide material in tabs and closed blocks. A normal link cannot

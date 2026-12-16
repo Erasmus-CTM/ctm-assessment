@@ -1,6 +1,6 @@
 Differentiate $x^2\sin x$.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: product-rule
 #| vars: x
 #| tests:

@@ -1,7 +1,7 @@
 A ball rolls off a table edge at $10\,\mathrm{m/s}$ and lands after
 $5.0\,\mathrm{s}$. Ignore air resistance. How far from the edge does it land?
 
-```{math-exercise}
+```{.math-exercise}
 #| label: ball-range
 #| mode: numeric
 #| tolerance: 0.1

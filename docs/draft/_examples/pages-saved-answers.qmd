@@ -1,6 +1,6 @@
 Solve $x+y=5$ and $2x-y=1$, then check the solution.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: saved-solution
 #| field-labels: x, y
 #| tests:
@@ -16,7 +16,7 @@ $x=$ _[2]
 $y=$ _[3]
 ```
 
-```{py-exercise}
+```{.py-exercise}
 #| label: saved-double
 #| task: Complete double(x) so that it returns twice x.
 def double(x):
