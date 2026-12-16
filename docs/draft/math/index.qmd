@@ -59,4 +59,4 @@ See [AI feedback](../feedback/index.qmd).
 
 - Checks run in the student's browser. A determined student can change them. Use math exercises for practice, not for marks that count.
 - The page starts loading Python when it opens. The first **Check** can take a few seconds.
-- In your own project, list only `filters: [ctm-assessment]`. See [Install](../start/install.qmd).
+- In your own project, list only `filters: [ctm-assessment]`. See [Start](../start/index.qmd).

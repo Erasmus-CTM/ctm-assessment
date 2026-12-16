@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: plane-basis
 #| mode: custom
 #| checker: |

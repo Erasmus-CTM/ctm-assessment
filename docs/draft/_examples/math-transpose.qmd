@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: transpose
 #| partial-credit: true
 #| tests:

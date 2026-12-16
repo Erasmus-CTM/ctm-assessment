@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: all-roots
 #| mode: set
 #| vars: x

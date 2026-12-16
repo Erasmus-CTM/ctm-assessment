@@ -29,7 +29,7 @@ Press **↻** to see another task.
 Write one template with a `variables` block. The page picks values and works out the answer.
 
 ````markdown
-```{math-exercise}
+```{.math-exercise}
 #| label: variant-triangle
 #| variables: |
 #|   ab = pick([3, 4, 5])
@@ -104,4 +104,4 @@ ctm-assessment:
 
 - Generated variants need Python at build time and an approval step. A pool needs no approval step.
 - Do not approve variants without looking at them. Check the question, the answer and the worked solution.
-- STACK questions have their own variants. See [STACK variants](../stack/variants-review.qmd).
+- STACK questions have their own variants. See [STACK questions](../stack/index.qmd).

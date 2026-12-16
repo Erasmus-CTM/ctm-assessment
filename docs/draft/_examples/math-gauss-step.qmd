@@ -5,7 +5,7 @@ Apply $R_2\leftarrow R_2-2R_1$ and keep $R_1$. Apply the operation to the
 right-hand column too.
 :::
 
-```{math-exercise}
+```{.math-exercise}
 #| label: gauss-step
 #| context: gauss-step-context
 #| partial-credit: true

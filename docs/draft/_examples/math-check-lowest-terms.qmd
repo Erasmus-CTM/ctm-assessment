@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: lowest-terms
 #| form: lowest_terms
 #| tests:

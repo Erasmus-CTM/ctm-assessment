@@ -8,7 +8,7 @@ JXG.QuartoAssessment.register({
 });
 ```
 
-```{math-exercise}
+```{.math-exercise}
 #| label: point-above-line
 #| mode: custom
 #| response: jsxgraph:point-board

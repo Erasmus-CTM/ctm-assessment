@@ -119,7 +119,7 @@ Check with the point where it starts: it is below the line. Drag $P$ above the l
 
 `embed-response: true` puts the board inside the exercise. Without it, the board stays where you put it on the page.
 The response can be any JSON: numbers, lists and text.
-For graphs, see [Graph editor](../inputs/graphs.qmd). For boards in general, see [Boards in exercises](../jsxgraph/boards-in-exercises.qmd).
+For graphs, see [Inputs](../inputs/index.qmd). For boards in general, see [JSXGraph](../jsxgraph/index.qmd).
 
 ## Use another Python package
 

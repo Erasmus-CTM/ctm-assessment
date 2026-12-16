@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: speed-numeric
 #| mode: numeric
 #| tolerance: 2%

@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: try-typing
 #| vars: x
 #| tests:

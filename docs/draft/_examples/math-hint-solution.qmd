@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: expand-with-help
 #| vars: x
 #| form: expanded

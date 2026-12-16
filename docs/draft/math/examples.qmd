@@ -170,7 +170,7 @@ The check can then use it like any other answer. `embed-response: true` puts the
 **Try this.** Check with the point where it starts. You see "Not correct – try again."
 Drag $P$ above the line and check again. It is correct.
 
-**Make it your own.** Change the check to a different region. See [Boards in exercises](../jsxgraph/boards-in-exercises.qmd).
+**Make it your own.** Change the check to a different region. See [JSXGraph](../jsxgraph/index.qmd).
 
 ## Give each student a different task
 
@@ -206,7 +206,7 @@ The policies live in a YAML file. It is part of the example:
 The wording of that message follows the policy.
 
 **Make it your own.** Change the `step-prompt` text. Add a second step for a second request.
-See [Hints and policies](../feedback/hints-and-policies.qmd).
+See [AI feedback](../feedback/index.qmd).
 
 ## Test a check with partial credit
 

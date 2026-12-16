@@ -3,7 +3,7 @@ messages.
 
 **A. A guiding question**
 
-```{math-exercise}
+```{.math-exercise}
 #| label: policy-question
 #| feedback-policy: guiding-question
 #| initial-values: ["3"]
@@ -19,7 +19,7 @@ Solve $3x+2=14$: $x=$ _[4]
 
 **B. A worked explanation**
 
-```{math-exercise}
+```{.math-exercise}
 #| label: policy-worked
 #| feedback-policy: worked-explanation
 #| initial-values: ["3"]

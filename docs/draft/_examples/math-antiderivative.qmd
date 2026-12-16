@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: any-antiderivative
 #| vars: x
 #| mode: custom

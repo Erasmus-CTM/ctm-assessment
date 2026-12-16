@@ -1,4 +1,4 @@
-```{math-exercise}
+```{.math-exercise}
 #| label: element-symbol
 #| mode: string
 #| tests:

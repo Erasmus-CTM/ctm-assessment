@@ -41,7 +41,7 @@ Students need an AI service to make new problems. Without one, the button is the
 3. Choose a model for generating problems.
 4. Open **Similar problem** and choose **Easier**, **Another one like this** or **Harder**.
 
-The key stays in the student's browser. Do not put a key in your page. See [Providers and privacy](../feedback/providers-and-privacy.qmd).
+The key stays in the student's browser. Do not put a key in your page. See [AI feedback](../feedback/index.qmd).
 The copy-a-prompt mode cannot make a checked problem, because it has no way to check the answer.
 
 The build never calls an AI service. Students make their own problems when they use the page.
