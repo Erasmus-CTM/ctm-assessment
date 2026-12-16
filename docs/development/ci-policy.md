@@ -27,6 +27,18 @@ must stay stable. This policy does not authorize changing or deploying that main
   persistence-comparator and variant-coverage negatives) and the Python unit
   tests, without Quarto renders or browser downloads (about two minutes). The
   main publication path still renders, uploads and deploys the example site.
+- **Publishing happens in one place, and only for main.** The public site is
+  published only by the `deploy` job of `examples-pages.yml` (environment
+  `github-pages`), which runs on `main` and never on a pull request. One Pages
+  artifact holds the examples site with the install files, the draft
+  documentation at `/docs/` and the shared Maxima runtime that the
+  documentation pages load, all built from the same `main` commit
+  (`tools/ci/assemble-pages.py` puts them together and stops on a missing
+  install file). A pull request builds and tests the documentation
+  (`docs-draft.yml`, read-only permissions) and publishes nothing; there are
+  no previews. No workflow that a pull request starts has a write permission:
+  a policy test checks it. The release workflows (`release.yml`,
+  `exam-site-zip-release.yml`) start only on a version tag.
 - **Re-pins:** a pull request that changes `integration/feedback/repos.json`,
   `scripts/setup-feedback-integration.py` or `scripts/test-package.py` also
   builds the package and runs every component's tests (`--test`, about 15

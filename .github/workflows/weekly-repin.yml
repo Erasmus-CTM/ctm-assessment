@@ -9,6 +9,12 @@ name: Weekly re-pin
 # normal merge commit (a conflict fails the job with a message), the update is
 # committed on top and pushed normally, so a commit that someone pushed to the
 # branch (the regenerated P13 lock) stays. Nothing is merged automatically.
+# The job runs only the code of main, and the branch is data. The job has a write
+# token, and the branch is a place where anyone with write access can push, so no
+# script of the branch runs here: main is checked out and runs tools/ci/weekly-repin.py
+# and scripts/setup-feedback-integration.py; the branch is a separate working copy
+# (`$RUNNER_TEMP/branch`) where git merges main, takes the one data file
+# integration/feedback/repos.json that main's script rewrote, commits and pushes.
 # A push or pull request made with GITHUB_TOKEN starts no pull_request checks,
 # so the job dispatches the pull-request test workflows that can be dispatched
 # without a confirmation on the branch; their check runs attach to its head.
@@ -47,37 +53,42 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Check out the re-pin branch (created from main when it does not exist) and merge main into it
+      - name: Check out the re-pin branch as data in its own folder (created from main when it does not exist) and merge main into it
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # fetch-depth 0 fetched every branch: origin/$BRANCH exists only when the re-pin branch does.
+          # The workspace stays on main: its scripts are the only code this job runs.
           git show origin/main:integration/feedback/repos.json > "$RUNNER_TEMP/base-repos.json"
           if git rev-parse --verify -q "refs/remotes/origin/$BRANCH" > /dev/null; then
-            git checkout -B "$BRANCH" "origin/$BRANCH"
-            if ! git merge --no-edit origin/main; then
-              git merge --abort || true
+            git worktree add -q -B "$BRANCH" "$RUNNER_TEMP/branch" "origin/$BRANCH"
+            if ! git -C "$RUNNER_TEMP/branch" merge --no-edit origin/main; then
+              git -C "$RUNNER_TEMP/branch" merge --abort || true
               echo "::error title=Cannot merge main into $BRANCH::main conflicts with $BRANCH. Resolve the conflict in a merge commit on that branch (or delete the branch if its changes are no longer wanted) and run this workflow again."
               exit 1
             fi
           else
-            git checkout -B "$BRANCH" origin/main
+            git worktree add -q -B "$BRANCH" "$RUNNER_TEMP/branch" origin/main
           fi
       - name: Move the Erasmus-CTM pins to their branch heads
         id: repin
-        run: python3 tools/ci/weekly-repin.py --base "$RUNNER_TEMP/base-repos.json" --body "$RUNNER_TEMP/body.md"
+        run: |
+          # main's script, on the branch's pin file (data): the branch's own scripts never run.
+          cp "$RUNNER_TEMP/branch/integration/feedback/repos.json" integration/feedback/repos.json
+          python3 tools/ci/weekly-repin.py --base "$RUNNER_TEMP/base-repos.json" --body "$RUNNER_TEMP/body.md"
       - name: Commit on the re-pin branch and push it (no force)
         id: push
         if: steps.repin.outputs.moved == 'true'
         run: |
           if [ "${{ steps.repin.outputs.changed }}" = true ]; then
-            git add integration/feedback/repos.json
-            git commit -q -m 'Re-pin the Erasmus-CTM components to their branch heads'
+            cp integration/feedback/repos.json "$RUNNER_TEMP/branch/integration/feedback/repos.json"
+            git -C "$RUNNER_TEMP/branch" add integration/feedback/repos.json
+            git -C "$RUNNER_TEMP/branch" commit -q -m 'Re-pin the Erasmus-CTM components to their branch heads'
           fi
-          if [ "$(git rev-parse HEAD)" = "$(git rev-parse -q --verify "refs/remotes/origin/$BRANCH" || true)" ]; then
+          if [ "$(git -C "$RUNNER_TEMP/branch" rev-parse HEAD)" = "$(git rev-parse -q --verify "refs/remotes/origin/$BRANCH" || true)" ]; then
             echo 'The branch is up to date; nothing to push.'
           else
-            git push origin "$BRANCH"
+            git -C "$RUNNER_TEMP/branch" push origin "$BRANCH"
             echo pushed=true >> "$GITHUB_OUTPUT"
           fi
       - name: Dispatch the test workflows on the branch

@@ -1,4 +1,0 @@
-# One preview per pull request, at /preview/pr-<N>/. It shares the Maxima runtime with the draft (see _tools/build.py).
-format:
-  html:
-    include-before-body: _includes/preview-banner.html
