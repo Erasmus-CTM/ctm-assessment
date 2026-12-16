@@ -1,0 +1,13 @@
+```{.jsxgraph width="100" unit="%" aspect_ratio="3/2" style="max-width:560px; border:1px solid #ddd; border-radius:8px;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-2, 22, 39, -4], axis: true, keepaspectratio: false, showCopyright: false
+});
+board.create('curve', [function (u) { return 10 + 3 * u * u; }, function (u) { return 2 * u * u; }, 0, 3],
+  {strokeColor: '#9b1c31', strokeWidth: 3, fixed: true});
+var time = board.create('slider', [[1, -2.5], [20, -2.5], [0, 0, 3]], {name: 't', snapWidth: 0.05});
+var ball = board.create('point', [function () { return 10 + 3 * time.Value() * time.Value(); },
+  function () { return 2 * time.Value() * time.Value(); }], {name: 'r(t)', fixed: true, size: 4});
+var tip = board.create('point', [function () { return ball.X() + 2.7 * time.Value(); },
+  function () { return ball.Y() + 1.8 * time.Value(); }], {visible: false});
+board.create('arrow', [ball, tip], {strokeColor: '#1565c0', strokeWidth: 3, fixed: true});
+```

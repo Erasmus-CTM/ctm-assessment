@@ -1,0 +1,5 @@
+::: {.ai-feedback-ignore}
+**Situation.** German course 1. Students name two shapes in a picture.
+
+**Why this way.** The activity points to the board with `context`. Feedback then includes a picture of the board and what its code reports, so the AI sees the same figure as the student.
+:::

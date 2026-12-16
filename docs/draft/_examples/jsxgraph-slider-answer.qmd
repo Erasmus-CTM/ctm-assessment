@@ -1,0 +1,25 @@
+```{.jsxgraph assessment_id="jsx-slider-board" width="100" unit="%" aspect_ratio="4/3" style="max-width:480px; border:1px solid #ddd; border-radius:8px;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {boundingbox: [-1, 5, 4, -1], axis: true, showCopyright: false});
+var a = board.create('slider', [[0.2, -0.6], [2.2, -0.6], [0, 1, 3]], {name: 'a', snapWidth: 0.05});
+board.create('functiongraph', [function (x) { return a.Value() * x * x; }], {strokeWidth: 3});
+board.create('point', [2, 3], {name: 'Q', fixed: true, color: 'red'});
+JXG.QuartoAssessment.register({board: board, response: function () { return {a: a.Value()}; }});
+```
+
+```{.math-exercise}
+#| label: jsx-slider
+#| mode: custom
+#| response: jsxgraph:jsx-slider-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       return abs(response["a"] - 0.75) <= 0.03
+#| tests:
+#|   - name: a = 3/4
+#|     response: {a: 0.75}
+#|     expect: correct
+#|   - name: solved a*2 = 3, forgetting the square
+#|     response: {a: 1.5}
+#|     expect: wrong
+Choose $a$ so that the parabola $y=ax^2$ passes through $Q=(2,3)$.
+```

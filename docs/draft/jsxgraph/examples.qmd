@@ -1,0 +1,63 @@
+---
+title: "JSXGraph examples"
+description: "Boards to copy: a motion, a formula label, shapes for an AI activity, and clicks on a graph."
+engine: markdown
+---
+
+Every example is live. Try it, then open the source below it and copy it into your page.
+Examples that are exercises have `tests` for a typical mistake. The build runs them.
+
+More examples with boards as answers are on [Boards in exercises](boards-in-exercises.qmd).
+Graph drawing is on [Graph editor](../inputs/graphs.qmd).
+
+[Motion](#show-a-motion) ·
+[Formula](#write-a-formula-on-a-board) ·
+[Shapes](#name-the-shapes-in-another-language)
+
+## Show a motion
+
+*Physics. Students see where a body is and how fast it moves.*
+
+A slider sets the time $t$. The dot shows the position $r(t)$, and the arrow shows the velocity.
+Students see how the arrow grows as the body speeds up. The picture does what a still figure cannot.
+
+{{< include ../_examples/jsxgraph-motion.qmd >}}
+
+**Try this.** Move the slider from $0$ to $3$. At $t=0$ there is no arrow, because the body starts at rest.
+
+**Make it your own.** Change the two formulas in `curve` and the two in `ball`. Change `2.7` and `1.8` to scale the arrow.
+This board comes from a physics course in [ctm-demo](https://github.com/aacchhee/ctm-demo).
+
+## Write a formula on a board
+
+*Calculus. A graph with the formula next to it.*
+
+Write math in a text with `\\(...\\)` and the setting `useMathJax: true`.
+MathJax loads a moment after the board. The last lines draw the label again when MathJax is ready.
+Without them the label can show the raw text.
+
+{{< include ../_examples/jsxgraph-math-label.qmd >}}
+
+**Try this.** Reload the page. The label shows the formula, not the characters you typed.
+
+**Make it your own.** Change the formula in the text. In JavaScript text, write each backslash twice.
+This board follows a test board in [ctm-demo](https://github.com/aacchhee/ctm-demo).
+
+## Name the shapes in another language
+
+*German course 1. Students name two shapes.*
+
+A board can be the subject of an AI feedback activity. The activity points to the board with `context`.
+Read about activities in [Writing, translation and photos](../feedback/writing-and-images.qmd).
+
+{{< include ../_examples/jsxgraph-shapes-intro.qmd >}}
+
+::: {.example-file src="_examples/jsxgraph-shapes.qmd" lang="markdown"}
+{{< include ../_examples/jsxgraph-shapes.qmd >}}
+:::
+
+{{< include ../_examples/jsxgraph-shapes-outro.qmd >}}
+
+This example is a shorter version of the one in the [CTM Assessment examples](https://erasmus-ctm.github.io/ctm-assessment/example.html#jsxgraph).
+
+The example code on this page is free to copy and change (CC0).

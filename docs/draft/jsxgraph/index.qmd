@@ -4,10 +4,55 @@ description: "Put interactive figures on a page and let students answer by movin
 engine: markdown
 ---
 
-Put interactive figures on a page and let students answer by moving points.
+A board is an interactive figure on your page. Students can drag points, move sliders and watch graphs change.
+A board can also be the answer to an exercise. Students move a point, and the page checks where it ends up.
 
-::: {.callout-note}
-## This section is being written
+JSXGraph is the tool that draws boards. It comes with CTM Assessment, so you install nothing extra.
+You write a few lines of JavaScript to say what the board shows.
 
-The pages for "JSXGraph boards" are not ready yet. Until they are, the README of each part on GitHub still describes it.
-:::
+## Add your first board
+
+Put the code in a block with the class `.jsxgraph`. The block draws the board in its place.
+This board shows how the slope `m` turns a line.
+
+{{< include ../_examples/jsxgraph-first-board.qmd >}}
+
+Move the slider. The line turns around the point $(0, 1)$.
+
+What the parts do:
+
+- `width="100" unit="%"` makes the board as wide as the page, up to `max-width`. `aspect_ratio="3/2"` sets its shape.
+  For a fixed size, write `width="520" height="360"` instead.
+- `style` is the frame around the board. It is plain CSS.
+- `BOARDID` is the name of the board's container. Always pass it to `initBoard`.
+- `boundingbox: [-5, 5, 5, -5]` is the part of the plane the board shows: left, top, right, bottom.
+- The rest is JavaScript. `board.create(...)` adds a slider, a graph and a text.
+
+Students see no code. They see the board.
+
+## Where to find the commands
+
+JSXGraph has many kinds of objects: points, lines, circles, polygons, function graphs, sliders, buttons and texts.
+The [JSXGraph documentation](https://jsxgraph.org/docs/) lists them all with examples.
+You can copy most examples from there into a `.jsxgraph` block. Replace the container name with `BOARDID`.
+
+For ready examples that the build tests, see [JSXGraph examples](examples.qmd).
+
+## Good to know
+
+- You do not add JSXGraph yourself. If you ran `quarto add jsxgraph/jsxgraph-quarto` earlier, delete the folder `_extensions/jsxgraph/jsxgraph`. The render tells you if it finds one.
+- In your own project, list only `filters: [ctm-assessment]`. See [Quick start](../start/install.qmd).
+- Boards load JSXGraph and MathJax from the internet when the page opens. A page with a board cannot be built for an exam site, which has no internet. Leave boards out of exam pages.
+- Boards work inside tabs, reading steps and other boxes that start closed. They get their size when the box opens.
+- Each board runs in its own small frame. Its code cannot reach the rest of the page, and page styles do not reach into the board.
+- A board has no text for screen readers. Say in the exercise text what the figure shows and what students must do.
+- The board code is part of the page, so students can read it.
+
+## Next steps
+
+| You want to | Read |
+|---|---|
+| Let the answer be a point, a slider or a click on a board | [Boards in exercises](boards-in-exercises.qmd) |
+| See more boards to copy | [JSXGraph examples](examples.qmd) |
+| Let students draw a graph of vertices and edges | [Graph editor](../inputs/graphs.qmd) |
+| Look up a board option or a message | [Reference](reference.qmd) |
