@@ -25,14 +25,16 @@ JXG.QuartoAssessment.register({board: board, response: function () {
 #| partial-credit: true
 #| checker: |
 #|   def check(response, symbols):
+#|       near = lambda x, y, z: abs(x - z) < 0.3 and abs(y) < 0.3
 #|       clicks = response["clicks"]
-#|       found = sum(any(abs(x - z) < 0.3 and abs(y) < 0.3 for x, y in clicks) for z in (-1, 1))
-#|       extra = len(clicks) - found
-#|       if extra:
+#|       if not clicks:
+#|           return {"score": 0, "feedback": "Click where the curve crosses the x-axis."}
+#|       if any(not near(x, y, -1) and not near(x, y, 1) for x, y in clicks):
 #|           return {"score": 0, "feedback": "Click only where the curve crosses the x-axis."}
+#|       found = sum(any(near(x, y, z) for x, y in clicks) for z in (-1, 1))
 #|       if found == 2:
 #|           return True
-#|       return {"score": found / 2, "feedback": "There is another zero."}
+#|       return {"score": 0.5, "feedback": "There is another zero."}
 #| tests:
 #|   - name: both zeros
 #|     response: {clicks: [[-1, 0], [1.1, 0.1]]}
@@ -41,6 +43,9 @@ JXG.QuartoAssessment.register({board: board, response: function () {
 #|     response: {clicks: [[1, 0]]}
 #|     expect: partial
 #|     score: 0.5
+#|   - name: nothing clicked
+#|     response: {clicks: []}
+#|     expect: wrong
 #|   - name: the y-intercept as well
 #|     response: {clicks: [[-1, 0], [1, 0], [0, -1]]}
 #|     expect: wrong

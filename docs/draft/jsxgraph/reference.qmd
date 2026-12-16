@@ -21,12 +21,11 @@ To set one for the whole site, write it under `jsxgraph:` in `_quarto.yml`. An o
 | `assessment_id` | The board's name. An exercise uses it in `response: jsxgraph:name` and `context: jsxgraph:name`. | made up |
 | `iframe_id` | The same name under another option. If you write both, `assessment_id` wins. | none |
 | `echo` | `true` shows the board code under the board. | `false` |
-| `reload` | `true` adds a button that reloads the page. | `false` |
-| `src_mjx_preload` | A script that runs before MathJax. Use it to set up MathJax. | none |
+| `reload` | `reload="true"` adds a button that starts the board again. Leave the option out for no button. | none |
 
-The package sets the versions of JSXGraph and MathJax. Leave `src_jxg`, `src_css` and `src_mjx` alone unless you must use other versions.
+The package sets the versions of JSXGraph and MathJax. Leave `src_jxg`, `src_css`, `src_mjx` and `src_mjx_preload` (a script that runs before MathJax) alone unless you must.
 
-For PDF and Word output the board becomes a picture (`out: svg`). This needs Node.js and a browser on your computer. See the [JSXGraph extension README](https://github.com/jsxgraph/jsxgraph-quarto#readme) for `out` and `dom`.
+For PDF and Word output the board becomes a picture (`out: svg`). This needs Node.js, `npm install puppeteer` and Chrome on your computer. See the [JSXGraph extension README](https://github.com/jsxgraph/jsxgraph-quarto/blob/5cd0d1eeb85817922a75155aef135bec4c243a55/README.md) for `out` and `dom`.
 
 All options of the board itself, such as `boundingbox` and `axis`, belong to JSXGraph. See the [JSXGraph documentation](https://jsxgraph.org/docs/).
 
@@ -57,7 +56,7 @@ The answer can be up to 1 MB.
 |---|---|---|
 | `response` | Reads the answer from a board. | `response: jsxgraph:vertex-board` |
 | `embed-response` | Moves the board into the exercise. | `embed-response: true` |
-| `context` | A board in the list gives feedback the board's data, and a picture if the board asks for one. | `context: task-text, jsxgraph:triangle-board` |
+| `context` | A board in the list gives feedback the board's data and its picture. The board needs `ai: {render: true}`. | `context: task-text, jsxgraph:triangle-board` |
 | `boards` | The names of boards that show the numbers of a generated variant. | `boards: tangent-board` |
 | `board-title` | A short description of the figure for those boards. | `board-title: Tangent to a parabola` |
 | `solution-target` | The id of an element where the page puts the solution of a generated variant. | `solution-target: worked-answer` |
@@ -111,8 +110,9 @@ It raises `ValueError` for anything else.
 |---|---|
 | `exercise NAME refers to jsxgraph:ID, but this page has no JSXGraph block with assessment_id="ID"` | The render stopped. Add `assessment_id="ID"` to the board, or correct the name in the exercise. |
 | `a separately added JSXGraph extension was installed inside this package's copy` | Delete the folder named in the message. JSXGraph comes with the package. |
-| `local assets do not support JSXGraph boards yet` | The page is built with local assets, for an exam. Remove the board, or build with the default assets. |
-| Check says "The input could not be processed" | The board code does not call `JXG.QuartoAssessment.register`. Add it. |
+| `local assets do not support JSXGraph boards yet` | The page is built with local assets, for an exam. Remove the board, or build with the default assets. The render stops. |
+| Check says "The input could not be processed – use the input help for the correct spelling." | The page got no answer from the board. Check that the board code calls `JXG.QuartoAssessment.register` and that its `response` function has no typo. |
+| Feedback says "JSXGraph context requires a registered board with ai.render enabled" | The board is in `context` but sends no picture. Write `ai: {render: true}` in its `register`. |
 | The board is empty | Check the browser console for an error in your board code. The code runs in the board's own frame. |
 
 ## Versions

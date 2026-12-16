@@ -33,12 +33,10 @@ This board comes from a physics course in [ctm-demo](https://github.com/aacchhee
 *Calculus. A graph with the formula next to it.*
 
 Write math in a text with `\\(...\\)` and the setting `useMathJax: true`.
-MathJax loads a moment after the board. The last lines draw the label again when MathJax is ready.
-Without them the label can show the raw text.
 
 {{< include ../_examples/jsxgraph-math-label.qmd >}}
 
-**Try this.** Reload the page. The label shows the formula, not the characters you typed.
+**Try this.** The label shows the formula, not the characters you typed.
 
 **Make it your own.** Change the formula in the text. In JavaScript text, write each backslash twice.
 This board follows a test board in [ctm-demo](https://github.com/aacchhee/ctm-demo).

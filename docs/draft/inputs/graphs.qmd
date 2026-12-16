@@ -26,7 +26,7 @@ Half marks come with a message that says what to fix.
 {{< include ../_examples/jsxgraph-graph-tree.qmd >}}
 :::
 
-**Try this.** Click five times on the board to add five vertices. Press **Check**: the graph has no edges, so it is not connected.
+**Try this.** Press **Check** on the empty board. You see "Use at least five vertices." Click five times to add five vertices and press **Check** again: you see "Join the vertices with edges."
 Click one vertex and then another to join them. Join all five in a path to get a tree.
 Add one more edge to make a cycle and see "A tree has no cycle."
 
@@ -64,7 +64,7 @@ The tests include a path and a star, two graphs that students try first.
 **Try this.** Draw a path of four vertices. You see "Your graph has degrees 2, 2, 1, 1."
 Join the first and the third vertex. Now the degrees are 3, 2, 2, 1 and the answer is correct.
 
-**Make it your own.** Change the degrees in `[3, 2, 2, 1]`. Check that the sum is even, or no graph exists.
+**Make it your own.** Change the degrees in `[3, 2, 2, 1]`. Check with `nx.is_graphical([3, 2, 2, 1])` that such a graph exists.
 
 ## What the check receives
 

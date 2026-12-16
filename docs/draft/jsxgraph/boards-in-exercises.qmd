@@ -34,7 +34,7 @@ The check and its tests need the same numbers, so change them together.
 
 The pieces of the check:
 
-- `response["point"]` is exactly what your `response` function returned.
+- `response` is exactly what your `response` function returned, so `response["point"]` is the point.
 - Return `True` for right, or a dictionary with `"correct": False` and a message. [Write your own check](../math/custom-checkers.qmd) lists all the ways to answer.
 - `tests` call the check with a made-up response. Give each test a `response` and the result you `expect`.
   The first test is a right answer. The second is a typical mistake.
@@ -53,7 +53,7 @@ The graph follows the slider, and the point $Q$ stays fixed. Students turn the s
 {{< include ../_examples/jsxgraph-slider-answer.qmd >}}
 :::
 
-**Try this.** Check with $a=1.5$. This is the typical mistake: solving $2a=3$ and forgetting the square. It is wrong.
+**Try this.** Check with $a=1.5$. This is the typical mistake: solving $2a=3$ and forgetting the square. You see "At x = 2 the curve is at 4a, not 2a."
 Set $a=0.75$. The graph goes through $Q$ and the answer is correct.
 
 **Make it your own.** Use `snapWidth` to make the slider jump in steps. Allow a small margin in the check, as here, because a slider is not exact.
@@ -82,6 +82,7 @@ Press **Clear clicks**, then click both zeros.
 Students can type their answer while a board shows the figure. Add the board's name to `context`, like this: `context: jsxgraph:board-name`.
 When students press **Feedback**, the message includes what the board's code reports and a picture of the board.
 In copy mode, the page reminds students to attach the picture in their AI chat.
+The board must send a picture: write `ai: {render: true}` in its `register`. Without it, **Feedback** shows an error.
 
 *Geometry. Students find the length of the sloping side.*
 
@@ -96,7 +97,7 @@ Read more about notes in [Lesson text](../feedback/context.qmd).
 Press **Feedback**. The message includes the three corners of the triangle and the summary line from the board.
 Then type `5`.
 
-**Make it your own.** Say what the AI must know about the figure in `summary`. Add `render: true` for a picture of the board.
+**Make it your own.** Keep `render: true`. Say what the AI must know about the figure in `summary`.
 
 The same works for a writing activity. Write `context="jsxgraph:board-name"` on the `.ai-feedback` block.
 See [JSXGraph examples](examples.qmd#name-the-shapes-in-another-language).
@@ -110,7 +111,7 @@ See [JSXGraph examples](examples.qmd#name-the-shapes-in-another-language).
 | `render: true` | Sends a picture of the board. |
 | `summary` | A short text about the board. It can be a string, or a function that gets the response and returns text or data. |
 
-Without `ai`, feedback sees the typed answer but not the board.
+A board in `context` needs `render: true`. Without `ai`, feedback learns nothing about an answer board.
 The data goes only where feedback already goes. See [Providers and privacy](../feedback/providers-and-privacy.qmd).
 
 ## Show a generated variant on a board
@@ -151,4 +152,5 @@ This page shows the source only. A generated exercise cannot appear until someon
 - The check has about five seconds to get the board's answer. The answer may be at most 1 MB.
 - One exercise reads one board for its answer.
 - A board that is not on the page stops the render. The message names the exercise and the missing name.
-- If **Check** says "The input could not be processed" and you use a board, the board code probably does not call `JXG.QuartoAssessment.register`.
+- If **Check** says "The input could not be processed – use the input help for the correct spelling." and you use a board, the page got no answer from the board. Check that the board code calls `JXG.QuartoAssessment.register` and that its `response` function has no typo.
+- The check is in the page source, so use board exercises for practice.

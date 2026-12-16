@@ -13,7 +13,12 @@ JXG.QuartoAssessment.register({board: board, response: function () { return {a: 
 #| embed-response: true
 #| checker: |
 #|   def check(response, symbols):
-#|       return abs(response["a"] - 0.75) <= 0.03
+#|       a = response["a"]
+#|       if abs(a - 0.75) <= 0.03:
+#|           return True
+#|       if abs(a - 1.5) <= 0.03:
+#|           return {"correct": False, "feedback": "At x = 2 the curve is at 4a, not 2a."}
+#|       return {"correct": False, "feedback": "Put x = 2 and y = 3 into y = ax^2."}
 #| tests:
 #|   - name: a = 3/4
 #|     response: {a: 0.75}

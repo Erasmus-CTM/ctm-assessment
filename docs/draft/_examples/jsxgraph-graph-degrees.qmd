@@ -1,4 +1,4 @@
-```{.jsxgraph assessment_id="jsx-degrees-board" width="100" unit="%" aspect_ratio="3/2" style="max-width:640px; border:1px solid #ddd; border-radius:8px;"}
+```{.jsxgraph assessment_id="jsx-degrees-board" width="100" unit="%" aspect_ratio="4/3" style="max-width:640px; border:1px solid #ddd; border-radius:8px;"}
 var editor = JXG.QuartoGraphEditor.createBoard();
 editor.register({
   ai: {
@@ -19,6 +19,8 @@ editor.register({
 #| checker: |
 #|   def check(response, symbols):
 #|       graph = graph_from_response(response)
+#|       if graph.number_of_nodes() != 4:
+#|           return {"correct": False, "feedback": "Use exactly four vertices."}
 #|       degrees = sorted((d for _, d in graph.degree()), reverse=True)
 #|       if degrees == [3, 2, 2, 1]:
 #|           return True
@@ -31,6 +33,7 @@ editor.register({
 #|       assert check(graph(4, [[1, 2], [2, 3], [1, 3], [1, 4]]), symbols) is True
 #|       assert not check(graph(4, [[1, 2], [2, 3], [3, 4]]), symbols)["correct"]  # a path: 2, 2, 1, 1
 #|       assert not check(graph(4, [[1, 2], [1, 3], [1, 4]]), symbols)["correct"]  # a star: 3, 1, 1, 1
+#|       assert not check(graph(0, []), symbols)["correct"]  # an empty board
 #|       assert not check(graph(5, [[1, 2], [2, 3], [1, 3], [1, 4]]), symbols)["correct"]  # an extra vertex
 Draw a graph with four vertices whose degrees are 3, 2, 2 and 1.
 ```
