@@ -39,7 +39,8 @@ test('a slow first restart passes with a warning: five busy windows (about 5.5 s
 test('the warm-up is the only Stop that is not measured against the limit, and it is still judged idle',()=>{
   const source=fs.readFileSync(path.join(__dirname,'../tools/p13-webkit-stop.mjs'),'utf8');
   assert.match(source,/for\(let index=-1;index<stops;index\+\+\)/,'one warm-up Run and Stop before the numbered ones');
-  assert.match(source,/settle\(warmUp\?baselineLimits:limits\)/);
+  assert.match(source,/const rules=warmUp\?baselineLimits:limitsForProgram/);
+  assert.match(source,/settle\(rules\)/);
   assert.match(source,/if\(warmUp\)report\.warmUp=entry;else report\.stops\.push\(entry\)/,'the warm-up is not one of the measured Stops');
   assert.match(source,/assert\.ok\(baseline\.idle/);
 });
