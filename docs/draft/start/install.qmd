@@ -43,9 +43,9 @@ filters: [ctm-assessment]
 
 `filters: [ctm-assessment]` switches everything on. List only this one filter.
 
-An exercise starts with a dot: `{.math-exercise}` and `{.py-exercise}`. Use this
-form. The older form without the dot, `{math-exercise}`, still works on
-Quarto 1.8. On newer Quarto, add `engine: markdown` to the page header to use it.
+An exercise starts with a dot: `{.math-exercise}` and `{.py-exercise}`.
+
+With more than one page, put the `filters:` line once in `_quarto.yml` instead of on each page.
 
 Below the header, paste this page body. It has a math check, a Python exercise
 and a hint that students can open.
@@ -57,6 +57,8 @@ enough.
 ::: {.example-file src="_examples/start-quick-page.qmd" lang="markdown"}
 {{< include ../_examples/start-quick-page.qmd >}}
 :::
+
+The box under a Python exercise lets students save their code and results.
 
 **Try this.**
 
@@ -91,7 +93,7 @@ need internet when they open the page. For exams without internet, see
 ## If something goes wrong
 
 - **Quarto cannot find the filter `ctm-assessment`.** Run `quarto add` again, in the folder that holds `practice.qmd` or its project folder. Check that `_extensions/ctm-assessment` exists.
-- **Quarto prints "Starting python3 kernel", or the page shows plain code.** Check that the exercise starts with a dot, as in `{.math-exercise}`, and that the `filters` line is there. If you use the older form without the dot, add `engine: markdown` to the page header.
+- **Quarto prints "Starting python3 kernel", or the page shows plain code.** Check that the exercise starts with a dot, as in `{.math-exercise}`, and that the `filters` line is there. The older form without the dot, `{math-exercise}`, needs `engine: markdown` in the page header on Quarto newer than 1.8.
 - **The render stops with "duplicate question id".** Two exercises on the page have the same `#| label:`. Give every exercise its own label.
 - **The render stops and mentions an API key.** Remove the key from your page or `_quarto.yml`. Students enter their own key in the Feedback settings.
 

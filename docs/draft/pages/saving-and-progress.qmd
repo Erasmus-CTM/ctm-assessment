@@ -147,7 +147,7 @@ computer account can see them.
 - Ask students to press **Delete all your answers in this course** when they
   leave. Or they can press **Do not save on this device** at the start.
 - For Python editor cells in an exam room, set
-  `pyodide: local-storage-epoch: true`. Every render then starts with a clean
+  `pyodide: local-storage-epoch: true`. A student then does not get code saved from an older render. Every render starts with a clean
   slate. Render again before each sitting.
 
 ## Limits

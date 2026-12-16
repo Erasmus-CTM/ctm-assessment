@@ -3,12 +3,12 @@
 ::: {.ai-feedback-ignore}
 **Situation.** Week 2, algebra. Students solve a linear equation. During practice you want a guiding question. When they review their attempt you want a worked explanation.
 
-**Why this way.** The two exercises below are the same. Both start with the wrong answer 3. Only the policy differs. Compare the two messages. The policies live in one file. Save it as `two-kinds-of-help.yml` in your project, and add this to the page header:
+**Why this way.** The two exercises below are the same. Both start with the wrong answer 3. Only the policy differs. Compare the two messages. The policies live in one file. Save it as `feedback/two-kinds-of-help.yml` in your project, and add this to the page header:
 
 ```yaml
 ai-feedback:
   policy-files:
-    - two-kinds-of-help.yml
+    - feedback/two-kinds-of-help.yml
 ```
 
 This is the policy file:

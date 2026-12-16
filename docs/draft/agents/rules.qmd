@@ -16,7 +16,7 @@ filters:
 ```
 
 - Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order.
-- Do not list `filters:` on a page.
+- In a project, list `filters:` in `_quarto.yml`, not on each page.
 - Do not run `quarto add` for a single part, such as JSXGraph. A separate copy lands inside the package and the render warns that it is not used.
 - Do not edit `_extensions/`, unless a build message tells you to remove a folder there. The course's setup script puts the package there. See [Set up a course repository](../start/course-repo.qmd).
 - Set the language once, for example `lang: nb`. The buttons and messages follow it.
@@ -45,7 +45,7 @@ ctm-assessment:
 
 See [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd) for what each block does.
 
-Open every exercise with the dot form: `{.math-exercise}` or `{.py-exercise}`. The older form without the dot sends Quarto 1.10 and newer to Jupyter, unless the page has `engine: markdown`.
+Open every exercise with the dot form: `{.math-exercise}` or `{.py-exercise}`. The older form without the dot needs `engine: markdown` on Quarto newer than 1.8. Without it, Quarto sends the page to Jupyter.
 
 ## Write each exercise the same way
 

@@ -1,4 +1,4 @@
-::: {#gauss-step-context .math-exercise-context}
+::: {#gauss-step-context .ai-context}
 Solve $x+y=5,\ 2x-y=1$ by elimination. The augmented matrix is
 $\left[\begin{smallmatrix}1&1&5\\2&-1&1\end{smallmatrix}\right]$.
 Apply $R_2\leftarrow R_2-2R_1$ and keep $R_1$. Apply the operation to the

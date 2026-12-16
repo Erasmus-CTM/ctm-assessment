@@ -19,6 +19,8 @@ Explain in your own words how to find the price including tax.
 A book costs 80 before tax. Its price including tax is _[100].
 ```
 
+Complete `with_tax(price)` so that it returns the price including 25% tax.
+
 ```{.py-exercise}
 #| label: tax-python
 #| task: Return the price including 25% tax.

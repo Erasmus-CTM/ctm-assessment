@@ -71,7 +71,7 @@ Change `max-words` (20 to 2000) and `max-issues` (1 to 20). A single step can ha
 
 ### Build one policy on another
 
-Write `extends: course-feedback`. The new policy keeps everything it does not set itself. In the example, `short-feedback` is `course-feedback` with a lower word limit. `base-prompt` and `steps` replace the parent's text. They are not added to it.
+A policy can start from another one and change only what you name. Write `extends: course-feedback`. The new policy keeps everything it does not set itself. In the example, `short-feedback` is `course-feedback` with a lower word limit. `base-prompt` and `steps` replace the parent's text. They are not added to it.
 
 ### Give one exercise its own settings
 
