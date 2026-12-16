@@ -372,4 +372,5 @@ test('the gh-pages check runs by hand, only reads and compares with the live sit
   assert.equal(job.steps.find(step => String(step.uses || '').startsWith('actions/checkout')).with['persist-credentials'], false);
   assert.ok(job.steps.some(step => /tools\/ci\/check-gh-pages\.py --remote .* --site-url "https:\/\/erasmus-ctm\.github\.io\/ctm-assessment\/"/.test(String(step.run || ''))));
   assert.ok(job.steps.every(step => !/git push|publish-pages/.test(String(step.run || ''))));
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '.github/workflows/check-gh-pages.yml'), 'utf8'), /secrets\.|\$\{\{/, 'no secrets and no expressions');
 });
