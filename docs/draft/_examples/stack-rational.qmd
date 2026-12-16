@@ -1,0 +1,16 @@
+```{.stack-question}
+#| label: stack-rational
+#| file: questions/rational-equivalence.xml
+#| question: Equivalent rational expression
+#| variants: 3
+#| tests:
+#|   - name: simplified
+#|     answers: {ans: ta}
+#|     expect: correct
+#|   - name: not simplified
+#|     answers: {ans: '(x+n)*(x+m)/(x+n)^2'}
+#|     expect: correct
+#|   - name: fraction turned upside down
+#|     answers: {ans: '(x+n)/(x+m)'}
+#|     expect: wrong
+```

@@ -1,0 +1,16 @@
+```{.stack-question}
+#| label: stack-expand-product
+#| file: questions/polynomial-expansion.xml
+#| question: Expand a product (form-sensitive)
+#| variants: 3
+#| tests:
+#|   - name: expanded
+#|     answers: {ans: ta}
+#|     expect: correct
+#|   - name: still a product
+#|     answers: {ans: '(x+a)*(x+b)'}
+#|     expect: {status: partial, score: 0.5}
+#|   - name: wrong middle term
+#|     answers: {ans: 'x^2+(a+b+1)*x+a*b'}
+#|     expect: wrong
+```

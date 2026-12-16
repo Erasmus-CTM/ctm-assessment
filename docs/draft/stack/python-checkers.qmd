@@ -1,0 +1,110 @@
+---
+title: "Python checks"
+description: "Check a basis, a matrix property or your own rule with a short Python check. These checks work on your pages only, not in Moodle."
+engine: markdown
+---
+
+Some tasks have many right answers. Take "Give any basis of this null space." or "Give any matrix with determinant 2."
+A normal answer test compares the student's answer with one model answer, so it cannot mark these.
+
+A Python check can. It looks at the student's answer and decides if it has the property you ask for.
+
+::: {.callout-warning}
+## Not part of STACK
+Moodle does not run Python checks. This package adds them. A question that uses one works on your pages only.
+To use the same question in Moodle, write the check there with a Maxima answer test.
+:::
+
+A Python check runs in the student's browser. Its code is in the page source, so keep no secrets in it.
+Matrix checks need exact numbers: integers or fractions such as `1/2`.
+
+## Check any basis
+
+**Situation.** Week 3, linear algebra. Students find a basis of the null space of a matrix. Many bases are right. This question comes from the lecture notes of a course at NTNU, in [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu) by Andrey Chesnokov (CC BY-SA 4.0).
+
+The check is built in. It tests that every vector is in the null space and that the vectors are independent. It does not care about order or scaling.
+The question sits in an XML file. Save [nullspace-basis.xml](questions/nullspace-basis.xml) as `questions/nullspace-basis.xml` first.
+
+{{< include ../_examples/stack-nullspace.qmd >}}
+
+**Try this.** The matrix is $B=\begin{pmatrix}1&0&1\\0&1&1\\1&1&2\end{pmatrix}$. Students choose the number of columns themselves. Use one column.
+Type `-1`, `-1`, `1` in the three cells. It is correct. Type `2`, `2`, `-2`: also correct, because it spans the same space. Type `1`, `1`, `1`: it is not in the null space, so you get no marks.
+
+**Why.** Comparing with one model basis would mark most correct answers wrong. The check asks the property you care about.
+
+**Make it your own.** Use `rowspace` or `columnspace` in the XML instead of `nullspace`, for a basis of another space.
+
+On a SymPy card, press **Validate answers** first. Then press **Check answer**. This card sets `#| cas: sympy`. All cards on this page do. Use SymPy for Python checks. On Maxima, your approval fits one exact Python version. It stops working on a machine with another Python.
+
+## Give separate marks for matrix properties
+
+**Situation.** Linear algebra, week 4. Students find any integer $2\times2$ matrix $A$ with $\det A=2$.
+
+The question has two checks with one mark each. The entries are integers. The determinant is 2. A student who meets one of them gets half marks.
+Save [integer-matrix-det-two.xml](questions/integer-matrix-det-two.xml) as `questions/integer-matrix-det-two.xml`. It is a new question, CC0.
+
+{{< include ../_examples/stack-determinant.qmd >}}
+
+**Try this.** Type `1`, `0`, `0`, `2` in the four cells. It is correct. Type `2`, `1`, `1`, `1`: the determinant is 1, so you get half marks and the hint "Check that ad-bc=2."
+Type `1/2`, `0`, `0`, `4`: the determinant is 2, but the entries are not integers, so you lose the other half.
+
+**Make it your own.** Ask for another determinant. Change the determinant in the question's checks.
+
+## Positive definite matrices
+
+The package has ready-made checks for matrix properties:
+
+| Name | What it checks |
+|---|---|
+| `basis` | A basis of the null space, column space or row space of a matrix |
+| `matrix_property` | Integer entries, a given determinant, or the identity matrix |
+| `is_hermitian` | The matrix equals its conjugate transpose |
+| `is_positive_definite` | The matrix is positive definite |
+| `is_hpd` | Both of the last two together |
+
+**Situation.** Students give any symmetric positive definite $2\times2$ matrix. A check of the determinant alone is not enough: the leading minors all have to be positive.
+Save [symmetric-positive-definite.xml](questions/symmetric-positive-definite.xml) as `questions/symmetric-positive-definite.xml`.
+
+{{< include ../_examples/stack-spd.qmd >}}
+
+**Try this.** Type `2`, `1`, `1`, `2`. It is correct. Type `1`, `2`, `2`, `1`: it is symmetric, but not positive definite. Type `1`, `2`, `0`, `1`: the determinant is positive, but the matrix is not symmetric. Both get no marks.
+
+You use one of these checks in the XML. It is an answer test called `PythonChecker`, with the check's name in its options, for example `{"checker": "is_hpd"}`. You edit the XML by hand to add it.
+
+## Write your own check
+
+**Situation.** Number sense, week 1. Students give any positive multiple of a number.
+
+To write your own check, put a Python function `check(response, symbols)` in the card with `#| checker:`.
+The question has no answer test of its own, so the XML needs no edit. Save [multiple-of.xml](questions/multiple-of.xml) as `questions/multiple-of.xml` first.
+
+{{< include ../_examples/stack-custom-multiple.qmd >}}
+
+**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check refuses it, you see "Check the input and try again.", and the page gives no mark.
+
+**What the function gets.** `response` holds what the student typed and what the question knows.
+
+| Key | What it holds |
+|---|---|
+| `response["answers"]["ans"]` | The student's answer, as a SymPy value. `ans` is the name of the answer box. |
+| `response["variables"]["d"]` | The question variable `d`, as the page chose it for this variant. |
+| `response["raw"]` | The text the student typed, as a list of strings. |
+| `response["teacher"]` | The model answers. |
+
+The function returns `True` or `False`, a number from 0 to 1, or a dictionary. A dictionary can have `correct` or `score`, a text for `feedback`, and `"valid": False` to refuse the answer without a mark.
+The check runs in the browser, in a fresh namespace each time. An error in your function counts as a fault in the question, not as a wrong answer.
+
+The card also takes `#| checker-value:`. It is the weight of your check next to the question's own checks. It is 1 unless you set it.
+
+## Test your check
+
+The `tests` lines in each card run every time you render, for every variant. Add a test for each typical mistake, as the cards above do.
+A test with `expect: invalid` checks that the check refuses a bad entry.
+
+## Limits
+
+- Set `#| cas: sympy` on a card with a Python check. [Maxima or SymPy](choose-backend.qmd) compares the engines.
+- Matrix checks work with exact numbers only, with integers and fractions.
+- A matrix answer has at most 16 rows and columns and 64 entries.
+- The check code is public. Do not put an answer key or a password in it.
+- Python checks load Python in the browser. The first answer takes a moment longer.

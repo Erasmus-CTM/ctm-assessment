@@ -1,0 +1,89 @@
+---
+title: "Maxima files"
+description: "Download the Maxima files once, keep them out of Git, and publish them with your site."
+engine: markdown
+---
+
+STACK cards use Maxima, the computer algebra system behind STACK. Maxima runs in the student's browser. It needs a set of files, which you download once.
+This page is for the person who builds and publishes the course site.
+
+## Download the files once
+
+You need Python 3.12 or newer to download the files. Rendering the cards needs Node 22 or 24. Run this in your course folder:
+
+```sh
+python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
+```
+
+The command downloads the Maxima runtime and the STACK library. It checks every file against a fixed list. The folder is about 45 MB.
+If the folder exists, the command stops. Delete the folder to download again.
+
+Add `_ctm-stack-native/` to your `.gitignore`. Quarto does not publish the folder itself. A page copies the files it needs into the site.
+
+If a render says "Stage the owned runtime-v4 package", the folder is missing. Run the command above, or choose [SymPy](choose-backend.qmd).
+
+To test the files, open a page with a card, press **Check answer** twice and see the mark.
+
+{{< include ../_examples/stack-expand-product.qmd >}}
+
+## Use the files in GitHub Actions
+
+Add Node and the download step before the render step of your workflow. Store the folder in the cache, so the download runs only when the files change.
+
+```yaml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Cache the Maxima files
+        id: maxima
+        uses: actions/cache@v6
+        with:
+          path: _ctm-stack-native
+          key: maxima-${{ hashFiles('_extensions/ctm-stack/native/release.json', '_extensions/ctm-stack/native/stack-pin.json') }}
+      - name: Download the Maxima files
+        if: steps.maxima.outputs.cache-hit != 'true'
+        run: python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
+      - name: Render the site
+        run: quarto render
+```
+
+## Keep one copy for many sites
+
+A built site holds its own copy of the Maxima files, about 45 MB. That is fine for one site.
+If you publish many copies, for example a preview for each branch, keep one shared copy instead.
+
+1. Copy the downloaded folder into the built site once, at a fixed place, for example `runtime/maxima-runtime-v4/`.
+2. In `_quarto.yml`, add the path from the root of your site. It must end with a slash. A GitHub project site starts with the repository name, as in `/my-course/runtime/maxima-runtime-v4/`.
+
+   ```yaml
+   stack:
+     cas: maxima
+     runtime-url: /my-course/runtime/maxima-runtime-v4/
+   ```
+
+The pages then carry only small files. The browser checks every runtime file before it uses it, so a copy that differs does not run.
+
+## Without internet
+
+Download the files on another computer. You need two release files and a copy of STACK at the version in the table below.
+Then point the command at the folders:
+
+```sh
+python _extensions/ctm-stack/stage-native.py --release path/to/release-files --stack-source path/to/stack --output _ctm-stack-native
+```
+
+To keep the folder somewhere else, set the environment variable `CTM_STACK_NATIVE_PACKAGE` to its path.
+
+## What students download
+
+A page with a card loads the Maxima files into the browser's cache while the page is idle. The first **Check answer** can take a few seconds. The next ones are fast.
+Students need internet to open the page. STACK cards do not work in an [exam build](../exams/index.qmd): the render stops with a message.
+
+## Versions and licences
+
+These are the versions that the package in this documentation uses.
+
+{{< include ../_generated/versions-and-sources.md >}}
+
+The Maxima files are built from M. Gerbershagen's Emscripten port of Maxima and ECL. The project [stack-wasm-maxima](https://github.com/Erasmus-CTM/stack-wasm-maxima) records the exact sources. The page takes the STACK library from the version in the table.
+The download folder holds the licence texts and a source offer. Keep them with the files when you publish. See [Licences and credits](../help/licences-and-credits.qmd).

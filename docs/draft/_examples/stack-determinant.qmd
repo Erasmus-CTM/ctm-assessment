@@ -1,0 +1,17 @@
+```{.stack-question}
+#| label: stack-determinant
+#| file: questions/integer-matrix-det-two.xml
+#| question: An integer matrix with determinant two
+#| cas: sympy
+#| variants: 1
+#| tests:
+#|   - name: an allowed matrix
+#|     answers: {ans: 'matrix([1,0],[0,2])'}
+#|     expect: correct
+#|   - name: determinant 1
+#|     answers: {ans: 'matrix([2,1],[1,1])'}
+#|     expect: partial
+#|   - name: entries that are fractions
+#|     answers: {ans: 'matrix([1/2,0],[0,4])'}
+#|     expect: partial
+```
