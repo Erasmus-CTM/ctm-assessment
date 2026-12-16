@@ -76,6 +76,8 @@ never see it.
 **Make it your own.** Change `6\cdot7` and `42` to another product. Change
 `add` to `multiply` and update the tests to match. Then write a new hint.
 
+Later you may meet a block with the class `.ai-context`. It is a note that AI feedback can read. A page without AI feedback can ignore it. See [Build your first page](first-page.qmd#give-the-ai-a-note-optional).
+
 ## Render and open the page
 
 ```sh
