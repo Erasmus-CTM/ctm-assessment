@@ -31,6 +31,7 @@ Students see "Look for the lowest point of the curve." Now move $P$ to $(1, 2)$.
 
 **Make it your own.** Change the parabola, the vertex in the check and the width `0.2`. A larger width accepts a less exact point.
 The check and its tests need the same numbers, so change them together.
+To accept any point in a region instead of one point, test an inequality: `y > x` accepts every point above the line $y=x$, and a point on the line is not above it.
 
 The pieces of the check:
 

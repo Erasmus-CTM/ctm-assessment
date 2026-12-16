@@ -25,7 +25,7 @@ This is the default, `mode: equivalent`. A student's answer counts when it has t
 
 {{< include ../_examples/math-check-equivalent.qmd >}}
 
-Type `9*pi`, `pi*9` or `3^2*pi`. All are correct. Type `36*pi` and it is not.
+Type `2*a+2*b`, `2*(a+b)` or `(a+b)*2`. All are correct. Type `a*b`, the area, and it is not.
 
 Use this when only the value matters, not the notation.
 
@@ -36,9 +36,9 @@ except the one you name. This suits "simplify" questions: students cannot just t
 
 {{< include ../_examples/math-simplify.qmd >}}
 
-Type `x+1`. The page marks it correct. Type `(x^2-1)/(x-1)` and the page refuses it, however you space it.
+Type `x+1`. The page marks it correct. Type `(x^2-1)/(x-1)` and the page refuses it, however you space it. Students see "Mathematically correct, but not simplified yet."
 The page refuses only that one expression. Other unfinished forms can still pass.
-When the whole task is about the form, use `form` instead.
+When you change the fraction, change the answer and `reject` with it. When the whole task is about the form, use `form` instead.
 
 ## Ask for a form
 
@@ -51,17 +51,17 @@ A student with the right value in another form sees a message that says so.
 | `factored` | a product of factors | `(x+1)*(x+2)` |
 | `expanded` | written out term by term | `x^2+3*x+2` |
 | `single_fraction` | one fraction, not a sum of fractions | `(3*x+1)/(x*(x+1))` |
-| `lowest_terms` | a fully reduced fraction | `3/4` |
+| `lowest_terms` | a fully reduced fraction | `1/4` |
 
 {{< include ../_examples/math-check-expanded.qmd >}}
 
 Type `x^2+2x+1`. It is correct. Type `(x+1)^2`: the value is right, but it is not expanded.
 
-`lowest_terms` also works for plain number fractions. It accepts any notation of the reduced value, for example `3/4` or `0.75`.
+`lowest_terms` also works for plain number fractions. It accepts any notation of the reduced value, for example `1/4` or `0.25`.
 
 {{< include ../_examples/math-check-lowest-terms.qmd >}}
 
-Type `3/4`. It is correct. Type `6/8`: the value is right, but it is not reduced.
+Type `1/4` or `0.25`. Both are correct. Type `3/12`: the value is right, but it is not reduced.
 
 ## Accept only one notation
 

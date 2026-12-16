@@ -12,32 +12,13 @@ Change the question, the answer and the tests together.
 
 Use the headings to find the check you need:
 
-[Simplify](#simplify-without-retyping-the-question) ·
 [Factor](#ask-for-a-factored-form) ·
 [Measured number](#accept-a-measured-number) ·
 [All solutions](#list-all-solutions) ·
 [Vector](#answer-with-a-vector) ·
 [Matrix](#answer-with-a-matrix) ·
 [Several steps](#split-a-method-into-steps) ·
-[Any answer that works](#accept-any-answer-that-works) ·
-[Basis](#build-a-basis) ·
-[Diagram](#answer-on-a-diagram) ·
-[Task pool](#give-each-student-a-different-task) ·
-[Tests](#test-a-check-with-partial-credit)
-
-## Simplify without retyping the question
-
-*Algebra. Students simplify a fraction.*
-
-Without `reject`, a student could type the question again and be marked right.
-`reject` refuses that one expression. The check accepts any other form.
-
-{{< include ../_examples/math-simplify.qmd >}}
-
-**Try this.** Type `x+1`. It is correct. Now type the question again, `(x^2-1)/(x-1)`.
-Students see "Mathematically correct, but not simplified yet."
-
-**Make it your own.** Change the fraction, the answer and `reject` together.
+[Other pages](#examples-on-other-pages)
 
 ## Ask for a factored form
 
@@ -126,85 +107,19 @@ The page marks that entry wrong. The score is 83%.
 **Make it your own.** Add the next step as a second exercise that points to a second context block.
 This example comes from [ctm-demo](https://github.com/aacchhee/ctm-demo).
 
-## Accept any answer that works
+## Examples on other pages
 
-*Calculus. Students find an antiderivative.*
+Each idea has one live example. These ones sit on the page that explains them:
 
-Many correct answers exist: `x^2`, `x^2+7`, and more. A fixed answer cannot decide that.
-A custom check can. It differentiates the student's answer and compares with $2x$.
-It returns a message for wrong answers. [Write your own check](custom-checkers.qmd) explains the pieces.
-
-{{< include ../_examples/math-antiderivative.qmd >}}
-
-**Try this.** Type `x^2+7`. It is correct. Type `2`, the derivative, and you see
-"Not correct" with the hint "Differentiate your answer. Do you get 2x?"
-
-**Make it your own.** Change `2*x` in the check to another function.
-
-## Build a basis
-
-*Linear algebra. Students find a basis for a plane.*
-
-Students decide how many vectors they need. The matrix has a **+** button for adding columns.
-The helper `assess_basis` marks columns that are in the plane and independent, and tells students what is missing.
-
-{{< include ../_examples/math-basis.qmd >}}
-
-**Try this.** Use the **+** next to the column count to add a second column.
-Enter `1`, `-1`, `0` in the first and `1`, `0`, `-1` in the second. It is correct.
-Check with the first column only. You see "Partially correct" and a note to add more columns.
-
-**Make it your own.** Change the plane, or use `axis="rows"` to ask for rows. This example comes from the
-[CTM Assessment examples](https://erasmus-ctm.github.io/ctm-assessment/example.html).
-
-## Answer on a diagram
-
-*Geometry. Students place a point on a graph.*
-
-Sometimes the answer is a drawing. The exercise reads the position of the point from the board.
-The check can then use it like any other answer. `embed-response: true` puts the board inside the exercise.
-
-::: {.example-file src="_examples/math-point-on-board.qmd" lang="markdown"}
-{{< include ../_examples/math-point-on-board.qmd >}}
-:::
-
-**Try this.** Check with the point where it starts. You see "Not correct – try again."
-Drag $P$ above the line and check again. It is correct.
-
-**Make it your own.** Change the check to a different region. See [JSXGraph](../jsxgraph/index.qmd).
-
-## Give each student a different task
-
-*Geometry. Students practise the area of a circle.*
-
-A pool has several tasks. Each student gets one at random, and the page remembers it. The **New variant** button gives another.
-Separate the tasks with a line that contains only `---`.
-
-{{< include ../_examples/math-circle-pool.qmd >}}
-
-**Try this.** Type the area for the radius you see. It is correct. The **New variant** button gives another task.
-The typical mistake is the circumference, for example `6*pi` for radius 3. The tests mark it wrong for every task.
-
-**Make it your own.** Add more tasks. For numbers that change without you writing each one, see [Variants](variants.qmd).
-
-## See also
-
-Two kinds of help for one problem are an example in the AI feedback section. See [hints and policies](../feedback/hints-and-policies.qmd).
-
-## Test a check with partial credit
-
-*Calculus. Students simplify an expression with logarithms.*
-
-The check has three outcomes: right and simple (full marks), right but not simplified (half marks), and wrong.
-Writing the outcomes as tests proves the check does what you think. Tests like these catch a check that is
-too strict or too loose before students meet it.
-
-{{< include ../_examples/math-logarithm.qmd >}}
-
-**Try this.** Type `2`. It is correct. Type `(a-2)/(1/2*a-1)`. It is equal but not simple, so you see "Partially correct (50%)."
-Type `1/2`, the answer you get by reading $\ln\sqrt{b}$ as $2\ln b$. You see "Not equal to the given expression."
-
-**Make it your own.** Change the expression and the size limit in the check. This example is a shorter version of an
-exercise in [freehand_ai_assessment](https://github.com/aacchhee/freehand_ai_assessment).
+| You want | Example |
+|---|---|
+| Refuse the question itself, in a "simplify" task | [Check an answer](checking.qmd#refuse-the-question-itself) |
+| Accept any answer that works, such as an antiderivative | [Write your own check](custom-checkers.qmd#write-a-check-in-a-few-lines) |
+| Give marks and a message for each outcome | [Write your own check](custom-checkers.qmd#give-marks-and-messages) |
+| Let students choose the size of a basis | [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size) |
+| Let the answer be a point on a diagram | [Boards in exercises](../jsxgraph/boards-in-exercises.qmd#let-the-answer-be-a-point) |
+| Give each student a different task | [Variants](variants.qmd#write-a-task-pool) |
+| Two kinds of help for one problem | [Hints and policies](../feedback/hints-and-policies.qmd) |
 
 The example code on this page is free to copy and change (CC0).
+

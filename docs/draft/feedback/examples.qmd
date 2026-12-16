@@ -1,95 +1,21 @@
 ---
 title: "Feedback examples"
-subtitle: "Every example on one page. Copy the one closest to your lesson."
+subtitle: "Every example, and the page that shows it."
 engine: markdown
-ai-feedback:
-  policy-files:
-    - feedback/policies/ask-first.yml
-    - feedback/policies/two-kinds-of-help.yml
-py-exercise:
-  feedback: true
 ---
 
-Each example shows a real course situation, why it is built that way, the live exercise with its source, and a "Try this" line. The examples work in copy mode. Press **Feedback** and read the message.
+Each example shows a real course situation, why it is built that way, the live activity with its source, and a "Try this" line. The examples work in copy mode. Press **Feedback** and read the message.
 
-## Writing and translation
+Each example is shown once, on the page that explains it. Open the one closest to your lesson and copy its source.
 
-{{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
-{{< include ../_examples/feedback-spanish-morning.qmd >}}
-:::
-
-{{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
-
-{{< include ../_examples/feedback-german-norwegian-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-german-norwegian.qmd" lang="markdown"}
-{{< include ../_examples/feedback-german-norwegian.qmd >}}
-:::
-
-{{< include ../_examples/feedback-german-norwegian-outro.qmd >}}
-
-More on this: [writing, translation and photos](writing-and-images.qmd).
-
-## Photos and pictures
-
-{{< include ../_examples/feedback-handwriting-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-handwriting.qmd" lang="markdown"}
-{{< include ../_examples/feedback-handwriting.qmd >}}
-:::
-
-{{< include ../_examples/feedback-handwriting-outro.qmd >}}
-
-{{< include ../_examples/feedback-describe-picture-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-describe-picture.qmd" lang="markdown"}
-{{< include ../_examples/feedback-describe-picture.qmd >}}
-:::
-
-{{< include ../_examples/feedback-describe-picture-outro.qmd >}}
-
-## Different kinds of help
-
-{{< include ../_examples/feedback-ask-first-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-ask-first.qmd" lang="markdown"}
-{{< include ../_examples/feedback-ask-first.qmd >}}
-:::
-
-{{< include ../_examples/feedback-ask-first-outro.qmd >}}
-
-{{< include ../_examples/feedback-two-policies-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-two-policies.qmd" lang="markdown"}
-{{< include ../_examples/feedback-two-policies.qmd >}}
-:::
-
-{{< include ../_examples/feedback-two-policies-outro.qmd >}}
-
-More on this: [hints and policies](hints-and-policies.qmd).
-
-## Your lesson text
-
-{{< include ../_examples/feedback-lesson-text-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-lesson-text.qmd" lang="markdown"}
-{{< include ../_examples/feedback-lesson-text.qmd >}}
-:::
-
-{{< include ../_examples/feedback-lesson-text-outro.qmd >}}
-
-{{< include ../_examples/feedback-shared-notes-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-shared-notes.qmd" lang="markdown"}
-{{< include ../_examples/feedback-shared-notes.qmd >}}
-:::
-
-{{< include ../_examples/feedback-shared-notes-outro.qmd >}}
-
-More on this: [lesson text](context.qmd).
-
-## Without AI
-
-The page in [a site without AI feedback](without-ai.qmd) shows the same writing task built without AI.
+| In your lesson | The example |
+|---|---|
+| Students write two or three sentences and want to know what to improve | [Students write about their morning](index.qmd#copy-mode-in-5-minutes) |
+| Students translate a text and get advice in another language | [Students translate a text](writing-and-images.qmd#ask-for-a-translation) |
+| Students photograph what they wrote on paper | [Photograph handwriting](writing-and-images.qmd#ask-for-a-photo-of-handwriting) |
+| Students describe a picture | [Describe a picture](writing-and-images.qmd#ask-students-to-describe-a-picture) |
+| You want a question first and the answer last | [Help in steps](hints-and-policies.qmd#use-a-policy-in-three-steps) |
+| You want to compare a guiding question with a worked explanation | [Same exercise, two kinds of help](hints-and-policies.qmd#compare-two-kinds-of-help) |
+| The AI should use the method you just taught | [Use the text before the exercise](context.qmd#use-the-text-before-the-exercise) |
+| One rule is used by a writing task, a math exercise and a Python exercise | [Name a note](context.qmd#name-a-note-and-use-it-where-you-need-it) |
+| You build the same pages without AI | [A site without AI feedback](without-ai.qmd#see-the-result) |

@@ -1,15 +1,16 @@
 ```{.math-exercise}
-#| label: circle-area
+#| label: rectangle-perimeter
+#| vars: a, b
 #| tests:
-#|   - name: the exact area
-#|     answers: [raw("9*pi")]
+#|   - name: the perimeter
+#|     answers: [raw("2*a+2*b")]
 #|     expect: correct
 #|   - name: written another way
-#|     answers: [raw("3^2*pi")]
+#|     answers: [raw("2*(a+b)")]
 #|     expect: correct
-#|   - name: used the diameter by mistake
-#|     answers: [raw("36*pi")]
+#|   - name: used the area by mistake
+#|     answers: [raw("a*b")]
 #|     expect: wrong
-Find the area of a circle with radius $3\,\mathrm{cm}$.
-$A=$ __[9*pi] cm²
+Find the perimeter of a rectangle with sides $a$ and $b$.
+$P=$ __[2*a+2*b]
 ```

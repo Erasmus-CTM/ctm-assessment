@@ -1,12 +1,12 @@
 ```{.math-exercise}
 #| label: mx-initial-value
-#| initial-values: ["40"]
+#| initial-values: ["54"]
 #| tests:
 #|   - name: the right answer
-#|     answers: [raw("42")]
+#|     answers: [raw("56")]
 #|     expect: correct
 #|   - name: the draft left as it is
-#|     answers: [raw("40")]
+#|     answers: [raw("54")]
 #|     expect: wrong
-What is $6\cdot7$? _[42]
+What is $7\cdot8$? _[56]
 ```

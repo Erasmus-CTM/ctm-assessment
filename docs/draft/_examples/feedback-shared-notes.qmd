@@ -1,34 +1,34 @@
-::: {#tax-notes .ai-context}
-A tax rate of 25% means multiplying the price before tax by 1.25.
+::: {#speed-notes .ai-context}
+Average speed is the distance divided by the time.
 :::
 
-::: {.ai-feedback #tax-explain profile="review" context="tax-notes"}
-Explain in your own words how to find the price including tax.
+::: {.ai-feedback #speed-explain profile="review" context="speed-notes"}
+Explain in your own words how to find an average speed.
 :::
 
 ```{.math-exercise}
-#| label: tax-math
-#| context: tax-notes
+#| label: speed-math
+#| context: speed-notes
 #| tests:
-#|   - name: the right price
-#|     answers: [raw("100")]
+#|   - name: the right speed
+#|     answers: [raw("75")]
 #|     expect: correct
-#|   - name: adds 25 instead of 25%
-#|     answers: [raw("105")]
+#|   - name: multiplies instead of dividing
+#|     answers: [raw("300")]
 #|     expect: wrong
-A book costs 80 before tax. Its price including tax is _[100].
+A car drives 150 km in 2 hours. Its average speed is _[75] km/h.
 ```
 
-Complete `with_tax(price)` so that it returns the price including 25% tax.
+Complete `speed(distance, time)` so that it returns the average speed.
 
 ```{.py-exercise}
-#| label: tax-python
-#| task: Return the price including 25% tax.
-#| context: tax-notes
-def with_tax(price):
-    return price  # finish this
+#| label: speed-python
+#| task: Return the average speed for a distance and a time.
+#| context: speed-notes
+def speed(distance, time):
+    return distance * time  # finish this
 
 ## TESTS ##
-assert with_tax(80) == 100, "80 with 25% tax is 100"
-assert with_tax(40) == 50, "40 with 25% tax is 50"
+assert speed(150, 2) == 75, "150 km in 2 hours is 75 km/h"
+assert speed(100, 4) == 25, "100 km in 4 hours is 25 km/h"
 ```

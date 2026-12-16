@@ -5,8 +5,8 @@ engine: markdown
 ---
 
 You will build one page about a price with tax. Students first write the
-formula, then write the same calculation as a small program, and then solve a
-short equation with help they can open.
+formula, then write the same calculation as a small program, and then get help
+they can open.
 
 You need CTM Assessment installed. If you have not done that yet, follow the
 [Quick start](install.qmd) first. It takes about ten minutes.
@@ -99,28 +99,27 @@ above the exercise in plain text, as this example does.
 
 ## Add help students can open
 
-**Situation.** Later the same week. A short equation with two steps. Some
-students need a nudge, some need to see the whole solution.
+**Situation.** Later the same week. Some students need a nudge, some need to
+see the whole solution.
 
-::: {.example-file src="_examples/start-hint-solution.qmd" lang="markdown"}
-{{< include ../_examples/start-hint-solution.qmd >}}
-:::
-
-The text in `::: {.hint}` and `::: {.solution}` stays closed until a student
+Write the help as plain blocks right under the exercise it belongs to. A hint
+starts with `::: {.hint}`, then comes its text, then `:::` on its own line.
+A solution is the same with `.solution`. The text stays closed until a student
 opens it. The title is optional. Without it, the block shows its kind ("Hint",
 "Solution") in the page language.
 
 **Why.** A hint should leave the student something to do. The solution is there
-for the student who has tried. Put both right under the exercise they belong to.
+for the student who has tried.
 
 **Try this.**
 
-- Type `12` and press **Check**. It is wrong: this student subtracted 2 but did not divide by 3.
-- Open **Hint**, then change the answer to `4`. It is correct.
-- Open **Solution** and compare it with your own steps.
+- Under the Python exercise, add a hint with one sentence that points at `return`. Save the page and open the hint in the browser.
+- Add a solution block with the finished function. Open it after you have tried the exercise.
+
+For a complete exercise with a hint and a solution, see [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd#add-a-hint-and-a-solution).
 
 **Make it your own.** Write a hint for the typical mistake of your own
-students, and change the answer and the tests to fit your own equation. Use `::: {.details title="..."}` for background material that is not
+students. Use `::: {.details title="..."}` for background material that is not
 a hint.
 
 ## Give the AI a note (optional)

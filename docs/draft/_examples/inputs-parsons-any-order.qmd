@@ -10,13 +10,13 @@
 #|   - name: conclusion before the sum
 #|     answers: {proof: [a, b, d, c]}
 #|     expect: wrong
-Prove that the sum of two even numbers is even. The two assumptions can come in either order.
+Prove that if $d$ divides $a$ and $d$ divides $b$, then $d$ divides $a+b$. The two assumptions can come in either order.
 
 ::: {.parsons #proof}
-- a: Let $m$ be even, so $m=2j$.
-- b: Let $n$ be even, so $n=2k$.
-- c: Then $m+n=2j+2k=2(j+k)$.
-- d: Hence $m+n$ is even.
+- a: Let $a=dm$, because $d$ divides $a$.
+- b: Let $b=dn$, because $d$ divides $b$.
+- c: Then $a+b=dm+dn=d(m+n)$.
+- d: Hence $d$ divides $a+b$.
 :::
 #| answer: [c(a, b), c, d]
 ```

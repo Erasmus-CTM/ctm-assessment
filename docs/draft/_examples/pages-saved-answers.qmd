@@ -1,30 +1,30 @@
-Solve $x+y=5$ and $2x-y=1$, then check the solution.
+The point $M$ is the midpoint of the segment from $(0,2)$ to $(6,8)$. Find its coordinates, then check them.
 
 ```{.math-exercise}
-#| label: saved-solution
+#| label: saved-midpoint
 #| field-labels: x, y
 #| tests:
 #|   - name: correct pair
-#|     answers: [raw("2"), raw("3")]
+#|     answers: [raw("3"), raw("5")]
 #|     expect: correct
 #|   - name: x and y swapped
-#|     answers: [raw("3"), raw("2")]
+#|     answers: [raw("5"), raw("3")]
 #|     expect: wrong
 
-$x=$ _[2]
+$x=$ _[3]
 
-$y=$ _[3]
+$y=$ _[5]
 ```
 
-Complete `double(x)` so that it returns twice `x`.
+Complete `is_even(n)` so that it returns `True` when `n` is even.
 
 ```{.py-exercise}
-#| label: saved-double
-#| task: Complete double(x) so that it returns twice x.
-def double(x):
+#| label: saved-is-even
+#| task: Complete is_even(n) so that it returns True when n is even and False when it is odd.
+def is_even(n):
     pass
 
 ## TESTS ##
-assert double(2) == 4, "double(2) should be 4."
-assert double(-3) == -6, "double(-3) should be -6."
+assert is_even(4) is True, "is_even(4) should be True."
+assert is_even(7) is False, "is_even(7) should be False."
 ```

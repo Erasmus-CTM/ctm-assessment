@@ -103,9 +103,9 @@ pyodide:
 **Try this.**
 
 - Press **Run**. You see the Python version and "Ready to write Python".
-- Replace the code with `print(6 * 7)` and press **Run**. You see `42`.
 - Reload the page. Your code is back in the editor. The page does not run it again.
-- Run `while True: pass`. While it runs, the button says **Stop**. Press it. The page works again.
+
+To try **Stop**, a long calculation, `input()` and a library, use the [five test programs](safe-exam-browser.qmd#the-five-test-programs).
 
 **Make it your own.** For practice before the exam, put the same kind of
 cell on a practice page of your course. It works the same way.
@@ -117,31 +117,30 @@ the exam. A practice page can add tests, so students see at once what is
 wrong. The exam editor has no tests.
 
 **Situation.** Programming 1, one week before the exam. Students practise a
-function with a typical trap: the average must leave out the negative numbers.
+function with a typical trap: capital letters must count too.
 
-**Why this way.** The second test is the trap. A student who divides by the
-length of the whole list gets "Leave out the negative number. Divide by how
-many numbers you kept." The message points to the mistake without giving the code.
+**Why this way.** The second test is the trap. A student who compares only with
+lower case letters gets "Capital letters count too. Compare lower case
+letters." The message points to the mistake without giving the code.
 
-::: {.example-file src="_examples/exams-practice-average.qmd" lang="markdown"}
-{{< include ../_examples/exams-practice-average.qmd >}}
+::: {.example-file src="_examples/exams-practice-vowels.qmd" lang="markdown"}
+{{< include ../_examples/exams-practice-vowels.qmd >}}
 :::
 
 **Try this.** Replace `pass` with this code and press **Check**:
 
 ```python
-    total = 0
-    for value in values:
-        if value > 0:
-            total = total + value
-    return total / len(values)
+    count = 0
+    for letter in text:
+        if letter in "aeiou":
+            count = count + 1
+    return count
 ```
 
-Three tests fail. One says to divide by how many numbers you kept, and one says that zero is not above zero. Now
-write a version that divides by the number of positive values, with a check
-for the empty case. All five tests pass.
+One test fails. It says that capital letters count too. Change the `if` line to
+`if letter.lower() in "aeiou":`. All four tests pass.
 
-**Make it your own.** Ask for the average of the even numbers. Change the
+**Make it your own.** Ask for the number of words in a text. Change the
 asserts to match.
 
 ## What the site does not protect

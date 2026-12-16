@@ -65,7 +65,7 @@ The page:
 ::: {.embed src="without-ai-demo.html" title="A page built without AI feedback" height="560px"}
 :::
 
-The page holds the writing task from the [first example](index.qmd) and this exercise:
+The page holds a short writing task, like the one in the [first example](index.qmd#copy-mode-in-5-minutes), and this exercise:
 
 ````markdown
 ```{.math-exercise}

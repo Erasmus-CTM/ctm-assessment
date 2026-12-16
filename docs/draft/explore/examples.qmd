@@ -78,10 +78,10 @@ Students press **Code block** to add an editor of their own below it.
 
 {{< include ../_examples/explore-worked-example.qmd >}}
 
-**Try this.** Press **Code block** under the example. Type `print(sum([3, 5, 2]))` and run it.
-The new editor shares the list and the names of the example above it.
+**Try this.** Press **Code block** under the example. Type `print(a, b)` and run it. You see `21 34`.
+The new editor shares the names of the example above it.
 
-**Make it your own.** Ask students to change the list and predict the last line before they run.
+**Make it your own.** Ask students to change `range(1, 9)` and predict the last line before they run.
 
 ## Number a figure
 

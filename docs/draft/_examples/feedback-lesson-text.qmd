@@ -1,15 +1,15 @@
-#### Solving by elimination
+#### Multiplying powers
 
-To solve a system, add or subtract the two equations so that one unknown disappears. Then solve for the other unknown and put it back in.
+To multiply two powers with the same base, keep the base and add the exponents: $a^m\cdot a^n=a^{m+n}$.
 
 ```{.math-exercise}
-#| label: elimination
+#| label: multiply-powers
 #| tests:
 #|   - name: the right answers
-#|     answers: [raw("6"), raw("3")]
+#|     answers: [raw("7"), raw("128")]
 #|     expect: correct
-#|   - name: subtracts instead of adds
-#|     answers: [raw("4"), raw("2")]
+#|   - name: multiplies the exponents
+#|     answers: [raw("12"), raw("4096")]
 #|     expect: wrong
-For $x+y=5$ and $x-y=1$, add the equations: $2x=$ _[6]. So $x=$ _[3].
+For $2^3\cdot2^4=2^m$, add the exponents: $m=$ _[7]. So $2^3\cdot2^4=$ _[128].
 ```

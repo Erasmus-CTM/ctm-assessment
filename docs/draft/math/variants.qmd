@@ -20,7 +20,7 @@ All tasks share the same options.
 
 {{< include ../_examples/math-circle-pool.qmd >}}
 
-Press **New variant** to see another task.
+Press **New variant** to see another task. Type the area for the radius you see and it is correct. The tests mark the circumference, such as `6*pi` for radius 3, wrong for every task. Add more tasks, or see below for numbers that change without you writing each one.
 
 ## Generate variants from a template
 

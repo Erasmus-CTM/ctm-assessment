@@ -3,10 +3,13 @@
 #| form: lowest_terms
 #| tests:
 #|   - name: reduced fraction
-#|     answers: [raw("3/4")]
+#|     answers: [raw("1/4")]
+#|     expect: correct
+#|   - name: the same value as a decimal
+#|     answers: [raw("0.25")]
 #|     expect: correct
 #|   - name: same value, not reduced
-#|     answers: [raw("6/8")]
+#|     answers: [raw("3/12")]
 #|     expect: wrong
-Reduce $\frac{6}{8}$: _[3/4]
+Reduce $\frac{3}{12}$: _[1/4]
 ```

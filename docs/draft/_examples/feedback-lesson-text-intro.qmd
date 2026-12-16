@@ -1,7 +1,7 @@
 ### The AI reads the method you just taught
 
 ::: {.ai-feedback-ignore}
-**Situation.** Week 3, linear algebra. You taught elimination. Students now solve a small system.
+**Situation.** Week 3, algebra. You taught the rule for multiplying powers. Students now use it.
 
 **Why this way.** You do not need to set anything. Feedback reads the text before the exercise, back to the last heading. The AI then uses your method, not another one.
 :::

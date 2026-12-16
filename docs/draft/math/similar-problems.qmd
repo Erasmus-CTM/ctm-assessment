@@ -32,7 +32,7 @@ For one exercise, add `#| similar: true`. To switch it off for one exercise in a
 
 This exercise has similar problems switched on.
 
-{{< include ../_examples/math-similar-derivative.qmd >}}
+{{< include ../_examples/math-similar-determinant.qmd >}}
 
 Students need an AI service to make new problems. Without one, the button is there but disabled.
 
@@ -51,9 +51,9 @@ The build never calls an AI service. Students make their own problems when they 
 Add one line to the exercise for each direction. They apply only when students choose that direction.
 
 ```markdown
-#| harder: Introduce a product or chain rule, with small integer coefficients.
-#| simpler: Use a single power function.
-#| same: Change the power and the coefficient. The power rule must be enough.
+#| harder: Use a 3 by 3 matrix with small integer entries.
+#| simpler: Use a diagonal matrix.
+#| same: Change the entries. The formula ad - bc must be enough.
 ```
 
 For guidance that applies to a whole course, put it in a policy file. A policy is a named set of instructions. The exercise option is `#| simpler:`. In a policy, the same field is `easier:`.

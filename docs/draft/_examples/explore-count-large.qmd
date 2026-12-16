@@ -1,0 +1,10 @@
+```{pyodide-python}
+#| label: explore-count-large
+#| task: Use a loop to count the values above 3. Do not use len() or sum().
+values = [3, 5, 2, 8, 4]
+count = 0
+for value in values:
+    if value > 3:
+        count = 1  # TODO: add 1 to the count
+print(count)
+```
