@@ -10,7 +10,7 @@
 - **The "Explore with Python" section of the draft documentation** (documentation only, no change to the package). `docs/draft/explore/` has an index, examples (a plot, an animation, `input()`, a worked example), data files and saving, exam mode (the page is itself in exam mode) and a reference. The examples are `docs/draft/_examples/explore-*.qmd`.
 - **The Python section of the draft documentation** (documentation only, no change to the package). `docs/draft/python/` now has a quick start (`index`), `examples`, `tests` (write tests that help), `rules` (forbid a function, a loop or an import), `plots-and-numpy`, `checkers` (check recursion, printed text and many inputs), `saving` (saved code, download, hand-in string), `ai-feedback` (feedback on code, with a policy file for code review) and `reference` (the generated option table). The 16 examples live in `docs/draft/_examples/python-*.qmd`; each has a Try this line with a typical mistake and the message students see. The model answer and the mistakes of every example were run against the tests of the exercise.
 - **Documentation: the Exams section** (documentation only, no change to the package). New pages under `docs/draft/exams/`: get the offline exam site, serve it on the exam network, Safe Exam Browser settings with a dry run, and a checklist for exam IT. Four live examples in `docs/draft/_examples/exams-*.qmd`: the exam editor, a practice exercise with tests, a server check and five dry-run programs.
-- **Fixes from an audit of the documentation examples** (documentation only, no change to the package). The rounding examples (`decplaces`, `sigfigs`) now ask for a calculated value, and the page says to use `mode: exact` to round a given number. The Math start page no longer says that students never see the right answer. Python examples state the task in plain text, because `#| task:` is read only by the AI. The variants template asks for `#| variants: 6`, so `strict: true` passes after approval. The ask-first example says where to save its policy file and what to add to the page header. The applet and the sample photo can be copied. One wording for the Quarto versions that need `engine: markdown`. Typical mistakes in the logarithm, speed and expansion examples are ones students make, the exact example shows that `0.75` is refused, and one example is a different expansion. Smaller wording fixes on the start, math, pages, feedback and agents pages.
+- **More fixes to the documentation examples** (documentation only, no change to the package). The rounding examples (`decplaces`, `sigfigs`) now ask for a calculated value, and the page says to use `mode: exact` to round a given number. The Math start page no longer says that students never see the right answer. Python examples state the task in plain text, because `#| task:` is read only by the AI. The variants template asks for `#| variants: 6`, so `strict: true` passes after approval. The ask-first example says where to save its policy file and what to add to the page header. The applet and the sample photo can be copied. One wording for the Quarto versions that need `engine: markdown`. Typical mistakes in the logarithm, speed and expansion examples are ones students make, the exact example shows that `0.75` is refused, and one example is a different expansion. Smaller wording fixes on the start, math, pages, feedback and agents pages.
 - **No workflow moves the pins by itself.** The weekly re-pin workflow (`weekly-repin.yml`, `tools/ci/weekly-repin.py`) and its tests are removed, and with them the need for the repository setting "Allow GitHub Actions to create and approve pull requests". Pins move when a component change matters and at each release (`--update-pins`, plus a new P13 receipt from `p13-lock-review.yml` when ctm-libs or pyodide-interaktiv move). The nightly `track-components.yml` run has a new `heads` job (`check-component-pins.py --require-heads`) that fails when a pin is behind the head of its branch, so that a failed scheduled run tells the owner, and `release.yml` still stops a release whose pin is behind its head. The nightly run keeps JSXGraph at its pin (`--keep-pins jsxgraph`, a new option of `scripts/setup-feedback-integration.py` that works with `--follow-branches`): JSXGraph is maintained by another owner and moves by hand after a review. Docs: `docs/development/ci-policy.md`, `docs/development.md`.
 - **Fixes to the documentation examples** (documentation only, no change to the package). The rounding examples (`decplaces`, `sigfigs`) now ask for a calculated value, and the page says to use `mode: exact` to round a given number. The Math start page no longer says that students never see the right answer. Python examples state the task in plain text, because `#| task:` is read only by the AI. The variants template asks for `#| variants: 6`, so `strict: true` passes after approval. The ask-first example says where to save its policy file and what to add to the page header. The applet and the sample photo can be copied. One wording for the Quarto versions that need `engine: markdown`. Typical mistakes in the logarithm, speed and expansion examples are ones students make, the exact example shows that `0.75` is refused, and one example is a different expansion. Smaller wording fixes on the start, math, pages, feedback and agents pages.
 - **Follow-ups after the documentation sections landed** (documentation only, no change to the package). The panel of an `example-file` div is labelled "Source of this example. Copy it into your own page." whenever its `lang` is `markdown`; YAML and `.py` panels keep "File NAME". The page test accepts a closing line of three or more colons. The ball example's typical mistake is the drop height, `122.5`. `pages/links-into-tabs.qmd` shows its linked example whole. "maths" becomes "math" in the math pages. Links that pointed at a section index now point at the exact page. Tests: `docs/draft/_tools/tests/test_example_source_filter.py`.
@@ -37,7 +37,7 @@
   `/runtime/maxima-<hash>/`, named by the hash of the staged `package.json`; `build.py` writes that name into the pages. An activity that a page shows with its source lives in `docs/draft/_examples/NAME.qmd`: the page includes it and shows the file. The draft says "Draft documentation" and is not indexed
   (`noindex`). Needs `ctm-assessment: strict:` of ctm-libs, `options.yml` files of the components and `stack: runtime-url:` of ctm-stack. `ctm-assessment.lua` reports its nested-JSXGraph warning to strict builds, and `tab-ids.lua` its two tab-id warnings.
   `tests/test_public_text.py` now also checks the pages of `docs/draft`. Tests: `docs/draft/_tools/tests/`.
-- **Audit, consolidation and release records moved out of the public repository** (documentation only, no behaviour change). `docs/audit-2026-10-16.md`, `docs/audit-2026-10/`, `docs/audit-2026-11/`, `docs/consolidation/` and `docs/release-1.0/` are now kept in the private audit repository; they stay in this repository's git history. Wrong or outdated statements in the guides are fixed: JSXGraph is pinned at the upstream `main` commit (upstream merged pull request #2), `ctm-assessment: exam` is listed, Maxima is the default for STACK questions now, and the notes that refer to the 1.0 release or to earlier package steps are removed.
+- **Review, consolidation and release records moved out of the public repository** (documentation only, no behaviour change). The earlier review, consolidation and release records (`docs/consolidation/`, `docs/release-1.0/` and the review folders) are no longer in the working tree; they stay in this repository's git history. Wrong or outdated statements in the guides are fixed: JSXGraph is pinned at the upstream `main` commit (upstream merged pull request #2), `ctm-assessment: exam` is listed, Maxima is the default for STACK questions now, and the notes that refer to the 1.0 release or to earlier package steps are removed.
 - **Cached component sources are checked against the commit's own file list.** `scripts/setup-feedback-integration.py` reuses a cached snapshot only if its files match the file list
   that GitHub gives for the pinned commit (`git/trees/<sha>?recursive=1`, compared by Git blob id); the marker records only the repository and the commit. A cache that differs is fetched
   again, a fresh download that differs from the list is refused, and if the list cannot be had (offline, rate limit, truncated tree) the script says so and fetches again instead of trusting
@@ -97,7 +97,7 @@
 
 Towards **1.0.0**:
 
-- **Exam docs say what is not tamper-proof (audit finding F12):** `docs/exam-site-zip.md` and `docs/exam-seb.md`
+- **Exam docs say what is not tamper-proof:** `docs/exam-site-zip.md` and `docs/exam-seb.md`
   state that math-exercise and py-exercise are practice tools, that learner code shares their interpreter, and that
   their verdicts, shown or exported, are not exam evidence; the exam IDE is pyodide-interaktiv. The wording of the
   export (`CTMStore.exportItems`) is unchanged.
@@ -106,7 +106,7 @@ Towards **1.0.0**:
   protects against accidents only. The AI-feedback key is kept in the tab by default; a key that an earlier version
   saved on the device stays until the learner saves the settings dialog with "This tab" (`docs/reference.md`).
 
-- **The package ships the reviewed components (audit finding F01):** the
+- **The package ships the reviewed components:** the
   published package pinned ctm-stack `5a38834`, which is 140 commits behind
   `main` and lacks the TeX and HTML defences (`UNSAFE_TEX`, `neutraliseTeX`,
   `guardTree`). `integration/feedback/repos.json` now pins ctm-stack `192b078`,
@@ -343,7 +343,7 @@ Towards **1.0.0**:
   expected-difference entries accept a changed verdict only when they name
   the case or carry a witness.
 
-- **Publication stops on a stale pin (audit finding F01):**
+- **Publication stops on a stale pin:**
   `tools/ci/check-component-pins.py --require-heads` fails when a component of
   `integration/feedback/repos.json` owned by Erasmus-CTM is not the head of its
   branch, or when a head cannot be read. The publish job of `examples-pages.yml`
@@ -363,18 +363,22 @@ Towards **1.0.0**:
   a release that Playwright 1.55 does not support. The jobs that install
   Chromium (`track-components`, `weekly`, `offline-browser`, `measure-loading`,
   `release`) now run on `ubuntu-24.04`, and a policy test requires it.
-- **Moving a project: temporary file (audit finding F07):** `migrate-project.py`
+- **Moving a project: temporary file:** `migrate-project.py`
   writes a rewritten page through a temporary file that is created new in the
   page's folder (`tempfile.mkstemp`), so a link or a file that is already named
   `<page>.ctm-migrate.tmp` is neither followed nor overwritten, and `--undo`
   keeps working. Just before the rename the target must still be a regular file,
   not a link, inside the project. The temporary file is removed on every error.
-- **Maxima and ECL named precisely (audit finding F10):** the authoring guide
+- **Maxima and ECL named precisely:** the authoring guide
   says that the browser's Maxima and ECL are M. Gerbershagen's Emscripten port
   at the commits recorded by stack-wasm-maxima's `runtime/build/pins.json`, with
   the declared ECL overlay, and that the STACK Maxima library is unchanged at
-  its pin. The audit text of October no longer quotes another implementation's
-  handling of variable names (audit finding F08).
+  its pin.
+- **The exam guides say that every candidate needs a fresh browser profile** (documentation only). The page saves a candidate's code and answers in the browser, so a second candidate on the same profile would see the first one's work. `docs/exam-seb.md` and the IT paragraph of `docs/exam-site-zip.md` (the `README-IT.txt` of the ZIP) now say that each candidate logs in under their own name or the machine is wiped between candidates, and that browsing data must not be cleared during a sitting. The line that told IT not to clear browsing data at start-up is gone. The manual check has a step for the next candidate. Test: `tests/test_exam_docs.py`.
+- **The WebKit Stop check fails when a core stays busy for more than eight seconds after the new worker is ready.** `tools/p13-webkit-stop.mjs` used to wait up to 90 seconds for the browser to go idle, so a worker that WebKit kept running after every Stop would have passed. The time now counts from the moment the new worker is ready, so a slow restart does not matter; above five seconds it warns, above eight it fails. For a numpy loop of longer calls (500 by 500 matrices, about 0.15 to 0.2 seconds a call) the limits are 8 and 20 seconds: after Stop the old worker notices only when Python next looks at the interrupt buffer, in a numpy loop about once every 50 calls, so it runs on for about fifty times the length of one call. The current program runs on for about 3 to 4 seconds on the macOS CI runner; an older, larger loop (calls of about 0.35 seconds) ran on for 16 to 19 seconds, and a loop of shorter calls for 0 to about one second. The check logs the measured time of every Stop, the warm-up as Stop 0. One Run and Stop come before the eight numbered ones; they are judged like the others, and the time the new worker takes to start is not counted. `P13_STOP_BUSY_MAX_MS` and `P13_STOP_BUSY_WARN_MS` can raise a limit for a slow runner, up to 30 seconds, and never lower it. The threshold logic is in `tools/p13-stop-idle.mjs`. Test: `tests/p13-stop-idle.test.cjs`.
+- **`.github/CODEOWNERS` covers more of what decides what ships.** The owner now also owns everything in `scripts/`, `tools/ci/`, `integration/`, the exam tools (`tools/p13-*`, `tools/offline-ide-exercises.mjs`), the exam guides (`docs/exam-*.md`) and the tests that gate the exam site, the package and the releases. Test: `tests/codeowners.test.cjs`.
+- **The documentation says that included parts keep their own licences.** The licences page and the footer of every page said "Software: AGPL-3.0-or-later". They now say "CTM Assessment's own code: AGPL-3.0-or-later. Included parts keep their own licences", with a short list and a link to the NOTICE file. Test: `docs/draft/_tools/tests/test_site.py`.
+- **Public text no longer cites reviews or finding numbers.** The CHANGELOG, code and test comments, and the docs say what changed without naming a review or a finding. A test fails on a line that cites one (`tests/test_public_text.py`, `NoReviewCitations`). A test of the public-text check was renamed (`test_text_removed_earlier_does_not_come_back`).
 
 ## 0.13.0
 
@@ -504,7 +508,7 @@ and JSXGraph unchanged, at the commits recorded in
   `tools/compare-rendered/expect/step3.yml` (`compare-rendered.mjs` reads
   Pyodide's settings script by its values).
 - `setup-feedback-integration.py --check-pins`, and the stacked-set merge
-  protocol (consolidation step-1 design §12.1).
+  protocol.
 
 ## 0.10.0
 
@@ -770,7 +774,7 @@ pyodide-interaktiv).
   in its own job of **Quarto versions**, which fails the run with the
   current Quarto release too. The umbrella's own unlabelled exercises got
   labels.
-- Step 4 follow-ups (review of A2): the converter and its lint follow nested
+- Step 4 follow-ups: the converter and its lint follow nested
   includes with ctm-libs' own rule (`ctm.source.files()`, run by
   `tools/source-files.lua` through `quarto pandoc lua`; the tool now needs
   Quarto and `--ctm-libs DIR` or `CTM_LIBS_EXTENSION`), and the converter
@@ -784,14 +788,13 @@ pyodide-interaktiv).
   and the switch, compares the Tab presses to reach the switch, has a
   `--first-visit` mode (no isolation headers, coi-serviceworker active) and
   reads `known-failures` from the expect file; the fixture course has
-  tabsets far down a long page with deep links from another page. After the
-  A2b review: a reveal may take in the heading after it only where the old
+  tabsets far down a long page with deep links from another page. A reveal may take in the heading after it only where the old
   course's Markdown had that heading inside the raw `<details>`
   (`migrate-course-html.py --reveal-ends`, read by both tools);
   `compare-browser.mjs --shard I/N` splits a large course into jobs, the
   first visit is sampled and keeps Pyodide and Monaco blocked, console
   errors name their frame, and a link in a collapsed callout is clicked.
-  After the A2c review: a heading inside a `:::` div (a callout's title)
+  A heading inside a `:::` div (a callout's title)
   closes no raw `<details>` in `--reveal-ends`; the converter resolves
   include lines from memory and writes nothing into a course it only reads;
   a console message is put down to an iframe only from the same page load;

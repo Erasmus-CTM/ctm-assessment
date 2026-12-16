@@ -1,11 +1,11 @@
 // tab-ids.lua (_extensions/ctm-assessment/): the project-level pre-ast filter
-// that keeps the ids and attributes of tab headings (step 4, design §2.3).
+// that keeps the ids and attributes of tab headings.
 // Fixture: integration/feedback/tab-ids. Each tab heading's id (written or
 // automatic) and attributes move onto an empty div.ctm-tab-target, the first
 // element of its tab pane; classes (.active) stay with the heading; nested
 // tabsets and tabsets in callouts too; an id with a cross-reference prefix is
 // not moved (one warning each, no figure or theorem in the page), nor is an
-// id of the form of Quarto's pane ids (tabset-N-M, review A2 M4); the
+// id of the form of Quarto's pane ids (tabset-N-M); the
 // metadata flag ctm-tab-ids is set. With the package: markdown-lint is quiet
 // with the line and names the page without it; a package without the file
 // stops the render.

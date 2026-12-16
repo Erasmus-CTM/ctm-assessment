@@ -1,5 +1,5 @@
 // The parity harness (integration/pyodide-parity) grades math-exercise 0.11,
-// which calls ctm-checkers through ctm-libs (step-2 design §6.4), alike with
+// which calls ctm-checkers through ctm-libs, alike with
 // math-exercise 0.10, so a build comparison (--builds) covers the move: the
 // recording view records the call path of ctm-libs' callCheckers under the
 // names of the values 0.10 set, math pages load ctm-checkers' page script,

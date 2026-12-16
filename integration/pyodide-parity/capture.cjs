@@ -1,4 +1,4 @@
-// Golden capture (step-2 design §6.2-6.4, §13): the grading calls the parity
+// Golden capture: the grading calls the parity
 // harness recorded at the runtime boundary become JSONL suites for
 // ctm-checkers' golden tables.
 //
@@ -156,7 +156,7 @@ function canonicalRow(value) {
 // (paths relative to export/, only the exported corpora). `withhold` (the
 // reason: an incomplete run, rows with two outputs) writes no export/ at all
 // and names the reason in the manifest, so an incomplete capture cannot pass
-// for a complete one (round-2 review N3).
+// for a complete one.
 function write(dir, suites, corpora, manifest, {withhold = null} = {}) {
   const written = {};
   for (const [name, files] of Object.entries(suites)) {
@@ -189,14 +189,14 @@ function write(dir, suites, corpora, manifest, {withhold = null} = {}) {
 function provenance(corpora, written, only) {
   const lines = ['# Provenance of the captured golden rows', '',
     'Captured by the umbrella\'s parity harness (`integration/pyodide-parity/run.cjs --capture`) from rendered pages, at the runtime',
-    'boundary of math-exercise.js. Rule (step-2 design §13 item 7): only rows from math-exercise\'s own examples (AGPL-3.0-or-later)',
+    'boundary of math-exercise.js. Rule: only rows from math-exercise\'s own examples (AGPL-3.0-or-later)',
     'go to ctm-checkers (`export/`); rows derived from courses and the umbrella\'s example site stay in the umbrella (`umbrella/`),',
     'generated in CI from the pinned repositories. STACK fixture rows are recorded in ctm-checkers itself and keep their',
     'GPL-3.0 licence file (`tests/native_compliance/COPYING.txt`) with a notice per suite.', '',
     'Inputs: each request is what a rendered page of the corpus sent to the checker library. The answers typed into the pages',
     'come from the corpus itself (answer keys, authored tests, variant fixtures) or were written for the harness in the umbrella,',
     'under the umbrella\'s licence (AGPL-3.0-or-later, compatible with every exported corpus): the probe set and the boundary',
-    'probes (`cases.cjs`), the audit\'s challenge answers (`challenges.json`) and the teacher answers (`answers.json`).', '',
+    'probes (`cases.cjs`), the challenge answers (`challenges.json`) and the teacher answers (`answers.json`).', '',
     '| File | Corpus | Rows | Source | Licence | Exported |', '|---|---|---|---|---|---|'];
   for (const [file, info] of Object.entries(written).sort()) {
     if (only === 'export' && !info.export) continue;

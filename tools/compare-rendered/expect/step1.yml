@@ -1,6 +1,6 @@
 # Expected differences of consolidation step 1 (CTM Assessment 0.9.0, ctm-libs)
-# between a page built with the package before it and with 0.9.0: design
-# §13 A1 and §16.14. tools/compare-rendered.mjs classifies every difference
+# between a page built with the package before it and with 0.9.0.
+# tools/compare-rendered.mjs classifies every difference
 # by the first category with a matching rule and fails on any other.
 #
 # A rule names the area of a difference (file, inline, config, dom) and

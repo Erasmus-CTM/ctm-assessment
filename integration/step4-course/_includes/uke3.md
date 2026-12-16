@@ -1,8 +1,8 @@
-<!-- Review A2 S5: a tabset far down a long page whose tab row wraps over
+<!-- A tabset far down a long page whose tab row wraps over
 several lines (as ingmat3a's uke3 and page4), with a Python cell (so
 coi-serviceworker loads), panes whose content grows once shown (as applets
 do), deep links to later tab titles from another page (uke2), and a hand
-anchor that repeats its tab heading's id (review A2 S3; the converter removes
+anchor that repeats its tab heading's id (the converter removes
 it). -->
 
 Innledning med en Python-celle.

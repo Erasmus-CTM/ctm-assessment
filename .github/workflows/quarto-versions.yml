@@ -4,16 +4,15 @@ name: Quarto versions
 # (quarto-required: >=1.8.27, the version fully tested) and with the current
 # release. Newer Quarto (checked with 1.11.9) sends pages with hyphenated
 # blocks in the older form, such as {math-exercise}, {py-exercise} or the
-# Pyodide extension's {pyodide-python}, to Jupyter (reported upstream; see the
-# audit report). The examples use the dot form {.math-exercise}, which needs
+# Pyodide extension's {pyodide-python}, to Jupyter (reported upstream). The examples use the dot form {.math-exercise}, which needs
 # no setting, but old-form pages and the Pyodide cells still do, so the release
 # job installs Jupyter, as courses building with newer Quarto must, and notes
 # when the workaround is still needed; that job may fail without failing the
 # run. The canary job renders the tab-ids.lua fixture with Quarto alone: the
 # filter keeps tab-heading ids only while Quarto parses tabsets after pre-ast
 # filters, and a release that changed this would make it silently do nothing
-# (step 4, design §6.1). It has its own job, which fails the run with either
-# Quarto (review A2 S4). Only on an explicitly confirmed broad campaign.
+#. It has its own job, which fails the run with either
+# Quarto. Only on an explicitly confirmed broad campaign.
 on:
   workflow_dispatch:
     inputs:

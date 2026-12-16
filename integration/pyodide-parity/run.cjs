@@ -5,7 +5,7 @@
 // given rendered sites, every variant, graded with the page's own
 // math-exercise.js in jsdom (Node builds of Pyodide; SymPy, mpmath and
 // NetworkX from each version's verified wheels): the answer keys,
-// perturbations of each key, the October 2026 audit's challenge answers,
+// perturbations of each key, the challenge answers,
 // boundary probes of numeric cells, the generated variants' fixtures, and for
 // cells without keys or with a diagram response the teacher answers of
 // answers.json (with the verdict each must get), probes and the responses of
@@ -183,7 +183,7 @@ function read(file) {
   return map;
 }
 
-// What a run had to grade, and what it did not grade (step-2 review S6): a
+// What a run had to grade, and what it did not grade: a
 // case without a result, a timeout or a harness error fails the run, also
 // when the other run has the same hole.
 function inventory(job, records) {
@@ -271,7 +271,7 @@ const narrower = (a, b) => {
   for (let k = 0; k < a.rank.length; k++) if (a.rank[k] !== b.rank[k]) return b.rank[k] - a.rank[k];
   return a.index - b.index;
 };
-// Every entry is matched against every difference (round-2 review N2): the
+// Every entry is matched against every difference: the
 // narrowest matching entry gives the reason, and an entry is stale only when
 // it matches no difference at all.
 function applyExpected(entries, differences) {
@@ -287,7 +287,7 @@ function applyExpected(entries, differences) {
   return {accepted, unexpected, stale};
 }
 
-// Custom-checker coverage by cell (step-2 review S1): every cell that decides
+// Custom-checker coverage by cell: every cell that decides
 // without answer keys or with a diagram response, or runs a custom checker,
 // with the verdicts its cases reached in a run.
 function coverage(job, records) {
@@ -548,7 +548,7 @@ async function main() {
     const umbrella = commitOf(process.cwd());
     const pkg = record && record.repositories && record.repositories['ctm-assessment'] ? record.repositories['ctm-assessment'].commit || null : null;
     if (umbrella && pkg && umbrella !== pkg) log(`Note: the harness runs from ${umbrella.slice(0, 12)}, the sites were built with the package of ${pkg.slice(0, 12)}`);
-    // An incomplete run, or rows with two outputs in one runtime, writes no export/ (round-2 review N3).
+    // An incomplete run, or rows with two outputs in one runtime, writes no export/.
     const withhold = incomplete.length ? `${incomplete.length} cases without a result, timed out or with a harness error`
       : conflicts.length ? `${conflicts.length} rows with different outputs in one runtime` : null;
     captured = capture.write(dir, suites, corporaInfo, {format: 1, harness: 'ctm-assessment integration/pyodide-parity/run.cjs --capture',

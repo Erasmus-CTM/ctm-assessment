@@ -1,6 +1,6 @@
 # Similar problems: design
 
-*Design of 23 Oct 2026, re-baselined and reviewed on 25 Oct for Step 0. AC's binding decisions are in §1 and §11; the binding review findings are in §12 and override earlier text where needed. References are `repo:path:line` at the commits in §0. This revision is documentation only; report to AC and stop before G1.*
+*Design of 23 Oct 2026, revised 25 Oct 2026 for Step 0. AC's binding decisions are in §1 and §11; the binding design requirements are in §12 and override earlier text where needed. References are `repo:path:line` at the commits in §0. This revision is documentation only; report to AC and stop before G1.*
 
 ## For the lecturer
 
@@ -253,7 +253,7 @@ Test the same dictionary selected for both uses, separate selections, defaults,
 inheritance/overrides, generated-default sync, addons/directions, ignored steps
 and unchanged feedback behavior. Also test guidance in both attempts and
 rejection of a candidate exceeding an authored bound despite an agreeing key.
-Restore remains provider/Python free. See the approved review contract in
+Restore remains provider/Python free. See the approved YAML contract in
 §12.11 for the concrete authored vector-bound path and compatibility gates.
 
 ## 7. Saving
@@ -300,7 +300,7 @@ Generator and solver are two different models by default here (decision 4). When
 ## 10. Pull requests
 
 Step 0 is one docs-only PR to ctm-assessment. Stop and report to AC before
-starting G1. G1–G4 are one PR each, prepared as a stacked set (step 1 design, §12.1, kept in the private audit repository).
+starting G1. G1–G4 are one PR each, prepared as a stacked set (step 1 design, §12.1).
 Pins and required shipped copies point at exact reviewed heads, without
 `CTM-Review-Refs` head trailers. AC alone merges in the order given, using merge
 commits only; no tag or deployment is part of this work.
@@ -383,23 +383,23 @@ These answers settle the original §11 questions and apply to phase 1:
     default through ctm-libs' existing shipped-default and sync machinery.
     Authors inherit or replace it through the same policy rules; it is distinct
     from the shipped teaching/feedback base prompt (§6.1).
-12. **Sol xhigh YAML review approved.** AC approved the five findings from the
-    independent review: concrete hard-limit validation, full base-prompt
+12. **YAML contract corrections approved.** AC approved five corrections to the
+    YAML contract: concrete hard-limit validation, full base-prompt
     composition, purpose-specific resolver inputs, explicit shared overrides
     and addons, and teaching-only fingerprints. They are binding in §12.11.
 
-## 12. Independent design review (25 Oct 2026; binding)
+## 12. Design requirements (25 Oct 2026; binding)
 
-This is a fresh source-to-design review against the four main trees in §0,
+This is a source-to-design check against the four main trees in §0,
 covering model output, recipe admission, store lifecycle and feature gates.
-It is a static design review, not evidence that the unimplemented feature has
-passed tests. The findings below are implementation requirements for G1–G4.
+It is a static design check, not evidence that the unimplemented feature has
+passed tests. The points below are implementation requirements for G1–G4.
 AC settled the result contract in §12.8 and the existing-checker exception in
 §12.9 on 25 Oct. These supersede the original blanket exclusion of custom mode.
 
 ### 12.1 Model output is data, including restored specs
 
-**Finding:** the plain-text renderer is suitable only when explicitly selected.
+**Requirement:** the plain-text renderer is suitable only when explicitly selected.
 `renderTaskText(..., false)` escapes prose and TeX via `proseHtml`
 (`math-exercise:_extensions/math-exercise/math-exercise.js:476`, `:496`).
 The nearby variable named `generated` means authored variants, some of which
@@ -421,7 +421,7 @@ injection, hostile TeX and forged restored records.
 
 ### 12.2 Recipe admission is stricter than current learner admission
 
-**Finding (G1 security blocker):** current `inputs.admit` rejects only `__`
+**Requirement (G1 security blocker):** current `inputs.admit` rejects only `__`
 in learner strings, and does not inspect `correct`, `vars` or recipe arguments
 (`ctm-checkers:src/ctm_checkers/math_exercise/inputs.py:7`, `:19`).
 `checks.check` parses both student and correct text using SymPy `parse_expr`
@@ -455,7 +455,7 @@ as proof that the recipe implements the question (§4.1).
 
 ### 12.3 The parent owns storage, limits, results and exports
 
-**Finding:** manifest cleanup deletes separate generated records
+**Requirement:** manifest cleanup deletes separate generated records
 (`ctm-libs:_extensions/ctm-libs/ui/ctm-store.js:375`); `handle.result` also
 emits `ctm:result` (`:297`, `:318`). G3 must register only the authored parent.
 Generated checks update `inputs.generated[].result` through math-store.js and
@@ -485,7 +485,7 @@ Test count and byte boundaries, multibyte text and generated-only records.
 
 ### 12.4 Restore must handle changed originals without AI or Python
 
-**Finding:** CTMStore calls `options.write` only for state `restored`; for
+**Requirement:** CTMStore calls `options.write` only for state `restored`; for
 `changed`/`withdrawn` it returns the saved record without calling write
 (`ctm-libs:_extensions/ctm-libs/ui/ctm-store.js:274`, `:291`). G3 must hydrate
 self-contained generated specs from the returned record in these cases as well
@@ -501,7 +501,7 @@ provider and Python calls trapped, including changed originals and clearing.
 
 ### 12.5 Defaults, L6, copy mode and build gates
 
-**Finding:** the settings reader currently knows neither `similar` nor
+**Requirement:** the settings reader currently knows neither `similar` nor
 `generator-model` (`ctm-libs:_extensions/ctm-libs/read-settings.ts:193`).
 G2 must admit and validate both, resolve precedence, and emit them through
 `lua/feedback.lua` (`ctm-libs:_extensions/ctm-libs/lua/feedback.lua:369`).
@@ -739,10 +739,10 @@ must include a well-formed candidate with agreeing answers that fails an
 applicable author-supplied mathematical constraint, and verify rejection before
 rendering or storage.
 
-### 12.11 Approved Sol xhigh YAML review (AC, 25 Oct; binding)
+### 12.11 Approved YAML contract corrections (AC, 25 Oct; binding)
 
-AC requested an independent Sol review at xhigh and approved its findings.
-The reviewer supports the shared flat dictionary and minimal authoring approach.
+AC approved these corrections to the YAML contract. The shared flat dictionary
+and minimal authoring approach stay.
 These corrections complete the YAML contract and override earlier shorthand:
 
 1. **Give the vector bound a concrete trusted validation path.** The §6.1
@@ -815,13 +815,13 @@ These corrections complete the YAML contract and override earlier shorthand:
    actually consumed teaching field retains the current reset behavior. Keep
    STACK's already-supported integration and context contract covered as well.
 
-This review was static and read-only. Its approval settles the design; the
+This check was static and read-only. Its approval settles the design; the
 implementation and tests remain G1–G4 work. No merge, tag or deployment is
 part of the approval.
 
 ### 12.12. Original exercise rules also govern generated practice
 
-AC clarified during the phase-1 testbox review that generated problems follow
+AC clarified during the phase-1 testbox trial that generated problems follow
 the original exercise's grading rules. New generated problems inherit the original
 mode, form/rejection restrictions, precision/tolerance and partial-credit options;
 the generator cannot choose a less restrictive grading mode. Learner responses use
@@ -832,7 +832,7 @@ flag. Generated practice still emits no scored result event.
 
 ### 12.13. Compact practice controls and plain reporting language
 
-AC approved the compact UI review: one Similar problem disclosure in the
+AC approved the compact UI decision: one Similar problem disclosure in the
 original toolbar, with Easier / Another one like this / Harder inside. Saved
 practice reopens the section; collapsing never discards work or cancels a request.
 Check remains primary; Feedback and the existing shared settings gear stay next
@@ -856,7 +856,7 @@ Neither PR48 nor the feature set is merged by this work.
 
 ### 12.14. Matrix responses use the fixed matrix input
 
-AC's testbox review requires generated matrix answers to use the proper fixed
+AC's testbox trial requires generated matrix answers to use the proper fixed
 matrix grid, as in the original exercise. A matrix-response original must not
 produce a new answer consisting only of separate scalar blanks. The prompt gives
 `mat[1,2,3;4,5,6;7,8,9]` as a 3-by-3 example and requests row-major answer fields.

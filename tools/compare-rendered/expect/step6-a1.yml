@@ -1,4 +1,4 @@
-# Step 6 A1: M6 uses ctm-libs' shared matrix editor (design §16.8).
+# Step 6 A1: M6 uses ctm-libs' shared matrix editor.
 # Card data, answers, grading and all other markup remain unexplained.
 categories:
   - id: step6-shared-matrix

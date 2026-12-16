@@ -21,6 +21,10 @@ and runs the manual check below before the first exam.
 - **Degraded:** plain HTTP on the LAN. Run works and Stop restarts Python (variables are reset). `input()` is not
   available; the page says so.
 - Nothing on the page needs the internet. Only the exam server should appear in the network log.
+- **One candidate, one fresh browser profile.** The page saves each candidate's code and answers in the browser of the
+  machine and shows them again after a reload. Two candidates must never use the same browser profile one after the
+  other: each logs in under their own name, or the machine is wiped between them. On a shared iPad that means turning on SEB's setting that clears the browser session (the website data) when an exam ends, or resetting the device between candidates. A shared profile that is not wiped
+  shows the previous candidate's code and answers to the next one.
 
 ## SEB configuration
 
@@ -32,7 +36,7 @@ and runs the manual check below before the first exam.
 | JavaScript, WebAssembly, Web Workers | Enabled (Python runs in a worker) |
 | Service workers | Not needed; the exam path works with them blocked |
 | `blob:` and `data:` URLs | Allowed for the exam server's pages (exports and plots use them) |
-| Browser cache | Keep it for the session; do not clear browsing data at start-up after the first load of the day |
+| Browser data | **Every candidate starts with a fresh browser profile**: the candidate logs in under their own name on the machine, or the machine is wiped before the next candidate (on a shared iPad: SEB's clear-session setting, or a device reset). Answers are saved in the browser, so the next person on the same profile would see the previous candidate's code and answers in the editors. Do not clear browsing data during a candidate's sitting: the saved answers are lost |
 | Clipboard | SEB's internal or private clipboard, so text copied from the site can be pasted into the exam answer window |
 | Downloads and uploads | Off, unless the exam office decides that answers are handed in as files |
 | Reload | Allowed (answers are saved in the browser and restored) |
@@ -52,8 +56,8 @@ LAN server and once against the HTTPS server with headers. Record the results in
 3. Run `while True: pass`, select **Stop**, then run `print("after stop")`. The page stays responsive. On plain
    HTTP, a notice says the variables were reset.
    CI checks the same for Playwright WebKit on plain HTTP (`tools/p13-webkit-stop.mjs`, job `seb-engine-profile`):
-   eight Stops across a numpy loop, a loop that catches `KeyboardInterrupt` and `while True: pass`; after each, the
-   browser's CPU time must return to idle and the next Run must work. A control run without the self-stop probe did not
+   eight Stops across a numpy loop of short calls, a loop that catches `KeyboardInterrupt`, `while True: pass` and a numpy loop of longer calls; after each, the
+   browser's CPU must be idle again within eight seconds of the new worker being ready (after one warm-up Run and Stop, which is judged the same way), and the next Run must work. For the numpy loop of longer calls the limit is 20 seconds. After Stop, WebKit can keep running the old worker until Python next looks at the interrupt buffer, and in a loop of numpy calls that is about once every 50 calls. So a program that loops over long calculations can keep running for about fifty times the length of one call after a candidate presses Stop: on the CI runner about 3 to 4 seconds for the check's loop of calls of 0.15 to 0.2 seconds, and 16 to 19 seconds for an older, larger loop with calls of about a third of a second. The machine can feel slow for that time. The measured time of every Stop is logged. A control run without the self-stop probe did not
    show a leak on the CI runner, so this check does not prove it would catch the leak. The manual check is still needed for real Safari
    and SEB.
 4. Run `name = input("Name: "); print(name)`. On HTTPS, enter a value with non-ASCII letters, then stop a second
@@ -66,6 +70,8 @@ LAN server and once against the HTTPS server with headers. Record the results in
 7. Copy code and output, open **Export my answers**, select **Copy all** and paste into the real exam answer field
    in the configured SEB window.
 8. Quit SEB with the configured quit method.
+9. Start the next candidate's session the way the exam rooms do it (own login, or a wiped machine) and open the start
+   URL again: all editors are empty and none of the previous candidate's code or answers is shown.
 
 | Platform | OS and device | SEB version | Server mode | ZIP SHA-256 | Steps passed | Notes |
 |---|---|---|---|---|---|---|
