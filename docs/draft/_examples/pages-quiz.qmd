@@ -1,16 +1,16 @@
 ::: {.quiz #week3-quiz}
 :::
 
-Compute $\displaystyle\lim_{x\to 0}\frac{\sin x}{x}$.
+Compute $\displaystyle\lim_{x\to 0}\frac{\sin 3x}{x}$.
 
 ```{.math-exercise}
 #| label: quiz-limit
 #| mode: numeric
 #| tests:
-#|   - {name: the known limit, answers: [raw("1")], expect: correct}
-#|   - {name: substituted x = 0, answers: [raw("0")], expect: wrong}
+#|   - {name: right answer, answers: [raw("3")], expect: correct}
+#|   - {name: forgot the factor 3, answers: [raw("1")], expect: wrong}
 
-$\displaystyle\lim_{x\to 0}\frac{\sin x}{x}=$ _[1]
+$\displaystyle\lim_{x\to 0}\frac{\sin 3x}{x}=$ _[3]
 ```
 
 Compute $\displaystyle\int_0^1 2x\,dx$.

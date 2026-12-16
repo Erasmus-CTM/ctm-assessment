@@ -10,7 +10,7 @@ An `.ai-feedback` activity works for any task where students write or show somet
 
 Students write in a box. You can fill the box with a draft to improve, or leave it empty.
 
-The first activity, in [Copy mode in 5 minutes](index.qmd#copy-mode-in-5-minutes), is a short Spanish text with a draft in the box. Press **Feedback** there to read the message for the AI.
+The first activity, in [Copy mode in 5 minutes](index.qmd#copy-mode-in-5-minutes), is a short German text with a draft in the box. Press **Feedback** there to read the message for the AI.
 
 ## Choose the languages
 

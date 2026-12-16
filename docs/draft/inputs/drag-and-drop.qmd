@@ -44,7 +44,7 @@ Some proofs have steps that may swap places. Write `c(a, b)` in the answer. It a
 
 {{< include ../_examples/inputs-parsons-any-order.qmd >}}
 
-**Try this.** Put "Let $b=dn$" first and "Let $a=dm$" second, then the sum, then the conclusion. It is correct.
+**Try this.** Put "$k$ divides $n$" first and "$k$ divides $m$" second, then the sum, then the conclusion. It is correct.
 Put the conclusion before the sum. You see "Not correct – try again. Steps to change: 1."
 
 **Make it your own.** Add a third assumption and write `c(a, b, e)`.

@@ -98,8 +98,8 @@ the page.
 {{< include ../_examples/pages-quiz.qmd >}}
 :::
 
-**Try this.** Check the first exercise with `0`. It is not correct, and
-tile 1 shows a cross. Change the answer to `1`. The tile fills.
+**Try this.** Check the first exercise with `1`. It is not correct, and
+tile 1 shows a cross. Change the answer to `3`. The tile fills.
 
 There are three ways to start a quiz. Each quiz needs its own name:
 

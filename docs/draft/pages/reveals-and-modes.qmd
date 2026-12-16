@@ -53,9 +53,9 @@ solutions or `.details` blocks.
 
 **Try this.** Press **Go deeper**. The reading step opens. The hints on this page
 stay closed. Press **Explore** to close the step again. Then open it, and open
-the hint inside it. Type `4` and `6` and press **Check**. This is what you get
+the hint inside it. Type `5` and `6` and press **Check**. This is what you get
 if you read the rows of the matrix as columns. It is not correct. Type `3` and
-`7` to see "Correct!".
+`8` to see "Correct!".
 
 **Make it your own.** Add `title="..."` to say what the step holds. Several
 reading steps on one page open and close together.

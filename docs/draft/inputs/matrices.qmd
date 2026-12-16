@@ -28,7 +28,7 @@ and the page shows which entries are wrong.
 Get the signs of the second row wrong: `-3/2`, `1/2`. The page marks those two entries wrong and shows "Overall score: 50%."
 Enter the matrix without dividing by the determinant: `4`, `-2`, `-3`, `1`. The page marks every entry wrong.
 
-**Make it your own.** Use a 3 by 3 matrix. Ask for $A^T$ or $A^2$.
+**Make it your own.** Ask for $A^T$. A student who copies the matrix instead of transposing it still gets the diagonal right, so the score is 50%. Or use a 3 by 3 matrix.
 
 Each entry accepts any equivalent value, so `3/2` and `1.5` both count.
 The size follows what you write: `mat[1,2,3;4,5,6]` gives two rows of three fields, and the matrix does not have to be square.
@@ -37,23 +37,23 @@ Use `field-labels` to give the fields other names. List one name for each entry,
 
 ## Accept any matrix that works
 
-*Linear algebra. Students find a matrix with determinant 1.*
+*Linear algebra. Students find a matrix that squares to zero.*
 
-Many matrices have determinant 1. A fixed answer would reject most of them.
+Many matrices $A$ have $A\cdot A=0$. A fixed answer would reject most of them.
 A custom check reads the entries and decides. `response["expressions"]` holds the entries, row by row.
 For a 2 by 2 matrix that is `a, b, c, d`.
 
-{{< include ../_examples/inputs-matrix-det-one.qmd >}}
+{{< include ../_examples/inputs-matrix-square-zero.qmd >}}
 
-**Try this.** Enter `2`, `1`, `1`, `1`. The determinant is 1. It is correct.
-Enter the identity matrix, `1`, `0`, `0`, `1`. You see "That is the identity matrix. Find another one."
-Enter `2`, `0`, `0`, `2`. You see "The determinant is 4, not 1."
+**Try this.** Enter `2`, `-4`, `1`, `-2`. Its square is the zero matrix. It is correct.
+Enter `0`, `0`, `0`, `0`. You see "That is the zero matrix. Find another one."
+Enter the identity matrix, `1`, `0`, `0`, `1`. You see "A times A is not the zero matrix."
 
-**Make it your own.** Ask for a matrix with determinant 0 and no zero entry. See [Write your own check](../math/custom-checkers.qmd).
+**Make it your own.** Ask for a matrix with $A\cdot A=A$ that is neither the zero matrix nor the identity matrix. See [Write your own check](../math/custom-checkers.qmd).
 
 ## Let students choose the size
 
-*Linear algebra, null spaces. Students find a basis. They decide how many vectors it has.*
+*Linear algebra, column spaces. Students find a basis. They decide how many vectors it has.*
 
 Write `mat{name=Z, rows=3, cols=auto}` to get a matrix with buttons for adding and removing columns.
 Students choose the number of columns. The rows stay at 3.
@@ -62,11 +62,11 @@ The check reads the matrix with `response["inputs"]["Z"]["matrix"]`.
 The helper `assess_basis` does the rest. It colors the columns that belong to the space, tells students if vectors depend on each other,
 and says if a vector is missing. See [Write your own check](../math/custom-checkers.qmd#check-a-basis).
 
-{{< include ../_examples/inputs-matrix-nullspace.qmd >}}
+{{< include ../_examples/inputs-matrix-columnspace.qmd >}}
 
-**Try this.** Add a column with the **+** button. Enter `-2`, `1`, `0` in the first column and `-3`, `0`, `1` in the second. It is correct.
-Check with only the first column. You see "Partially correct. The green columns are valid and independent. Add more independent columns until they span the whole null space."
-Enter `1`, `2`, `3`, a row of the matrix, in one column. It is not in the null space. You see "Not correct" and "Remove or replace the red columns."
+**Try this.** Add a column with the **+** button. Enter `1`, `2`, `0` in the first column and `0`, `0`, `1` in the second. It is correct, although neither is a column of $M$.
+Check with only the first column. You see "Partially correct. The green columns are valid and independent. Add more independent columns until they span the whole column space."
+Enter `1`, `0`, `0` in one column. It is not in the column space. You see "Not correct" and "Remove or replace the red columns."
 
 **Make it your own.** Change the matrix. Use `axis="rows"` to ask for the row space.
 

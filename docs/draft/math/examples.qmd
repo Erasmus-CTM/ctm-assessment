@@ -16,7 +16,6 @@ Use the headings to find the check you need:
 [Measured number](#accept-a-measured-number) ·
 [All solutions](#list-all-solutions) ·
 [Vector](#answer-with-a-vector) ·
-[Matrix](#answer-with-a-matrix) ·
 [Several steps](#split-a-method-into-steps) ·
 [Other pages](#examples-on-other-pages)
 
@@ -56,7 +55,7 @@ This example comes from a physics course in [ctm-demo](https://github.com/aacchh
 
 {{< include ../_examples/math-roots.qmd >}}
 
-**Try this.** Type `-2, 2`. It is correct. Type only `2` and you see "Partially correct (50%)."
+**Try this.** Type `0, 2`. It is correct. Type only `2`, the answer you get by dividing by $x$, and you see "Partially correct (50%)."
 
 **Make it your own.** Ask for the solutions of a cubic. Remove `partial-credit` if only a complete list should count.
 
@@ -73,20 +72,6 @@ This example comes from a physics course in [ctm-demo](https://github.com/aacchh
 The page marks the first component wrong and the second right. The score is 50%.
 
 **Make it your own.** Use `vecdir: row` for a row vector. Add a third component for a function of three variables.
-
-## Answer with a matrix
-
-*Linear algebra. Students transpose a matrix.*
-
-`mat[...]` makes one field for each entry. Commas separate columns. Semicolons separate rows.
-A student who copies the matrix instead of transposing it still gets the diagonal right. The score shows this.
-
-{{< include ../_examples/math-transpose.qmd >}}
-
-**Try this.** Enter `1` and `3` in the first row, `2` and `4` in the second. It is correct.
-Now copy the original matrix instead: `1` and `2`, then `3` and `4`. The score is 50%.
-
-**Make it your own.** Use a 3 by 3 matrix. Ask for the inverse.
 
 ## Split a method into steps
 
@@ -116,10 +101,10 @@ Each idea has one live example. These ones sit on the page that explains them:
 | Refuse the question itself, in a "simplify" task | [Check an answer](checking.qmd#refuse-the-question-itself) |
 | Accept any answer that works, such as an antiderivative | [Write your own check](custom-checkers.qmd#write-a-check-in-a-few-lines) |
 | Give marks and a message for each outcome | [Write your own check](custom-checkers.qmd#give-marks-and-messages) |
+| Fill in a fixed matrix, with marks for each entry | [Matrix answers](../inputs/matrices.qmd#fill-in-a-fixed-matrix) |
 | Let students choose the size of a basis | [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size) |
 | Let the answer be a point on a diagram | [Boards in exercises](../jsxgraph/boards-in-exercises.qmd#let-the-answer-be-a-point) |
 | Give each student a different task | [Variants](variants.qmd#write-a-task-pool) |
-| Two kinds of help for one problem | [Hints and policies](../feedback/hints-and-policies.qmd) |
+| Two kinds of help for one problem | [Hints and policies](../feedback/hints-and-policies.qmd#compare-two-kinds-of-help) |
 
 The example code on this page is free to copy and change (CC0).
-

@@ -1,5 +1,5 @@
 ::: {.ai-feedback-ignore}
-**Try this.** Press **Feedback** in each of the three exercises. The speed note is in all three messages. In the Python exercise, change `return distance * time` to `return distance / time` and press **Check**. The tests pass.
+**Try this.** Write a sentence in the box and enter an answer in the math exercise. Then press **Feedback** in each of the three exercises. The speed note is in all three messages. In the Python exercise, change `return distance * time` to `return distance / time` and press **Check**. The tests pass.
 
 **Make it your own.** Change the note to another rule and see the messages change.
 :::

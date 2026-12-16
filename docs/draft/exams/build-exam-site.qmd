@@ -117,30 +117,22 @@ the exam. A practice page can add tests, so students see at once what is
 wrong. The exam editor has no tests.
 
 **Situation.** Programming 1, one week before the exam. Students practise a
-function with a typical trap: capital letters must count too.
+function with a typical trap: years like 1900.
 
-**Why this way.** The second test is the trap. A student who compares only with
-lower case letters gets "Capital letters count too. Compare lower case
-letters." The message points to the mistake without giving the code.
+**Why this way.** The third test is the trap. A student who tests only
+divisibility by 4 gets "A year divisible by 100 is not a leap year, unless it
+is divisible by 400." The message points to the mistake without giving the code.
 
-::: {.example-file src="_examples/exams-practice-vowels.qmd" lang="markdown"}
-{{< include ../_examples/exams-practice-vowels.qmd >}}
+::: {.example-file src="_examples/exams-practice-leap-year.qmd" lang="markdown"}
+{{< include ../_examples/exams-practice-leap-year.qmd >}}
 :::
 
-**Try this.** Replace `pass` with this code and press **Check**:
+**Try this.** Replace `pass` with `return year % 4 == 0` and press **Check**.
+One test fails: the one for 1900. Change the line to
+`return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)`. All four tests
+pass.
 
-```python
-    count = 0
-    for letter in text:
-        if letter in "aeiou":
-            count = count + 1
-    return count
-```
-
-One test fails. It says that capital letters count too. Change the `if` line to
-`if letter.lower() in "aeiou":`. All four tests pass.
-
-**Make it your own.** Ask for the number of words in a text. Change the
+**Make it your own.** Ask for the number of days in a month. Change the
 asserts to match.
 
 ## What the site does not protect

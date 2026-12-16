@@ -1,20 +1,20 @@
-Here `total_positive(values)` works. Press **Feedback** to review how easy it is to read.
+Here `odd_squares(values)` works. Press **Feedback** to review how easy it is to read.
 
 ```{.py-exercise}
 #| label: py-feedback-review
-#| task: Review total_positive(values), which returns the sum of the values that are greater than zero. Keep its behaviour. Help the student write clearer code.
+#| task: Review odd_squares(values), which returns a list with the square of each odd value, in the same order. Keep its behaviour. Help the student write clearer code.
 #| feedback-policy: python-readability-review
 #| context: none
-def total_positive(values):
-    s = 0
+def odd_squares(values):
+    result = []
     for i in range(len(values)):
-        if values[i] > 0:
-            s = s + values[i]
-    return s
+        if values[i] % 2 == 1:
+            result.append(values[i] * values[i])
+    return result
 
 ## TESTS ##
-assert total_positive([4, -7, 2]) == 6, "Add only the positive values"
-assert total_positive([-3, -1]) == 0, "If all values are negative, the total is 0"
-assert total_positive([0, 5]) == 5, "Zero adds nothing"
-assert total_positive([]) == 0, "An empty list has the total 0"
+assert odd_squares([1, 2, 3]) == [1, 9], "Square only the odd values"
+assert odd_squares([2, 4]) == [], "If no value is odd, the list is empty"
+assert odd_squares([-3]) == [9], "A negative odd value counts too"
+assert odd_squares([]) == [], "An empty list gives an empty list"
 ```

@@ -128,7 +128,7 @@ Every step must also follow from the line before it. The score is 0 or 1. There 
 
 {{< include ../_examples/mx-equiv-anystart.qmd >}}
 
-**Try this.** Write `x^2+x=6`, then `x=2 or x=-3`. It is correct. Write `x^2+x=6`, then `x=2`: a step is lost, so the page marks it down.
+**Try this.** Write `2*(x+1)=3*x`, then `x=2`. It is correct. Write `2*x+1=3*x`, then `x=1`: the bracket is lost, so the first line is another equation and the page marks it wrong.
 
 **Make it your own.** Change the equation and the model answer.
 

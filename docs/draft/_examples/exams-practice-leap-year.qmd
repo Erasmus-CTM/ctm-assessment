@@ -1,0 +1,15 @@
+Complete `is_leap_year(year)`. It returns `True` for a leap year: divisible by 4,
+but not by 100 unless also by 400.
+
+```{.py-exercise}
+#| label: exams-practice-leap-year
+#| task: Complete is_leap_year(year) so that it returns True for a leap year. A year is a leap year if it is divisible by 4, but not by 100 unless it is also divisible by 400.
+def is_leap_year(year):
+    pass
+
+## TESTS ##
+assert is_leap_year(2024) is True, "2024 is divisible by 4."
+assert is_leap_year(2023) is False, "2023 is not divisible by 4."
+assert is_leap_year(1900) is False, "A year divisible by 100 is not a leap year, unless it is divisible by 400."
+assert is_leap_year(2000) is True, "2000 is divisible by 400."
+```

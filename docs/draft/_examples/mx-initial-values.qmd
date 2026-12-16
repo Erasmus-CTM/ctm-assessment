@@ -1,12 +1,12 @@
 ```{.math-exercise}
 #| label: mx-initial-value
-#| initial-values: ["54"]
+#| initial-values: ["2/5"]
 #| tests:
 #|   - name: the right answer
-#|     answers: [raw("56")]
+#|     answers: [raw("5/6")]
 #|     expect: correct
 #|   - name: the draft left as it is
-#|     answers: [raw("54")]
+#|     answers: [raw("2/5")]
 #|     expect: wrong
-What is $7\cdot8$? _[56]
+What is $\frac12+\frac13$? _[5/6]
 ```

@@ -15,9 +15,7 @@ Copy mode is the default. The page builds the message and shows it. Students cop
 - Students can read the whole message before they paste it. That includes your criteria and policy text.
 - Pictures are not in the message. Students attach them in their chat.
 
-Try it on the activity in [Copy mode in 5 minutes](index.qmd#copy-mode-in-5-minutes). Press **Feedback**, read the message, and press **Copy prompt** to paste it into an AI chat.
-
-Click the ⚙ button next to **Feedback**. This is the settings dialog. Here students choose **Copy prompt** or **Direct API**.
+Try it on the activity in [Copy mode in 5 minutes](index.qmd#copy-mode-in-5-minutes). Press **Feedback**, read the message, and press **Copy prompt** to paste it into an AI chat. The ⚙ button next to **Feedback** there opens the settings dialog. Here students choose **Copy prompt** or **Direct API**.
 
 ## Direct reply
 

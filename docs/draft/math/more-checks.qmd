@@ -44,4 +44,4 @@ These examples add to [Check an answer](checking.qmd). Each one is live. Open th
 
 {{< include ../_examples/mx-initial-values.qmd >}}
 
-**Try this.** The field starts with `54`. Press **Check**: it is wrong. Change it to `56` and it is correct.
+**Try this.** The field starts with `2/5`, the sum of the tops over the sum of the bottoms. Press **Check**: it is wrong. Change it to `5/6` and it is correct.

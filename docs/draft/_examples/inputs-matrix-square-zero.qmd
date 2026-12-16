@@ -1,0 +1,21 @@
+```{.math-exercise}
+#| label: inputs-matrix-square-zero
+#| mode: custom
+#| checker: |
+#|   def check(response, symbols):
+#|       a, b, c, d = response["expressions"]
+#|       A = Matrix([[a, b], [c, d]])
+#|       if A == zeros(2, 2):
+#|           return {"score": 0, "feedback": "That is the zero matrix. Find another one."}
+#|       if (A * A).applyfunc(simplify) != zeros(2, 2):
+#|           return {"score": 0, "feedback": "A times A is not the zero matrix."}
+#|       return {"score": 1}
+#| tests: |
+#|   def test(check, symbols):
+#|       one = lambda *v: check({"expressions": [Integer(x) for x in v]}, symbols)
+#|       assert one(0, 1, 0, 0)["score"] == 1
+#|       assert one(2, -4, 1, -2)["score"] == 1
+#|       assert one(0, 0, 0, 0)["score"] == 0
+#|       assert one(1, 0, 0, 1)["score"] == 0
+Enter a $2\times2$ matrix $A$ that is not the zero matrix, but with $A\cdot A$ equal to the zero matrix: mat[0,1;0,0]
+```

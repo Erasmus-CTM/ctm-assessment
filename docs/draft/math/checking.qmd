@@ -25,7 +25,7 @@ This is the default, `mode: equivalent`. A student's answer counts when it has t
 
 {{< include ../_examples/math-check-equivalent.qmd >}}
 
-Type `2*a+2*b`, `2*(a+b)` or `(a+b)*2`. All are correct. Type `a*b`, the area, and it is not.
+Type `50+20*k`, `20*k+50` or `10*(5+2*k)`. All are correct. Type `70*k`, which charges the start fee for every kilometre, and it is not.
 
 Use this when only the value matters, not the notation.
 
@@ -67,11 +67,11 @@ Type `1/4` or `0.25`. Both are correct. Type `3/12`: the value is right, but it 
 
 Use `#| mode: exact`. The answer must be written in the same form as yours. Terms in another order still count.
 The page refuses a fraction that is not reduced, even inside a longer expression such as `1/4+2/4`.
-The page refuses a decimal such as `0.75` when you expect `3/4`.
+The page refuses a decimal such as `0.75` when you expect `3/4`, and a fraction such as `22/7` when you expect a decimal.
 
 {{< include ../_examples/math-check-exact.qmd >}}
 
-Type `3/4`. It is correct. Type `6/8` or `0.75` and it is not.
+Type `3.14`. It is correct. Type `3.1416` or `22/7` and it is not.
 
 Use `exact` for a single required notation. For "any equivalent form in lowest terms",
 use `form: lowest_terms` with the default mode.
@@ -100,7 +100,7 @@ Type `2.69`. It is correct. Type `2.7` and it is not.
 Rounding follows school rules. So 5.395 becomes 5.40, and 0.125 becomes 0.13.
 A tolerance should be at most half a unit in the last digit you ask for.
 With `tolerance: 0.01` in the wheel example, a wrongly rounded `2.05` would pass.
-Use `decplaces` or `sigfigs` when students calculate a value. Students can still type an expression with the right value, such as `0.65*pi`. To ask students to round a given number, use `mode: exact` with the rounded value, for example `_[3.14]`. See also [Accept a measured number](examples.qmd#accept-a-measured-number).
+Use `decplaces` or `sigfigs` when students calculate a value. Students can still type an expression with the right value, such as `0.65*pi`. To ask students to round a given number, use `mode: exact` with the rounded value, as in [Accept only one notation](#accept-only-one-notation). See also [Accept a measured number](examples.qmd#accept-a-measured-number).
 
 ## Check words
 
@@ -133,7 +133,7 @@ Add `#| partial-credit: true` to give a score between 0 and 100%. It works with 
 - Without `partial-credit`, every check is right or wrong.
 
 Students see "Partially correct (50%)", or one mark for each field and an overall score.
-The [vector](examples.qmd#answer-with-a-vector) and [matrix](examples.qmd#answer-with-a-matrix)
+The [vector](examples.qmd#answer-with-a-vector) and [matrix](../inputs/matrices.qmd#fill-in-a-fixed-matrix)
 examples show this.
 
 ## Ask for several values

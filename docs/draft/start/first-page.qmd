@@ -106,15 +106,24 @@ Write the help as plain blocks right under the exercise it belongs to. A hint
 starts with `::: {.hint}`, then comes its text, then `:::` on its own line.
 A solution is the same with `.solution`. The text stays closed until a student
 opens it. The title is optional. Without it, the block shows its kind ("Hint",
-"Solution") in the page language.
+"Solution") in the page language. Here is a hint and a solution for the tax
+exercise:
+
+::: {.hint title="Hint"}
+`tax` already holds the tax. What should the function give back?
+:::
+
+::: {.solution}
+`return price + tax`
+:::
 
 **Why.** A hint should leave the student something to do. The solution is there
 for the student who has tried.
 
 **Try this.**
 
-- Under the Python exercise, add a hint with one sentence that points at `return`. Save the page and open the hint in the browser.
-- Add a solution block with the finished function. Open it after you have tried the exercise.
+- Open the hint above, then the solution.
+- Copy the two blocks under the Python exercise of your page and change the hint to one sentence of your own. Save the page and open it in the browser.
 
 For a complete exercise with a hint and a solution, see [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd#add-a-hint-and-a-solution).
 

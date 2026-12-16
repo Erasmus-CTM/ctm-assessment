@@ -10,7 +10,7 @@ Each recipe starts from a request a teacher might make. Copy the example, change
 
 *"Make question 3 of the worksheet an exercise. Students differentiate x cubed."*
 
-Use the default check. It accepts any answer with the same value. Put the right answer in the field and a label on the first line. Add four tests: the right answer, the same value written another way, and two typical mistakes. [One finished exercise](index.qmd#one-finished-exercise) shows the shape. Type `x^2*3` there and students see that it is correct.
+Use the default check. It accepts any answer with the same value. Put the right answer in the field and a label on the first line. Add four tests: the right answer, the same value written another way, and two typical mistakes. [One finished exercise](index.qmd#one-finished-exercise) shows the shape. Type `x^2*3` there and you see that it is correct.
 
 Make it your own: change the function and the two mistakes. Add `#| form: expanded` when the form is part of the goal.
 

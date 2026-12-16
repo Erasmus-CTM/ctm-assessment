@@ -9,24 +9,24 @@ the product is $a_{i1}x_1+a_{i2}x_2$. Collect the terms with $x_1$ and the terms
 with $x_2$: $A\mathbf{x}=x_1\mathbf{a}_1+x_2\mathbf{a}_2$.
 
 ::: {.hint title="Check it with numbers"}
-Try $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ and $\mathbf{x}=(1,1)$.
+Try $A=\begin{bmatrix}2&1\\3&5\end{bmatrix}$ and $\mathbf{x}=(1,1)$.
 :::
 :::
 
-Compute $\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}$.
+Compute $\begin{bmatrix}2&1\\3&5\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}$.
 
 ```{.math-exercise}
 #| label: matrix-times-vector
 #| field-labels: first entry, second entry
 #| tests:
 #|   - name: sum of the columns
-#|     answers: [raw("3"), raw("7")]
+#|     answers: [raw("3"), raw("8")]
 #|     expect: correct
 #|   - name: rows used as columns
-#|     answers: [raw("4"), raw("6")]
+#|     answers: [raw("5"), raw("6")]
 #|     expect: wrong
 
 First entry: _[3]
 
-Second entry: _[7]
+Second entry: _[8]
 ```

@@ -1,23 +1,23 @@
 ```{.math-exercise}
-#| label: inputs-matrix-nullspace
+#| label: inputs-matrix-columnspace
 #| mode: custom
 #| checker: |
 #|   def check(response, symbols):
-#|       C = Matrix([[1, 2, 3], [2, 4, 6]])
+#|       M = Matrix([[1, 2, 3], [2, 4, 6], [1, 0, 1]])
 #|       Z = response["inputs"]["Z"]["matrix"]
-#|       return assess_basis(Z, axis="columns", target_dimension=C.cols - C.rank(),
-#|           belongs=lambda v: Z.rows == C.cols and C * v == zeros(C.rows, 1),
-#|           name="Z", space_name="null space")
+#|       return assess_basis(Z, axis="columns", target_dimension=M.rank(),
+#|           belongs=lambda v: Z.rows == M.rows and M.row_join(v).rank() == M.rank(),
+#|           name="Z", space_name="column space")
 #| tests: |
 #|   def test(check, symbols):
 #|       def score(Z):
 #|           return check({"inputs": {"Z": {"matrix": Z}}}, symbols)["score"]
-#|       basis = Matrix([[-2, -3], [1, 0], [0, 1]])
+#|       basis = Matrix([[1, 0], [2, 0], [0, 1]])
 #|       assert score(basis) == score(basis[:, ::-1]) == 1
 #|       assert 0 < score(basis[:, :1]) < 1
 #|       assert score(basis.row_join(basis[:, :1])) < 1
-#|       assert score(Matrix([[1], [2], [3]])) == 0
-Find a basis for the null space of $C=\begin{pmatrix}1&2&3\\2&4&6\end{pmatrix}$.
+#|       assert score(Matrix([[1], [0], [0]])) == 0
+Find a basis for the column space of $M=\begin{pmatrix}1&2&3\\2&4&6\\1&0&1\end{pmatrix}$.
 Enter the basis vectors as columns:
 mat{name=Z, rows=3, cols=auto, initial-cols=1, min-cols=0, max-cols=3}
 ```

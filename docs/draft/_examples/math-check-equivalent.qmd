@@ -1,16 +1,16 @@
 ```{.math-exercise}
-#| label: rectangle-perimeter
-#| vars: a, b
+#| label: taxi-price
+#| vars: k
 #| tests:
-#|   - name: the perimeter
-#|     answers: [raw("2*a+2*b")]
+#|   - name: start fee plus kilometres
+#|     answers: [raw("50+20*k")]
 #|     expect: correct
 #|   - name: written another way
-#|     answers: [raw("2*(a+b)")]
+#|     answers: [raw("10*(5+2*k)")]
 #|     expect: correct
-#|   - name: used the area by mistake
-#|     answers: [raw("a*b")]
+#|   - name: charged the start fee for every kilometre
+#|     answers: [raw("70*k")]
 #|     expect: wrong
-Find the perimeter of a rectangle with sides $a$ and $b$.
-$P=$ __[2*a+2*b]
+A taxi charges a start fee of 50 and 20 for each kilometre. Write the price for $k$ kilometres.
+$P=$ __[50+20*k]
 ```

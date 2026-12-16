@@ -31,7 +31,7 @@ Students see "Look for the lowest point of the curve." Now move $P$ to $(1, 2)$.
 
 **Make it your own.** Change the parabola, the vertex in the check and the width `0.2`. A larger width accepts a less exact point.
 The check and its tests need the same numbers, so change them together.
-To accept any point in a region instead of one point, test an inequality: `y > x` accepts every point above the line $y=x$, and a point on the line is not above it.
+To accept any point in a region instead of one point, return `y > x` from the check: it accepts every point above the line $y=x$, and a point on the line is not above it.
 
 The pieces of the check:
 
@@ -85,18 +85,18 @@ When students press **Feedback**, the message includes what the board's code rep
 In copy mode, the page reminds students to attach the picture in their AI chat.
 The board must send a picture: write `ai: {render: true}` in its `register`. Without it, **Feedback** shows an error.
 
-*Geometry. Students find the length of the sloping side.*
+*Geometry. Students find the slope of a line.*
 
 An `.ai-context` block holds the task text. The exercise lists it and the board in `context`.
 Read more about notes in [Lesson text](../feedback/context.qmd).
 
-::: {.example-file src="_examples/jsxgraph-triangle-context.qmd" lang="markdown"}
-{{< include ../_examples/jsxgraph-triangle-context.qmd >}}
+::: {.example-file src="_examples/jsxgraph-slope-context.qmd" lang="markdown"}
+{{< include ../_examples/jsxgraph-slope-context.qmd >}}
 :::
 
-**Try this.** Type `7`, the sum of the two sides. This is the typical mistake. It is wrong.
-Press **Feedback**. The message includes the three corners of the triangle and the summary line from the board.
-Then type `5`.
+**Try this.** Type `3/2`, run over rise. This is the typical mistake. It is wrong.
+Press **Feedback**. The message includes the two points and the summary line from the board.
+Then type `2/3`.
 
 **Make it your own.** Keep `render: true`. Say what the AI must know about the figure in `summary`.
 

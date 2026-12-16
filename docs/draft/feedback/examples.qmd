@@ -4,7 +4,7 @@ subtitle: "Every example, and the page that shows it."
 engine: markdown
 ---
 
-Each example shows a real course situation, why it is built that way, the live activity with its source, and a "Try this" line. The examples work in copy mode. Press **Feedback** and read the message.
+Each example shows a real course situation, why it is built that way, the live activity with its source, and a "Try this" line. Each one works in copy mode: press **Feedback** there and read the message.
 
 Each example is shown once, on the page that explains it. Open the one closest to your lesson and copy its source.
 

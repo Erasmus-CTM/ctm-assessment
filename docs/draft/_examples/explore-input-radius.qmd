@@ -1,9 +1,0 @@
-```{pyodide-python}
-#| label: explore-input-radius
-#| task: Ask for a radius, then print the area of the circle.
-import math
-
-text = input("Radius in cm: ")
-radius = float(text)  # input() always gives text
-print("Area:", round(math.pi * radius ** 2, 2), "cm²")
-```
