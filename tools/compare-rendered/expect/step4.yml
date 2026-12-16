@@ -1,7 +1,7 @@
 # Expected differences of consolidation step 4 on pages that do not use its
 # Markdown: a page built with the package before step 4 (a course's pinned
 # package, or the pull request's base) against one built with step 4's
-# package, from the same sources (design §6.2, "package PRs").
+# package, from the same sources.
 #
 # - A2 (ctm-libs 4acb7c6; e415cee since the A2 follow-ups): links into tabs are on by default (AC), so every
 #   page with a tabset loads ui/ctm-nav.js and its styles, ui/ctm-ui.css;

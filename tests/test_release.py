@@ -1,4 +1,4 @@
-"""Release checks (design §10.6, §16.12): a dry run on this checkout and on broken copies of it."""
+"""Release checks: a dry run on this checkout and on broken copies of it."""
 import importlib.util
 import json
 from pathlib import Path
@@ -40,7 +40,7 @@ class ReleaseCheck(unittest.TestCase):
         self.assertIn('ctm-libs', release.changelog_section(version, root))
 
     def test_notes_that_predate_the_pins_are_refused(self):
-        # M6 of the 26 Oct review: a tag passed with notes written for older pins.
+        # A tag passed with notes written for older pins.
         root = self.copy()
         version = self.notes_naming_the_pins(root)
         manifest = root / 'integration/feedback/repos.json'

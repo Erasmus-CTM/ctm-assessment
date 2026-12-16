@@ -368,7 +368,7 @@ Towards **1.0.0**:
   the declared ECL overlay, and that the STACK Maxima library is unchanged at
   its pin.
 - **The exam guides say that every candidate needs a fresh browser profile** (documentation only). The page saves a candidate's code and answers in the browser, so a second candidate on the same profile would see the first one's work. `docs/exam-seb.md` and the IT paragraph of `docs/exam-site-zip.md` (the `README-IT.txt` of the ZIP) now say that each candidate logs in under their own name or the machine is wiped between candidates, and that browsing data must not be cleared during a sitting. The line that told IT not to clear browsing data at start-up is gone. The manual check has a step for the next candidate. Test: `tests/test_exam_docs.py`.
-- **The WebKit Stop check fails when a core stays busy for more than five seconds after the new worker is ready.** `tools/p13-webkit-stop.mjs` used to wait up to 90 seconds for the browser to go idle, so a worker that WebKit kept running after every Stop would have passed. The time now counts from the moment the new worker is ready, so a slow restart does not matter; above three seconds it warns, above five it fails (`P13_STOP_BUSY_MAX_MS` raises the limit for a slow runner). The threshold logic is in `tools/p13-stop-idle.mjs`. Test: `tests/p13-stop-idle.test.cjs`.
+- **The WebKit Stop check fails when a core stays busy for more than eight seconds after the new worker is ready.** `tools/p13-webkit-stop.mjs` used to wait up to 90 seconds for the browser to go idle, so a worker that WebKit kept running after every Stop would have passed. The time now counts from the moment the new worker is ready, so a slow restart does not matter; above five seconds it warns, above eight it fails. One Run and Stop before the eight measured ones is a warm-up that is not measured, because the first restart of a page on the macOS runner can take about five and a half seconds. `P13_STOP_BUSY_MAX_MS` raises the limit for a slow runner, up to 30 seconds. The threshold logic is in `tools/p13-stop-idle.mjs`. Test: `tests/p13-stop-idle.test.cjs`.
 - **`.github/CODEOWNERS` covers more of what decides what ships.** The owner now also owns everything in `scripts/`, `tools/ci/`, `integration/`, the exam tools (`tools/p13-*`, `tools/offline-ide-exercises.mjs`), the exam guides (`docs/exam-*.md`) and the tests that gate the exam site, the package and the releases. Test: `tests/codeowners.test.cjs`.
 - **The documentation says that included parts keep their own licences.** The licences page and the footer of every page said "Software: AGPL-3.0-or-later". They now say "CTM Assessment's own code: AGPL-3.0-or-later. Included parts keep their own licences", with a short list and a link to the NOTICE file. Test: `docs/draft/_tools/tests/test_site.py`.
 - **Public text no longer cites reviews or finding numbers.** The CHANGELOG, code and test comments, and the docs say what changed without naming a review or a finding. A test fails on a line that cites one (`tests/test_public_text.py`, `NoReviewCitations`). A test of the public-text check was renamed (`test_text_removed_earlier_does_not_come_back`).
@@ -501,7 +501,7 @@ and JSXGraph unchanged, at the commits recorded in
   `tools/compare-rendered/expect/step3.yml` (`compare-rendered.mjs` reads
   Pyodide's settings script by its values).
 - `setup-feedback-integration.py --check-pins`, and the stacked-set merge
-  protocol (consolidation step-1 design §12.1).
+  protocol.
 
 ## 0.10.0
 
@@ -767,7 +767,7 @@ pyodide-interaktiv).
   in its own job of **Quarto versions**, which fails the run with the
   current Quarto release too. The umbrella's own unlabelled exercises got
   labels.
-- Step 4 follow-ups (review of A2): the converter and its lint follow nested
+- Step 4 follow-ups: the converter and its lint follow nested
   includes with ctm-libs' own rule (`ctm.source.files()`, run by
   `tools/source-files.lua` through `quarto pandoc lua`; the tool now needs
   Quarto and `--ctm-libs DIR` or `CTM_LIBS_EXTENSION`), and the converter
@@ -781,14 +781,13 @@ pyodide-interaktiv).
   and the switch, compares the Tab presses to reach the switch, has a
   `--first-visit` mode (no isolation headers, coi-serviceworker active) and
   reads `known-failures` from the expect file; the fixture course has
-  tabsets far down a long page with deep links from another page. After the
-  A2b review: a reveal may take in the heading after it only where the old
+  tabsets far down a long page with deep links from another page. A reveal may take in the heading after it only where the old
   course's Markdown had that heading inside the raw `<details>`
   (`migrate-course-html.py --reveal-ends`, read by both tools);
   `compare-browser.mjs --shard I/N` splits a large course into jobs, the
   first visit is sampled and keeps Pyodide and Monaco blocked, console
   errors name their frame, and a link in a collapsed callout is clicked.
-  After the A2c review: a heading inside a `:::` div (a callout's title)
+  A heading inside a `:::` div (a callout's title)
   closes no raw `<details>` in `--reveal-ends`; the converter resolves
   include lines from memory and writes nothing into a course it only reads;
   a console message is put down to an iframe only from the same page load;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compares two renders of a site page by page (design §13 A1): which script and
+// Compares two renders of a site page by page: which script and
 // style files a page loads, its inline scripts (configuration objects compared
 // as JSON, code by kind), and its body DOM (canonical: sorted attributes,
 // normalized whitespace, render noise removed; an end tag names its element's
@@ -592,10 +592,10 @@ const startsWith = (a, b) => b.length <= a.length && b.every((w, k) => w === a[k
 // one. A reveal must hold the same words as before ("same"). It may hold
 // more only as old + what directly followed the old <details>: "heading"
 // when that starts with a heading and the old <details> was closed by that
-// heading's section (a raw <details> closed early, design §1.4 item 5; the
+// heading's section (a raw <details> closed early; the
 // course's Markdown tells, --reveal-ends), "swallowed" when it starts with a
 // heading that old's <details> had ended before (a closing fence moved past
-// the next heading, review A2b S1), else "grown" (a course's own accepted
+// the next heading), else "grown" (a course's own accepted
 // case). "Swallowed", fewer or other words ("shrunk",
 // "changed"), or another number of <details>, is a difference that no
 // expectation explains.
@@ -796,7 +796,7 @@ function comparePage(page, before, after, ends, linked, assets) {
   const dom = [];
   for (const hunk of diffLines(A.dom, B.dom)) dom.push(...domItems(page, hunk, A.domNodes, B.domNodes));
   items.push(...movedElements(page, dom, A, B));
-  // Invariants (review A2 S1, S3): reveals keep their words, the switch its place, constructs are not dropped, ids stay unique.
+  // Invariants: reveals keep their words, the switch its place, constructs are not dropped, ids stay unique.
   const reveals = revealChecks(page, A, B, ends);
   for (const item of items) if (item.area === 'dom' && item.node) { const found = revealOf(item, reveals.status); if (found) item.reveal = found; }
   items.push(...reveals.items, ...switchCheck(page, A, B), ...constructChecks(page, A, B, linked), ...duplicateIds(page, A, B));

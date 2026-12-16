@@ -244,7 +244,7 @@ test('individually listed math-exercise loads one usable runtime; an old ai-feed
   // the page lists filters itself, as documented for pages that do not use
   // filters: [ctm-assessment]. The package has no ai-feedback alias any more
   // (step 3, U3b); an old ai-feedback 0.8.1 listed next to the components
-  // stops with the migration message (L3, §18.4).
+  // stops with the migration message.
   const {spawnSync} = require('node:child_process');
   const dir = fs.mkdtempSync(path.join(path.dirname(path.dirname(site)), 'filter-order-'));
   try {

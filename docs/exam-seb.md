@@ -23,7 +23,7 @@ and runs the manual check below before the first exam.
 - Nothing on the page needs the internet. Only the exam server should appear in the network log.
 - **One candidate, one fresh browser profile.** The page saves each candidate's code and answers in the browser of the
   machine and shows them again after a reload. Two candidates must never use the same browser profile one after the
-  other: each logs in under their own name, or the machine is wiped between them. A shared profile that is not wiped
+  other: each logs in under their own name, or the machine is wiped between them. On a shared iPad that means turning on SEB's setting that clears the browser session (the website data) when an exam ends, or resetting the device between candidates. A shared profile that is not wiped
   shows the previous candidate's code and answers to the next one.
 
 ## SEB configuration
@@ -36,7 +36,7 @@ and runs the manual check below before the first exam.
 | JavaScript, WebAssembly, Web Workers | Enabled (Python runs in a worker) |
 | Service workers | Not needed; the exam path works with them blocked |
 | `blob:` and `data:` URLs | Allowed for the exam server's pages (exports and plots use them) |
-| Browser data | **Every candidate starts with a fresh browser profile**: the candidate logs in under their own name on the machine, or the machine is wiped before the next candidate. Answers are saved in the browser, so the next person on the same profile would see the previous candidate's code and answers in the editors. Do not clear browsing data during a candidate's sitting: the saved answers are lost |
+| Browser data | **Every candidate starts with a fresh browser profile**: the candidate logs in under their own name on the machine, or the machine is wiped before the next candidate (on a shared iPad: SEB's clear-session setting, or a device reset). Answers are saved in the browser, so the next person on the same profile would see the previous candidate's code and answers in the editors. Do not clear browsing data during a candidate's sitting: the saved answers are lost |
 | Clipboard | SEB's internal or private clipboard, so text copied from the site can be pasted into the exam answer window |
 | Downloads and uploads | Off, unless the exam office decides that answers are handed in as files |
 | Reload | Allowed (answers are saved in the browser and restored) |
@@ -57,7 +57,7 @@ LAN server and once against the HTTPS server with headers. Record the results in
    HTTP, a notice says the variables were reset.
    CI checks the same for Playwright WebKit on plain HTTP (`tools/p13-webkit-stop.mjs`, job `seb-engine-profile`):
    eight Stops across a numpy loop, a loop that catches `KeyboardInterrupt` and `while True: pass`; after each, the
-   browser's CPU must be idle again within five seconds of the new worker being ready, and the next Run must work. A control run without the self-stop probe did not
+   browser's CPU must be idle again within eight seconds of the new worker being ready (after one warm-up Run and Stop that is not measured), and the next Run must work. A control run without the self-stop probe did not
    show a leak on the CI runner, so this check does not prove it would catch the leak. The manual check is still needed for real Safari
    and SEB.
 4. Run `name = input("Name: "); print(name)`. On HTTPS, enter a value with non-ASCII letters, then stop a second

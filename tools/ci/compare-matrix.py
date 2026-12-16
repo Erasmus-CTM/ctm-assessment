@@ -14,7 +14,7 @@ for artifact names; `engines` lists the browsers (all three, or BROWSERS).
 A browser entry is split into `shard` parts ("I/N", compare-browser.mjs
 --shard), each a job of its own per browser: SHARDS parts, or by default
 4 for ingmat3a's linalg-branch, 2 for its other refs and 1 otherwise (a
-browser job has 150 minutes; review A2b S4).
+browser job has 150 minutes).
 
 On a pull request: the example site; every course of the one course list
 (integration/pyodide-parity/build-corpora.py --course-matrix) on its own

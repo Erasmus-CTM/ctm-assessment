@@ -3,7 +3,7 @@
 // (ai-feedback: enabled: false) or CTM_FEEDBACK=off; and the example site.
 // Nothing of AI feedback reaches the pages: no feedback files or styles, no
 // configuration (asserted on the assignment `window.__aiFeedbackConfig =`:
-// pyodide-interaktiv's inline script mentions root.__aiFeedbackConfig, §16.8),
+// pyodide-interaktiv's inline script mentions root.__aiFeedbackConfig),
 // no activity data, no Feedback buttons, no criteria, starters or policy
 // prompts. Activities keep their visible task. Pages that asked for feedback
 // get one build message each; the render succeeds.

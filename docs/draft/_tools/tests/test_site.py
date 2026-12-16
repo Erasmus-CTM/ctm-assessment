@@ -61,7 +61,7 @@ class Site(unittest.TestCase):
         self.assertNotIn('Software: AGPL', footer)
         text = (PROJECT / 'help' / 'licences-and-credits.qmd').read_text(encoding='utf-8')
         for needed in ('CC BY 4.0', 'CC0', "CTM Assessment's own code:** AGPL-3.0-or-later", '**Included parts keep their own licences.**',
-                       'blob/main/NOTICE', 'mostly BSD-3-Clause', 'PSF-2.0', 'MPL-2.0', 'MIT', 'Apache-2.0', 'LGPL-3.0-or-later', 'GNU General Public License'):
+                       'blob/main/NOTICE', 'Among them:', 'Font Awesome', 'Source Sans Pro', 'Anthropic SDK', 'pyodide-interaktiv', 'AGPL-3.0-or-later with a Quarto Rendered Output Exception', 'quarto-pyodide', 'mostly BSD-3-Clause', 'PSF-2.0', 'MPL-2.0', 'MIT', 'Apache-2.0', 'LGPL-3.0-or-later', 'GNU General Public License'):
             self.assertIn(needed, text)
         self.assertNotIn('(CTM Assessment and its parts): AGPL', text, 'the licence of the whole is not stated for the parts')
         self.assertNotIn('Funding and credits, and the licences', text)

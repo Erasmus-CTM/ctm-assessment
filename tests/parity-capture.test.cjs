@@ -1,7 +1,7 @@
 // The golden capture of the parity harness (integration/pyodide-parity):
 // requests recorded at the runtime boundary, rows in canonical JSON, Python's
 // number spelling kept, outputs with Python messages per Python minor version,
-// sources by hash, and the split by provenance (step-2 design §6, §13 item 7).
+// sources by hash, and the split by provenance.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

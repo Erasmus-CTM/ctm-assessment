@@ -45,6 +45,7 @@ test('the files that decide what the exam ZIP and the package ship are owned', (
     'docs/exam-site-zip.md', 'docs/exam-seb.md', 'docs/exam-server.md',
     'integration/feedback/jsxgraph-pins.yml', 'integration/feedback/repos.json', 'integration/p13-complete-assets.json', 'integration/offline-ide/_quarto.yml',
     'tests/test_p13_assets.py', 'tests/ci-policy.test.cjs', 'tests/codeowners.test.cjs', 'tests/p13-stop-idle.test.cjs', 'tests/test_release.py',
+    'NOTICE', 'LICENSE', 'package.json', 'package-lock.json', 'CHANGELOG.md',
     '.github/workflows/exam-site-zip.yml', '.github/CODEOWNERS',
   ]) assert.deepEqual(ownerOf(file), [OWNER], file);
 });
@@ -54,6 +55,17 @@ test('a file added under a covered folder is covered without a new line', () => 
     assert.deepEqual(ownerOf(file), [OWNER], file);
   }
   assert.equal(ownerOf('docs/reference.md'), null, 'the other guides are not owned');
+});
+
+test('no line is made redundant by a folder line that comes before it', () => {
+  // A line is redundant when an earlier line with the same owner already covers everything it matches: the later line adds nothing.
+  const tracked_ = tracked();
+  rules.forEach((rule, index) => {
+    const own = tracked_.filter(file => toRegExp(rule.pattern).test(file));
+    if (!own.length) return;
+    const earlier = rules.slice(0, index).filter(other => own.every(file => toRegExp(other.pattern).test(file)));
+    assert.deepEqual(earlier.map(other => other.pattern), [], rule.pattern + ' is already covered by an earlier line');
+  });
 });
 
 test('every tracked file of the covered folders has an owner', () => {

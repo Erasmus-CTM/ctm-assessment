@@ -43,6 +43,15 @@ class FreshProfilePerCandidate(unittest.TestCase):
             if re.search(r'clear browsing data', sentence, re.I):
                 self.assertIn('during a candidate', sentence, sentence)
 
+    def test_shared_ipads_get_a_way_to_clear_the_data_between_candidates(self):
+        for name, text in (('exam-seb.md', flat((DOCS / 'exam-seb.md').read_text(encoding='utf-8'))),
+                           ('exam-server.md', flat((DOCS / 'exam-server.md').read_text(encoding='utf-8'))),
+                           ('README-IT.txt', flat(it_text()))):
+            with self.subTest(name):
+                self.assertIn('shared iPad', text)
+                self.assertRegex(text, r'clear-session setting|clears the browser session')
+                self.assertIn('device reset' if name != 'exam-seb.md' else 'resetting the device', text)
+
     def test_the_zip_guide_says_it_in_its_own_words_too(self):
         text = flat((DOCS / 'exam-site-zip.md').read_text(encoding='utf-8').split('<!-- IT -->', 1)[0])
         self.assertIn('every candidate must start with a fresh browser profile', text)

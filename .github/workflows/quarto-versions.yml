@@ -11,8 +11,8 @@ name: Quarto versions
 # run. The canary job renders the tab-ids.lua fixture with Quarto alone: the
 # filter keeps tab-heading ids only while Quarto parses tabsets after pre-ast
 # filters, and a release that changed this would make it silently do nothing
-# (step 4, design §6.1). It has its own job, which fails the run with either
-# Quarto (review A2 S4). Only on an explicitly confirmed broad campaign.
+#. It has its own job, which fails the run with either
+# Quarto. Only on an explicitly confirmed broad campaign.
 on:
   workflow_dispatch:
     inputs:

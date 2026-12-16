@@ -1,5 +1,5 @@
 # The umbrella example site only: its policies moved to the new keys
-# (policy-files, policy; design §10.6), so the policy YAML shown in the source
+# (policy-files, policy), so the policy YAML shown in the source
 # panels changed. The effective policies are equal (policy-json in step1.yml,
 # and integration/feedback/example-policies.test.cjs).
 categories:

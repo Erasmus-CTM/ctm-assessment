@@ -6,7 +6,7 @@
 // it on old, and the migrated reveal holds it (`reveal: heading`, design
 // §1.4 item 5). A reveal may hold the heading after it only then; a
 // <details> whose own </details> came before the heading may not (a closing
-// fence moved past the next heading, review A2b S1). The rendered HTML
+// fence moved past the next heading). The rendered HTML
 // cannot tell the two apart (Quarto writes the page out again, without the
 // stray </details>), so the course's Markdown does: tools/migrate-course-html.py
 // --reveal-ends FILE, run on the old course, records it per page.

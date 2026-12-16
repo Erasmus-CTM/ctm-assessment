@@ -10,8 +10,13 @@ engine: markdown
 - **Code blocks in the examples:** [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Paste them into your course notes. You need no credit and no permission.
 - **CTM Assessment's own code:** AGPL-3.0-or-later. The code of an example page, for instance the filter that builds this site, stays under that licence.
 - **Included parts keep their own licences.** The package and the offline exam site carry code, fonts and data from other projects. Each part stays under the licence of its project:
+  Among them:
+
   - Python (PSF-2.0), Pyodide (MPL-2.0) and the Python packages of the exam site (mostly BSD-3-Clause, MIT or PSF-2.0).
   - Sortable.js, KaTeX, Monaco Editor and the service worker that isolates pages (MIT), MathJax and its fonts (Apache-2.0, GUST Font License).
+  - Font Awesome (the icons CC BY 4.0, the fonts OFL-1.1, the code MIT) and Source Sans Pro (OFL-1.1).
+  - The bundle of the Anthropic SDK for the AI feedback (MIT, with the licences of the packages it bundles: Apache-2.0, MIT, Unlicense and BSD-3-Clause).
+  - pyodide-interaktiv, our fork of quarto-pyodide, which runs the Python cells (AGPL-3.0-or-later with a Quarto Rendered Output Exception).
   - JSXGraph (MIT or LGPL-3.0-or-later).
   - Files that come from STACK and Maxima keep the licence of those projects, the GNU General Public License.
 

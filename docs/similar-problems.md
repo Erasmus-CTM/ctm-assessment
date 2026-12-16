@@ -1,6 +1,6 @@
 # Similar problems: design
 
-*Design of 23 Oct 2026, re-baselined and reviewed on 25 Oct for Step 0. AC's binding decisions are in §1 and §11; the binding review findings are in §12 and override earlier text where needed. References are `repo:path:line` at the commits in §0. This revision is documentation only; report to AC and stop before G1.*
+*Design of 23 Oct 2026, re-baselined and reviewed on 25 Oct for Step 0. AC's binding decisions are in §1 and §11; the binding design requirements are in §12 and override earlier text where needed. References are `repo:path:line` at the commits in §0. This revision is documentation only; report to AC and stop before G1.*
 
 ## For the lecturer
 
@@ -253,7 +253,7 @@ Test the same dictionary selected for both uses, separate selections, defaults,
 inheritance/overrides, generated-default sync, addons/directions, ignored steps
 and unchanged feedback behavior. Also test guidance in both attempts and
 rejection of a candidate exceeding an authored bound despite an agreeing key.
-Restore remains provider/Python free. See the approved review contract in
+Restore remains provider/Python free. See the approved YAML contract in
 §12.11 for the concrete authored vector-bound path and compatibility gates.
 
 ## 7. Saving
@@ -383,17 +383,17 @@ These answers settle the original §11 questions and apply to phase 1:
     default through ctm-libs' existing shipped-default and sync machinery.
     Authors inherit or replace it through the same policy rules; it is distinct
     from the shipped teaching/feedback base prompt (§6.1).
-12. **Sol xhigh YAML review approved.** AC approved the five findings from the
-    independent review: concrete hard-limit validation, full base-prompt
+12. **YAML contract corrections approved.** AC approved five corrections to the
+    YAML contract: concrete hard-limit validation, full base-prompt
     composition, purpose-specific resolver inputs, explicit shared overrides
     and addons, and teaching-only fingerprints. They are binding in §12.11.
 
-## 12. Independent design review (25 Oct 2026; binding)
+## 12. Design requirements (25 Oct 2026; binding)
 
-This is a fresh source-to-design review against the four main trees in §0,
+This is a source-to-design check against the four main trees in §0,
 covering model output, recipe admission, store lifecycle and feature gates.
-It is a static design review, not evidence that the unimplemented feature has
-passed tests. The findings below are implementation requirements for G1–G4.
+It is a static design check, not evidence that the unimplemented feature has
+passed tests. The points below are implementation requirements for G1–G4.
 AC settled the result contract in §12.8 and the existing-checker exception in
 §12.9 on 25 Oct. These supersede the original blanket exclusion of custom mode.
 
@@ -739,10 +739,10 @@ must include a well-formed candidate with agreeing answers that fails an
 applicable author-supplied mathematical constraint, and verify rejection before
 rendering or storage.
 
-### 12.11 Approved Sol xhigh YAML review (AC, 25 Oct; binding)
+### 12.11 Approved YAML contract corrections (AC, 25 Oct; binding)
 
-AC requested an independent Sol review at xhigh and approved its findings.
-The reviewer supports the shared flat dictionary and minimal authoring approach.
+AC approved these corrections to the YAML contract. The shared flat dictionary
+and minimal authoring approach stay.
 These corrections complete the YAML contract and override earlier shorthand:
 
 1. **Give the vector bound a concrete trusted validation path.** The §6.1
@@ -815,7 +815,7 @@ These corrections complete the YAML contract and override earlier shorthand:
    actually consumed teaching field retains the current reset behavior. Keep
    STACK's already-supported integration and context contract covered as well.
 
-This review was static and read-only. Its approval settles the design; the
+This check was static and read-only. Its approval settles the design; the
 implementation and tests remain G1–G4 work. No merge, tag or deployment is
 part of the approval.
 

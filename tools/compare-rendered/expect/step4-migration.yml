@@ -1,5 +1,4 @@
-# Expected differences of a course's step-4 migration (design §6.2, "migration
-# PRs"): before = the course's main with the package it pins (what learners
+# Expected differences of a course's step-4 migration: before = the course's main with the package it pins (what learners
 # see), after = the migration branch (tools/migrate-course-html.py --config)
 # with ctm-assessment main. Used with step4.yml and the expect files of any
 # umbrella change merged between the pin and main. Every data-context, every
@@ -13,7 +12,7 @@
 # no category can explain a breach: each reveal keeps its words (field
 # `reveal`: same, heading, grown; never shrunk, changed or swallowed), the switch keeps
 # its place or goes to the top, no id occurs more often than before
-# (hand anchors that repeat a tab heading's id, review A2 S3), and no
+# (hand anchors that repeat a tab heading's id), and no
 # construct is dropped: a category below may explain that the old switch's
 # markup, an inline site script or an anchor's old div is gone, never that
 # nothing replaces it (a switch, a tabset, an embedded page, a callout, a
@@ -44,7 +43,7 @@ categories:
   # the course's Markdown (--reveal-ends; compare-rendered.mjs; a reveal with
   # fewer or other words than before, or
   # one that took in a heading old's <details> had ended before, "swallowed",
-  # is always unexplained, reviews A2 S1 and A2b S1).
+  # is always unexplained).
   - id: reveal-heading
     title: A heading inside a reveal stays inside it (a raw <details> was closed early by the heading's section)
     match:
@@ -61,7 +60,7 @@ categories:
   # below the new one (`switchOrder: above-to-below`, when the switch went to
   # the top of the page). The new switch must stand where the old one stood
   # (the same words before it) or at the top of the page; anywhere else is
-  # always unexplained (compare-rendered.mjs, review A2 S1).
+  # always unexplained (compare-rendered.mjs).
   - id: modes-switch
     title: The lecture/reading switch from ctm-libs (div.ctm-modes); AI contexts lose only its two button labels
     match:
@@ -101,7 +100,7 @@ categories:
       - {area: dom, tag: '^iframe$', change: 'attribute added', attribute: '^class$', after: '^ctm-embed$'}
       - {area: dom, tag: '^iframe$', change: 'attribute changed', attribute: '^style$', after: '^height:\s*[\d.]+(px|r?em|vh|%);?$'}
 
-# The browser comparison (tools/compare-browser.mjs, design §6.3 item 6):
+# The browser comparison (tools/compare-browser.mjs):
 # screenshots of the same element, old and new, may differ in at most 0.5 %
 # of their pixels, except as listed here. `height` is the expected change of
 # the element's height in px, as [min, max] (or any); the part both shots have
@@ -111,11 +110,11 @@ categories:
 # step4-course).
 look:
   - id: open-reveal
-    title: Open reveals are 17 px shorter (the last element in div.ctm-reveal-body has no bottom margin; A1 review M2)
+    title: Open reveals are 17 px shorter (the last element in div.ctm-reveal-body has no bottom margin)
     shots: [reading-step-open, hint-open, solution-open]
     height: [-19, -15]
   - id: switch-shorter
-    title: ingmat3a's switch is 17 px shorter (its status line sat in a <p>; A1 review M2)
+    title: ingmat3a's switch is 17 px shorter (its status line sat in a <p>)
     shots: [switch]
     courses: [ingmat3a_ntnu, step4-course]
     height: [-19, -15]
@@ -139,7 +138,7 @@ look:
 # and optionally courses, `targets: tab-title` (only links to an id that
 # tab-ids.lua put on div.ctm-tab-target), `frame` and `note` (patterns for
 # the frame a console error comes from, and the failure's note).
-# WebKit's tab-title links (review A2 S5) work since ctm-libs e415cee
+# WebKit's tab-title links work since ctm-libs e415cee
 # (Erasmus-CTM/ctm-libs#25), and keep the focus after WebKit's late jump to
 # the fragment since 8c7e5f6 (ctm-libs#29); a link to an id inside a collapsed
 # callout opens it since ctm-libs' callout fix (ctm-libs#30; its `collapsed-callout-target`
@@ -149,7 +148,7 @@ known-failures:
   # the board was never shown): jsxgraph-quarto's ResizeObserver callbacks
   # resize the board's container at once (scheduleBoardRefresh ->
   # refreshBoards, graph-editor.js resizeToVisibleContainer), and the browser
-  # reports a loop, in the board's iframe, at random (review A2b S3).
+  # reports a loop, in the board's iframe, at random.
   - id: jsxgraph-resize-loop
     title: A ResizeObserver loop in a JSXGraph board's iframe
     fix: jsxgraph-quarto (follow-up, not filed yet), defer the refresh in observer callbacks to requestAnimationFrame; then re-pin jsxgraph

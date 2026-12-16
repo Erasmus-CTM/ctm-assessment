@@ -10,7 +10,7 @@
   archive and a course installing from the tag get the same files.
 - CHANGELOG.md has a section for the version, and the section names every
   pinned component's commit (its first 7 characters), so the notes describe the
-  tuple the release ships (M6 of the 26 Oct review); --notes writes it to a
+  tuple the release ships (notes written for older pins are refused); --notes writes it to a
   file (the release notes).
 - With --remote (network, git): every pinned commit carries a release tag of
   its repository (vX.Y.Z or, for stack-wasm-maxima's runtime, runtime-vN), and
