@@ -68,6 +68,7 @@ engine: markdown
 format:
   html:
     theme: cosmo
+    css: _includes/site.css
     toc: true
     code-copy: true
     include-in-header: _includes/noindex.html

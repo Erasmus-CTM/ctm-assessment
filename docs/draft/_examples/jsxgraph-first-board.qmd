@@ -1,0 +1,12 @@
+```{.jsxgraph width="100" unit="%" aspect_ratio="3/2" style="max-width:520px; border:1px solid #ddd; border-radius:8px;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-5, 5, 5, -5], axis: true, showCopyright: false
+});
+var m = board.create('slider', [[-4, -4.5], [0, -4.5], [-3, 1, 3]], {name: 'm', snapWidth: 0.5});
+board.create('functiongraph', [function (x) { return m.Value() * x + 1; }], {
+  strokeColor: '#2563eb', strokeWidth: 3
+});
+board.create('text', [1, -3.5, function () {
+  return 'y = ' + m.Value().toFixed(1) + 'x + 1';
+}], {fixed: true});
+```

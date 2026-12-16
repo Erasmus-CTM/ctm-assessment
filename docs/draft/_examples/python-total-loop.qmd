@@ -1,0 +1,17 @@
+Complete `total(values)` so that it returns the sum of a list. Use the loop. The built-in `sum()` is not allowed. An empty list gives `0`.
+
+```{.py-exercise}
+#| label: py-total-loop
+#| forbidden-keywords: sum
+def total(values):
+    result = 0
+    for value in values:
+        result = value  # TODO: add the value to the running total
+    return result
+
+## TESTS ##
+assert total([4, 7, 2]) == 13, "The total of 4, 7 and 2 is 13"
+assert total([-2, 5]) == 3, "Negative numbers count too"
+assert total([8]) == 8, "One value is its own total"
+assert total([]) == 0, "An empty list has the total 0"
+```

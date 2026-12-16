@@ -1,0 +1,32 @@
+```{.jsxgraph assessment_id="jsx-vertex-board" width="100" unit="%" aspect_ratio="4/3" style="max-width:480px; border:1px solid #ddd; border-radius:8px;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {boundingbox: [-3, 6, 5, -2], axis: true, showCopyright: false});
+board.create('functiongraph', [function (x) { return x * x - 2 * x + 3; }], {strokeWidth: 3, fixed: true});
+var p = board.create('point', [3, 0], {name: 'P', size: 5});
+JXG.QuartoAssessment.register({
+  board: board,
+  response: function () { return {point: [p.X(), p.Y()]}; }
+});
+```
+
+```{.math-exercise}
+#| label: jsx-vertex
+#| mode: custom
+#| response: jsxgraph:jsx-vertex-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       x, y = response["point"]
+#|       if abs(x - 1) > 0.2:
+#|           return {"correct": False, "feedback": "Look for the lowest point of the curve."}
+#|       if abs(y - 2) > 0.2:
+#|           return {"correct": False, "feedback": "The x-coordinate is right. Now put P on the curve."}
+#|       return True
+#| tests:
+#|   - name: the vertex
+#|     response: {point: [1, 2]}
+#|     expect: correct
+#|   - name: the point where the curve crosses the y-axis
+#|     response: {point: [0, 3]}
+#|     expect: wrong
+Move $P$ to the vertex of the parabola $y=x^2-2x+3$.
+```

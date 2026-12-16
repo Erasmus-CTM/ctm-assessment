@@ -1,0 +1,16 @@
+Rewrite `squares(values)` without a `for` statement. A list comprehension is fine.
+
+```{.py-exercise}
+#| label: py-no-for
+#| forbidden-keywords: for, while
+def squares(values):
+    result = []
+    for value in values:  # TODO: replace this loop
+        result.append(value ** 2)
+    return result
+
+## TESTS ##
+assert squares([1, 2, 3]) == [1, 4, 9], "The squares of 1, 2 and 3 are 1, 4 and 9"
+assert squares([-2, 0]) == [4, 0], "Negative numbers and 0 count too"
+assert squares([]) == [], "An empty list gives an empty list"
+```
