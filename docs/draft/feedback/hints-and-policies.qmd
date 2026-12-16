@@ -1,0 +1,114 @@
+---
+title: "Hints and policies"
+subtitle: "Change how long the advice is and how much it gives away"
+engine: markdown
+ai-feedback:
+  policy-files:
+    - feedback/policies/ask-first.yml
+    - feedback/policies/two-kinds-of-help.yml
+    - feedback/policies/recipes.yml
+---
+
+A **policy** is a named set of instructions for the help. It says how long the advice may be, how many points it may raise, whether it may show the full solution, and whether the help comes in steps. You write a policy once and use it on many exercises.
+
+## Use a policy in three steps
+
+1. **Write it.** Put the policy in a YAML file, for example `feedback/ask-first.yml`.
+2. **Load it.** Name the file in the header of your page or in `_quarto.yml`:
+
+   ```yaml
+   ai-feedback:
+     policy-files: feedback/ask-first.yml
+   ```
+
+3. **Choose it.** Use `feedback-policy="ask-first"` on a writing activity, or `#| feedback-policy: ask-first` in a math or Python exercise. To use one policy for the whole page, write `policy: ask-first` under `ai-feedback:`.
+
+Paths are relative to the project folder. Loading a file only makes the policies available. It does not turn one on.
+
+{{< include ../_examples/feedback-ask-first-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-ask-first.qmd" lang="markdown"}
+{{< include ../_examples/feedback-ask-first.qmd >}}
+:::
+
+{{< include ../_examples/feedback-ask-first-outro.qmd >}}
+
+## How the steps work
+
+- Each time students press **Feedback**, they get the next step. The last step repeats.
+- Editing the answer does not change the step. The next press gives the next step.
+- In math and Python exercises, **Check** or **Run** starts the steps again. Add `reset-on-run: false` to the policy to keep the place.
+- A request that fails or is cancelled does not use up a step.
+- Writing activities and `py-exercise` exercises have no steps by default. Every press gives one full review.
+- Math exercises have four steps by default: a question, an idea, a method and a worked solution. Python editor cells have three.
+- Write `steps: []` in a policy to turn the steps off.
+
+## Compare two kinds of help
+
+{{< include ../_examples/feedback-two-policies-intro.qmd >}}
+
+::: {.example-file src="_examples/feedback-two-policies.qmd" lang="markdown"}
+{{< include ../_examples/feedback-two-policies.qmd >}}
+:::
+
+{{< include ../_examples/feedback-two-policies-outro.qmd >}}
+
+## Recipes
+
+These policies and one exercise setting are in one file:
+
+```yaml
+{{< include policies/recipes.yml >}}
+```
+
+### Make the advice shorter or longer
+
+Change `max-words` (20 to 2000) and `max-issues` (1 to 20). A single step can have its own `max-words`.
+
+### Change the steps
+
+`steps` is the list of steps. A policy can have up to 20. If you write `steps` in a policy that builds on another, your list replaces the old one. The steps are not mixed.
+
+### Build one policy on another
+
+Write `extends: course-feedback`. The new policy keeps everything it does not set itself. In the example, `short-feedback` is `course-feedback` with a lower word limit. `base-prompt` and `steps` replace the parent's text. They are not added to it.
+
+### Give one exercise its own settings
+
+Use the `exercises:` section. Name the type of exercise, then the id of the activity or the `#| label:` of the exercise. In the example, the math exercise `elimination` gets a limit of 40 words.
+
+### Use different policies for different exercises
+
+Select a policy per kind of exercise. `default` applies to all.
+
+```yaml
+ai-feedback:
+  policy:
+    default: short-feedback
+    math-exercise: guiding-question
+```
+
+The kinds are `plain-text`, `math-exercise`, `py-exercise`, `pyodide-interaktiv` and `stack`.
+
+### Choose where to set it
+
+| Key | Where | If set in several places |
+|---|---|---|
+| `policy-files` | Project, profile, `_metadata.yml`, page | All files are loaded, in that order |
+| `policy` | Same places | The nearest one wins |
+| `feedback-policy` | One exercise | Wins over `policy` |
+
+## Fix a YAML mistake
+
+If the policy file has a mistake, the build stops and names it. That is on purpose.
+
+- Use spaces, never tabs.
+- Write long text after `>-`. Keep all its lines at the same indent.
+- Put quotes around text that contains `:` or `#`.
+- Use only the field names in the table below. A name such as `max-word` stops the build.
+
+Policies and criteria are part of the page. Anyone can read them in the page source, and in copy mode they are in the message. Do not put model answers in them.
+
+## All policy fields
+
+{{< include ../_generated/feedback-policy-fields.md >}}

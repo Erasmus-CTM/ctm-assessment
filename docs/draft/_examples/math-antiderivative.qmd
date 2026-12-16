@@ -1,0 +1,24 @@
+```{.math-exercise}
+#| label: any-antiderivative
+#| vars: x
+#| mode: custom
+#| checker: |
+#|   def check(response, symbols):
+#|       x = symbols["x"]
+#|       f = response["expressions"][0]
+#|       if simplify(diff(f, x) - 2*x) == 0:
+#|           return True
+#|       return {"correct": False,
+#|               "feedback": "Differentiate your answer. Do you get 2x?"}
+#| tests:
+#|   - name: x squared
+#|     answers: [raw("x^2")]
+#|     expect: correct
+#|   - name: x squared plus a constant
+#|     answers: [raw("x^2+7")]
+#|     expect: correct
+#|   - name: the derivative instead of an antiderivative
+#|     answers: [raw("2")]
+#|     expect: wrong
+Give any function whose derivative is $2x$: $F(x)=$ __[]
+```

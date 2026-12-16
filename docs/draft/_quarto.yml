@@ -1,6 +1,6 @@
 # CTM Assessment documentation (draft). Build it with docs/draft/_tools/build.py:
 # it installs the package from the same commit, writes _generated/, and renders.
-# Profiles: draft (the site published at /docs/) and preview (one per pull request).
+# Profile: draft (the site published at /docs/).
 project:
   type: website
   output-dir: _site

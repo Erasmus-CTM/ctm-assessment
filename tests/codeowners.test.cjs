@@ -45,6 +45,7 @@ test('the files that decide what the exam ZIP and the package ship are owned', (
     'docs/exam-site-zip.md', 'docs/exam-seb.md', 'docs/exam-server.md',
     'integration/feedback/jsxgraph-pins.yml', 'integration/feedback/repos.json', 'integration/p13-complete-assets.json', 'integration/offline-ide/_quarto.yml',
     'tests/test_p13_assets.py', 'tests/ci-policy.test.cjs', 'tests/codeowners.test.cjs', 'tests/p13-stop-idle.test.cjs', 'tests/test_release.py',
+    'docs/draft/_tools/build.py', 'docs/draft/_tools/tests/test_build.py', 'tests/test_assemble_pages.py',
     'NOTICE', 'LICENSE', 'package.json', 'package-lock.json', 'CHANGELOG.md',
     '.github/workflows/exam-site-zip.yml', '.github/CODEOWNERS',
   ]) assert.deepEqual(ownerOf(file), [OWNER], file);

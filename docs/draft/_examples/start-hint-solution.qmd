@@ -1,0 +1,15 @@
+```{.math-exercise}
+#| label: solve-linear
+#| tests:
+#|   - {name: model answer, answers: [raw("4")], expect: correct}
+#|   - {name: forgets to divide by 3, answers: [raw("12")], expect: wrong}
+Solve $3x+2=14$: $x=$ _[4]
+```
+
+::: {.hint title="Hint"}
+Undo the $+2$ first. What is left?
+:::
+
+::: {.solution}
+Subtract 2: $3x=12$. Divide by 3: $x=4$.
+:::

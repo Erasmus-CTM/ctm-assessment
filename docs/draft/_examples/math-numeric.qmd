@@ -1,0 +1,17 @@
+```{.math-exercise}
+#| label: speed-numeric
+#| mode: numeric
+#| tolerance: 2%
+#| tests:
+#|   - name: the exact value
+#|     answers: [raw("sqrt(73)")]
+#|     expect: correct
+#|   - name: a rounded value
+#|     answers: [raw("8.5")]
+#|     expect: correct
+#|   - name: only the vertical part
+#|     answers: [raw("8")]
+#|     expect: wrong
+A particle has velocity components $3\,\mathrm{m/s}$ and $8\,\mathrm{m/s}$.
+Its speed is $|\mathbf v|=$ __[sqrt(73)] m/s
+```

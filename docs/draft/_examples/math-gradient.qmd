@@ -1,0 +1,19 @@
+```{.math-exercise}
+#| label: gradient
+#| vars: x, y
+#| partial-credit: true
+#| field-labels: first component, second component
+#| tests:
+#|   - name: both components right
+#|     answers: [raw("2*x+y"), raw("x")]
+#|     expect: correct
+#|   - name: components swapped
+#|     answers: [raw("x"), raw("2*x+y")]
+#|     expect: [wrong, wrong]
+#|     score: 0
+#|   - name: forgot the y in the first component
+#|     answers: [raw("2*x"), raw("x")]
+#|     expect: [wrong, correct]
+#|     score: 0.5
+For $f(x,y)=x^2+xy$, enter the gradient: $\nabla f=$ vec[2*x+y,x]
+```

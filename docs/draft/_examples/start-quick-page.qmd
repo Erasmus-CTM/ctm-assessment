@@ -1,0 +1,19 @@
+```{.math-exercise}
+#| label: quick-product
+What is $6\cdot7$? _[42]
+```
+
+```{.py-exercise}
+#| label: add-two-numbers
+#| task: Complete add(a, b) so that it returns the sum of a and b.
+def add(a, b):
+    pass
+
+## TESTS ##
+assert add(1, 2) == 3, "Check addition of positive numbers."
+assert add(-1, 1) == 0, "Check addition with a negative number."
+```
+
+::: {.hint title="Hint"}
+`pass` does nothing. Write `return` and the sum.
+:::

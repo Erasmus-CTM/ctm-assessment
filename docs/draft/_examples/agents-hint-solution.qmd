@@ -1,0 +1,21 @@
+```{.math-exercise}
+#| label: derivative-chain
+#| vars: x
+#| tests:
+#|   - name: the right answer
+#|     answers: [raw("2*cos(2*x)")]
+#|     expect: correct
+#|   - name: forgot the inner derivative
+#|     answers: [raw("cos(2*x)")]
+#|     expect: wrong
+Differentiate $f(x)=\sin(2x)$. Then $f'(x)=$ __[2*cos(2*x)]
+```
+
+::: {.hint}
+Differentiate the outer function first. Then multiply by the derivative of what is inside.
+:::
+
+::: {.solution}
+The outer function is $\sin$, with derivative $\cos$. The inner function is $2x$, with derivative $2$.
+So $f'(x)=2\cos(2x)$.
+:::

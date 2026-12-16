@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Build the documentation from this checkout.
 
-    python docs/draft/_tools/build.py [--profile draft|preview] [--review-refs JSON] [--skip-install | --install-only]
+    python docs/draft/_tools/build.py [--profile draft] [--review-refs JSON] [--skip-install | --install-only]
 
 1. Installs the CTM Assessment package, built from this same commit, into docs/draft
    with scripts/install-project.py. The documentation uses the package itself: there
    are no copies of its code. `--review-refs` (or CTM_REVIEW_REFS) names component commits
    for a coordinated review, as in every other workflow.
 2. Writes the generated reference pages (_tools/generate.py).
-3. Renders the site with Quarto into docs/draft/_site. With --profile (the published site and the previews), the pages
+3. Renders the site with Quarto into docs/draft/_site. With --profile (the published site), the pages
    load the Maxima runtime from one shared folder, /ctm-assessment/runtime/maxima-<hash>/, named by the content of the staged package
    (the first 16 hex digits of the SHA-256 of its package.json). The name goes into a generated profile, _quarto-runtime.yml.
 4. Stops with an error on any warning of the CTM filters, except the ones that
@@ -80,7 +80,7 @@ def runtime_name(package):
     """The name of the shared runtime folder: maxima-<first 16 hex digits of the SHA-256 of package.json>.
 
     The hash is the one that ctm-stack's native/runtime-resources.py reports as packageHash and that every page carries,
-    and tools/ci/publish-pages.py names the published folder the same way, so a page and its runtime always match."""
+    and tools/ci/assemble-pages.py names the published folder the same way, so a page and its runtime always match."""
     return 'maxima-' + hashlib.sha256((Path(package) / 'package.json').read_bytes()).hexdigest()[:16]
 
 
@@ -132,7 +132,7 @@ def run(command, **kwargs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--profile', choices=['draft', 'preview'], help='the Quarto profile (default: none, for a local build)')
+    parser.add_argument('--profile', choices=['draft'], help='the Quarto profile (default: none, for a local build)')
     parser.add_argument('--review-refs', default=os.environ.get('CTM_REVIEW_REFS', '{}'))
     parser.add_argument('--skip-install', action='store_true', help='keep the package already installed in docs/draft')
     parser.add_argument('--install-only', action='store_true', help='install the package and stop (the workflow stages the Maxima runtime next)')
@@ -155,7 +155,7 @@ def main():
         print('generate.py left placeholders in _generated/: ' + ', '.join(left), file=sys.stderr)
         return 1
     profiles = [args.profile] if args.profile else []
-    if args.profile:  # the published site and the previews share one runtime; a local build copies it into the site
+    if args.profile:  # the published site loads one shared runtime; a local build copies it into the site
         url = write_runtime_profile(runtime_package())
         if url:
             profiles.append('runtime')

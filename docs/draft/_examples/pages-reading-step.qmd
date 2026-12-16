@@ -1,0 +1,32 @@
+In the lecture, $A\mathbf{x}$ is a mix of the columns of $A$.
+
+::: {.modes}
+:::
+
+::: {.reading-step title="Go deeper: why the columns?"}
+Write $A=[\mathbf{a}_1\ \mathbf{a}_2]$ and $\mathbf{x}=(x_1,x_2)$. Row $i$ of
+the product is $a_{i1}x_1+a_{i2}x_2$. Collect the terms with $x_1$ and the terms
+with $x_2$: $A\mathbf{x}=x_1\mathbf{a}_1+x_2\mathbf{a}_2$.
+
+::: {.hint title="Check it with numbers"}
+Try $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ and $\mathbf{x}=(1,1)$.
+:::
+:::
+
+Compute $\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}$.
+
+```{.math-exercise}
+#| label: matrix-times-vector
+#| field-labels: first entry, second entry
+#| tests:
+#|   - name: sum of the columns
+#|     answers: [raw("3"), raw("7")]
+#|     expect: correct
+#|   - name: rows used as columns
+#|     answers: [raw("4"), raw("6")]
+#|     expect: wrong
+
+First entry: _[3]
+
+Second entry: _[7]
+```

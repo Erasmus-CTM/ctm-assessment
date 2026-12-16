@@ -1,0 +1,14 @@
+### One note, used by three kinds of exercise
+
+::: {.ai-feedback-ignore}
+**Situation.** Week 5. The same rule, adding tax, comes back in a writing task, a math exercise and a Python exercise.
+
+**Why this way.** You write the rule once and give it a name. Each exercise points to it with `context`. If you change the rule, all three follow.
+
+**Page header.** The Python exercise needs one line in the header of your page:
+
+```yaml
+py-exercise:
+  feedback: true
+```
+:::

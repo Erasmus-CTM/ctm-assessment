@@ -73,8 +73,8 @@ class SharedRuntime(unittest.TestCase):
         (self.package / 'package.json').write_text('{"stackRevision": "new"}\n', encoding='utf-8')
         self.assertNotEqual(build.runtime_name(self.package), first)
 
-    def test_the_build_and_the_publisher_agree_on_the_name(self):
-        spec = importlib.util.spec_from_file_location('publish_pages', ROOT / 'tools' / 'ci' / 'publish-pages.py')
+    def test_the_build_and_the_page_assembler_agree_on_the_name(self):
+        spec = importlib.util.spec_from_file_location('assemble_pages', ROOT / 'tools' / 'ci' / 'assemble-pages.py')
         publisher = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(publisher)
         self.assertEqual(publisher.runtime_name(self.package), build.runtime_name(self.package))
@@ -108,20 +108,27 @@ class SharedRuntime(unittest.TestCase):
 
 
 class Workflow(unittest.TestCase):
-    """The shape of .github/workflows/docs-draft.yml: groups, triggers and the publisher."""
+    """The shape of .github/workflows/docs-draft.yml: it builds and checks, and publishes nothing."""
 
     @classmethod
     def setUpClass(cls):
         cls.text = (ROOT / '.github' / 'workflows' / 'docs-draft.yml').read_text(encoding='utf-8')
         cls.flow = yaml.safe_load(cls.text)
 
-    def test_every_part_of_gh_pages_has_its_own_group(self):
-        groups = {name: job.get('concurrency', {}).get('group', '') for name, job in self.flow['jobs'].items()}
-        self.assertIn('ctm-assessment-gh-pages-docs', groups['publish'])
-        self.assertIn("format('ctm-assessment-gh-pages-pr-{0}', github.event.pull_request.number)", groups['publish'])
-        self.assertEqual(groups['remove-preview'], 'ctm-assessment-gh-pages-pr-${{ github.event.pull_request.number }}')
-        self.assertNotIn('ctm-assessment-gh-pages\n', self.text + '\n')
-        self.assertFalse(any(g == 'ctm-assessment-gh-pages' for g in groups.values()))
+    def test_the_workflow_has_read_only_permissions_and_no_publishing_job(self):
+        self.assertEqual(self.flow['permissions'], {'contents': 'read'})
+        self.assertEqual(sorted(self.flow['jobs']), ['build', 'current-quarto', 'smoke'])
+        for name, job in self.flow['jobs'].items():
+            self.assertNotIn('permissions', job, name)
+            self.assertNotIn('environment', job, name)
+        for forbidden in ('gh-pages', 'publish-pages', 'git push', '--remote', 'github.token'):
+            self.assertNotIn(forbidden, self.text)
+
+    def test_main_is_built_by_the_examples_workflow_that_calls_this_one(self):
+        self.assertNotIn('push', self.flow[True])
+        self.assertIn('workflow_call', self.flow[True])
+        examples = yaml.safe_load((ROOT / '.github' / 'workflows' / 'examples-pages.yml').read_text(encoding='utf-8'))
+        self.assertEqual(examples['jobs']['docs']['uses'], './.github/workflows/docs-draft.yml')
 
     def test_only_pull_requests_cancel_runs_and_the_group_tells_event_kinds_apart(self):
         flow_concurrency = self.flow['concurrency']
@@ -131,28 +138,17 @@ class Workflow(unittest.TestCase):
 
     def test_a_pull_request_builds_only_while_open_and_a_label_only_for_docs_smoke(self):
         condition = self.flow['jobs']['build']['if']
-        for needed in ("github.event.pull_request.state == 'open'", "github.event.action != 'closed'", "github.event.label.name == 'docs-smoke'"):
+        for needed in ("github.event.pull_request.state == 'open'", "github.event.label.name == 'docs-smoke'"):
             self.assertIn(needed, condition)
+        self.assertEqual(self.flow[True]['pull_request']['types'], ['opened', 'synchronize', 'reopened', 'labeled'])
 
-    def test_a_run_by_hand_on_main_publishes_the_docs(self):
-        self.assertIn("github.event_name == 'workflow_dispatch'", self.flow['jobs']['publish']['if'])
-        self.assertIn("github.event_name == 'schedule'", self.flow['jobs']['publish']['if'])
-        self.assertIn("github.ref == 'refs/heads/main'", self.flow['jobs']['publish']['if'])
+    def test_every_build_uses_the_draft_profile(self):
+        build = next(step for step in self.flow['jobs']['build']['steps'] if str(step.get('name', '')).startswith('Build the documentation'))
+        self.assertTrue(build['run'].endswith('--profile draft'))
+        self.assertNotIn('preview', '\n'.join(line for line in self.text.splitlines() if not line.lstrip().startswith('#')))
 
-    def test_a_pull_request_publishes_with_the_script_on_main_and_says_when_it_cannot(self):
-        self.assertIn('git show origin/main:tools/ci/publish-pages.py', self.text)
-        self.assertIn("main has no tools/ci/publish-pages.py yet", self.text)
-        self.assertNotIn('python3 tools/ci/publish-pages.py', self.text)
-
-    def test_a_label_gets_its_own_group_that_cannot_be_build_or_closed(self):
+    def test_a_label_gets_its_own_group_that_cannot_be_build(self):
         self.assertIn("format('label-{0}', github.event.label.name)", self.flow['concurrency']['group'])
-
-    def test_a_preview_is_published_only_while_the_pull_request_is_open(self):
-        text = self.flow['jobs']['publish']['steps']
-        publish = next(step for step in text if step.get('name') == 'Publish')
-        self.assertIn('repos/$GITHUB_REPOSITORY/pulls/$PR', publish['run'])
-        self.assertIn('!= open', publish['run'])
-        self.assertLess(publish['run'].index('!= open'), publish['run'].index('"$PUBLISH" --remote'))
 
     def test_only_the_docs_text_tests_of_the_public_text_file_run_here(self):
         self.assertIn("-k text_removed_earlier -k no_text_calls", self.text)
@@ -172,12 +168,6 @@ class Workflow(unittest.TestCase):
         self.assertRegex(str(vale[0]['with']['version']), r'^\d+\.\d+\.\d+$')
         order = [step.get('name', '') for step in steps]
         self.assertLess(next(i for i, n in enumerate(order) if n.startswith('Build the documentation')), next(i for i, n in enumerate(order) if n.startswith('Public text')))
-
-    def test_the_old_deploy_job_waits_for_the_switch(self):
-        text = (ROOT / '.github' / 'workflows' / 'examples-pages.yml').read_text(encoding='utf-8')
-        deploy = yaml.safe_load(text)['jobs']['deploy']
-        self.assertIn("vars.CTM_PAGES_SOURCE != 'gh-pages'", deploy['if'])
-        self.assertEqual(yaml.safe_load(text)['jobs']['publish-gh-pages']['concurrency']['group'], 'ctm-assessment-gh-pages-root')
 
 
 class Vale(unittest.TestCase):

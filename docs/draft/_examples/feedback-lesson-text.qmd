@@ -1,0 +1,15 @@
+#### Solving by elimination
+
+To solve a system, add or subtract the two equations so that one unknown disappears. Then solve for the other unknown and put it back in.
+
+```{.math-exercise}
+#| label: elimination
+#| tests:
+#|   - name: the right answers
+#|     answers: [raw("6"), raw("3")]
+#|     expect: correct
+#|   - name: subtracts instead of adds
+#|     answers: [raw("4"), raw("2")]
+#|     expect: wrong
+For $x+y=5$ and $x-y=1$, add the equations: $2x=$ _[6]. So $x=$ _[3].
+```

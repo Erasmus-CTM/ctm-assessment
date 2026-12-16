@@ -1,0 +1,16 @@
+ai-feedback:
+  policies:
+    course-feedback:
+      base-prompt: Use the words and methods from our course notes.
+      max-words: 150
+      max-issues: 2
+      steps:
+        - step-prompt: Ask one guiding question.
+        - step-prompt: Explain the idea without finishing the work.
+    short-feedback:
+      extends: course-feedback
+      max-words: 60
+  exercises:
+    math-exercise:
+      elimination:
+        max-words: 40

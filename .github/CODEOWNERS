@@ -21,6 +21,10 @@
 /package-lock.json                               @aacchhee
 /CHANGELOG.md                                    @aacchhee
 
+# What publishes the site and the documentation
+/docs/draft/_tools/                              @aacchhee
+/tests/test_assemble_pages.py                    @aacchhee
+
 # The text that becomes the IT instructions in the exam ZIP (README-IT.txt) and the SEB guide
 /docs/exam-*.md                                  @aacchhee
 
