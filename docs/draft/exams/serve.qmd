@@ -51,8 +51,7 @@ computer.
 ## Check the server from an exam computer
 
 **Situation.** The day before the exam, in the exam room. You want to know that
-the server and the browser give students a secure page, cut off from
-other sites.
+the server and the browser give students a secure, isolated page.
 
 **Why this way.** Both lines below must say `True`. Then `input()` and a clean
 **Stop** work. The code asks the browser itself, so it tests the whole chain:
