@@ -1,0 +1,165 @@
+```{.jsxgraph assessment_id="pooled-maxima-board" width="900" height="430" style="border:1px solid #ddd; border-radius:8px; max-width:100%;"}
+var xMax = 8 * Math.PI;
+var variants = [
+  { amplitude: 1.00, phase: 0.00, offset: 0.00, color: '#2563eb' },
+  { amplitude: 0.75, phase: 0.55, offset: 0.20, color: '#dc2626' },
+  { amplitude: 1.10, phase: -0.70, offset: -0.10, color: '#059669' },
+  { amplitude: 0.85, phase: 1.05, offset: 0.10, color: '#7c3aed' }
+];
+var variantIndex = Math.floor(Math.random() * variants.length);
+
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-0.8, 1.9, xMax + 0.8, -1.9],
+  axis: true,
+  pan: { enabled: false },
+  zoom: { enabled: false },
+  showNavigation: false
+});
+
+var graph = null;
+var selectedPoints = [];
+var variantText = board.create('text', [0.6, 1.55, ''], {
+  fixed: true,
+  fontSize: 16,
+  color: '#475569'
+});
+
+function currentFunction(x) {
+  var cfg = variants[variantIndex];
+  return cfg.offset + cfg.amplitude * Math.sin(x + cfg.phase);
+}
+
+function clearClicks() {
+  selectedPoints.forEach(function (point) { board.removeObject(point); });
+  selectedPoints = [];
+  board.update();
+}
+
+function drawVariant() {
+  clearClicks();
+  if (graph) board.removeObject(graph);
+  var cfg = variants[variantIndex];
+  graph = board.create('functiongraph', [currentFunction, 0, xMax], {
+    strokeColor: cfg.color,
+    strokeWidth: 3,
+    fixed: true,
+    highlight: false
+  });
+  variantText.setText('Function ' + (variantIndex + 1) + ' of ' + variants.length);
+  board.update();
+}
+
+function nextVariant() {
+  variantIndex = (variantIndex + 1) % variants.length;
+  drawVariant();
+}
+
+board.create('button', [0.6, -1.55, 'Show another function', nextVariant], {
+  fixed: true
+});
+board.create('button', [5.3, -1.55, 'Clear clicks', clearClicks], {
+  fixed: true
+});
+
+board.on('down', function (event) {
+  if (event.target && event.target.closest && event.target.closest('button')) return;
+  var screen = board.getMousePosition(event);
+  var coords = new JXG.Coords(JXG.COORDS_BY_SCREEN, screen, board);
+  var x = coords.usrCoords[1];
+  var y = coords.usrCoords[2];
+  if (x < 0 || x > xMax || y < -1.35 || y > 1.35) return;
+  selectedPoints.push(board.create('point', [x, y], {
+    name: '',
+    size: 4,
+    fixed: true,
+    color: '#f59e0b',
+    strokeColor: '#92400e',
+    showInfobox: false
+  }));
+});
+
+drawVariant();
+
+JXG.QuartoAssessment.register({
+  board: board,
+  response: function () {
+    return {
+      representation: 'clicked-local-maxima',
+      variant: variantIndex,
+      clicks: selectedPoints.map(function (point) { return [point.X(), point.Y()]; })
+    };
+  },
+  ai: {
+    render: true,
+    summary: function (data) {
+      return {
+        representation: data.representation,
+        functionVariant: data.variant + 1,
+        selectedPointCount: data.clicks.length,
+        feedbackPolicy: 'Discuss how local maxima are identified visually. Do not reveal target coordinates.'
+      };
+    }
+  }
+});
+```
+
+```{.math-exercise}
+#| label: jsxgraph-pooled-maxima
+#| caption: Click every visible local maximum
+#| mode: custom
+#| response: jsxgraph:pooled-maxima-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       import math
+#|       configs = [
+#|           (1.00, 0.00, 0.00),
+#|           (0.75, 0.55, 0.20),
+#|           (1.10, -0.70, -0.10),
+#|           (0.85, 1.05, 0.10),
+#|       ]
+#|       variant = int(response.get("variant", -1))
+#|       clicks = response.get("clicks", [])
+#|       if variant < 0 or variant >= len(configs):
+#|           return {"score": 0, "feedback": "The selected function variant is invalid."}
+#|       amplitude, phase, offset = configs[variant]
+#|       targets = []
+#|       k = -2
+#|       while True:
+#|           x = math.pi/2 - phase + 2*math.pi*k
+#|           if x > 8*math.pi:
+#|               break
+#|           if x >= 0:
+#|               targets.append((x, offset + amplitude))
+#|           k += 1
+#|       remaining = [[float(p[0]), float(p[1])] for p in clicks if len(p) == 2]
+#|       matched = 0
+#|       for tx, ty in targets:
+#|           candidates = [
+#|               (i, abs(px-tx) + abs(py-ty))
+#|               for i, (px, py) in enumerate(remaining)
+#|               if abs(px-tx) <= 0.35 and abs(py-ty) <= 0.30
+#|           ]
+#|           if candidates:
+#|               index = min(candidates, key=lambda item: item[1])[0]
+#|               remaining.pop(index)
+#|               matched += 1
+#|       extras = len(remaining)
+#|       score = max(0, (matched - 0.5*extras) / len(targets))
+#|       if matched == len(targets) and extras == 0:
+#|           return {"score": 1, "feedback": "Every visible local maximum is selected."}
+#|       return {
+#|           "score": score,
+#|           "feedback": f"{matched} of {len(targets)} maxima are matched; remove extra points and inspect each crest."
+#|       }
+#| tests: |
+#|   def test(check, symbols):
+#|       import math
+#|       for variant, (a,p,b) in enumerate([(1,0,0),(.75,.55,.2),(1.1,-.7,-.1),(.85,1.05,.1)]):
+#|           points = [[math.pi/2-p+2*math.pi*k,b+a] for k in range(4)]
+#|           assert check({"variant": variant, "clicks": points}, symbols)["score"] == 1
+#|           assert check({"variant": variant, "clicks": points[:-1]}, symbols)["score"] < 1
+
+Click every crest (interior local maximum) of the plotted function; the
+endpoints of the plotted interval do not count.
+```

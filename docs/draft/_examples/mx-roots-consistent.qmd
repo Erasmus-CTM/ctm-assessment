@@ -1,0 +1,39 @@
+```{.math-exercise}
+#| label: custom-polynomial-roots
+#| caption: A polynomial consistent with two proposed roots
+#| vars: x
+#| mode: custom
+#| field-labels: Polynomial, First root, Second root
+#| checker: |
+#|   def check(response, symbols):
+#|       # Compare typed decimals exactly: 2.0 is 2 and 0.5 is 1/2.
+#|       exact = lambda value: value.xreplace({f: Rational(str(f)) for f in value.atoms(Float)})
+#|       p, r1, r2 = map(exact, response["expressions"])
+#|       x = symbols["x"]
+#|       try:
+#|           polynomial = Poly(p, x)
+#|           monic_quadratic = (polynomial.degree() == 2 and polynomial.LC() == 1
+#|                              and p.free_symbols <= {x})
+#|       except (PolynomialError, TypeError):
+#|           monic_quadratic = False
+#|       constant_roots = all(r.is_number is True and r.is_finite is True for r in (r1, r2))
+#|       distinct = constant_roots and simplify(r1 - r2).is_zero is False
+#|       consistent = constant_roots and simplify(p - (x-r1)*(x-r2)) == 0
+#|       score = (int(monic_quadratic) + int(distinct) + int(consistent)) / 3
+#|       return {"score": score,
+#|               "feedback": "Use two distinct finite constant roots and a monic quadratic equal to (x-r₁)(x-r₂)."}
+#| tests: |
+#|   def test(check, symbols):
+#|       x = symbols["x"]
+#|       for values in ((x**2-3*x+2,1,2), (x**2+1,I,-I)):
+#|           assert check({"expressions": list(map(sympify, values))}, symbols)["score"] == 1
+#|       for values in ((x**2,-x,x/2), (x**2,0,0), (2*x**2-6*x+4,1,2)):
+#|           assert check({"expressions": list(map(sympify, values))}, symbols)["score"] < 1
+#|       # Decimal coefficients and roots typed by students are SymPy Floats.
+#|       assert check({"expressions": [x**2-3*x+Float("2.0"), Integer(1), Integer(2)]}, symbols)["score"] == 1
+#|       assert check({"expressions": [x**2-Float("0.25"), Float("0.5"), Float("-0.5")]}, symbols)["score"] == 1
+#|       assert check({"expressions": [x**2-Float("0.25"), Float("0.5"), Float("-0.6")]}, symbols)["score"] < 1
+
+Give a monic quadratic $p(x)$ and two distinct roots:
+$p(x)=$ __[], $r_1=$ _[], $r_2=$ _[]
+```

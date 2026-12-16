@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: nb-symbolsk-vektor
+#| caption: Algebraisk ekvivalente komponenter
+#| vars: x,y
+#| tests:
+#|   - name: riktig
+#|     answers: [raw("2*x+y"), raw("x")]
+#|     expect: correct
+#|   - name: glemte y
+#|     answers: [raw("2*x"), raw("x")]
+#|     expect: [wrong, correct]
+Skriv gradienten til $f(x,y)=x^2+xy$: $\nabla f=$ vec[2*x+y,x]
+```

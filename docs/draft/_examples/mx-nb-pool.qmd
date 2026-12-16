@@ -1,0 +1,19 @@
+```{.math-exercise}
+#| label: nb-vektor-matrise-pool
+#| caption: Tilfeldig vektor- eller matriseoppgave
+#| pool: true
+#| tests:
+#|   - name: de tre svarene
+#|     answers: [raw("1"), raw("2"), raw("0"), raw("0"), raw("0"), raw("0"), raw("1"), raw("0"), raw("2"), raw("3")]
+#|     expect: correct
+
+Skriv vektoren $(1,2)$: vec[1,2]
+
+---
+
+Skriv nullmatrisen på $2\times2$: mat[0,0;0,0]
+
+---
+
+Skriv matrisen med radene $(1,0)$ og $(2,3)$: mat[1,0;2,3]
+```

@@ -1,0 +1,27 @@
+::: {#solenoid-notation .ai-context}
+A long solenoid has $N$ turns over a length $l$. Its turn density is
+$n=\frac{N}{l}$, measured in $\mathrm{m}^{-1}$. In vacuum,
+$\mu_0\approx 4\pi\times10^{-7}\,\mathrm{H/m}$.
+For radius $2a$, the ideal long-solenoid approximation gives
+
+$$
+L=\frac{4\pi\mu_0N^2a^2}{l}.
+$$
+:::
+
+
+```{.math-exercise}
+#| label: ai-solenoid-source
+#| caption: Turn density
+#| context: solenoid-notation
+#| vars: N,l
+#| field-labels: Turn density
+#| tests:
+#|   - name: turn density
+#|     answers: [raw("N/l")]
+#|     expect: correct
+#|   - name: upside down
+#|     answers: [raw("l/N")]
+#|     expect: wrong
+Write the turn density in terms of $N$ and $l$: _[N/l]
+```

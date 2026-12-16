@@ -1,0 +1,15 @@
+```{.math-exercise}
+#| label: ex-set-partial
+#| caption: set with partial credit
+#| vars: x
+#| mode: set
+#| partial-credit: true
+#| tests:
+#|   - name: all four, any order
+#|     answers: ['raw("4, 3, 2, 1")']
+#|     expect: correct
+#|   - name: one root missing
+#|     answers: ['raw("1, 2, 3")']
+#|     expect: partial
+List all integer solutions of $(x-1)(x-2)(x-3)(x-4)=0$: ___[1, 2, 3, 4]
+```

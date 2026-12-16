@@ -1,0 +1,57 @@
+---
+title: "Answers that can be right in many ways"
+description: "Exercises with a checker that accepts a whole family of answers: a property, a relationship between fields, a process, a matrix constraint."
+engine: markdown
+---
+
+These exercises have no single right answer. A checker written in Python looks at the whole response. Read [Write your own check](custom-checkers.qmd) first. The checker runs in the student's browser, so use these for practice, not for marks that count.
+
+### Any function that never decreases
+
+*Analysis. Students give a function with a property, not one fixed function.*
+
+The checker tests the derivative on $[0,1]$ and the rise from 0 to 1. `x`, `x^2` and `exp(x)` are all accepted.
+
+{{< include ../_examples/mx-monotone.qmd >}}
+
+**Try this.** Type `x^2`. It is correct. Type `-x`, which falls, or `1`, which never rises, and they are wrong.
+
+### A Pythagorean triple
+
+*Number theory. Students find three whole numbers with $a^2+b^2=c^2$.*
+
+The checker looks at the three fields together, so $(3,4,5)$ and $(5,12,13)$ are both accepted.
+
+{{< include ../_examples/mx-pythagorean.qmd >}}
+
+**Try this.** Type `5`, `12` and `13`. It is correct. Type `3`, `4` and `6` and it is wrong.
+
+### A polynomial and its roots
+
+*Algebra. Students give a quadratic and two roots that fit it.*
+
+The checker tests the relation between the fields: the roots must be roots of the polynomial.
+
+{{< include ../_examples/mx-roots-consistent.qmd >}}
+
+**Try this.** Type `x^2-3*x+2`, `1` and `2`. It is correct. Type `x^2` with roots `0` and `0` and it is wrong, because the roots must differ.
+
+### Two steps of a numerical process
+
+*Numerical methods. Students start Newton's method for $\sqrt2$ wherever they like.*
+
+The checker applies the formula to the first value and compares it with the second, and the second with the third.
+
+{{< include ../_examples/mx-newton-steps.qmd >}}
+
+**Try this.** Type `1`, `3/2` and `17/12`. It is correct. Type `1`, `3/2` and `1.4167`: the last value is too far from the exact step, so it is wrong.
+
+### A matrix with determinant 1
+
+*Linear algebra. Students find any integer matrix with determinant 1, except the identity.*
+
+The checker builds the matrix from the four cells and tests the determinant.
+
+{{< include ../_examples/mx-det-one.qmd >}}
+
+**Try this.** Type `1`, `1` in the first row and `0`, `1` in the second. It is correct. Type the identity matrix and it is wrong.

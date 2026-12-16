@@ -1,0 +1,14 @@
+```{.math-exercise}
+#| label: nb-symbolsk-matrise
+#| caption: Symbolske uttrykk og ekvivalenskontroll
+#| vars: x
+#| tests:
+#|   - name: riktig
+#|     answers: [raw("(x+1)^2"), raw("0"), raw("0"), raw("x^2-1")]
+#|     expect: correct
+#|   - name: feil i siste felt
+#|     answers: [raw("(x+1)^2"), raw("0"), raw("0"), raw("x^2+1")]
+#|     expect: [correct, correct, correct, wrong]
+Skriv matrisen $\begin{bmatrix}(x+1)^2&0\\0&x^2-1\end{bmatrix}$:
+mat[(x+1)^2,0;0,(x-1)*(x+1)]
+```

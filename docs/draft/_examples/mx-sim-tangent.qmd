@@ -1,0 +1,28 @@
+```{.math-exercise}
+#| label: similar-tangent
+#| vars: x
+#| mode: custom
+#| field-labels: Tangent
+#| context: none
+#| givens: |
+#|   h = x*log(x)
+#|   x0 = E
+#| similar-data: h, x0
+#| harder: Use a product or composition whose value and slope at the point are still exact.
+#| simpler: Use a single power or logarithm at a convenient point.
+#| checker: |
+#|   def check(response, symbols):
+#|       x = symbols['x']
+#|       h, x0 = response['variables']['h'], response['variables']['x0']
+#|       line = diff(h, x).subs(x, x0)*(x - x0) + h.subs(x, x0)
+#|       return {'correct': simplify(response['expressions'][0] - line) == 0}
+#| tests: |
+#|   def test(check, symbols):
+#|       x = symbols['x']
+#|       assert check({'expressions': [2*x - E]}, symbols)['correct']
+#|       assert not check({'expressions': [x]}, symbols)['correct']
+#|       # Other givens, as a generated problem binds them.
+#|       other = {'h': log(x), 'x0': Integer(2)}
+#|       assert check({'expressions': [x/2 + log(2) - 1], 'variables': other}, symbols)['correct']
+Find the tangent to $h(x)=x\ln x$ at $x=e$. $y=$ _[2*x-E]
+```

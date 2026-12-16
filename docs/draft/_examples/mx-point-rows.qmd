@@ -1,0 +1,36 @@
+```{.math-exercise}
+#| label: dynamic-point-rows
+#| caption: Choose how many points to submit
+#| mode: custom
+#| checker: |
+#|   def check(response, symbols):
+#|       P = response["inputs"]["P"]["matrix"]
+#|       seen = []
+#|       row_status = []
+#|       for i in range(P.rows):
+#|           point = tuple(simplify(value) for value in P.row(i))
+#|           real = all(value.is_number is True and value.is_real is True and value.is_finite is True for value in point)
+#|           duplicate = any(all(simplify(a-b) == 0 for a,b in zip(point, previous)) for previous in seen)
+#|           valid = real and simplify(point[1] - 2*point[0]) == 0 and not duplicate
+#|           row_status.append(valid)
+#|           if valid:
+#|               seen.append(point)
+#|       score = sum(row_status) / P.rows if 2 <= P.rows <= 4 else 0
+#|       return {"score": score,
+#|               "feedback": "" if score == 1 else "Use two to four distinct finite real points on y=2x; equivalent coordinates count as duplicates.",
+#|               "assessment": {"P": {"rows": row_status}}}
+#| tests: |
+#|   def test(check, symbols):
+#|       def score(rows):
+#|           return check({"inputs": {"P": {"matrix": Matrix(rows)}}}, symbols)["score"]
+#|       assert score([[0,0],[1,2]]) == 1
+#|       assert score([[1,2],[1,2]]) < 1
+#|       assert score([[I,2*I],[2*I,4*I]]) < 1
+#|       assert score([[1,3],[2,4]]) < 1
+#|       assert score([[1,2],[sin(1)**2+cos(1)**2,2]]) < 1
+
+Give between two and four distinct points on the line $y=2x$. Enter one point
+$(x,y)$ per row. Use the row controls to choose how many points to submit:
+
+$P=$ mat{name=P, rows=auto, cols=2, initial-rows=2, min-rows=2, max-rows=4}
+```

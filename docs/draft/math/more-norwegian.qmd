@@ -1,0 +1,148 @@
+---
+title: "Vektorer og matriser (Norwegian)"
+description: "Vectors and matrices as ready-made fields, with a page in Norwegian Bokmål."
+engine: markdown
+lang: nb
+---
+
+Her skriver du vektorer og matriser direkte i svarfelt. Hver komponent har sitt eget felt. Fyll inn alle feltene og trykk **Sjekk**. Skriv `*` for multiplikasjon, `^` for potens og parenteser for gruppering. (English: vector and matrix fields on a Norwegian page. The page language sets the language of the buttons and messages.)
+
+### Kolonnevektor
+
+*Vektorer. Studentene skriver en vektor med tre komponenter.*
+
+`vec[2,-1,3]` gir tre felt under hverandre.
+
+{{< include ../_examples/mx-nb-column.qmd >}}
+
+**Try this.** Skriv `2`, `-1` og `3`. Det er riktig. Skriv `1` i det andre feltet, og bare det feltet er feil.
+
+### Radvektor
+
+*Vektorer. Den samme vektoren som en rad.*
+
+`vecdir: row` stiller feltene ved siden av hverandre.
+
+{{< include ../_examples/mx-nb-row.qmd >}}
+
+**Try this.** Skriv `2`, `-1` og `3`. Det er riktig. Bytt om to komponenter, og svaret er feil.
+
+### Symbolsk vektor
+
+*Flervariabel analyse. Studentene skriver gradienten til $f(x,y)=x^2+xy$.*
+
+Ekvivalente uttrykk godtas i hver komponent.
+
+{{< include ../_examples/mx-nb-symbolic.qmd >}}
+
+**Try this.** Skriv `2*x+y` og `x`. Det er riktig. Skriv `2*x` i det første feltet, og det er feil.
+
+### Polarkoordinater som komponenter
+
+*Koordinater. Vinkelen og lengden til et punkt.*
+
+`atan2(y,x)` er skrivemåten for vinkelen.
+
+{{< include ../_examples/mx-nb-polar.qmd >}}
+
+**Try this.** Skriv `atan2(y,x)` og `sqrt(x^2+y^2)`. Det er riktig. Skriv `atan(y/x)` i det første feltet, og det er feil, for den gir ikke riktig kvadrant.
+
+### Identitetsmatrisen
+
+*Matriser. Studentene skriver $I_2$.*
+
+`mat[1,0;0,1]` gir et felt per matriseelement.
+
+{{< include ../_examples/mx-nb-identity.qmd >}}
+
+**Try this.** Skriv `1`, `0`, `0`, `1`. Det er riktig. Skriv `1` i alle fire felt, og det er feil.
+
+### To rader og tre kolonner
+
+*Matriser. En matrise som ikke er kvadratisk.*
+
+Antall rader og kolonner følger svaret du skriver i `mat[...]`.
+
+{{< include ../_examples/mx-nb-rectangular.qmd >}}
+
+**Try this.** Skriv `1`, `2`, `3` i første rad og `4`, `5`, `6` i andre rad. Det er riktig. Bytt radene, og svaret er feil.
+
+### En diagonalmatrise
+
+*Matriser. En 3 ganger 3 matrise med diagonal $(1,2,3)$.*
+
+Ni felt, ett for hvert element.
+
+{{< include ../_examples/mx-nb-three.qmd >}}
+
+**Try this.** Skriv `1`, `2`, `3` på diagonalen og `0` ellers. Det er riktig. Skriv `3` først på diagonalen, og det er feil.
+
+### Symbolsk matrise
+
+*Algebra. Elementene er uttrykk i $x$.*
+
+Hvert felt godtar ekvivalente uttrykk. `(x-1)*(x+1)` er det samme som `x^2-1`.
+
+{{< include ../_examples/mx-nb-symbolic-matrix.qmd >}}
+
+**Try this.** Skriv `(x+1)^2`, `0`, `0`, `x^2-1`. Det er riktig. Skriv `x^2+1` nederst til høyre, og det er feil.
+
+### Numerisk matrise med toleranse
+
+*Geometri. Rotasjon $90^\circ$ mot klokka.*
+
+`mode: numeric` og `tolerance: 0.01` gjelder hvert felt.
+
+{{< include ../_examples/mx-nb-numeric-matrix.qmd >}}
+
+**Try this.** Skriv `0`, `-1`, `1`, `0`. Det er riktig. Skriv `0`, `1`, `-1`, `0` (rotasjon med klokka), og det er feil.
+
+### Skalar, vektor og matrise sammen
+
+*Lineær algebra. Tre ulike svartyper i en oppgave.*
+
+Feltene nummereres i rekkefølge. `partial-credit: true` gir poeng for feltene som er riktige.
+
+{{< include ../_examples/mx-nb-mixed.qmd >}}
+
+**Try this.** Skriv `2`, så `1`, `2` og til slutt `1`, `0`, `0`, `1`. Det er riktig. Skriv `2`, `1` i vektoren, og du får delvis poeng.
+
+### Egne navn på feltene
+
+*Geometri. Et punkt som vektor.*
+
+`field-labels` gir feltene navn som «Første koordinat».
+
+{{< include ../_examples/mx-nb-names.qmd >}}
+
+**Try this.** Skriv `4` og `5`. Det er riktig. Bytt koordinatene, og begge er feil.
+
+### Tilfeldig oppgave
+
+*Øving. Tre små oppgaver om vektorer og matriser.*
+
+`pool: true` gir hver student en oppgave.
+
+{{< include ../_examples/mx-nb-pool.qmd >}}
+
+**Try this.** Skriv svaret på oppgaven du får. Trykk den runde knappen for en annen oppgave.
+
+### Radmatrise med seks komponenter
+
+*Matriser. Et bredt svar.*
+
+En rad med seks felt.
+
+{{< include ../_examples/mx-nb-wide.qmd >}}
+
+**Try this.** Skriv `1` til `6`. Det er riktig. Bytt de to siste, og svaret er feil.
+
+### Det enkleste spørsmålet
+
+*Aritmetikk. Et spørsmål med norsk tekst og en tittel.*
+
+`caption` er på norsk, og knappene følger sidens språk.
+
+{{< include ../_examples/mx-nb-render.qmd >}}
+
+**Try this.** Skriv `4`. Det er riktig. Skriv `5`, og det er feil.

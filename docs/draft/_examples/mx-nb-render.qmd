@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: nb-render-test
+#| caption: Norsk språk
+#| tests:
+#|   - name: riktig
+#|     answers: [raw("4")]
+#|     expect: correct
+#|   - name: feil
+#|     answers: [raw("5")]
+#|     expect: wrong
+Hva er \(2+2\)? _[4]
+```

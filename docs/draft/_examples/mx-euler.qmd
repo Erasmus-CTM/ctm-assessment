@@ -1,0 +1,63 @@
+```{.jsxgraph assessment_id="euler-construction-board" width="800" height="520" style="border:1px solid #ddd; border-radius:8px; max-width:100%;"}
+var editor = JXG.QuartoGraphEditor.createBoard();
+editor.register({
+  ai: {
+    render: true,
+    summary: function (data) {
+      return JXG.QuartoGraphEditor.summarize(data, {
+        feedbackPolicy: 'Discuss connectedness and vertex degrees without proposing a finished graph.'
+      });
+    }
+  }
+});
+```
+
+```{.math-exercise}
+#| caption: Give a graph with an Euler circuit
+#| label: jsxgraph-euler-construction
+#| mode: custom
+#| packages: networkx
+#| response: jsxgraph:euler-construction-board
+#| embed-response: true
+#| partial-credit: true
+#| checker: |
+#|   def check(response, symbols):
+#|       import networkx as nx
+#|       try:
+#|           graph = graph_from_response(response)
+#|       except ValueError:
+#|           return {"score": 0, "feedback": "The board returned a malformed graph."}
+#|       n = graph.number_of_nodes()
+#|       m = graph.number_of_edges()
+#|       if n < 4:
+#|           return {"score": 0, "feedback": "Use at least four vertices."}
+#|       if m < 4:
+#|           return {"score": 0, "feedback": "Use at least four edges."}
+#|       # Isolated vertices do not affect a trail that uses every edge.
+#|       edges = graph.subgraph([v for v, degree in graph.degree() if degree > 0])
+#|       if nx.is_eulerian(edges):
+#|           return {"score": 1, "feedback": "This graph has an Euler circuit."}
+#|       if not nx.is_connected(edges):
+#|           feedback = "A closed trail cannot reach every edge: join the separate pieces that contain edges."
+#|       else:
+#|           feedback = "An Euler circuit requires every vertex to have even degree."
+#|       return {"score": 0.5, "feedback": feedback}
+#| tests: |
+#|   def test(check, symbols):
+#|       def score(n,edges):
+#|           nodes = [{"id": i,"x": i,"y": 0} for i in range(n)]
+#|           return check({"representation": "undirected-graph", "nodes": nodes, "edges": edges}, symbols)["score"]
+#|       good = [[0, 1], [1, 2], [2, 3], [3, 0]]
+#|       assert score(4,good) == 1
+#|       assert score(4,list(reversed(good))) == 1
+#|       assert score(4,[[0, 1], [1, 2], [2, 0], [2, 3]]) < 1
+#|       # The four-cycle plus an isolated vertex still has a closed trail through every edge.
+#|       assert score(5,good) == 1
+#|       # Two disjoint triangles have even degrees, but no single closed trail uses both.
+#|       assert score(6,[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3]]) < 1
+#|       assert score(0,[]) == 0
+#|       assert score(4,good+[[0,99]]) == 0
+
+Construct a graph with at least four vertices and four edges that has an Euler
+circuit.
+```

@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: basic-caption
+#| caption: Click this heading to open the exercise
+#| tests:
+#|   - name: square
+#|     answers: [raw("25")]
+#|     expect: correct
+#|   - name: multiplied by 2
+#|     answers: [raw("10")]
+#|     expect: wrong
+Compute $5^2$: _[25]
+```

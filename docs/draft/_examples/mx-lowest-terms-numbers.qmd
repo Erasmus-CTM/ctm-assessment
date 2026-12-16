@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: sympy-lowest-terms
+#| form: lowest_terms
+#| tests:
+#|   - name: reduced
+#|     answers: [raw("2/3")]
+#|     expect: correct
+#|   - name: half reduced
+#|     answers: [raw("42/63")]
+#|     expect: wrong
+Reduce $84/126$ fully: _[2/3]
+```

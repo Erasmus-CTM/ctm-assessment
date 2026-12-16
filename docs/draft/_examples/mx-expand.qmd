@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: sympy-expand
+#| form: expanded
+#| vars: x
+#| tests:
+#|   - name: expanded
+#|     answers: [raw("2*x^2+5*x-12")]
+#|     expect: correct
+#|   - name: wrong middle term
+#|     answers: [raw("2*x^2+11*x-12")]
+#|     expect: wrong
+Expand $(2x-3)(x+4)$: __[2*x^2+5*x-12]
+```

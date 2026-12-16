@@ -1,0 +1,11 @@
+```{.math-exercise}
+#| label: sympy-radicals
+#| tests:
+#|   - name: simplified
+#|     answers: [raw("6*sqrt(2)")]
+#|     expect: correct
+#|   - name: too big
+#|     answers: [raw("36*sqrt(2)")]
+#|     expect: wrong
+Simplify $\sqrt{72}$: _[6*sqrt(2)]
+```

@@ -1,0 +1,212 @@
+```{.jsxgraph assessment_id="freehand-monotonicity-board" width="800" height="440" style="border:1px solid #ddd; border-radius:8px; max-width:100%;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-0.1, 1.25, 1.1, -0.25],
+  axis: true,
+  pan: { enabled: false },
+  zoom: { enabled: false },
+  showNavigation: false
+});
+
+var drawing = false;
+var sketch = null;
+var fittedGraph = null;
+var rawSamples = [];
+var regression = null;
+var regressionDegree = 5;
+
+function binnedSamples(samples, count) {
+  var bins = Array.from({ length: count }, function () { return []; });
+  samples.forEach(function (point) {
+    if (point[0] < 0 || point[0] > 1 || !Number.isFinite(point[1])) return;
+    var index = Math.max(0, Math.min(count - 1, Math.round(point[0] * (count - 1))));
+    bins[index].push(point[1]);
+  });
+  return bins.map(function (values, index) {
+    if (!values.length) return null;
+    var mean = values.reduce(function (sum, value) { return sum + value; }, 0) / values.length;
+    return [index / (count - 1), mean];
+  }).filter(Boolean);
+}
+
+function fitSketch() {
+  var samples = binnedSamples(rawSamples, 51);
+  regression = null;
+  if (fittedGraph) board.removeObject(fittedGraph);
+  fittedGraph = null;
+  if (samples.length < regressionDegree + 1) return;
+
+  var dataX = samples.map(function (point) { return point[0]; });
+  var dataY = samples.map(function (point) { return point[1]; });
+  regression = JXG.Math.Numerics.regressionPolynomial(regressionDegree, dataX, dataY);
+  fittedGraph = board.create('functiongraph', [regression, 0, 1], {
+    strokeColor: '#dc2626',
+    strokeWidth: 4,
+    fixed: true
+  });
+  board.update();
+}
+
+board.on('down', function (event) {
+  if (drawing) return;
+  drawing = true;
+  rawSamples = [];
+  regression = null;
+  if (sketch) board.removeObject(sketch);
+  if (fittedGraph) board.removeObject(fittedGraph);
+  fittedGraph = null;
+  sketch = board.create('curve', [[], []], {
+    strokeColor: '#94a3b8',
+    strokeWidth: 7,
+    lineCap: 'round',
+    fixed: true
+  });
+  if (event.pointerId !== undefined && board.containerObj.setPointerCapture) {
+    board.containerObj.setPointerCapture(event.pointerId);
+  }
+});
+
+board.on('move', function (event) {
+  if (!drawing) return;
+  var screen = board.getMousePosition(event);
+  var coords = new JXG.Coords(JXG.COORDS_BY_SCREEN, screen, board);
+  var point = [coords.usrCoords[1], coords.usrCoords[2]];
+  rawSamples.push(point);
+  sketch.dataX.push(point[0]);
+  sketch.dataY.push(point[1]);
+  board.update();
+});
+
+function finishSketch(event) {
+  if (!drawing) {
+    board.mode = board.BOARD_MODE_NONE;
+    return;
+  }
+  drawing = false;
+  board.mode = board.BOARD_MODE_NONE;
+  if (event && event.pointerId !== undefined && board.containerObj.hasPointerCapture &&
+      board.containerObj.hasPointerCapture(event.pointerId)) {
+    board.containerObj.releasePointerCapture(event.pointerId);
+  }
+  fitSketch();
+}
+
+board.on('up', finishSketch);
+board.containerObj.addEventListener('pointercancel', finishSketch);
+board.containerObj.addEventListener('lostpointercapture', finishSketch);
+window.addEventListener('blur', finishSketch);
+
+function responseData() {
+  var inside = rawSamples.filter(function (point) { return point[0] >= 0 && point[0] <= 1; });
+  var xs = inside.map(function (point) { return point[0]; });
+  var coverage = xs.length ? Math.max.apply(null, xs) - Math.min.apply(null, xs) : 0;
+  var fitSamples = [];
+  if (regression) {
+    for (var i = 0; i <= 200; i++) {
+      var x = i / 200;
+      fitSamples.push([x, regression(x)]);
+    }
+  }
+  return {
+    representation: 'freehand-polynomial-regression',
+    interval: [0, 1],
+    rawSamples: rawSamples,
+    coverage: coverage,
+    regression: regression ? {
+      degree: regressionDegree,
+      polynomialValues: Array.from({ length: 6 }, function (_, i) { return regression(i / 5); }),
+      term: regression.getTerm ? regression.getTerm() : '',
+      samples: fitSamples
+    } : null
+  };
+}
+
+JXG.QuartoAssessment.register({
+  board: board,
+  response: responseData,
+  ai: {
+    render: true,
+    summary: function (data) {
+      var samples = data.regression ? data.regression.samples : [];
+      var slopes = samples.slice(1).map(function (point, i) {
+        return (point[1] - samples[i][1]) / (point[0] - samples[i][0]);
+      });
+      var decreasingIntervals = [];
+      var decreasingStart = null;
+      slopes.forEach(function (slope, i) {
+        if (slope < -1e-3 && decreasingStart === null) decreasingStart = samples[i][0];
+        if (slope >= -1e-3 && decreasingStart !== null) {
+          decreasingIntervals.push([decreasingStart, samples[i][0]]);
+          decreasingStart = null;
+        }
+      });
+      if (decreasingStart !== null && samples.length) {
+        decreasingIntervals.push([decreasingStart, samples[samples.length - 1][0]]);
+      }
+      return {
+        representation: data.representation,
+        interval: data.interval,
+        rawSampleCount: data.rawSamples.length,
+        domainCoverage: data.coverage,
+        polynomialDegree: data.regression ? data.regression.degree : null,
+        minimumSampledSlope: slopes.length ? Math.min.apply(null, slopes) : null,
+        nondecreasingSlopeFraction: slopes.length ? slopes.filter(function (slope) { return slope >= -1e-3; }).length / slopes.length : null,
+        decreasingIntervals: decreasingIntervals,
+        feedbackPolicy: 'Discuss only the visible shape and qualitative behavior. Do not reveal, reconstruct, or display polynomial coefficients, fitted expressions, symbolic derivatives, raw samples, or point coordinates.'
+      };
+    }
+  }
+});
+```
+
+```{.math-exercise}
+#| label: ex-jsxgraph-freehand-monotonicity
+#| caption: Draw a non-decreasing curve
+#| mode: custom
+#| response: jsxgraph:freehand-monotonicity-board
+#| embed-response: true
+#| checker: |
+#|   def check(response, symbols):
+#|       import math
+#|       regression = response.get("regression")
+#|       try:
+#|           coverage = float(response.get("coverage", 0))
+#|           values = regression["polynomialValues"]
+#|           if len(values) != 6 or not all(math.isfinite(float(v)) for v in values) or not math.isfinite(coverage):
+#|               raise ValueError()
+#|           x = Symbol("x", real=True)
+#|           curve = Poly(interpolate([(Rational(i, 5), Rational(str(v))) for i, v in enumerate(values)], x), x)
+#|           derivative = curve.diff()
+#|           candidates = [S.Zero, S.One]
+#|           for (lo, hi), multiplicity in derivative.diff().intervals(eps=Rational(1, 10**12)):
+#|               point = (lo + hi) / 2
+#|               if 0 < point < 1:
+#|                   candidates.append(point)
+#|           minimum_slope = min(float(derivative.eval(point)) for point in candidates)
+#|           rise = float(curve.eval(1) - curve.eval(0))
+#|       except (KeyError, TypeError, ValueError, PolynomialError):
+#|           return {"score": 0, "feedback": "Draw across the interval to create a finite polynomial fit."}
+#|       if coverage >= 0.9 and minimum_slope >= -1e-3 and rise > 1e-3:
+#|           return {"score": 1, "feedback": "The fitted polynomial is non-decreasing within slope tolerance 0.001 and rises overall."}
+#|       score = 0.2 * min(max(coverage / 0.9, 0), 1) + 0.7 * int(minimum_slope >= -1e-3) + 0.1 * min(max(rise / 0.1, 0), 1)
+#|       return {"score": min(score, 0.99),
+#|               "feedback": "Extend the drawing across the interval and remove decreasing parts; flat portions are allowed."}
+#| tests: |
+#|   def test(check, symbols):
+#|       def score(values, coverage=1):
+#|           return check({"coverage": coverage, "regression": {"polynomialValues": values}}, symbols)["score"]
+#|       assert score([i/5 for i in range(6)]) == 1
+#|       assert score([(i/5)**2 for i in range(6)]) == 1
+#|       assert score([0]*6) < 1
+#|       assert score([-i/5 for i in range(6)]) < 1
+#|       assert score([i/5 for i in range(6)], 0.5) < 1
+#|       assert score([]) == 0
+#|       # Old sampled secants all rise, but the derivative dips below -0.001.
+#|       f = lambda x: 1000/3*(x-0.5025)**3 - 0.002*x
+#|       assert min((f((i+1)/200)-f(i/200))*200 for i in range(200)) > 0
+#|       assert score([f(i/5) for i in range(6)]) < 1
+
+Draw from left to right across $[0,1]$. The grey line is your stroke and the
+smooth red line is the answer that will be checked. Make the red curve
+non-decreasing, meaning it never falls as $x$ increases, and make its final
+value greater than its initial value.
+```

@@ -1,0 +1,15 @@
+```{.math-exercise}
+#| label: nb-nestet-komma
+#| caption: Polarkoordinater som vektorkomponenter
+#| vars: x,y
+#| tests:
+#|   - name: riktig
+#|     answers: ['raw("atan2(y,x)")', raw("sqrt(x^2+y^2)")]
+#|     expect: correct
+#|   - name: lengden først
+#|     answers: [raw("sqrt(x^2+y^2)"), 'raw("atan2(y,x)")']
+#|     expect: [wrong, wrong]
+Skriv vektoren som består av vinkelen $\operatorname{atan2}(y,x)$ og lengden
+$\sqrt{x^2+y^2}$. Bruk inntastingsformen atan2(y,x) for vinkelen:
+vec[atan2(y,x),sqrt(x^2+y^2)]
+```

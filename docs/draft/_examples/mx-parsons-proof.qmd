@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: parsons-odd-square
+#| partial-credit: true
+Prove that if $n$ is even then $n^2$ is even. Put the steps in order.
+
+::: {.parsons #proof}
+- a: Assume $n$ is even.
+- b: Then $n = 2k$ for some integer $k$.
+- c: So $n^2 = 2(2k^2)$ is even.
+- x: Then $n = 2k+1$.
+:::
+#| answer: [a, b, c]
+```

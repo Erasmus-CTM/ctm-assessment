@@ -1,0 +1,58 @@
+```{.jsxgraph assessment_id="nonplanar-construction-board" width="800" height="520" style="border:1px solid #ddd; border-radius:8px; max-width:100%;"}
+var editor = JXG.QuartoGraphEditor.createBoard();
+editor.register({
+  ai: {
+    render: true,
+    summary: function (data) {
+      return JXG.QuartoGraphEditor.summarize(data, {
+        feedbackPolicy: 'Discuss graph structure and planarity without proposing a finished graph.'
+      });
+    }
+  }
+});
+```
+
+```{.math-exercise}
+#| caption: Make a non-planar graph
+#| label: jsxgraph-nonplanar-construction
+#| mode: custom
+#| packages: networkx
+#| response: jsxgraph:nonplanar-construction-board
+#| embed-response: true
+#| partial-credit: true
+#| checker: |
+#|   def check(response, symbols):
+#|       import networkx as nx
+#|       try:
+#|           graph = graph_from_response(response)
+#|       except ValueError:
+#|           return {"score": 0, "feedback": "The board returned a malformed graph."}
+#|       n = graph.number_of_nodes()
+#|       m = graph.number_of_edges()
+#|       if n < 5:
+#|           return {"score": 0, "feedback": "A simple non-planar graph needs at least five vertices."}
+#|       if m < 9:
+#|           return {"score": 0, "feedback": "This graph does not yet have enough edges to be non-planar."}
+#|       planar, _ = nx.check_planarity(graph)
+#|       if not planar:
+#|           return {"score": 1, "feedback": "This graph is non-planar."}
+#|       return {"score": 0.5,
+#|               "feedback": "This graph is planar; crossings in the drawing do not change that."}
+#| tests: |
+#|   def test(check, symbols):
+#|       def score(n,edges):
+#|           nodes = [{"id": i,"x": i,"y": 0} for i in range(n)]
+#|           return check({"representation": "undirected-graph", "nodes": nodes, "edges": edges}, symbols)["score"]
+#|       good = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]
+#|       assert score(5,good) == 1
+#|       assert score(5,list(reversed(good))) == 1
+#|       assert score(5,[[0, 1], [1, 2], [2, 3], [3, 4]]) < 1
+#|       assert score(6,good) == 1
+#|       assert score(0,[]) == 0
+#|       assert score(5,good+[[0,99]]) == 0
+#|       assert score(6,[[i,j] for i in range(3) for j in range(3,6)]) == 1
+#|       # A triangular prism is planar despite having six vertices and nine edges.
+#|       assert score(6,[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]]) < 1
+
+Construct a non-planar graph.
+```

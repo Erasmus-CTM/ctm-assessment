@@ -1,0 +1,22 @@
+```{.math-exercise}
+#| label: basic-pool
+#| caption: Random arithmetic task
+#| pool: true
+#| tests:
+#|   - name: the three right answers
+#|     answers: [raw("15"), raw("54"), raw("256")]
+#|     expect: correct
+#|   - name: close but wrong
+#|     answers: [raw("16"), raw("45"), raw("16")]
+#|     expect: [wrong, wrong, wrong]
+
+$8+7=$ _[15]
+
+---
+
+$9\cdot6=$ _[54]
+
+---
+
+$2^8=$ _[256]
+```

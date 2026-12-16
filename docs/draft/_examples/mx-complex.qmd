@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: sympy-complex
+#| tests:
+#|   - name: product
+#|     answers: [raw("5+5*I")]
+#|     expect: correct
+#|   - name: wrong sign of i squared
+#|     answers: [raw("1+5*I")]
+#|     expect: wrong
+Compute $(1+2i)(3-i)$. Enter the imaginary unit $i$ as a capital I:
+__[5+5*I]
+```

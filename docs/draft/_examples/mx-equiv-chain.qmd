@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: equiv-chain
+Solve $x^2-5x+6=0$.
+
+::: {.equiv #solve}
+x^2-5*x+6=0
+:::
+#| answer: |
+#|   x^2-5*x+6=0
+#|   (x-2)*(x-3)=0
+#|   x=2 or x=3
+```

@@ -1,0 +1,15 @@
+```{.math-exercise}
+#| label: basic-text
+#| mode: string_ci
+#| tests:
+#|   - name: lower case
+#|     answers: [raw("pi")]
+#|     expect: correct
+#|   - name: capitals
+#|     answers: [raw("PI")]
+#|     expect: correct
+#|   - name: the wrong constant
+#|     answers: [raw("e")]
+#|     expect: wrong
+Write the conventional name of the constant $\pi$: __[pi]
+```

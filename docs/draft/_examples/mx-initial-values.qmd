@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: initial-value
+#| initial-values: ["40"]
+#| tests:
+#|   - name: the right answer
+#|     answers: [raw("42")]
+#|     expect: correct
+#|   - name: the draft left as it is
+#|     answers: [raw("40")]
+#|     expect: wrong
+What is $6\cdot7$? _[42]
+```

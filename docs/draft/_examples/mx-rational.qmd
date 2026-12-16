@@ -1,0 +1,15 @@
+```{.math-exercise}
+#| label: sympy-rational
+#| vars: x
+#| form: single_fraction
+#| tests:
+#|   - name: one fraction
+#|     answers: [raw("(2*x+1)/(x*(x+1))")]
+#|     expect: correct
+#|   - name: added the numerators
+#|     answers: [raw("2/(x*(x+1))")]
+#|     expect: wrong
+Write $\frac{1}{x} + \frac{1}{x+1}$ as one fraction, leaving its denominator
+factored:
+__[(2*x+1)/(x*(x+1))]
+```

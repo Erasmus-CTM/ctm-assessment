@@ -1,0 +1,35 @@
+```{.math-exercise}
+#| label: variant-perpendicular
+#| variables: |
+#|   a = pick([2, 3])
+#|   b = pick([1, 4])
+#| field-labels: u,v
+#| note: a={#a#}, b={#b#}
+#| mode: custom
+#| context: none
+#| tests:
+#|   - name: perpendicular
+#|     answers: [-b, a]
+#|     expect: correct
+#|   - name: zero vector
+#|     answers: [0, 0]
+#|     expect: wrong
+#|   - name: parallel
+#|     answers: [a, b]
+#|     expect: wrong
+#|   - name: decimal perpendicular
+#|     answers: [-b/10, a/10]
+#|     expect: correct
+#|   - name: complex vector
+#|     answers: [-b*I, a*I]
+#|     expect: wrong
+#| checker: |
+#|   def check(response, symbols):
+#|       a, b = response['variables']['a'], response['variables']['b']
+#|       u, v = response['answers']['u'], response['answers']['v']
+#|       real = all(w.is_number is True and w.is_real is True and w.is_finite is True for w in (u, v))
+#|       nonzero = real and (simplify(u).is_zero is False or simplify(v).is_zero is False)
+#|       return {'correct': nonzero and simplify(a*u+b*v).is_zero is True}
+
+Give a **nonzero** real vector perpendicular to $({@a@},{@b@})$: _[{@-b@}], _[{@a@}].
+```

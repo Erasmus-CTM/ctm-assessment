@@ -1,0 +1,35 @@
+```{.math-exercise}
+#| label: custom-monotone
+#| caption: Any non-decreasing function that rises overall
+#| vars: x
+#| mode: custom
+#| checker: |
+#|   def check(response, symbols):
+#|       from sympy.calculus.util import continuous_domain
+#|       f = response["expressions"][0]
+#|       x = symbols["x"]
+#|       interval = Interval(0, 1)
+#|       try:
+#|           derivative = diff(f, x)
+#|           regular = (f.free_symbols <= {x}
+#|                      and f.subs(x, 0).is_real is True
+#|                      and continuous_domain(f, x, interval) == interval
+#|                      and continuous_domain(derivative, x, interval) == interval)
+#|           lower = minimum(derivative, x, interval) if regular else S.NegativeInfinity
+#|           rise = simplify(f.subs(x, 1) - f.subs(x, 0))
+#|           valid = regular and lower.is_nonnegative is True and rise.is_positive is True
+#|       except (NotImplementedError, ValueError, TypeError):
+#|           valid = False
+#|       return {"correct": valid,
+#|               "feedback": "Require a real function with a continuous derivative, non-negative derivative throughout [0,1], and a positive endpoint rise. Use an expression whose domain and derivative sign SymPy can establish."}
+#| tests: |
+#|   def test(check, symbols):
+#|       x = symbols["x"]
+#|       for f in (x, x**2, exp(x), x**3+x):
+#|           assert check({"expressions": [f]}, symbols)["correct"]
+#|       for f in (S.One, -x, x-1/(100*(x-Rational(1,2))), I*x):
+#|           assert not check({"expressions": [f]}, symbols)["correct"]
+
+Give a real function with a continuous derivative that is non-decreasing on $[0,1]$ and satisfies $f(1)>f(0)$:
+$f(x)=$ ___[]
+```

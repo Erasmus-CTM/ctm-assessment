@@ -1,0 +1,15 @@
+```{.math-exercise}
+#| label: ex-form-single-fraction
+#| caption: form: single_fraction
+#| vars: x, y
+#| mode: equivalent
+#| form: single_fraction
+#| tests:
+#|   - name: one fraction
+#|     answers: [raw("(x+y)/(x*y)")]
+#|     expect: correct
+#|   - name: still two fractions
+#|     answers: [raw("1/x+1/y")]
+#|     expect: wrong
+Combine 1/x + 1/y into a single fraction: __[(x+y)/(x*y)]
+```

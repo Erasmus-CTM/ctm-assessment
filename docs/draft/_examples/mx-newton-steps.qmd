@@ -1,0 +1,40 @@
+```{.math-exercise}
+#| label: custom-newton-sequence
+#| caption: Two consistent iterations toward sqrt(2)
+#| mode: custom
+#| field-labels: x₀, x₁, x₂
+#| checker: |
+#|   def check(response, symbols):
+#|       # A typed decimal is the exact number it denotes: 1.5 is 3/2.
+#|       exact = lambda value: value.xreplace({f: Rational(str(f)) for f in value.atoms(Float)})
+#|       x0, x1, x2 = map(exact, response["expressions"])
+#|       if not all(v.is_number is True and v.is_real is True and v.is_finite is True for v in (x0, x1, x2)):
+#|           return {"score": 0, "feedback": "Enter finite real numbers for all three iterates."}
+#|       step = lambda value: (value + 2/value) / 2
+#|       def agrees(value, target):
+#|           # Exact values, or decimals correct to about ten significant digits.
+#|           difference = simplify(value - target)
+#|           return difference == 0 or abs(float(difference)) <= 1e-9 * max(1.0, abs(float(target)))
+#|       start_ok = x0.is_positive is True and simplify(x0**2 - 2).is_zero is False
+#|       first_ok = simplify(x0).is_zero is False and agrees(x1, step(x0))
+#|       second_ok = simplify(x1).is_zero is False and agrees(x2, step(x1))
+#|       score = (int(start_ok) + int(first_ok) + int(second_ok)) / 3
+#|       return {"score": score,
+#|               "feedback": "Start with a positive number other than sqrt(2); each new value must equal (x + 2/x)/2 for the preceding value. Give exact values or decimals with at least ten significant digits."}
+#| tests: |
+#|   def test(check, symbols):
+#|       assert check({"expressions": [S.One,Rational(3,2),Rational(17,12)]}, symbols)["score"] == 1
+#|       for values in ((0,0,0), (sqrt(2),sqrt(2),sqrt(2)), (-1,Rational(-3,2),Rational(-17,12)), (1,2,3)):
+#|           assert check({"expressions": list(map(sympify, values))}, symbols)["score"] < 1
+#|       # Browser input "1.5" is a SymPy Float; exact and ten-digit decimals are consistent.
+#|       for values in ((1, Float("1.5"), Rational(17,12)), (Float("1.0"), Float("1.5"), Float("1.41666666667")),
+#|                      (2, Rational(3,2), Float("1.416666666666667"))):
+#|           assert check({"expressions": list(map(sympify, values))}, symbols)["score"] == 1
+#|       assert check({"expressions": [S.One, Float("1.5"), Float("1.4167")]}, symbols)["score"] < 1
+#|       assert check({"expressions": [Float("0.0"), S.One, S.One]}, symbols)["score"] == 0
+
+Choose a positive $x_0\ne\sqrt2$ and apply
+$x_{n+1}=(x_n+2/x_n)/2$ twice. Give exact values, such as fractions, or decimals
+with at least ten significant digits:
+$x_0=$ _[], $x_1=$ _[], $x_2=$ _[]
+```

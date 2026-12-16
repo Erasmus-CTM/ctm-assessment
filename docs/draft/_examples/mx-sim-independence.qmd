@@ -1,0 +1,25 @@
+```{.math-exercise}
+#| label: similar-independence
+#| variables: |
+#|   A = Matrix([[1, 0, 1], [0, 1, 1], [0, 0, 1]])
+#| mode: custom
+#| field-labels: Independent
+#| context: none
+#| harder: Give more vectors or less obvious dependencies. Never exceed five coordinates per vector.
+#| simpler: Give fewer vectors with an obvious relation or clear independence.
+#| checker: |
+#|   def check(response, symbols):
+#|       A = response['variables']['A']
+#|       if not 1 <= A.rows <= 5 or A.cols < 1:
+#|           return {'score': 0, 'feedback': 'Vector length must be between one and five.'}
+#|       answer = response['expressions'][0]
+#|       return {'correct': answer == Integer(A.rank() == A.cols)}
+#| tests:
+#|   - name: independent columns
+#|     answers: [1]
+#|     expect: correct
+#|   - name: incorrect dependence answer
+#|     answers: [0]
+#|     expect: wrong
+Are the columns of $A={@A@}$ linearly independent? _[1]
+```

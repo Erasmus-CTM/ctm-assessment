@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: parsons-groups
+#| partial-credit: true
+Sort the numbers.
+
+::: {.parsons #sort columns="Even|Odd"}
+- a: $2$
+- b: $7$
+- c: $10$
+- d: $3$
+:::
+#| answer: {Even: [a, c], Odd: [b, d]}
+```

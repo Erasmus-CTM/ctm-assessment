@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: sympy-logarithm
+#| vars: x
+#| tests:
+#|   - name: chain rule
+#|     answers: [raw("2/x")]
+#|     expect: correct
+#|   - name: no chain rule
+#|     answers: [raw("1/x^2")]
+#|     expect: wrong
+For $x\ne0$, differentiate $\log(x^2)$: __[2/x]
+```

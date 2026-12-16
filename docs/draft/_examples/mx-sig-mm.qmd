@@ -1,0 +1,14 @@
+```{.math-exercise}
+#| label: ex-numeric-sig
+#| caption: numeric + sigfigs
+#| mode: numeric
+#| sigfigs: 3
+#| tests:
+#|   - name: three figures
+#|     answers: [raw("1230")]
+#|     expect: correct
+#|   - name: two figures
+#|     answers: [raw("1200")]
+#|     expect: wrong
+A segment measures 1234 mm. Give its length to 3 significant figures: _[1234]
+```

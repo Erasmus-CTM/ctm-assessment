@@ -1,0 +1,44 @@
+```{.math-exercise}
+#| label: dynamic-column-space-basis
+#| caption: Compute a basis for a column space
+#| mode: custom
+#| context: dynamic-basis-method
+#| checker: |
+#|   def check(response, symbols):
+#|       # Typed decimals are exact: 0.1 means 1/10, not a binary approximation.
+#|       exact = lambda value: value.xreplace({f: Rational(str(f)) for f in value.atoms(Float)})
+#|       B = response["inputs"]["B"]["matrix"].applyfunc(exact)
+#|       A = Matrix([[1, 2, 0], [0, 1, 1], [1, 3, 1]])
+#|       return assess_basis(
+#|           B,
+#|           axis="columns",
+#|           target_dimension=A.rank(),
+#|           belongs=lambda vector: all(value.is_number is True and value.is_real is True and value.is_finite is True for value in vector)
+#|               and B.rows == A.rows and A.row_join(vector).rank() == A.rank(),
+#|           name="B",
+#|           space_name="column space",
+#|       )
+#| tests: |
+#|   def test(check, symbols):
+#|       def score(B):
+#|           return check({"inputs": {"B": {"matrix": B}}}, symbols)["score"]
+#|       B = Matrix([[1, 2], [0, 1], [1, 3]])
+#|       assert score(B) == 1
+#|       assert score(B[:, ::-1]) == 1
+#|       incomplete = B[:, :1]
+#|       assert 0 < score(incomplete) < 1
+#|       dependent = B.row_join(B[:, :1])
+#|       assert score(dependent) < 1
+#|       assert score(zeros(B.rows,B.cols)) == 0
+#|       assert score(I*B) < 1
+#|       assert score(zeros(0,0)) == 0
+#|       # Typed decimals are exact.
+#|       assert score(Matrix([[Float("0.1"), 0], [0, Float("0.3")], [Float("0.1"), Float("0.3")]])) == 1
+
+Compute a basis for the column space of
+$A=\begin{bmatrix}1&2&0\\0&1&1\\1&3&1\end{bmatrix}$.
+Your basis may use columns of $A$ or any other vectors in its column space.
+Enter one basis vector per column of $B$:
+
+$B=$ mat{name=B, rows=3, cols=auto, initial-cols=1, min-cols=0, max-cols=3}
+```

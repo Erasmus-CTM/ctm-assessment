@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: sympy-decimal-places
+#| mode: numeric
+#| decplaces: 3
+#| tests:
+#|   - name: rounded
+#|     answers: [raw("3.142")]
+#|     expect: correct
+#|   - name: two decimals
+#|     answers: [raw("3.14")]
+#|     expect: wrong
+Give $\pi$ to three decimal places: _[pi]
+```

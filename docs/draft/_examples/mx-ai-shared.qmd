@@ -1,0 +1,39 @@
+::: {#newton-rule .ai-context}
+::: {.callout-tip title="Explicit feedback context: Newton's method"}
+Newton's method uses
+$x_{k+1}=x_k-f(x_k)/f'(x_k)$. Evaluate the function and derivative at the
+current iterate before forming the next iterate.
+:::
+:::
+
+
+```{.math-exercise}
+#| label: ai-explicit-context
+#| context: newton-rule
+#| mode: numeric
+#| tolerance: 0.001
+#| tests:
+#|   - name: Newton step
+#|     answers: [raw("17/12")]
+#|     expect: correct
+#|   - name: the start value
+#|     answers: [raw("3/2")]
+#|     expect: wrong
+For $f(x)=x^2-2$ and $x_0=1.5$, compute $x_1$: _[17/12]
+```
+
+```{.math-exercise}
+#| label: ai-explicit-context-second
+#| context: newton-rule
+#| vars: x
+#| tests:
+#|   - name: Newton update
+#|     answers: [raw("x-(x^3-1)/(3*x^2)")]
+#|     expect: correct
+#|   - name: wrong derivative
+#|     answers: [raw("x-(x^3-1)/(3*x)")]
+#|     expect: wrong
+For $f(x)=x^3-1$, write the Newton update $x_{k+1}$ as a function of $x_k$.
+Type x for $x_k$:
+__[x-(x^3-1)/(3*x^2)]
+```

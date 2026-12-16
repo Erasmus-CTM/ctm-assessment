@@ -1,0 +1,14 @@
+```{.math-exercise}
+#| label: ex-exact
+#| caption: exact (algebraic)
+#| vars: x
+#| mode: exact
+#| tests:
+#|   - name: as a power
+#|     answers: [raw("(x+1)^2")]
+#|     expect: correct
+#|   - name: expanded
+#|     answers: [raw("x^2+2*x+1")]
+#|     expect: wrong
+Give the factored form of x² + 2x + 1: __[(x+1)**2]
+```

@@ -1,0 +1,16 @@
+```{.math-exercise}
+#| label: ex-string
+#| caption: string
+#| mode: string
+#| tests:
+#|   - name: the name
+#|     answers: [raw("E")]
+#|     expect: correct
+#|   - name: lower case
+#|     answers: [raw("e")]
+#|     expect: wrong
+#|   - name: a word
+#|     answers: [raw("Euler")]
+#|     expect: wrong
+What is the name of Euler's number in SymPy notation (exact case)? __[E]
+```

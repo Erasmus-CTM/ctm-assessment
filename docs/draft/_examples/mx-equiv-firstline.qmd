@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: equiv-firstline
+Solve $x^2-4=0$ and start from the given equation.
+
+::: {.equiv #solve firstline=true}
+x^2-4=0
+:::
+#| answer: |
+#|   x^2-4=0
+#|   (x-2)*(x+2)=0
+#|   x=2 or x=-2
+```

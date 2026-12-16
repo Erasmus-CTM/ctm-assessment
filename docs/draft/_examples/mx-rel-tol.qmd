@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: sympy-relative-tolerance
+#| mode: numeric
+#| tolerance: 1%
+#| tests:
+#|   - name: close enough
+#|     answers: [raw("148.4")]
+#|     expect: correct
+#|   - name: too far
+#|     answers: [raw("155")]
+#|     expect: wrong
+Approximate $e^5$: _[exp(5)]
+```

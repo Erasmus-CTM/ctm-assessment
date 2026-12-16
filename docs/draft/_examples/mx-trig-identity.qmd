@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: sympy-trig-identity
+#| vars: x
+#| reject: sin(x)^2+cos(x)^2
+#| tests:
+#|   - name: simplified
+#|     answers: [raw("1")]
+#|     expect: correct
+#|   - name: the question again
+#|     answers: [raw("sin(x)^2+cos(x)^2")]
+#|     expect: wrong
+Simplify $\sin^2(x)+\cos^2(x)$: _[1]
+```

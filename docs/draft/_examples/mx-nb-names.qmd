@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: nb-egne-feltnavn
+#| caption: Et punkt med navngitte koordinater
+#| field-labels: Første koordinat, Andre koordinat
+#| tests:
+#|   - name: riktig
+#|     answers: [raw("4"), raw("5")]
+#|     expect: correct
+#|   - name: byttet om
+#|     answers: [raw("5"), raw("4")]
+#|     expect: [wrong, wrong]
+Skriv punktet $(4,5)$ som vektor: vec[4,5]
+```

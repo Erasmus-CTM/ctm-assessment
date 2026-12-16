@@ -1,0 +1,13 @@
+```{.math-exercise}
+#| label: sympy-significant-figures
+#| mode: numeric
+#| sigfigs: 4
+#| tests:
+#|   - name: four figures
+#|     answers: [raw("0.1429")]
+#|     expect: correct
+#|   - name: three figures
+#|     answers: [raw("0.143")]
+#|     expect: wrong
+Give $1/7$ to four significant figures: _[1/7]
+```

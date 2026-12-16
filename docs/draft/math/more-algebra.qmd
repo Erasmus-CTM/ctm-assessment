@@ -1,0 +1,137 @@
+---
+title: "Algebra and calculus drills"
+description: "Short symbolic exercises: expanding, factoring, fractions, roots, logarithms, trigonometry, derivatives and complex numbers."
+engine: markdown
+---
+
+These short exercises show that the default check accepts any equivalent expression. `2*(x+1)` and `2*x+2` are the same answer. Where a form matters, the exercise says so.
+
+### Expand a product of two brackets
+
+*Algebra. Students multiply out $(2x-3)(x+4)$.*
+
+`form: expanded` accepts the answer only when you multiply it out.
+
+{{< include ../_examples/mx-expand.qmd >}}
+
+**Try this.** Type `2*x^2+5*x-12`. It is correct. Type `2*x^2+11*x-12`, which has a sign slip in the middle term, and it is wrong.
+
+### Factor a cubic
+
+*Algebra. Students factor $x^3-4x$ completely.*
+
+`form: factored` accepts a product only.
+
+{{< include ../_examples/mx-factor-cubic.qmd >}}
+
+**Try this.** Type `x*(x-2)*(x+2)`. It is correct. Type `x^3-4*x`: that is the question again.
+
+### Add two fractions
+
+*Algebra. Students write $1/x+1/(x+1)$ as one fraction with a factored denominator.*
+
+`form: single_fraction` accepts one fraction.
+
+{{< include ../_examples/mx-rational.qmd >}}
+
+**Try this.** Type `(2*x+1)/(x*(x+1))`. It is correct. Type `2/(x*(x+1))`, which adds the numerators only, and it is wrong.
+
+### Reduce a number fraction
+
+*Arithmetic. Students reduce 84/126.*
+
+`form: lowest_terms` refuses a fraction that can still be cancelled.
+
+{{< include ../_examples/mx-lowest-terms-numbers.qmd >}}
+
+**Try this.** Type `2/3`. It is correct. Type `42/63`: the value is right, but it can be reduced further.
+
+### Simplify a square root
+
+*Algebra. Students simplify $\sqrt{72}$.*
+
+The default check accepts any answer with the same value, such as `6*sqrt(2)` or `sqrt(72)`.
+
+{{< include ../_examples/mx-radicals.qmd >}}
+
+**Try this.** Type `6*sqrt(2)`. It is correct. Type `36*sqrt(2)`, which is far too big, and it is wrong.
+
+### Differentiate a logarithm
+
+*Calculus. Students use the chain rule on $\log(x^2)$.*
+
+`vars: x` tells the page that `x` is a variable.
+
+{{< include ../_examples/mx-log-derivative.qmd >}}
+
+**Try this.** Type `2/x`. It is correct. Type `1/x^2`, which forgets the chain rule, and it is wrong.
+
+### Differentiate an exponential
+
+*Calculus. Students differentiate $e^{3x}$.*
+
+Students type `exp(3*x)` for $e^{3x}$.
+
+{{< include ../_examples/mx-exp-derivative.qmd >}}
+
+**Try this.** Type `3*exp(3*x)`. It is correct. Type `exp(3*x)`, which forgets the factor 3, and it is wrong.
+
+### Simplify with an identity
+
+*Trigonometry. Students simplify $\sin^2 x+\cos^2 x$ and may not just retype it.*
+
+`reject` refuses the question itself.
+
+{{< include ../_examples/mx-trig-identity.qmd >}}
+
+**Try this.** Type `1`. It is correct. Type `sin(x)^2+cos(x)^2` and the page refuses it.
+
+### An exact trigonometric value
+
+*Trigonometry. Students give $\sin(\pi/6)$ as an exact number.*
+
+The default check accepts `1/2`, `0.5` and `sin(pi/6)`.
+
+{{< include ../_examples/mx-trig-value.qmd >}}
+
+**Try this.** Type `1/2`. It is correct. Type `sqrt(3)/2`, the value for 60 degrees, and it is wrong.
+
+### Differentiate a product
+
+*Calculus. Students use the product rule on $x^2\sin x$.*
+
+Any equal expression counts, so the order of the terms does not matter.
+
+{{< include ../_examples/mx-product-rule.qmd >}}
+
+**Try this.** Type `2*x*sin(x)+x^2*cos(x)`. It is correct. Type `2*x*cos(x)`, which differentiates each factor separately, and it is wrong.
+
+### Multiply complex numbers
+
+*Complex numbers. Students multiply $(1+2i)(3-i)$.*
+
+Students type a capital `I` for the imaginary unit.
+
+{{< include ../_examples/mx-complex.qmd >}}
+
+**Try this.** Type `5+5*I`. It is correct. Type `1+5*I`, which forgets that $i^2=-1$ in one term, and it is wrong.
+
+### All roots of a cubic
+
+*Algebra. Students list the roots of $x^3-x=0$.*
+
+`mode: set` accepts the roots in any order. The page counts repeated values.
+
+{{< include ../_examples/mx-roots-cubic.qmd >}}
+
+**Try this.** Type `0, 1, -1`. It is correct. Type `0, 1`, which misses a root, and it is wrong.
+
+### Any antiderivative of a quadratic
+
+*Calculus. There are many right answers, because the constant is free.*
+
+`mode: custom` checks the answer with code. This checker allows any real number as the constant, but not a symbol. See [Write your own check](custom-checkers.qmd).
+
+{{< include ../_examples/mx-antiderivative-cubic.qmd >}}
+
+**Try this.** Type `x^3-4*x`, or add a number such as `+7`. Both are correct. Type `x^3-4*x^2` and it is wrong. The page refuses a symbol such as `C`.

@@ -1,0 +1,27 @@
+::: {#ieee-half .ai-context}
+IEEE-754 half precision: 1 sign bit, 5 exponent bits (bias 15), 10 mantissa
+bits.
+:::
+
+
+::: {#ieee-bias .ai-context}
+The biased exponent stores the true exponent **plus the bias** (here 15), so
+it can be represented without a separate sign bit for the exponent itself.
+:::
+
+
+```{.math-exercise}
+#| label: ex-context-explicit
+#| caption: IEEE-754 half precision (explicit, multiple context blocks)
+#| context: ieee-half, ieee-bias
+#| mode: string_ci
+#| tests:
+#|   - name: with the bias
+#|     answers: [raw("true exponent plus 15")]
+#|     expect: correct
+#|   - name: without the bias
+#|     answers: [raw("true exponent")]
+#|     expect: wrong
+What does the biased exponent field store instead of directly – the true
+exponent, or the true exponent plus 15? __[true exponent plus 15]
+```
