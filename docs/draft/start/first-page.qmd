@@ -72,7 +72,9 @@ should see the difference between working out a value and returning it.
 
 Paste this below the math check:
 
+::: {.example-file src="_examples/start-tax-python.qmd" lang="markdown"}
 {{< include ../_examples/start-tax-python.qmd >}}
+:::
 
 The starter code is the part above `## TESTS ##`. Students see it and edit it.
 The lines below `## TESTS ##` are the checks. Each `assert` is one check, and

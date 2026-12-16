@@ -99,7 +99,7 @@ Type `2.69`. It is correct. Type `2.7` and it is not.
 
 Rounding follows school rules. So 5.395 becomes 5.40, and 0.125 becomes 0.13.
 A tolerance should be at most half a unit in the last digit you ask for.
-With `tolerance: 0.01` for two decimal places, a wrongly rounded `3.15` would pass.
+With `tolerance: 0.01` in the wheel example, a wrongly rounded `2.05` would pass.
 Use `decplaces` or `sigfigs` when students calculate a value. Students can still type an expression with the right value, such as `0.65*pi`. To ask students to round a given number, use `mode: exact` with the rounded value, for example `_[3.14]`. See also [Accept a measured number](examples.qmd#accept-a-measured-number).
 
 ## Check words

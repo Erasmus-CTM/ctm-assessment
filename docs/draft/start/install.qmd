@@ -93,7 +93,7 @@ need internet when they open the page. For exams without internet, see
 ## If something goes wrong
 
 - **Quarto cannot find the filter `ctm-assessment`.** Run `quarto add` again, in the folder that holds `practice.qmd` or its project folder. Check that `_extensions/ctm-assessment` exists.
-- **Quarto prints "Starting python3 kernel", or the page shows plain code.** Check that the exercise starts with a dot, as in `{.math-exercise}`, and that the `filters` line is there. The older form without the dot, `{math-exercise}`, needs `engine: markdown` in the page header on Quarto newer than 1.8 (1.8.27 is the last version where the older `{math-exercise}` form works without `engine: markdown`).
+- **Quarto prints "Starting python3 kernel", or the page shows plain code.** Check that the exercise starts with a dot, as in `{.math-exercise}`, and that the `filters` line is there. The older form without the dot, `{math-exercise}`, needs `engine: markdown` in the page header on Quarto newer than 1.8.
 - **The render stops with "duplicate question id".** Two exercises on the page have the same `#| label:`. Give every exercise its own label.
 - **The render stops and mentions an API key.** Remove the key from your page or `_quarto.yml`. Students enter their own key in the Feedback settings.
 

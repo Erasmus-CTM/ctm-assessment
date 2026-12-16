@@ -50,7 +50,7 @@ Give the starting code, then `## TESTS ##`, then one `assert` for each case. Add
 
 {{< include ../_examples/agents-python-total.qmd >}}
 
-Try it above. Press **Check** at once. The first test fails and shows its message. Finish the loop with `result = result + value` and check again. Replace the loop with `sum(values)` and students see that `sum` is not allowed.
+Try it above. Press **Check** at once. Two of the four tests fail, and the first one shows its message. Finish the loop with `result = result + value` and check again. Replace the loop with `sum(values)` and students see that `sum` is not allowed.
 
 The render does not run these tests. [Check them in plain Python](validate.qmd#python-exercises) before you hand the page back.
 
