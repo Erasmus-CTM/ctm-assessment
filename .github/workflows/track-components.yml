@@ -7,8 +7,9 @@ name: Track component branches
 # The `heads` job is the check that a pin has not been left behind the head of its branch (the weekly pull request that used to move the
 # pins is gone): it fails when a pin is behind, so that the failed scheduled run reaches the owner. A lag that is decided and recorded
 # (`lags-head` in repos.json) does not fail it.
-# A pin that its branch does not contain stays (the log says so): the JSXGraph
-# pin is the fork commit of upstream pull request #2, which upstream main lacks.
+# The JSXGraph pin stays at its pinned commit (--keep-pins jsxgraph): another owner maintains jsxgraph-quarto, and its pin moves by
+# hand after a review, so the nightly run does not follow its upstream tip. Any other pin that its branch does not contain stays too
+# (the log says so).
 on:
   schedule:
     - cron: '30 2 * * *'
@@ -75,7 +76,7 @@ jobs:
       - name: Render and test against component branch tips
         env:
           GITHUB_TOKEN: ${{ github.token }}  # compare API: does a branch contain its pin?
-        run: python scripts/setup-feedback-integration.py --follow-branches --test
+        run: python scripts/setup-feedback-integration.py --follow-branches --keep-pins jsxgraph --test
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Test all five integration tabs

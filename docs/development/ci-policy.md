@@ -126,8 +126,9 @@ must stay stable. This policy does not authorize changing or deploying that main
   not support, and the nightly run's "Install Chromium" step failed on it every
   night. A job that installs Chromium on a floating label fails the policy test.
 - **Nightly at 02:30 UTC, warnings only:** `track-components.yml` builds and
-  tests against the component branch tips (`--follow-branches --test` and the
-  browser tabs, about 25 minutes) and reports component CI pins that differ
+  tests against the component branch tips (`--follow-branches --keep-pins
+  jsxgraph --test` and the browser tabs, about 25 minutes; JSXGraph, which
+  another owner maintains, stays at its pin and moves by hand after a review) and reports component CI pins that differ
   from `repos.json` (`tools/ci/check-component-pins.py`). It never deploys and
   blocks nothing.
 - **Weekly on Sundays at 03:30 UTC, warnings only:** `weekly.yml` builds the

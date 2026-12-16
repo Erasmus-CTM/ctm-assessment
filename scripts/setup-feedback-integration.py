@@ -415,6 +415,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', type=Path, default=ROOT / '.feedback-workspace')
     parser.add_argument('--follow-branches', action='store_true', help='Resolve each component\'s branch tip instead of its pinned commit (early warning; not a release build); a pin its branch does not contain is kept')
+    parser.add_argument('--keep-pins', metavar='NAME[,NAME]', help='With --follow-branches: these repositories stay at their pinned commit instead of their branch tip (a pin that is moved by hand after a review, such as JSXGraph)')
     parser.add_argument('--update-pins', action='store_true', help='Write the current branch tips into repos.json and stop; then run --test')
     parser.add_argument('--check-pins', action='store_true', help='Check that every pin is a commit of its branch (after a stacked set merged: each pin is on its dependency\'s main) and stop')
     parser.add_argument('--only', metavar='NAME[,NAME]', help='With --update-pins: re-pin only these repositories (others, such as the JSXGraph fork pin, stay as they are)')
@@ -431,6 +432,13 @@ def main():
     if args.only and not args.update_pins:
         raise SystemExit('--only selects the repositories that --update-pins re-pins; use it with --update-pins.')
     config = json.loads((TEMPLATE / 'repos.json').read_text())
+    keep = {name.strip() for name in (args.keep_pins or '').split(',') if name.strip()}
+    if args.keep_pins is not None:
+        if not args.follow_branches:
+            raise SystemExit('--keep-pins keeps a pin while --follow-branches follows the other branches; use it with --follow-branches.')
+        unknown = sorted(name for name in keep if not config['repositories'].get(name, {}).get('commit'))
+        if unknown or not keep:
+            raise SystemExit('--keep-pins names repositories of repos.json that have a pinned commit; none given or not pinned: ' + (', '.join(unknown) or 'none given'))
     extensions = extension_folders(config)
     if args.check_pins:
         # Stacked sets (merge protocol, AC 20 Oct): the pins are the reviewed
@@ -521,7 +529,10 @@ def main():
             sha = git(source, 'rev-parse', 'HEAD')
             dirty = git(source, 'status', '--porcelain', '--untracked-files=all').splitlines()
         else:
-            if args.follow_branches and name not in review_refs:
+            if args.follow_branches and name in keep and name not in review_refs:
+                sha, kept = spec['commit'], True
+                print(f'{name}: kept at the pinned {sha} (--keep-pins; it moves by hand after a review).', flush=True)
+            elif args.follow_branches and name not in review_refs:
                 sha, kept = followed_revision(name, spec)
             else:
                 sha = remote_revision(name, spec, review_refs.get(name), args.follow_branches)

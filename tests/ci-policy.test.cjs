@@ -207,6 +207,11 @@ test('nightly branch-tip tracking runs without confirmation, warns only and neve
   assert.equal(evaluate('workflow_dispatch', 'success'), true);
   assert.ok(job['timeout-minutes'] <= 40);
   assert.ok(job.steps.some(step => step.run === 'python3 tools/ci/check-component-pins.py' && step.if === 'always()'), 'pin report, warnings only');
+  // JSXGraph moves by hand after a review: the nightly run builds it at its pin, whatever its upstream tip is.
+  const follow = job.steps.find(step => /--follow-branches/.test(String(step.run)));
+  assert.ok(follow, 'the follow-branches step');
+  assert.match(follow.run, /--keep-pins jsxgraph\b/);
+  assert.doesNotMatch(follow.run, /--keep-pins[ =][^ ]*,/, 'only jsxgraph is kept');
   assert.ok(job.steps.every(step => !String(step.uses || '').includes('pages') && !String(step.run || '').includes('--strict')));
 });
 
