@@ -1,0 +1,5 @@
+```{.jsxgraph width="100" unit="%" aspect_ratio="12/7" style="max-width:480px; border:1px solid #ddd; border-radius:8px;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {boundingbox: [-5, 5, 5, -5], axis: true, showCopyright: false});
+board.create('functiongraph', [function (x) { return x * x + 1; }], {strokeWidth: 3});
+var label = board.create('text', [-4.5, 3, '\\(f(x)=x^2+1\\)'], {useMathJax: true, fontSize: 20, fixed: true});
+```

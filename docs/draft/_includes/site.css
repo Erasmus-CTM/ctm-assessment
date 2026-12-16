@@ -1,0 +1,2 @@
+/* On a phone, a wide table scrolls sideways inside the page instead of pushing the page wider. */
+@media (max-width: 767.98px) { main table { display: block; overflow-x: auto; } }

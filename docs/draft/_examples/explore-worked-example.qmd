@@ -1,0 +1,10 @@
+```{pyodide-python}
+#| label: explore-worked-example
+#| read-only: true
+#| autorun: true
+values = [3, 5, 2]
+total = 0
+for value in values:
+    total = total + value
+    print("added", value, "-> total is", total)
+```

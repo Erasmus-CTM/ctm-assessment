@@ -106,7 +106,7 @@ Options differ per part. Copy the names from the `options.yml` file of the part.
 | STACK questions | `_extensions/ctm-stack/options.yml` |
 | AI feedback and course settings | `_extensions/ctm-libs/options.yml` |
 
-The Math, Python, STACK and AI feedback sections will list the same options with a description of each. Start at the [Math exercise reference](../math/reference.qmd), [Python](../python/index.qmd), [STACK](../stack/index.qmd) or the [AI feedback reference](../feedback/reference.qmd).
+The Math, Python, STACK and AI feedback sections list the same options with a description of each. Start at the [Math exercise reference](../math/reference.qmd), [Python exercise reference](../python/reference.qmd), [STACK](../stack/index.qmd) or the [AI feedback reference](../feedback/reference.qmd).
 
 Quarto ignores a misspelled option in an exercise and says nothing. The exercise just does not do what you meant. Only the `ai-feedback:` and `ctm-assessment:` sections name an unknown key.
 
