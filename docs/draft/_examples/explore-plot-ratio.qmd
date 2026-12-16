@@ -1,0 +1,17 @@
+```{pyodide-python}
+#| label: explore-plot-ratio
+#| autorun: true
+#| task: Change mu, run the cell, and describe how fast the curve falls.
+import numpy as np
+import matplotlib.pyplot as plt
+
+mu = 2.9  # try 1, then 2, then 2.9
+k = np.arange(0, 41)
+ratio = (mu / 3) ** k  # the second part compared with the first
+
+plt.plot(k, ratio, marker="o", markersize=3)
+plt.xlabel("number of multiplications k")
+plt.ylabel("(mu / 3)^k")
+plt.title(f"Power method, mu = {mu}")
+plt.show()
+```

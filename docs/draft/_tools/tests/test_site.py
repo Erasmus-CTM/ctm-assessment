@@ -1,4 +1,5 @@
 """The skeleton of the site: sections, navigation, banners, the licence line, engine, filters."""
+import html
 import re
 import unittest
 
@@ -110,6 +111,18 @@ class BuiltSite(unittest.TestCase):
             text = page.read_text(encoding='utf-8')
             self.assertIn('<meta name="robots" content="noindex, nofollow">', text, str(page))
             self.assertIn('Draft documentation.', text, str(page))
+
+    def test_the_example_source_label_stays_out_of_the_ai_feedback_context(self):
+        # math/checking has several examples, so it shows several panels and gives each exercise a context for the AI feedback.
+        page = PROJECT / '_site' / 'math' / 'checking.html'
+        need(page, 'the built site')
+        text = page.read_text(encoding='utf-8')
+        panels = re.findall(r'<div class="example-source[^"]*">', text)
+        contexts = [html.unescape(c) for c in re.findall(r'data-context="([^"]*)"', text)]
+        self.assertTrue(panels)
+        self.assertTrue(contexts)
+        self.assertEqual(len(panels), text.count('Source of this example'))
+        self.assertEqual([c for c in contexts if 'Source of this example' in c], [])
 
 
 if __name__ == '__main__':

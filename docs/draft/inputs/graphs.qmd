@@ -1,0 +1,118 @@
+---
+title: "Graph editor"
+description: "Let students draw a graph of vertices and edges, and check the graph they drew."
+engine: markdown
+---
+
+The graph editor lets students build a graph by clicking. This is the graph of discrete math: vertices joined by edges.
+Students click to add vertices and edges and drag vertices around. Your check then looks at the graph they drew.
+
+The editor is a board, so the basics are on [Boards in exercises](../jsxgraph/boards-in-exercises.qmd).
+
+## Add an editor to an exercise
+
+Two lines make the editor. The exercise reads the graph with the helper `graph_from_response`.
+
+1. In a `.jsxgraph` block, write `JXG.QuartoGraphEditor.createBoard()` and then `editor.register()`.
+2. In the exercise, write `mode: custom`, `packages: networkx` and `response: jsxgraph:` followed by the board's name.
+3. In the check, call `graph_from_response(response)`. It gives you a NetworkX graph.
+
+*Discrete math, week 2. Students draw a tree.*
+
+The check has three results: full marks for a tree, half marks for a graph that is nearly a tree, and nothing for too few vertices.
+Half marks come with a message that says what to fix.
+
+::: {.example-file src="_examples/jsxgraph-graph-tree.qmd" lang="markdown"}
+{{< include ../_examples/jsxgraph-graph-tree.qmd >}}
+:::
+
+**Try this.** Press **Check** on the empty board. You see "Use at least five vertices." Click five times to add five vertices and press **Check** again: you see "Join the vertices with edges."
+Click one vertex and then another to join them. Join all five in a path to get a tree.
+Add one more edge to make a cycle and see "A tree has no cycle."
+
+**Make it your own.** Change the number `5`. Ask for a graph with a cycle instead.
+The tests build graphs from a list of edges. Change them with the check.
+
+How students work:
+
+| Action | Result |
+|---|---|
+| Click empty space | Adds a vertex. |
+| Click two vertices | Adds an edge between them. |
+| Click the same two vertices again | Removes the edge. |
+| Drag a vertex | Moves it. The edges stay. |
+| Select a vertex, then **Delete selected** | Removes the vertex and its edges. |
+| **Clear graph** | Starts again. |
+| **Show controls** | Shows these steps on the board. |
+
+A vertex cannot be joined to itself, and two vertices have at most one edge. Students cannot draw directed or weighted graphs.
+
+## Check the degrees
+
+NetworkX gives you what you need to ask about a graph: degrees, paths, components, cycles and more.
+Say the question as a few lines of NetworkX or plain Python.
+
+*Discrete math, week 2. Students draw a graph with given degrees.*
+
+The check tells students the degrees of the graph they drew. They can then compare it with the task.
+The tests include a path and a star, two graphs that students try first.
+
+::: {.example-file src="_examples/jsxgraph-graph-degrees.qmd" lang="markdown"}
+{{< include ../_examples/jsxgraph-graph-degrees.qmd >}}
+:::
+
+**Try this.** Draw a path of four vertices. You see "Your graph has degrees 2, 2, 1, 1."
+Join the first and the third vertex. Now the degrees are 3, 2, 2, 1 and the answer is correct.
+
+**Make it your own.** Change the degrees in `[3, 2, 2, 1]`. Check with `nx.is_graphical([3, 2, 2, 1])` that such a graph exists.
+
+## What the check receives
+
+`graph_from_response(response)` makes a NetworkX graph. Each vertex has the position `x` and `y` as attributes.
+The position is only the drawing. Judge the graph from its vertices and edges, not from how it looks.
+Students can draw the same graph in many ways.
+
+If the board sends something that is not a graph, `graph_from_response` raises a `ValueError`.
+This should not happen with the editor.
+
+The helper needs NetworkX. Write `packages: networkx` in the exercise.
+Your computer needs NetworkX too, so the tests can run at render time. See [Write your own check](../math/custom-checkers.qmd#test-the-check).
+
+## Let AI feedback see the graph
+
+Without more, feedback cannot see the drawing. Add `ai` to `register`, as both examples do.
+
+- `JXG.QuartoGraphEditor.summarize` writes a short description from the graph: the number of vertices and edges, every degree, the connected pieces and the number of independent cycles.
+  It leaves out the positions.
+- `feedbackPolicy` is a line of advice to the AI, such as "Do not draw the finished graph."
+- `render: true` adds a picture of the board.
+
+Press **Feedback** in an example above to see what students would paste into a chat.
+
+## Change the editor
+
+`createBoard` takes options. Pass them as one object.
+
+| Option | What it does |
+|---|---|
+| `controlsInitiallyVisible: true` | Shows the steps on the board when it opens. |
+| `instructions: ['...']` | Your own list of steps, for example in another language. |
+| `labels: {clearGraph: '...'}` | New names for the buttons. The keys are `deleteSelected`, `clearGraph`, `showControls` and `hideControls`. |
+| `boardAttributes: {boundingbox: [-6, 5, 6, -5]}` | Changes the board. The default shows from -5 to 5 across and -4 to 4 up. |
+
+The button names and the steps are in English unless you change them. For a course in another language, write them in that language.
+
+```javascript
+var editor = JXG.QuartoGraphEditor.createBoard({
+  labels: {deleteSelected: 'Fjern valgt', clearGraph: 'Tøm grafen', showControls: 'Vis hjelp', hideControls: 'Skjul hjelp'}
+});
+editor.register();
+```
+
+For all options and methods, see the [reference](../jsxgraph/reference.qmd#graph-editor).
+
+## Limits
+
+- Graphs have no direction and no weights. They have no loops and no repeated edges.
+- Students add vertices and edges by clicking or touching. There is no keyboard way to do it.
+- The check runs in the student's browser, and students can read it. Use graph exercises for practice.
