@@ -1,0 +1,23 @@
+```{.math-exercise}
+#| label: circle-pool
+#| pool: true
+#| tests:
+#|   - name: the three model answers
+#|     answers: [raw("9*pi"), raw("25*pi"), raw("49*pi")]
+#|     expect: correct
+#|   - name: used the circumference, not the area
+#|     answers: [raw("6*pi"), raw("10*pi"), raw("14*pi")]
+#|     expect: [wrong, wrong, wrong]
+Find the area of a circle with radius $3\,\mathrm{cm}$.
+$A=$ __[9*pi] cm²
+
+---
+
+Find the area of a circle with radius $5\,\mathrm{cm}$.
+$A=$ __[25*pi] cm²
+
+---
+
+Find the area of a circle with radius $7\,\mathrm{cm}$.
+$A=$ __[49*pi] cm²
+```

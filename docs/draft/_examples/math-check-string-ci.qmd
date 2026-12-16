@@ -1,0 +1,12 @@
+```{.math-exercise}
+#| label: word-answer
+#| mode: string_ci
+#| tests:
+#|   - name: any capital letters
+#|     answers: [raw("PYTHAGORAS")]
+#|     expect: correct
+#|   - name: a different name
+#|     answers: [raw("euclid")]
+#|     expect: wrong
+Which Greek mathematician names the theorem $a^2+b^2=c^2$? _[Pythagoras]
+```

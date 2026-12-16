@@ -1,13 +1,64 @@
 ---
 title: "Math exercises"
-description: "Ask students for a formula, a number or a set, and check it by meaning rather than by spelling."
+description: "Let students type a math answer on the page and check it straight away."
 engine: markdown
 ---
 
-Ask students for a formula, a number or a set, and check it by meaning rather than by spelling.
+A math exercise gives students an answer field and a **Check** button.
+Students type an answer and press **Check**. The page tells them if it is right.
+It accepts any answer with the same value, so `2(x+1)` and `2*x+2` both count.
 
-::: {.callout-note}
-## This section is being written
+## Add your first exercise
 
-The pages for "Math exercises" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+Copy this block into your page. The text in brackets after the underscore is the right answer.
+
+{{< include ../_examples/math-solve-equation.qmd >}}
+
+Try it above. Type `2` and press **Check**. Then type `4` to see what a wrong answer looks like.
+
+Here is what each line does:
+
+- `label` is a short name that is unique on the page. Saved answers are kept under it.
+- `tests` are checks that run when you render. Each one is an answer and the result you expect.
+  The first test is a right answer. The second is a typical mistake.
+  If a test fails, the render stops and tells you which one.
+- The text below the options is the question. Write maths between `$` signs.
+- `_[2]` is an answer field. The `2` inside is the right answer.
+
+Students never see the right answer or the tests.
+
+## Add a hint and a solution
+
+Hints and solutions are plain Markdown blocks after the exercise.
+They stay closed until a student opens them.
+
+::: {.example-file src="_examples/math-hint-solution.qmd" lang="markdown"}
+{{< include ../_examples/math-hint-solution.qmd >}}
 :::
+
+Try an answer first, then open the hint.
+
+## Help students who are stuck
+
+Every exercise has a **Feedback** button. It prepares a short message that students can paste into an AI chat.
+Students can try it above.
+You can also connect a service so the reply appears on the page.
+See [AI feedback](../feedback/index.qmd).
+
+## Next steps
+
+| You want to | Read |
+|---|---|
+| See more exercises to copy | [Examples](examples.qmd) |
+| Know what students can type | [What students can type](answers.qmd) |
+| Choose how an answer is checked | [Check an answer](checking.qmd) |
+| Check something a simple answer cannot show | [Write your own check](custom-checkers.qmd) |
+| Give students different numbers | [Variants](variants.qmd) |
+| Offer extra practice problems | [Similar problems](similar-problems.qmd) |
+| Look up an option | [Reference](reference.qmd) |
+
+## Good to know
+
+- Checks run in the student's browser. A determined student can change them. Use math exercises for practice, not for marks that count.
+- The page starts loading Python when it opens. The first **Check** can take a few seconds.
+- In your own project, list only `filters: [ctm-assessment]`. See [Start](../start/index.qmd).
