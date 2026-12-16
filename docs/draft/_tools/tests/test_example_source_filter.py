@@ -120,6 +120,52 @@ class ExampleSourceFilter(unittest.TestCase):
         self.assertEqual(html.unescape(re.sub(r'<[^>]+>', '', found.group(1))).encode('utf-8'), other.encode('utf-8').rstrip(b'\n'))
 
 
+DOT_FORM = '''
+
+```{.math-exercise}
+Q: Add 3+4.
+```
+
+```{#sum .math-exercise .wide width="60%" title="Say \\"hi\\""}
+Q: Add 5+6.
+```
+
+```{.py-exercise #area}
+Q: Print 2*3.
+```
+
+```{pyodide-python}
+print(1)
+```
+'''
+
+
+@unittest.skipUnless(shutil.which('quarto'), 'Quarto is not installed')
+class ExampleSourceDotForm(unittest.TestCase):
+    """A block that the author wrote in the dot form is shown in the dot form, with its id, classes and attributes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = html.unescape(re.sub(r'<[^>]+>', '', render(extra=DOT_FORM)))
+
+    def test_the_dot_form_is_shown_as_written(self):
+        self.assertIn('```{.math-exercise}\nQ: Add 3+4.\n```', self.text)
+
+    def test_id_other_classes_and_attributes_are_shown(self):
+        opening = re.search(r'```\{[^\n]*\}\nQ: Add 5\+6\.', self.text)
+        self.assertIsNotNone(opening, 'the block with an id, a class and attributes has no source')
+        for part in ('#sum', '.math-exercise', '.wide', 'width="60%"', 'title="Say \\"hi\\""'):
+            self.assertIn(part, opening.group(0))
+
+    def test_the_python_exercise_keeps_its_dot_form(self):
+        self.assertIn('```{.py-exercise #area}\nQ: Print 2*3.\n```', self.text)
+        self.assertNotIn('```{py-exercise', self.text)
+
+    def test_the_older_form_and_pyodide_cells_are_shown_as_before(self):
+        self.assertIn('```{math-exercise}\nQ: Add 1+2.\n```', self.text)
+        self.assertIn('```{pyodide-python}\nprint(1)\n```', self.text)
+
+
 class PageSources(unittest.TestCase):
     """No page of the site holds an activity itself: it lives in _examples/ and the page includes it and shows the file."""
 

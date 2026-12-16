@@ -3,7 +3,8 @@
 -- The documentation has one rule: an example runs on the page and its source is right below, so
 -- what you read is what runs. This filter runs before the package's filters (see _quarto.yml), so it
 -- sees the block as the author wrote it. It adds, under each block:
---   * a ```{math-exercise}, ```{py-exercise}, ```{pyodide-python}, ```{.stack-question} or ```{.jsxgraph} block
+--   * a ```{.math-exercise}, ```{.py-exercise} (or the older ```{math-exercise}), ```{pyodide-python}, ```{.stack-question} or ```{.jsxgraph} block,
+--     shown with the opening line the author wrote (id, classes and attributes)
 --   * a ::: {.example-file src="_examples/policy.yml" lang="yaml"} div, which becomes the file's text
 --     (policy YAML, .py files and whole activities that an example needs; src is a path from the project root)
 -- An activity (::: {.ai-feedback}) is not shown from the page: the page keeps it in _examples/NAME.qmd, runs it with
@@ -31,18 +32,27 @@ local function fenced(opening, text)
   return fence .. opening .. '\n' .. text .. '\n' .. fence
 end
 
+-- The opening of a block as the author wrote it: its class first, then other classes, the id and key="value" pairs.
+local function attributes_of(el, first)
+  local args = {'.' .. first}
+  for _, class in ipairs(el.classes) do if class ~= first then table.insert(args, '.' .. class) end end
+  if el.identifier ~= '' then table.insert(args, '#' .. el.identifier) end
+  for key, value in pairs(el.attributes) do table.insert(args, key .. '="' .. tostring(value):gsub('"', '\\"') .. '"') end
+  return '{' .. table.concat(args, ' ') .. '}'
+end
+
 local function opening_of(el)
   for _, name in ipairs(EXERCISES) do
-    if el.classes:includes('{' .. name .. '}') or el.classes:includes(name) then return '{' .. name .. '}' end
+    -- The older form {math-exercise} (and the Pyodide cell) is a class with braces in its name.
+    if el.classes:includes('{' .. name .. '}') then return '{' .. name .. '}' end
+    if el.classes:includes(name) then
+      -- The dot form {.math-exercise} keeps whatever else the author put on the line. Only the Pyodide cell has no dot form.
+      if name == 'pyodide-python' then return '{' .. name .. '}' end
+      return attributes_of(el, name)
+    end
   end
   for _, name in ipairs(CLASSES) do
-    if el.classes:includes(name) then
-      local args = {'.' .. name}
-      for _, class in ipairs(el.classes) do if class ~= name then table.insert(args, '.' .. class) end end
-      if el.identifier ~= '' then table.insert(args, '#' .. el.identifier) end
-      for key, value in pairs(el.attributes) do table.insert(args, key .. '="' .. tostring(value):gsub('"', '\\"') .. '"') end
-      return '{' .. table.concat(args, ' ') .. '}'
-    end
+    if el.classes:includes(name) then return attributes_of(el, name) end
   end
 end
 
