@@ -1,0 +1,56 @@
+---
+title: "Arrays and plots"
+description: "Use numpy and matplotlib in a Python exercise: students compute with arrays and see their plot."
+engine: markdown
+---
+
+An exercise can import numpy, matplotlib and the other libraries that come with Python in the browser (Pyodide).
+Write the `import` line in the starter code. The page loads the libraries while it opens, so the first **Check** does not have to wait for them.
+
+## Work with arrays
+
+*Linear algebra, week 5. Students find the angle between two vectors.*
+
+The starter computes the cosine of the angle. Students must turn it into an angle in radians.
+A student who answers in degrees gets the first two tests wrong and the third right, because the angle 0 is 0 in both.
+The messages say "in radians" in the first test, so students see the reason.
+
+::: {.example-file src="_examples/python-vector-angle.qmd" lang="markdown"}
+{{< include ../_examples/python-vector-angle.qmd >}}
+:::
+
+**Try this.** Press **Check**. All three tests fail.
+Write `return np.arccos(cosine)`. All three pass.
+Try `return np.degrees(np.arccos(cosine))`. Only the last test passes, and the first message mentions radians.
+
+**Make it your own.** Ask for the length of a vector or the projection of one vector on another.
+
+Two tips for tests with arrays:
+
+- Compare decimals and arrays with `np.allclose(a, b)`, or `abs(a - b) < 1e-9`. Do not use `==`.
+- Tests can use the student's names. Here the starter imports `np`, so the tests can use it. Keep the import in the starter.
+
+## Show a plot
+
+*Physics, week 2. Students compute the height of a ball.*
+
+When the student's code calls `plt.show()`, the page shows the plot under the test results.
+The plot is the starter's. Students fill in the numbers, and the plot changes with them.
+The tests check the numbers, not the picture.
+
+::: {.example-file src="_examples/python-ball-height.qmd" lang="markdown"}
+{{< include ../_examples/python-ball-height.qmd >}}
+:::
+
+**Try this.** Press **Check**. You see a straight line and three failed tests.
+Change the line to `h = 20 * t - 5 * t**2` and press **Check** again. The line bends, and all three tests pass.
+Forget the square, `h = 20 * t - 5 * t`, and the first message says "Check the formula h = 20t - 5t²".
+
+**Make it your own.** Change the formula or the time steps. Ask students to find the time when the ball lands.
+
+## Good to know
+
+- A plot appears only after `plt.show()`. Put it in the starter so students do not need to remember it.
+- After `plt.show()` the figure is closed. Tests cannot look at the plot. Test the numbers that make it.
+- Use libraries that Pyodide provides, such as numpy, scipy, pandas, matplotlib and sympy. See the [list of Pyodide packages](https://pyodide.org/en/stable/usage/packages-in-pyodide.html).
+- The first visit downloads the libraries. On a slow connection the first **Check** can take some seconds.

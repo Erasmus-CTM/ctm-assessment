@@ -1,0 +1,20 @@
+---
+title: "Python exercise reference"
+description: "Every option of a Python exercise and every py-exercise setting, with a short description and an example."
+engine: markdown
+---
+
+Use this list to look up an option. The code writes it, so it is always current.
+For how to use the options, start with [Python exercises](index.qmd), [Write tests that help](tests.qmd) and [Limit what students may use](rules.qmd).
+
+{{< include ../_generated/python-options.md >}}
+
+## Where to write an option
+
+- `#| key: value` lines go at the top of one exercise, before the code.
+- Settings go under `py-exercise:` in the page header or in `_quarto.yml`.
+  A setting on a page keeps the other settings of the project. A `#|` line adds to the page's `forbidden-imports` and `forbidden-keywords`. For the other options it wins over the page.
+- `ctm-assessment:` sets the language, the Stop time and saving for all CTM Assessment exercises at once. `py-exercise:` overrides it for Python exercises.
+
+The buttons and the result texts come in English, German (`de`) and Norwegian Bokmål (`nb`). The language comes from `lang:` in the page header, as for every page.
+Your own test messages stay as you write them.

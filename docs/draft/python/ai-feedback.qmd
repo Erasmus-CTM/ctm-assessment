@@ -1,0 +1,93 @@
+---
+title: "AI feedback on code"
+description: "Students press Feedback and get advice on their own code. You choose how much the advice gives away."
+engine: markdown
+py-exercise:
+  feedback: true
+ai-feedback:
+  policy-files: python/policies/code-review.yml
+---
+
+A **Feedback** button next to **Check** prepares a message about the student's code.
+In the default mode students paste the message into an AI chat they already use. You need no account and no key.
+The AI advises. It does not mark the work. The tests do that.
+
+This page covers what is special for Python code. For modes, services and privacy, see [AI feedback](../feedback/index.qmd).
+
+## Turn it on
+
+1. Write `feedback: true` under `py-exercise:` in the page header or in `_quarto.yml`.
+2. Write `#| task:` in every exercise. The task tells the AI what students must do.
+
+```yaml
+py-exercise:
+  feedback: true
+```
+
+The AI reads `task`. Students do not see it. Write the task for students as plain text above the exercise, and put the same task in `#| task:`.
+If an exercise has no `task`, the page does not build.
+
+Two more lines help the AI to pitch its advice: `#| learner-level: first programming course`, and `#| feedback-language: nb` for advice in another language.
+
+## See what the AI gets
+
+*Programming, week 3. Students practise a running total.*
+
+The starter keeps only the last value. Students press **Check**, see that some tests fail, and ask for help.
+The message holds the task, the student's code, and the rules (here: do not use `sum`).
+After a **Check** of the same code it also says how many tests passed and what the code printed.
+`context: none` keeps the text of this page out of the message. Leave it out in your course, so the AI can read your lesson text.
+This page has `feedback: true` in its header. If you copy the example, add that line to your page too.
+
+::: {.example-file src="_examples/python-feedback-basic.qmd" lang="markdown"}
+{{< include ../_examples/python-feedback-basic.qmd >}}
+:::
+
+**Try this.** Press **Feedback**. You see the message that students copy, with a **Copy prompt** button.
+Press **Check** and then **Feedback** again. The message now has the lines "Checks passed" and "2 of 4".
+Change the code. The message loses the old result until you press **Check** again.
+
+**Make it your own.** Change `learner-level` to the level of your course.
+
+## Review code that already works
+
+*Programming, week 4. Students improve readable code.*
+
+Not every exercise has a bug. Here the code passes the tests, and the help is a review.
+A policy tells the AI to talk about clearer names and not to invent a bug. Save the policy as `feedback/code-review.yml`
+and add this to the page header:
+
+```yaml
+ai-feedback:
+  policy-files: feedback/code-review.yml
+```
+
+This is the policy file:
+
+::: {.example-file src="python/policies/code-review.yml" lang="yaml"}
+:::
+
+::: {.example-file src="_examples/python-feedback-review.qmd" lang="markdown"}
+{{< include ../_examples/python-feedback-review.qmd >}}
+:::
+
+**Try this.** Press **Check**. All four tests pass. Press **Feedback**. The message holds your review instructions and the result "4 of 4".
+
+**Make it your own.** Change the policy for another kind of review, for example a check of the boundary cases only.
+For more about policies, see [Hints and policies](../feedback/hints-and-policies.qmd).
+
+## What the AI sees
+
+It sees:
+
+- the task, the student's code and the rules you set, such as `forbidden-keywords`;
+- the level and language you set;
+- the text before the exercise, back to the last heading, unless you write `#| context: none`. [Lesson text](../feedback/context.qmd) explains how to choose it;
+- how many tests passed and what the code printed, only after a **Check** of the same code.
+
+It never sees:
+
+- your test code or the messages of the tests;
+- the text of error messages. It learns only that the code raised an error.
+
+The example code on this page is free to copy and change (CC0).

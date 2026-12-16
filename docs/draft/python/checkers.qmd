@@ -1,0 +1,78 @@
+---
+title: "Stronger checks"
+description: "Tests are ordinary Python. Check how a function is written, what it prints, and which inputs fail."
+engine: markdown
+---
+
+The tests of a Python exercise are ordinary Python code. You can do more than compare return values.
+This page shows three checks: that a function calls itself, what it prints, and which inputs it gets wrong.
+
+## Rules for the tests
+
+- Each statement below `## TESTS ##` that is not indented is one test. A `def`, an `import` or an assignment on its own line counts as a test that passes.
+  To keep set-up out of the count, put it inside the statement that needs it, or inside a `try` or `with` block.
+- A test passes if it raises no error. A test fails with its message if an `assert` fails.
+- Tests run right after the student's code, in the same program. They can use the student's functions and names.
+
+## Check that a function calls itself
+
+*Programming, week 8. Students learn recursion.*
+
+Forbidding `for` and `while` does not force recursion. A student can write `math.prod(range(1, n + 1))` and use no loop.
+The test swaps `factorial` for a wrapper that counts calls, then runs the student's function once. A function that calls itself by name goes through the wrapper.
+
+::: {.example-file src="_examples/python-factorial-recursion.qmd" lang="markdown"}
+{{< include ../_examples/python-factorial-recursion.qmd >}}
+:::
+
+**Try this.** Write `return n * factorial(n - 1)` with a line for `n == 0`. All three tests pass.
+Write `from math import prod` and `return prod(range(1, n + 1))`. The first two tests pass, the last one says "factorial should call itself".
+A `for` loop is not allowed at all: "Forbidden keyword: 'for'".
+
+**Make it your own.** Change the name and the first tests. The recursion test works for any function that calls itself by name.
+The [py-exercise examples](https://erasmus-ctm.github.io/py-exercise/example-en.html) have a longer version of this exercise.
+
+## Check what a function prints
+
+*Programming, week 2. Students print a table with a loop.*
+
+Output printed by the tests is not shown, and the tests cannot read what the student's code printed earlier.
+To check printed text, call the function inside the test and catch its output.
+The `with` block is one test. Each `assert` in it can fail with its own message.
+
+::: {.example-file src="_examples/python-times-table.qmd" lang="markdown"}
+{{< include ../_examples/python-times-table.qmd >}}
+:::
+
+**Try this.** Press **Check**. The output shows the table from 0 to 9.
+The test says "The first line should be '3 x 1 = 3', not '3 x 0 = 0'".
+Change `range(10)` to `range(1, 10)`. The test now says "The table should have 10 lines, not 9". Use `range(1, 11)` and it passes.
+
+**Make it your own.** Check the whole text with `printed.getvalue() == "..."`. Check one line only for a longer task.
+
+## Find the inputs that fail
+
+*Programming, week 5. Students test whether a number is prime.*
+
+One input is a weak test. Try every number in a range and report the ones that fail.
+Students then see which inputs to think about, without a list of tests that gives the answer.
+The `:=` sign saves the list of wrong inputs in a name, `wrong`, so the message can show the first three.
+
+::: {.example-file src="_examples/python-is-prime.qmd" lang="markdown"}
+{{< include ../_examples/python-is-prime.qmd >}}
+:::
+
+**Try this.** Press **Check**. The message is "is_prime is wrong for [0, 1]".
+Add `if n < 2: return False` at the top of the function. The test passes.
+If you fix only `1`, with `if n == 1`, the message is "is_prime is wrong for [0]".
+
+**Make it your own.** Replace the set of primes with the right answer for your task, or with a correct function you write in the test.
+
+## Good to know
+
+- A check that runs longer than 20 seconds offers students a **Stop** button. To change the time, write `stop-after: 30` under `py-exercise:`.
+- Students can read the tests in the page source. Use these checks for practice, not for marks that count.
+
+## Related pages
+
+For math answers, see [Write your own check](../math/custom-checkers.qmd). For Python checks in STACK questions, see [STACK questions](../stack/index.qmd).

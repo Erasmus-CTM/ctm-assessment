@@ -1,0 +1,19 @@
+A ball is thrown straight up. After `t` seconds its height is $h = 20t - 5t^2$ metres. Compute `h` for every time in `t`. The plot is ready.
+
+```{.py-exercise}
+#| label: py-ball-height
+import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0, 4, 9)
+h = 20 * t  # TODO: use the whole formula
+plt.plot(t, h, "o-")
+plt.xlabel("time (s)")
+plt.ylabel("height (m)")
+plt.show()
+
+## TESTS ##
+assert np.allclose(h, 20 * t - 5 * t**2), "Check the formula h = 20t - 5t²"
+assert max(h) == 20, "The highest point is 20 m, after 2 seconds"
+assert h[-1] == 0, "After 4 seconds the ball is back on the ground"
+```
