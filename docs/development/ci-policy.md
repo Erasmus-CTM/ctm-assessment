@@ -30,15 +30,29 @@ must stay stable. This policy does not authorize changing or deploying that main
 - **Publishing happens in one place, and only for main.** The public site is
   published only by the `deploy` job of `examples-pages.yml` (environment
   `github-pages`), which runs on `main` and never on a pull request. One Pages
-  artifact holds the examples site with the install files, the draft
-  documentation at `/docs/` and the shared Maxima runtime that the
-  documentation pages load, all built from the same `main` commit
+  artifact holds the examples site with the install files and, when the
+  documentation built, the draft documentation at `/docs/` and the shared
+  Maxima runtime that its pages load, all from the same `main` commit
   (`tools/ci/assemble-pages.py` puts them together and stops on a missing
-  install file). A pull request builds and tests the documentation
-  (`docs-draft.yml`, read-only permissions) and publishes nothing; there are
-  no previews. No workflow that a pull request starts has a write permission:
-  a policy test checks it. The release workflows (`release.yml`,
-  `exam-site-zip-release.yml`) start only on a version tag.
+  install file). On `main` the documentation job runs only the build and the
+  documentation tests; Vale and the link check run on pull requests and
+  nightly (`docs-draft.yml`, read-only permissions). A pull request builds and
+  tests the documentation and publishes nothing; there are no previews.
+- **If the documentation build fails on main,** the examples site and the
+  install files are still deployed, `/docs/` is left out of that deploy, and
+  the run is marked failed (the `docs-failed` job). The remedy for a flaky
+  step is to re-run the failed docs job (Actions, "Re-run failed jobs"); the
+  deploy then publishes the documentation too. A real failure is fixed on
+  `main`.
+- **Write permissions.** A policy test checks that every workflow is read-only
+  except the named jobs: the Pages `deploy` job, the release creation in
+  `release.yml` and the ZIP upload in `exam-site-zip-release.yml` (each a small
+  job that uses only the files the read-only build job uploaded), and the
+  weekly re-pin. No workflow may use `pull_request_target`, `workflow_run` or
+  `issue_comment`. The release workflows start only on a version tag, and
+  whoever can push a tag runs that tag's workflow with write access. The owner
+  should add a tag ruleset on `refs/tags/v*` that restricts create, update and
+  delete to the owner (Settings, Rules, Rulesets); a workflow cannot do that.
 - **Re-pins:** a pull request that changes `integration/feedback/repos.json`,
   `scripts/setup-feedback-integration.py` or `scripts/test-package.py` also
   builds the package and runs every component's tests (`--test`, about 15
@@ -78,8 +92,8 @@ must stay stable. This policy does not authorize changing or deploying that main
   `GITHUB_TOKEN` starts no `pull_request` checks, so after a push the job
   dispatches (`gh workflow run <file> --ref bot/weekly-repin`) the pull-request
   workflows that can be dispatched without a confirmation:
-  `assets-complete-candidate.yml`, `assets-compose.yml`, `exam-site-zip.yml`
-  and `similar-problems.yml`; their check runs attach to the branch head and
+  `assets-complete-candidate.yml`, `assets-compose.yml`, `docs-draft.yml`,
+  `exam-site-zip.yml` and `similar-problems.yml`; their check runs attach to the branch head and
   show on the pull request. `examples-pages.yml` (the re-pin build and tests)
   needs the broad-campaign confirmation to be dispatched and is not started by
   the job: close and reopen the pull request, or dispatch it by hand with the

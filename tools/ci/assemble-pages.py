@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Put the whole public site into one folder, which examples-pages.yml uploads as the one GitHub Pages artifact.
 
-    assemble-pages.py --examples DIR --docs DIR --runtime DIR --robots FILE --out DIR
+    assemble-pages.py --examples DIR [--docs DIR --runtime DIR] --out DIR
 
 The folder holds, and only from the main commit that was built:
 
     /                          the examples site, with the install files (ctm-assessment.zip, ctm-assessment.tar.gz, resolved-repos.json)
     /docs/                     the draft documentation (docs/draft, built with `build.py --profile draft`)
     /runtime/maxima-<hash>/    the shared Maxima runtime that the documentation pages load
-    /robots.txt                robots.txt of the repository, unchanged
+
+Without --docs and --runtime the folder holds the examples site alone: the workflow does that when the documentation build failed, so
+that the examples site and the install files are still published.
 
 The runtime folder is named by the content of the package: maxima-<first 16 hex digits of the SHA-256 of its package.json>,
 the name that docs/draft/_tools/build.py wrote into the pages. The script stops, and nothing is published, when
@@ -67,20 +69,26 @@ def runtime_problem(package):
     return None
 
 
-def problems(examples, docs, runtime, robots):
-    """Every reason why these parts may not be assembled (an empty list when they may)."""
+def problems(examples, docs=None, runtime=None):
+    """Every reason why these parts may not be assembled (an empty list when they may).
+
+    docs and runtime go together: without them the site is the examples site alone (the documentation build failed)."""
     found = []
-    for name, folder in (('examples', examples), ('docs', docs), ('runtime', runtime)):
+    if (docs is None) != (runtime is None):
+        return ['--docs and --runtime go together']
+    parts = [('examples', examples)] + ([('docs', docs), ('runtime', runtime)] if docs is not None else [])
+    for name, folder in parts:
         if not Path(folder).is_dir():
             found.append('the %s folder %s does not exist' % (name, folder))
-    if not Path(robots).is_file():
-        found.append('robots.txt %s does not exist' % robots)
     if found:
         return found
-    examples, docs, runtime = Path(examples), Path(docs), Path(runtime)
+    examples = Path(examples)
     missing = [name for name in REQUIRED_ROOT_FILES if not (examples / name).is_file()]
     if missing:
         found.append('the examples site lacks %s: publishing it would remove the install files' % ', '.join(missing))
+    if docs is None:
+        return found
+    docs, runtime = Path(docs), Path(runtime)
     for name in ('docs', 'runtime'):
         if (examples / name).exists():
             found.append('the examples site already has a %s folder; it belongs to another part of the site' % name)
@@ -98,14 +106,15 @@ def problems(examples, docs, runtime, robots):
     return found
 
 
-def assemble(examples, docs, runtime, robots, out):
+def assemble(examples, docs, runtime, out):
     out = Path(out)
     if out.exists() and any(out.iterdir()):
         raise SystemExit('the output folder %s is not empty' % out)
     shutil.copytree(examples, out, dirs_exist_ok=True, symlinks=False)
+    if docs is None:
+        return out
     shutil.copytree(docs, out / 'docs', symlinks=False)
     shutil.copytree(runtime, out / 'runtime' / runtime_name(runtime), symlinks=False)
-    shutil.copy2(robots, out / 'robots.txt')
     again = runtime_problem(out / 'runtime' / runtime_name(runtime))
     if again:
         raise SystemExit('the runtime changed while it was copied: ' + again)
@@ -114,16 +123,21 @@ def assemble(examples, docs, runtime, robots, out):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ('examples', 'docs', 'runtime', 'robots', 'out'):
-        parser.add_argument('--' + name, required=True, type=Path)
+    parser.add_argument('--examples', required=True, type=Path)
+    parser.add_argument('--docs', type=Path)
+    parser.add_argument('--runtime', type=Path)
+    parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args(argv)
-    found = problems(args.examples, args.docs, args.runtime, args.robots)
+    found = problems(args.examples, args.docs, args.runtime)
     if found:
         for line in found:
             print('::error::' + line, file=sys.stderr)
         return 1
-    out = assemble(args.examples, args.docs, args.runtime, args.robots, args.out)
-    print('Assembled %s: examples site, /docs/, /runtime/%s/, robots.txt' % (out, runtime_name(args.runtime)))
+    out = assemble(args.examples, args.docs, args.runtime, args.out)
+    if args.docs is None:
+        print('Assembled %s: the examples site alone (no documentation)' % out)
+    else:
+        print('Assembled %s: examples site, /docs/, /runtime/%s/' % (out, runtime_name(args.runtime)))
     return 0
 
 

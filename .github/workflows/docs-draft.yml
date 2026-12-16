@@ -5,7 +5,8 @@ name: Draft documentation
 # docs-smoke, the browser smoke test (live Python, STACK and JSXGraph blocks on real pages).
 # This workflow publishes nothing and writes nothing: every job has read-only permissions. The documentation is published only by
 # examples-pages.yml, from main, together with the examples site (it calls this workflow for the build, then uploads the one
-# GitHub Pages artifact). A pull request builds and tests the documentation and shows no preview.
+# GitHub Pages artifact; there it runs only the build and the tests). If a docs job fails on main, the examples site is still deployed
+# without /docs/ and the run is marked failed: re-run the failed docs job. A pull request builds and tests the documentation and shows no preview.
 
 on:
   pull_request:
@@ -14,6 +15,11 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
   workflow_call:
+    inputs:
+      light:
+        description: 'Only the build and the tests of the documentation (examples-pages.yml, on main). Vale, the link check and the public-text check run on pull requests and nightly.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,8 +79,10 @@ jobs:
         run: python -m unittest discover -s docs/draft/_tools/tests
       # Only the tests of the documentation text; the others of this file check the package's own files and have their own workflows.
       - name: Public text (nothing removed comes back), including the generated pages
+        if: ${{ !inputs.light }}
         run: python -m unittest discover -s tests -p 'test_public_text.py' -k removed_under_f08 -k no_text_calls
       - name: Vale (writing rules, version pinned)
+        if: ${{ !inputs.light }}
         uses: errata-ai/vale-action@v2
         with:
           version: 3.9.1
@@ -82,6 +90,7 @@ jobs:
           fail_on_error: true
           vale_flags: --config=docs/draft/.vale.ini
       - name: Internal links (no network)
+        if: ${{ !inputs.light }}
         uses: lycheeverse/lychee-action@v2
         with:
           args: --offline --no-progress --root-dir ${{ github.workspace }}/docs/draft/_site 'docs/draft/_site/**/*.html'

@@ -30,7 +30,7 @@ P13_COMPONENTS = ('ctm-libs', 'pyodide-interaktiv')
 BRANCH = 'bot/weekly-repin'
 # The workflows that run on a pull request that changes repos.json and can be dispatched without a confirmation;
 # weekly-repin.yml dispatches them on the branch (a push or a pull request made with GITHUB_TOKEN starts none).
-DISPATCHED = ('assets-complete-candidate.yml', 'assets-compose.yml', 'exam-site-zip.yml', 'similar-problems.yml')
+DISPATCHED = ('assets-complete-candidate.yml', 'assets-compose.yml', 'docs-draft.yml', 'exam-site-zip.yml', 'similar-problems.yml')
 TITLE = 'Re-pin the Erasmus-CTM components to their branch heads'
 
 

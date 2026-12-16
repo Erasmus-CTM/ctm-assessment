@@ -124,7 +124,7 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.equal(runs('deploy', 'push', 'refs/heads/main', ok), true);
   for (const job of ['pages', 'deploy']) {
     assert.equal(runs(job, 'push', 'refs/heads/main', {...ok, build: {result: 'failure'}, pages: {result: 'failure'}}), false, job + ': build failed');
-    assert.equal(runs(job, 'push', 'refs/heads/main', {...ok, docs: {result: 'failure'}, pages: {result: 'failure'}}), false, job + ': docs failed');
+    assert.equal(runs(job, 'push', 'refs/heads/main', {...ok, pages: {result: 'failure'}}), job === 'pages', job + ': the deploy needs the pages job; the pages job does not need the docs');
     assert.equal(runs(job, 'push', 'refs/heads/feature/test', ok), false, job + ': not main');
     assert.equal(runs(job, 'pull_request', 'refs/pull/1/merge', ok), false, job + ': a pull request publishes nothing');
     assert.equal(runs(job, 'workflow_dispatch', 'refs/heads/feature/test', ok), false, job + ': a run by hand on another branch');
@@ -158,7 +158,12 @@ test('a release stops before it is built or published when a shipped component i
   const firstOwn = steps.findIndex(step => /release-check|setup-feedback-integration|gh release|npm /.test(String(step.run || '')));
   assert.ok(steps.indexOf(gate) < firstOwn);
   assert.equal(steps.filter(step => step.run !== undefined).indexOf(gate), 0, 'the first step that runs a command');
-  assert.ok(steps.indexOf(gate) < steps.findIndex(step => /gh release create/.test(String(step.run || ''))));
+  // Nothing in the build job writes: the release is created by the small job that follows and uses only the uploaded files.
+  assert.ok(!steps.some(step => /gh release create/.test(String(step.run || ''))));
+  const publish = load('release.yml').jobs.publish;
+  assert.equal(publish.needs, 'release');
+  assert.ok(publish.steps.some(step => /gh release create/.test(String(step.run || ''))));
+  assert.ok(!publish.steps.some(step => step.uses && String(step.uses).startsWith('actions/checkout')), 'the publish job runs nothing of the repository');
 });
 
 test('a job that installs Chromium with Playwright runs on a pinned Ubuntu release', () => {
@@ -294,7 +299,7 @@ test('the weekly re-pin dispatches the dispatchable pull-request workflows on th
   assert.equal(dispatch.if, "steps.push.outputs.pushed == 'true'", 'only after a push');
   const listed = [...dispatch.run.matchAll(/\b([\w-]+\.yml)\b/g)].map(match => match[1]);
   assert.match(dispatch.run, /gh workflow run "\$workflow" --ref "\$BRANCH"/);
-  assert.deepEqual(listed.sort(), ['assets-complete-candidate.yml', 'assets-compose.yml', 'exam-site-zip.yml', 'similar-problems.yml']);
+  assert.deepEqual(listed.sort(), ['assets-complete-candidate.yml', 'assets-compose.yml', 'docs-draft.yml', 'exam-site-zip.yml', 'similar-problems.yml']);
   assert.ok(steps.indexOf(dispatch) > steps.findIndex(step => step.id === 'push'));
   for (const file of listed) {
     const workflow = load(file);
@@ -303,7 +308,8 @@ test('the weekly re-pin dispatches the dispatchable pull-request workflows on th
     assert.ok(!(workflow.on.workflow_dispatch || {}).inputs, `${file} needs no input`);
     assert.ok(Object.hasOwn(workflow.on, 'pull_request'), file);
     // The jobs do not branch on the event: a dispatch runs what the pull request runs.
-    assert.doesNotMatch(JSON.stringify(workflow.jobs), /github\.event_name/, file);
+    // (docs-draft.yml is the exception: its browser smoke test runs on a dispatch, as it does nightly.)
+    if (file !== 'docs-draft.yml') assert.doesNotMatch(JSON.stringify(workflow.jobs), /github\.event_name/, file);
   }
   // examples-pages.yml is dispatched only with the broad-campaign confirmation: the re-pin never supplies it.
   assert.ok(!listed.includes('examples-pages.yml'));
@@ -418,31 +424,51 @@ test('the exam lock, receipts, pins and workflows have a code owner', () => {
   }
 });
 
-// Workflows that a pull request starts run the workflow file of the pull request itself, with the permissions that file declares.
-// So a workflow that a pull request starts may declare no write permission at all, at the top or in any job: a pull request that
-// edits the file would run its own steps with it. Publishing, pushing and releasing live in workflows that only main, a tag or
-// the schedule starts.
+// Every workflow is read-only except the jobs named here, whatever starts it: a pull request, a push to any branch, a dispatch or the
+// schedule all run the workflow file of the ref that started them, with the permissions that file declares.
 const workflowFiles = () => fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(x => /\.ya?ml$/.test(x));
 const triggers = workflow => Object.keys(workflow.on || {});
 const writes = permissions => typeof permissions === 'string' ? (permissions === 'write-all' ? ['write-all'] : []) : Object.entries(permissions || {}).filter(([, level]) => level === 'write').map(([name]) => name);
-// The Pages deploy job, which main alone can run: GitHub's deploy action needs these two scopes, and the github-pages environment is
-// where its permission is checked. Nothing else in a pull-request workflow may write.
-const PAGES_DEPLOY = {'examples-pages.yml': {deploy: ['id-token', 'pages']}};
+// The jobs that may write, with the scopes they may have. Each is small and uses only the files of an earlier read-only job, or main.
+//   deploy: GitHub's Pages deploy action (the github-pages environment checks where it runs; the job itself runs only on main)
+//   release / exam-site-zip-release publish: create the release and attach the ZIP, on a version tag only
+//   weekly-repin repin: moves the pins with main's scripts, pushes one branch and opens one pull request (never merges)
+const WRITERS = {
+  'examples-pages.yml': {deploy: ['id-token', 'pages']},
+  'release.yml': {publish: ['contents']},
+  'exam-site-zip-release.yml': {'publish-release-zip': ['contents']},
+  'weekly-repin.yml': {repin: ['actions', 'contents', 'pull-requests']},
+};
+const FORBIDDEN_TRIGGERS = ['pull_request_target', 'workflow_run', 'issue_comment', 'issues', 'pull_request_review', 'pull_request_review_comment'];
 
-test('no workflow that a pull request starts has a write permission, except the Pages deploy job that runs only on main', () => {
-  let seen = 0;
+test('every workflow is read-only except the named deploy and publish jobs, and none uses a trigger that runs with the base token', () => {
   for (const file of workflowFiles()) {
     const workflow = load(file);
-    if (!triggers(workflow).some(name => ['pull_request', 'pull_request_target'].includes(name))) continue;
-    seen += 1;
-    assert.ok(!triggers(workflow).includes('pull_request_target'), file + ': pull_request_target runs with the base token');
-    assert.deepEqual(writes(workflow.permissions), [], file + ': top-level permissions');
+    for (const name of triggers(workflow)) assert.ok(!FORBIDDEN_TRIGGERS.includes(name), file + ': ' + name + ' runs with the base token');
+    const named = WRITERS[file] || {};
+    const top = writes(workflow.permissions);
+    // weekly-repin.yml declares its scopes at the top, for its one job; every other file declares none.
+    assert.deepEqual([...top].sort(), file === 'weekly-repin.yml' ? named.repin : [], file + ': top-level permissions');
     for (const [name, job] of Object.entries(workflow.jobs)) {
-      const allowed = (PAGES_DEPLOY[file] || {})[name] || [];
+      const allowed = named[name] || [];
       assert.deepEqual(writes(job.permissions).filter(scope => !allowed.includes(scope)), [], file + ': job ' + name);
     }
   }
-  assert.ok(seen >= 8, 'the check looked at the pull-request workflows');
+  for (const [file, jobs] of Object.entries(WRITERS)) for (const name of Object.keys(jobs)) assert.ok(load(file).jobs[name], file + ' has the job ' + name);
+});
+
+test('the jobs that write run only for main or a version tag, and the weekly re-pin only on its schedule', () => {
+  const only = (file, job) => String(load(file).jobs[job].if || '');
+  assert.match(only('examples-pages.yml', 'deploy'), /github\.ref == 'refs\/heads\/main'/);
+  assert.match(only('examples-pages.yml', 'deploy'), /github\.event_name != 'pull_request'/);
+  assert.deepEqual(load('release.yml').on.push.tags, ['v*.*.*']);
+  assert.deepEqual(triggers(load('release.yml')), ['push']);
+  assert.deepEqual(triggers(load('exam-site-zip-release.yml')), ['push']);
+  assert.match(only('exam-site-zip-release.yml', 'publish-release-zip'), /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+  assert.deepEqual(triggers(load('weekly-repin.yml')).sort(), ['schedule', 'workflow_dispatch']);
+  // The release job that builds and tests cannot write, and the one that writes runs nothing from the repository.
+  assert.deepEqual(writes(load('release.yml').permissions), []);
+  assert.deepEqual(writes(load('release.yml').jobs.release.permissions), []);
 });
 
 test('a workflow that a pull request calls has read-only permissions too, in every job it runs', () => {
@@ -458,7 +484,9 @@ test('a workflow that a pull request calls has read-only permissions too, in eve
   assert.deepEqual(release.on.push.tags, ['v*.*.*']);
   assert.equal(release.jobs.zip.uses, './.github/workflows/exam-site-zip.yml');
   assert.deepEqual(writes(release.permissions), []);
+  assert.deepEqual(writes(release.jobs.zip.permissions), []);
   assert.deepEqual(writes(release.jobs['publish-release-zip'].permissions), ['contents']);
+  assert.ok(!release.jobs['publish-release-zip'].steps.some(step => /python3? [^-<]|node |npm |bash |\.\/|source /.test(String(step.run || '').replace(/python3 - "\$GITHUB_WORKSPACE\/docs\/exam-site-zip\.md" > README-IT\.txt <<'PY'[\s\S]*?\n\s*PY\n/, ''))), 'it runs no script of the repository');
   assert.match(release.jobs['publish-release-zip'].if, /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
   assert.equal(release.jobs['publish-release-zip'].needs.includes('zip'), true);
   assert.ok(!triggers(load('exam-site-zip.yml')).includes('push'), 'the ZIP workflow no longer starts on a tag by itself');
@@ -485,8 +513,13 @@ test('the Pages deploy publishes the examples site, the documentation and its Ma
   assert.deepEqual(writes(pages.permissions), []);
   const downloads = pages.steps.filter(step => String(step.uses).startsWith('actions/download-artifact')).map(step => step.with.name).sort();
   assert.deepEqual(downloads, ['docs-maxima-runtime', 'docs-site', 'rendered-examples']);
-  const assemble = pages.steps.find(step => /tools\/ci\/assemble-pages\.py/.test(String(step.run))).run;
-  for (const option of ['--examples', '--docs', '--runtime', '--robots robots.txt', '--out']) assert.ok(assemble.includes(option), option);
+  const withDocs = pages.steps.find(step => /--docs/.test(String(step.run))), alone = pages.steps.find(step => /tools\/ci\/assemble-pages\.py/.test(String(step.run)) && !/--docs/.test(String(step.run)));
+  const assemble = withDocs.run;
+  for (const option of ['--examples', '--docs', '--runtime', '--out']) assert.ok(assemble.includes(option), option);
+  // The documentation goes in only when it built; without it the examples site is deployed alone.
+  assert.equal(withDocs.if, "${{ needs.docs.result == 'success' }}");
+  assert.equal(alone.if, "${{ needs.docs.result != 'success' }}");
+  for (const step of pages.steps.filter(step => ['docs-site', 'docs-maxima-runtime'].includes(step.with && step.with.name))) assert.equal(step.if, "${{ needs.docs.result == 'success' }}");
   const uploads = pages.steps.filter(step => String(step.uses).startsWith('actions/upload-pages-artifact'));
   assert.equal(uploads.length, 1);
   assert.equal(uploads[0].with.path, '${{ runner.temp }}/pages');
@@ -497,7 +530,21 @@ test('the Pages deploy publishes the examples site, the documentation and its Ma
   assert.deepEqual(docs, ['docs-maxima-runtime', 'docs-site']);
   assert.equal(workflow.jobs.deploy.environment.name, 'github-pages');
   assert.deepEqual(writes(workflow.jobs.deploy.permissions).sort(), ['id-token', 'pages']);
-  assert.ok(fs.existsSync(path.join(ROOT, 'robots.txt')));
+  assert.ok(!fs.existsSync(path.join(ROOT, 'robots.txt')), 'no robots.txt: the previews it hid are gone');
+  // A failed documentation build does not stop the examples site: pages waits for build only, and a separate job fails the run.
+  const evaluate = (job, results, event = 'push', ref = 'refs/heads/main') => Boolean(value(workflow.jobs[job].if, {github: {event_name: event, ref}, needs: results}));
+  for (const docs of ['success', 'failure', 'skipped']) assert.equal(evaluate('pages', {build: {result: 'success'}, docs: {result: docs}}), true, 'docs ' + docs);
+  assert.equal(evaluate('pages', {build: {result: 'failure'}, docs: {result: 'success'}}), false);
+  assert.equal(evaluate('deploy', {pages: {result: 'success'}}), true);
+  assert.deepEqual(needs(workflow.jobs.pages).sort(), ['build', 'docs']);
+  assert.equal(workflow.jobs['docs-failed'].needs, 'docs');
+  assert.equal(evaluate('docs-failed', {docs: {result: 'failure'}}), true);
+  assert.equal(evaluate('docs-failed', {docs: {result: 'success'}}), false);
+  assert.match(JSON.stringify(workflow.jobs['docs-failed'].steps), /exit 1/);
+  // On main the documentation job runs only the build and its tests.
+  assert.deepEqual(workflow.jobs.docs.with, {light: true});
+  const lightSkipped = load('docs-draft.yml').jobs.build.steps.filter(step => step.if === '${{ !inputs.light }}').map(step => step.name.split(' (')[0]).sort();
+  assert.deepEqual(lightSkipped, ['Internal links', 'Public text', 'Vale']);
 });
 
 test('nothing publishes a branch: no gh-pages publisher, check or setting is left', () => {
