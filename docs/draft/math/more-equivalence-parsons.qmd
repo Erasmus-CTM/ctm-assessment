@@ -4,7 +4,7 @@ description: "Students write an argument line by line, put the steps of a proof 
 engine: markdown
 ---
 
-Two kinds of answer that are not a single value. In an **argument**, students write one step per line and the page checks each step. In a **drag and drop** answer, students move items into the right order or the right group. Both are live in this documentation, and they grade in the browser. Neither kind can use `#| tests:` in this version of the package. An argument has its model answer graded against itself when the page is built. The page checks an argument with Maxima. These pages work because the documentation site carries the Maxima files. A project of your own needs them too. For a drag and drop answer, use the "Try this" lines to check the right answer and the typical mistake yourself.
+Two kinds of answer that are not a single value. In an **argument**, students write one step per line and the page checks each step. In a **drag and drop** answer, students move items into the right order or the right group. Both are live in this documentation, and they grade in the browser. Neither kind can use `#| tests:` in this version of the package. An argument has its model answer graded against itself when the page is built. The page checks an argument with Maxima. These pages work because the documentation site carries the Maxima files. A project of your own needs them too. For a drag and drop answer, use the "Try this" lines to check the right answer and the typical mistake yourself. To learn how to write each kind, read [Equivalence reasoning](../inputs/equivalence-reasoning.qmd) and [Drag-and-drop answers](../inputs/drag-and-drop.qmd).
 
 ### A chain of equivalent equations
 

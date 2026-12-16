@@ -4,7 +4,7 @@ description: "Matrix fields whose size students choose: bases of subspaces, a He
 engine: markdown
 ---
 
-A matrix field can let students choose the number of rows or columns. Use this when the size is part of the answer, for example the dimension of a subspace. Students change the size with the **+** and **−** buttons beside the field. Read [Write your own check](custom-checkers.qmd) first. Each exercise is live.
+A matrix field can let students choose the number of rows or columns. Use this when the size is part of the answer, for example the dimension of a subspace. Students change the size with the **+** and **−** buttons beside the field. Read [Write your own check](custom-checkers.qmd) first. To learn the matrix field, read [Matrix answers](../inputs/matrices.qmd). Each exercise is live.
 
 ### A basis of a null space
 

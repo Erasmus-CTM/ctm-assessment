@@ -4,7 +4,7 @@ description: "Students move points, draw curves, adjust sliders or build a graph
 engine: markdown
 ---
 
-In these exercises students answer on a JSXGraph board. The exercise reads the board with `#| response: jsxgraph:BOARD-ID`. Read [Write your own check](custom-checkers.qmd) first. Each exercise is live. The checks run on the board data, so each exercise also has `tests` that give the board data directly.
+In these exercises students answer on a JSXGraph board. The exercise reads the board with `#| response: jsxgraph:BOARD-ID`. Read [Write your own check](custom-checkers.qmd) first. Each exercise is live. The checks run on the board data, so each exercise also has `tests` that give the board data directly. To learn how to build a board, read [JSXGraph boards](../jsxgraph/index.qmd) and [Graph editor](../inputs/graphs.qmd).
 
 ### Click every local maximum
 
