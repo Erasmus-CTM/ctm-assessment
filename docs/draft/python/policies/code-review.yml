@@ -1,0 +1,10 @@
+ai-feedback:
+  policies:
+    python-readability-review:
+      max-words: 160
+      steps:
+        - step-prompt: >-
+            Give a beginner code review about clearer variable names and about looping over the
+            values directly instead of using an index. Name at most two improvements and say why
+            each helps. If the code already works, say so first. Do not call a style choice a
+            failed test. Do not rewrite the whole function.
