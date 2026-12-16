@@ -1,4 +1,4 @@
-name: Test, render and publish examples
+name: Test, render and publish examples and documentation
 
 on:
   push:
@@ -128,17 +128,72 @@ jobs:
           path: |
             .feedback-workspace/ctm-assessment.tar.gz
             .feedback-workspace/ctm-assessment.zip
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+  # The documentation (docs/draft), built from this same commit with `build.py --profile draft` and tested. main only (never a pull
+  # request). Vale and the link check run on pull requests and nightly, not here (`light`).
+  docs:
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    uses: ./.github/workflows/docs-draft.yml
+    with:
+      light: true
+
+  # The one Pages artifact: the examples site with its install files, and, when the documentation built, the documentation at /docs/
+  # and the shared Maxima runtime it needs at /runtime/maxima-<hash>/, all from the same main commit. Read-only: it uploads an artifact
+  # and writes nothing else. It does not wait for the documentation to succeed: a failed documentation build leaves /docs/ out of
+  # this deploy, and the docs-failed job below marks the run as failed.
+  pages:
+    # build needs the skipped campaign job and docs is skipped outside main, so this job must not rely on the implicit success()
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    needs: [build, docs]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
         with:
-          path: .feedback-workspace/site/_site
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: rendered-examples
+          path: ${{ runner.temp }}/examples
+      - uses: actions/download-artifact@v7
+        if: ${{ needs.docs.result == 'success' }}
+        with:
+          name: docs-site
+          path: ${{ runner.temp }}/docs
+      - uses: actions/download-artifact@v7
+        if: ${{ needs.docs.result == 'success' }}
+        with:
+          name: docs-maxima-runtime
+          path: ${{ runner.temp }}/runtime
+      - name: Assemble the site with the documentation (the script refuses a site without the install files, or documentation that names another runtime)
+        if: ${{ needs.docs.result == 'success' }}
+        run: python3 tools/ci/assemble-pages.py --examples "$RUNNER_TEMP/examples" --docs "$RUNNER_TEMP/docs" --runtime "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/pages"
+      - name: Assemble the examples site alone (the documentation did not build)
+        if: ${{ needs.docs.result != 'success' }}
+        run: |
+          echo "::warning::The documentation build did not succeed (${{ needs.docs.result }}), so /docs/ is left out of this deploy."
+          python3 tools/ci/assemble-pages.py --examples "$RUNNER_TEMP/examples" --out "$RUNNER_TEMP/pages"
+      # The name carries the attempt: a re-run of failed jobs uploads a second artifact, and deploy-pages stops on two named
+      # github-pages. The deploy job below names the same one.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pages
+
+  # The deploy above has gone ahead without /docs/: fail the run so that somebody looks. A flaky step is cured by re-running the
+  # failed docs job (Actions, "Re-run failed jobs"); the deploy then publishes the documentation.
+  docs-failed:
+    if: ${{ !cancelled() && needs.docs.result == 'failure' }}
+    needs: docs
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error title=The documentation build failed::The examples site and the install files were deployed without /docs/. Re-run the failed docs job, or fix the documentation build."
+          exit 1
 
   deploy:
-    # build needs the skipped campaign job, so deploy must not rely on the implicit success()
-    # When a maintainer switches Settings, Pages, Source to the gh-pages branch, they also set the repository variable
-    # CTM_PAGES_SOURCE to gh-pages. This job is then skipped: the Actions deploy would fail on every run of main.
-    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CTM_PAGES_SOURCE != 'gh-pages' }}
-    needs: build
+    # The only publication of the site: main (never a pull request), the github-pages environment. A pull request builds and tests and publishes nothing.
+    if: ${{ !cancelled() && needs.pages.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    needs: pages
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -150,33 +205,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy examples
+      - name: Deploy the examples site and the documentation
         id: deployment
         uses: actions/deploy-pages@v5
-
-  # The same site, written to the gh-pages branch. Settings -> Pages still serves the deploy job above until
-  # a maintainer switches the source to the gh-pages branch; this job makes sure the branch is ready first.
-  # Two workflows write to that branch (this one: the site root; docs-draft.yml: /docs/, /preview/ and /runtime/), each only
-  # to its own part, with normal pushes (tools/ci/publish-pages.py). Each part has its own concurrency group, and the
-  # script redoes its work when another writer pushed first, so no write is replaced by a write to another part.
-  publish-gh-pages:
-    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    concurrency:
-      group: ctm-assessment-gh-pages-root
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v7
         with:
-          persist-credentials: true
-      - uses: actions/download-artifact@v7
-        with:
-          name: rendered-examples
-          path: site
-      - name: Add robots.txt (the previews under /preview/ are not for search engines)
-        run: cp robots.txt site/robots.txt
-      - name: Publish the site root to gh-pages (the script refuses a site without the install files)
-        run: python3 tools/ci/publish-pages.py --remote "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" root --source site
+          artifact_name: github-pages-${{ github.run_attempt }}

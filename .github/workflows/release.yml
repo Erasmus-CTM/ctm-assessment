@@ -11,8 +11,10 @@ name: Release
 # package is built from those pins, tested like a pull request (including the
 # browser tests), and published as a GitHub release with the archive and its
 # record and the release manifest (component tags); the notes are the
-# version's CHANGELOG.md section. The offline website ZIP is attached by
-# exam-site-zip.yml once its acceptance passes. A course pins
+# version's CHANGELOG.md section. The build and the tests run in a read-only job;
+# a small second job, with the only write permission, creates the release from the
+# files that job uploaded. The offline website ZIP is attached by
+# exam-site-zip-release.yml once its acceptance passes. A course pins
 # `ref: v0.9.0`, or installs the release archive:
 #   quarto add https://github.com/Erasmus-CTM/ctm-assessment/releases/download/v0.9.0/ctm-assessment.zip
 # GitHub Pages keeps deploying from main (the site URL is the latest build).
@@ -21,7 +23,7 @@ on:
     tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ctm-assessment-release-${{ github.ref }}
@@ -60,20 +62,45 @@ jobs:
         run: |
           set -o pipefail
           npm run test:browser 2>&1 | tee "$RUNNER_TEMP/build.log"
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Collect the files of the release in one folder
         run: |
-          python - <<'EOF'
-          import json, os, sys
-          record = json.load(open('.feedback-workspace/resolved-repos.json'))
-          tag = os.environ['GITHUB_REF_NAME']
-          if record.get('version') != tag[1:] or any(not r['pinned'] for n, r in record['repositories'].items() if n != 'ctm-assessment'):
-              sys.exit(f'The build record does not match {tag}: version {record.get("version")}, every component pinned required')
-          EOF
-          gh release create "$GITHUB_REF_NAME" .feedback-workspace/ctm-assessment.tar.gz .feedback-workspace/ctm-assessment.zip .feedback-workspace/resolved-repos.json "$RUNNER_TEMP/release-manifest.json" \
-            --title "CTM Assessment ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          mkdir release-files
+          cp .feedback-workspace/ctm-assessment.tar.gz .feedback-workspace/ctm-assessment.zip .feedback-workspace/resolved-repos.json release-files/
+          cp "$RUNNER_TEMP/release-manifest.json" "$RUNNER_TEMP/notes.md" release-files/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: release-files
+          if-no-files-found: error
       - name: Report failure details as an annotation
         if: failure()
         run: |
           printf '::error title=Release build output::%s\n' "$(grep -v '^\s*$' "$RUNNER_TEMP/build.log" 2>/dev/null | tail -40 | sed -e ':a' -e 'N' -e '$!ba' -e 's/%/%25/g' -e 's/\n/%0A/g')"
+
+  publish:
+    # Only this job can write. It runs nothing from the repository: it checks the build record and attaches the files
+    # that the release job uploaded.
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-files
+          path: release-files
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd release-files
+          python3 - <<'EOF'
+          import json, os, sys
+          record = json.load(open('resolved-repos.json'))
+          tag = os.environ['GITHUB_REF_NAME']
+          if record.get('version') != tag[1:] or any(not r['pinned'] for n, r in record['repositories'].items() if n != 'ctm-assessment'):
+              sys.exit(f'The build record does not match {tag}: version {record.get("version")}, every component pinned required')
+          EOF
+          gh release create "$GITHUB_REF_NAME" ctm-assessment.tar.gz ctm-assessment.zip resolved-repos.json release-manifest.json \
+            --title "CTM Assessment ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

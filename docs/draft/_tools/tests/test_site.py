@@ -47,12 +47,11 @@ class Site(unittest.TestCase):
         left = {item['href'].split('/')[0] for item in self.config['website']['navbar']['left']}
         self.assertEqual(left, set(SECTIONS) - {'contributing'})
 
-    def test_draft_and_previews_are_marked_and_kept_from_search_engines(self):
+    def test_the_draft_is_marked_and_kept_from_search_engines(self):
         html = self.config['format']['html']
         self.assertEqual((PROJECT / html['include-in-header']).read_text(encoding='utf-8').strip(), '<meta name="robots" content="noindex, nofollow">')
         self.assertIn('Draft documentation', (PROJECT / html['include-before-body']).read_text(encoding='utf-8'))
-        preview = yaml.safe_load((PROJECT / '_quarto-preview.yml').read_text(encoding='utf-8'))
-        self.assertIn('preview', (PROJECT / preview['format']['html']['include-before-body']).read_text(encoding='utf-8').lower())
+        self.assertFalse((PROJECT / '_quarto-preview.yml').exists(), 'there are no previews')
 
     def test_the_footer_states_the_licences(self):
         footer = self.config['website']['page-footer']['center']
@@ -79,7 +78,7 @@ class Site(unittest.TestCase):
 
     def test_the_profiles_do_not_name_the_runtime_folder_the_build_does(self):
         # The folder is named by the content of the staged package, so a profile file cannot name it.
-        for name in ('_quarto-draft.yml', '_quarto-preview.yml'):
+        for name in ('_quarto-draft.yml',):
             data = yaml.safe_load((PROJECT / name).read_text(encoding='utf-8')) or {}
             self.assertNotIn('stack', data, name)
             self.assertNotIn('maxima-runtime-v4', (PROJECT / name).read_text(encoding='utf-8'), name)
@@ -91,9 +90,9 @@ class BuiltSite(unittest.TestCase):
     def test_the_service_worker_sits_at_the_site_root_so_its_scope_stays_inside_the_subtree(self):
         site = PROJECT / '_site'
         need(site / 'index.html', 'the built site')
-        # Every page loads the worker from its own site root, so at /docs/ its scope is /docs/ and at /preview/pr-N/ it is that
-        # folder. The examples site's own worker, at /ctm-assessment/, has a scope that contains /docs/ and /preview/; the browser
-        # uses the registration with the most specific scope, so a page of the draft or a preview is controlled by its own worker.
+        # Every page loads the worker from its own site root, so at /docs/ its scope is /docs/. The examples site's own worker,
+        # at /ctm-assessment/, has a scope that contains /docs/; the browser uses the registration with the most specific scope,
+        # so a page of the draft is controlled by its own worker.
         self.assertTrue((site / 'coi-serviceworker.js').is_file() or not any('coi-serviceworker' in p.read_text(encoding='utf-8') for p in site.rglob('*.html')))
         for page in site.rglob('*.html'):
             if 'site_libs' in page.parts:

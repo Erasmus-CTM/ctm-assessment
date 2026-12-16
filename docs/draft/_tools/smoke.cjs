@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
 const [site, runtime] = process.argv.slice(2).map(p => p && path.resolve(p));
 if (!site) { console.error('usage: smoke.cjs SITE_DIR [MAXIMA_RUNTIME_DIR]'); process.exit(2); }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.yml': 'text/plain' };
-// The runtime folder is named by the content of the package, as tools/ci/publish-pages.py and _tools/build.py name it.
+// The runtime folder is named by the content of the package, as tools/ci/assemble-pages.py and _tools/build.py name it.
 function runtimeName(folder) {
   const file = path.join(folder, 'package.json');
   if (!fs.existsSync(file)) throw new Error('the Maxima runtime folder has no package.json: ' + folder);
