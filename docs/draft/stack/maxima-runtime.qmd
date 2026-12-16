@@ -78,5 +78,5 @@ These are the versions that the package in this documentation uses.
 
 {{< include ../_generated/versions-and-sources.md >}}
 
-The Maxima files are built from M. Gerbershagen's Emscripten port of Maxima and ECL. The project [stack-wasm-maxima](https://github.com/Erasmus-CTM/stack-wasm-maxima) records the exact sources. The STACK library is loaded from the version in the table.
+The Maxima files are built from M. Gerbershagen's Emscripten port of Maxima and ECL. The project [stack-wasm-maxima](https://github.com/Erasmus-CTM/stack-wasm-maxima) records the exact sources. The page takes the STACK library from the version in the table.
 The download folder holds the licence texts and a source offer. Keep them with the files when you publish. See [Licences and credits](../help/licences-and-credits.qmd).

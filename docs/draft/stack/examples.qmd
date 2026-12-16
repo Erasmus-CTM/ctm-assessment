@@ -8,7 +8,7 @@ Every card is live. Try it, then copy its source under it into your page.
 
 Each example needs its XML file. Save the file under `questions/`, as the line above the example says.
 The `tests` lines run when you render. Each has a right answer and a typical mistake. Change the tests when you change the question.
-Before the page shows a card, you [approve its variants](variants-review.qmd). The cards here are approved already.
+Before the page shows a card, you [approve its variants](variants-review.qmd). The cards here have approved variants already.
 
 [Equal fractions](#accept-any-equal-fraction) ·
 [Written precision](#mark-written-precision) ·
@@ -41,7 +41,7 @@ The three boxes carry 30, 40 and 30 percent of the marks. Save [numerical-measur
 **Try this.** The sides are 7 and 5 cm. Type `24`, `17.5` and `17.50`. You get full marks. Now type `17.5` in the third box. The value is right, but the written precision is not, so you lose 30 percent.
 Type `19` for the perimeter. It is outside 0.25 cm, so you lose that box.
 
-**Why.** The numerical answer tests compare the value. Only `NumDecPlaces` looks at how the number is written. That is the one that tells `17.50` from `17.5`.
+**Why.** The numerical answer tests compare the value. Only `NumDecPlaces` looks at how the number is written. It tells `17.50` from `17.5`.
 
 **Make it your own.** Change the margins, or make the sides random with `rand` in the question variables.
 
@@ -49,7 +49,7 @@ Type `19` for the perimeter. It is outside 0.25 cm, so you lose that box.
 
 **Situation.** Week 3, linear algebra. Students find the rank of a matrix and its pivot columns. Each part is its own answer and has its own mark. This question comes from the lecture notes of a course at NTNU, in [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu).
 
-The matrix input lets students choose how many columns to type. The second part is marked as a whole: the pivot columns must be listed in increasing order.
+The matrix input lets students choose how many columns to type. The page marks the second part as a whole. The pivot columns must be in increasing order.
 Save [course-b-rank-pivots.xml](questions/course-b-rank-pivots.xml) as `questions/course-b-rank-pivots.xml`.
 
 {{< include ../_examples/stack-rank-pivots.qmd >}}

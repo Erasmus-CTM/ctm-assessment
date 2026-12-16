@@ -51,7 +51,7 @@ Use `cas: sympy` for SymPy. Set it on one card with `#| cas: sympy`. Always name
 Variants that you approve with one engine are not used by the other. A card that moves from SymPy to Maxima needs a new review. The move is one way: the history of the card keeps the old approvals, but only for the old engine.
 If an old course used SymPy and you update the package, set `stack: cas: sympy` first. Then your approved variants stay valid.
 
-You can use both engines on one page. Each card is reviewed for its own engine.
+You can use both engines on one page. You review each card for its own engine.
 
 ## When a question stops the render
 

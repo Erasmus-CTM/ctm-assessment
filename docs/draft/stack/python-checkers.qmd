@@ -23,25 +23,25 @@ Matrix checks need exact numbers: integers or fractions such as `1/2`.
 **Situation.** Week 3, linear algebra. Students find a basis of the null space of a matrix. Many bases are right. This question comes from the lecture notes of a course at NTNU, in [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu).
 
 The check is built in. It tests that every vector is in the null space and that the vectors are independent. It does not care about order or scaling.
-The question is written in the XML file. Save [course-b-nullspace.xml](questions/course-b-nullspace.xml) as `questions/course-b-nullspace.xml` first.
+The question sits in an XML file. Save [course-b-nullspace.xml](questions/course-b-nullspace.xml) as `questions/course-b-nullspace.xml` first.
 
 {{< include ../_examples/stack-nullspace.qmd >}}
 
 **Try this.** The matrix is $B=\begin{pmatrix}1&0&1\\0&1&1\\1&1&2\end{pmatrix}$. Students choose the number of columns themselves. Use one column.
-Type `-1`, `-1`, `1` in the three cells. It is correct. Type `2`, `2`, `-2`: also correct, because it spans the same space. Type `1`, `1`, `1`: it is not in the null space, so it is marked wrong.
+Type `-1`, `-1`, `1` in the three cells. It is correct. Type `2`, `2`, `-2`: also correct, because it spans the same space. Type `1`, `1`, `1`: it is not in the null space, so you get no marks.
 
 **Why.** Comparing with one model basis would mark most correct answers wrong. The check asks the property you care about.
 
 **Make it your own.** Use `rowspace` or `columnspace` in the XML instead of `nullspace`, for a basis of another space.
 
-This card sets `#| cas: sympy`. All cards on this page do. Use SymPy for Python checks. A Maxima card with a Python check is approved for one exact Python version, so the approval stops working on a machine with another Python.
+This card sets `#| cas: sympy`. All cards on this page do. Use SymPy for Python checks. On Maxima, your approval fits one exact Python version. It stops working on a machine with another Python.
 
 ## Give separate marks for matrix properties
 
 **Situation.** Linear algebra, week 4. Students find any integer $2\times2$ matrix $A\neq I$ with $\det A=1$.
 
 The question has three checks with one mark each. The entries are integers. The determinant is 1. The matrix is not the identity. A student who meets two of them gets two thirds.
-Save [determinant-one.xml](questions/determinant-one.xml) as `questions/determinant-one.xml`. It is adapted from a math exercise in this package.
+Save [determinant-one.xml](questions/determinant-one.xml) as `questions/determinant-one.xml`. It comes from a math exercise in this package.
 
 {{< include ../_examples/stack-determinant.qmd >}}
 
@@ -67,7 +67,7 @@ Save [symmetric-positive-definite.xml](questions/symmetric-positive-definite.xml
 
 {{< include ../_examples/stack-spd.qmd >}}
 
-**Try this.** Type `2`, `1`, `1`, `2`. It is correct. Type `1`, `2`, `2`, `1`: it is symmetric, but not positive definite. Type `1`, `2`, `0`, `1`: the determinant is positive, but the matrix is not symmetric. Both are marked wrong.
+**Try this.** Type `2`, `1`, `1`, `2`. It is correct. Type `1`, `2`, `2`, `1`: it is symmetric, but not positive definite. Type `1`, `2`, `0`, `1`: the determinant is positive, but the matrix is not symmetric. Both get no marks.
 
 You use one of these checks in the XML. It is an answer test called `PythonChecker`, with the check's name in its options, for example `{"checker": "is_hpd"}`. You edit the XML by hand to add it.
 
@@ -80,7 +80,7 @@ The question has no answer test of its own, so the XML needs no edit. Save [mult
 
 {{< include ../_examples/stack-custom-multiple.qmd >}}
 
-**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check refuses it, you see "Check the input and try again.", and nothing is marked.
+**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check refuses it, you see "Check the input and try again.", and the page gives no mark.
 
 **What the function gets.** `response` holds what the student typed and what the question knows.
 
@@ -99,7 +99,7 @@ The card also takes `#| checker-value:`. It is the weight of your check next to 
 ## Test your check
 
 The `tests` lines in each card run every time you render, for every variant. Add a test for each typical mistake, as the cards above do.
-A test with `expect: invalid` checks that a bad entry is refused.
+A test with `expect: invalid` checks that the check refuses a bad entry.
 
 ## Limits
 

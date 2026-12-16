@@ -42,7 +42,7 @@ To follow this page, save [polynomial-expansion.xml](questions/polynomial-expans
 
 A card goes to students only after you approve its variants. A variant is one set of random numbers. The variants of the card above are already approved.
 
-In your own project, nothing is approved yet. To try the card now, add this to the page header:
+In your own project, you have approved nothing yet. To try the card now, add this to the page header:
 
 ```yaml
 ctm-assessment:

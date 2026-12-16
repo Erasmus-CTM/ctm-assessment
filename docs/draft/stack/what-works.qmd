@@ -19,7 +19,7 @@ Save [finite-collections.xml](questions/finite-collections.xml) as `questions/fi
 {{< include ../_examples/stack-collections.qmd >}}
 
 **Try this.** Say the question shows the list $[4, 2x]$ and the set $\{4, 2x\}$. Type the list as `[4,2*x]`, the set as `{2*x,4}` and the same set again as `{4,2*x}`. All three are right.
-Now type the list as `[2*x,4]`. It has the same members in the wrong order, so the first box is marked wrong. Type the set as `{4}` to see which member is missing.
+Now type the list as `[2*x,4]`. It has the same members in the wrong order, so the first box gets no marks. Type the set as `{4}` to see which member is missing.
 
 **Why.** The question needs a different answer test for each box. `AlgEquiv` compares lists member by member. `Sets` also explains what is missing or extra.
 You choose the test for each answer box when you write the question in Moodle. The page then marks as the course does.
