@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The gh-pages check can be run on GitHub, and it checks every page the live site lists** (the package does not change). `check-gh-pages.yml` (started by hand from the Actions tab, read-only) runs `tools/ci/check-gh-pages.py` against the live site, so it can be checked without a local clone before Settings, Pages, Source is switched to `gh-pages`. When the live site has no sitemap, the script now checks the pages of its search index (`search.json`) too; a sitemap or search index that cannot be read (other than "not found") is reported as a problem. Tests: `tests/ci-policy.test.cjs`, `tests/test_check_gh_pages.py`.
 - **Examples and guides use the dot form `{.math-exercise}` / `{.py-exercise}`** (no behaviour change of the package beyond what math-exercise and py-exercise now accept). Newer Quarto reads the
   older form's name up to the hyphen as a language and sends the page to Jupyter; the dot form is a class that every Quarto leaves for the filter, so a page of such exercises needs no
   `engine: markdown`. The older form still works (on Quarto 1.8, or with `engine: markdown` on newer Quarto). `{pyodide-python}` (the Pyodide extension's block) still needs `engine: markdown`

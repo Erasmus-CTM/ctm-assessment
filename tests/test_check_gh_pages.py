@@ -68,7 +68,7 @@ class Check(unittest.TestCase):
     def test_a_branch_that_matches_a_live_site_without_a_sitemap_passes(self):
         done = self.run_check(FILES, {k: v for k, v in FILES.items() if not k.startswith('.')})
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn('no sitemap', done.stdout)
+        self.assertIn('no sitemap and no search index', done.stdout)
         self.assertNotIn('Traceback', done.stderr)
 
     def test_a_file_that_differs_from_the_live_one_fails(self):
@@ -100,6 +100,36 @@ class Check(unittest.TestCase):
         done = self.run_check(FILES, live)
         self.assertEqual(done.returncode, 1)
         self.assertIn('is not on gh-pages', done.stdout)
+
+    def test_without_a_sitemap_the_pages_of_the_search_index_are_checked(self):
+        live = {k: v for k, v in FILES.items() if not k.startswith('.')}
+        live['search.json'] = b'[{"href": "index.html#top"}, {"href": "examples.html"}, {"href": "examples.html#a"}, {"href": "guide/page.html"}]'
+        branch = dict(FILES, **{'examples.html': b'e', 'search.json': b'[]'})
+        done = self.run_check(branch, live)
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertIn('guide/page.html (in the live search index) is not on gh-pages', done.stdout)
+        self.assertNotIn('examples.html (in', done.stdout)
+        self.assertIn('Checked the 3 page(s) of the live search index', done.stdout)
+        self.tearDown(); self.setUp()
+        done = self.run_check(branch, dict(live, **{'search.json': b'[{"href": "examples.html"}]'}))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_a_listing_that_cannot_be_read_is_a_problem_not_a_missing_file(self):
+        # The fixed URLs come from a working fetch; the sitemap request goes to a closed port.
+        found, notes = self.module.problems(set(FILES), 'http://127.0.0.1:9/', blob=lambda p: FILES[p],
+                                            fetch=lambda url: FILES.get(url.rsplit('/', 1)[-1] or 'index.html'))
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('sitemap.xml: cannot be reached', found[0])
+        self.assertFalse(any('no sitemap' in note for note in notes), notes)
+
+    def test_search_index_hrefs_are_read_as_paths_below_the_site(self):
+        index = b'[{"href": "index.html"}, {"href": "#top"}, {"href": "a.html?x=1#s"}, {"href": "/site/b%20c.html"}, {"href": "sub/"}]'
+        pages = self.module.live_search_pages('https://h.example/site/', fetch=lambda url: index)
+        self.assertEqual(pages, ['index.html', 'a.html', 'b c.html', 'sub/'])
+
+    def test_a_search_index_that_is_not_json_is_a_problem(self):
+        with self.assertRaises(self.module.Unreadable):
+            self.module.live_search_pages('http://x/', fetch=lambda url: b'<html>')
 
 
 if __name__ == '__main__':

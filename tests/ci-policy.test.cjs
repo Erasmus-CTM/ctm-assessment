@@ -362,3 +362,15 @@ test('the exam lock, receipts, pins and workflows have a code owner', () => {
     assert.ok(fs.existsSync(path.join(ROOT, 'integration', file)), file + ' exists');
   }
 });
+
+test('the gh-pages check runs by hand, only reads and compares with the live site', () => {
+  const workflow = load('check-gh-pages.yml');
+  assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch']);
+  assert.deepEqual(workflow.permissions, {contents: 'read'});
+  const job = workflow.jobs.check;
+  assert.ok(job['timeout-minutes'] <= 10);
+  assert.equal(job.steps.find(step => String(step.uses || '').startsWith('actions/checkout')).with['persist-credentials'], false);
+  assert.ok(job.steps.some(step => /tools\/ci\/check-gh-pages\.py --remote .* --site-url "https:\/\/erasmus-ctm\.github\.io\/ctm-assessment\/"/.test(String(step.run || ''))));
+  assert.ok(job.steps.every(step => !/git push|publish-pages/.test(String(step.run || ''))));
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '.github/workflows/check-gh-pages.yml'), 'utf8'), /secrets\.|\$\{\{/, 'no secrets and no expressions');
+});
