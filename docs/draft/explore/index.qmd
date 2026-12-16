@@ -13,6 +13,7 @@ Python runs in the student's browser. There is nothing to install and no server 
 ## Add your first editor
 
 Copy this block into your page. It is a code block with the language `{pyodide-python}`.
+On Quarto newer than 1.8, a page with `{pyodide-python}` cells needs `engine: markdown` in its page header. Quarto reads such a cell as another language otherwise.
 
 {{< include ../_examples/explore-running-total.qmd >}}
 
@@ -22,7 +23,7 @@ Change `total = value` to `total = total + value` and run it again.
 Each editor has these buttons:
 
 - **Run code** runs the code. Shift+Enter does the same.
-- The circular arrow (**Reset**) puts back your version of the code.
+- The circular arrow (**Reset**) puts back the code from the page.
 - **Copy output** and **Copy code** copy the result or the code.
 - **Feedback** prepares help for the student. See [AI feedback](../feedback/index.qmd).
 - **Code block** adds an empty editor under this one, for the student's own tries.
@@ -52,7 +53,7 @@ Both work on the same page, in the same Python.
 
 ## Good to know
 
-- In your own project, list only `filters: [ctm-assessment]`. See [Quick start](../start/install.qmd).
+- List only `filters: [ctm-assessment]`, and add `engine: markdown` to the page header. See [Quick start](../start/install.qmd).
 - The page starts loading Python when it opens. The first run can take a few seconds.
 - Students see the code you wrote. Do not put a secret in it.
 - Using pyodide-interaktiv on its own, in an older project? See its [README](https://github.com/Erasmus-CTM/pyodide-interaktiv#readme).

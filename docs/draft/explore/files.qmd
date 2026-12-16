@@ -14,7 +14,9 @@ You can fill it before students start, and students can write files of their own
 Students should work with the data, not type it in. A hidden setup cell writes the file.
 `context: setup` makes a cell run when the page opens. Students do not see it.
 The next editor reads `measurements.csv`, as it would on any computer.
-The page loads nothing from a server, so this also works without internet.
+The data is part of the page, so there is no file to upload or link. It also works without internet.
+
+This example needs `engine: markdown` in your page header on Quarto newer than 1.8 (see [Add your first editor](index.qmd#add-your-first-editor)).
 
 ::: {.example-file src="_examples/explore-data-file.qmd" lang="markdown"}
 {{< include ../_examples/explore-data-file.qmd >}}

@@ -1,6 +1,5 @@
 ```{pyodide-python}
 #| label: explore-exam-text
-#| autorun: false
 import sys
 
 print("Python", sys.version.split()[0])

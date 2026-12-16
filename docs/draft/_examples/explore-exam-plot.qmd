@@ -1,6 +1,5 @@
 ```{pyodide-python}
 #| label: explore-exam-plot
-#| autorun: false
 import numpy as np
 import matplotlib.pyplot as plt
 

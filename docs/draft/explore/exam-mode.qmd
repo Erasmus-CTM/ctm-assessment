@@ -35,12 +35,13 @@ Also set `ctm-assessment: exam: true` for a real exam. It turns off AI feedback 
 ## See what students see
 
 Try the editors. They are the same as in the exam site. The first one prints text.
+These editors use the page header above. To try them in your project, add those lines to your page header, and `engine: markdown` on Quarto newer than 1.8.
 
 {{< include ../_examples/explore-exam-text.qmd >}}
 
 **Try this.** Press **Run code**. You see two lines of text.
 
-A plot is a normal picture. There is no toolbar for zooming.
+A plot is a normal picture. There is no toolbar for zooming. With `preload-packages: false`, the first plot run waits while matplotlib loads.
 
 {{< include ../_examples/explore-exam-plot.qmd >}}
 
@@ -52,7 +53,7 @@ If the result looks like HTML, the page shows it as plain text. Nothing on the p
 
 **Try this.** Run it. You see `<b>Hello</b> <i>exam</i>` as written, not in bold.
 
-An animation shows as one still picture. Run the wave from the [examples](examples.qmd#watch-something-move) on this page to compare.
+An animation shows as one still picture. Paste the wave from the [examples](examples.qmd#watch-something-move) into an editor here and run it.
 
 ## What changes in exam mode
 

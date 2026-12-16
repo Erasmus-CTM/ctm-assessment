@@ -5,6 +5,7 @@ engine: markdown
 ---
 
 Every example is live. Try it, then copy the source under it into your page.
+The examples below need `engine: markdown` in your page header on Quarto newer than 1.8 (see [Add your first editor](index.qmd#add-your-first-editor)).
 
 Each example has a **Try this** line. Change the code as it says, press **Run code** and look at the result.
 Editors have no checks, so these examples have no tests.
@@ -20,10 +21,11 @@ You decide what students should notice.
 
 *Numerical linear algebra. Students see how fast the power method settles.*
 
+The matrix has the eigenvalues 3 and `mu`. After k steps, the error shrinks like (mu/3)^k.
 Students change one number, `mu`, and run the cell again.
 The code is short, so they can read all of it. The plot gives them something to explain.
 The cell has `autorun: true`, so the first plot is there when the page opens.
-Plots come with a toolbar to zoom, move and save.
+Plots get a toolbar to zoom, move and save after a moment.
 
 {{< include ../_examples/explore-plot-ratio.qmd >}}
 
@@ -108,7 +110,7 @@ After `# pyodide:`, you can add the options of an editor, separated by commas. F
 ## Limits
 
 - Editors run one at a time. While code runs, **Run code** turns into **Stop**.
-- An animation draws all its frames before it shows. Many frames make the page wait, and matplotlib stops at 20 MB of frames.
+- An animation draws all its frames before it shows. Many frames make the page wait, and matplotlib drops the frames after 20 MB.
 - `input()` needs a server that allows browser isolation. It does not work on a page opened as a file, and many learning platforms block it.
 - Python loads again on every page. Names do not carry over to the next page.
 - In PDF and Word versions of your page, editors do not run. Add `pdf-fallback: true` under `pyodide:` to show the code with colors.
