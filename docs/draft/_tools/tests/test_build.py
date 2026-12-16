@@ -50,31 +50,6 @@ class Warnings(unittest.TestCase):
         self.assertTrue(all(e['reason'] and e['contains'] for e in data))
 
 
-class GeneratedIncludes(unittest.TestCase):
-    """A fresh checkout has no _generated/ folder, and the package cannot be installed while a page includes a missing file."""
-
-    def test_a_missing_generated_page_gets_an_empty_file_and_an_existing_one_is_kept(self):
-        with tempfile.TemporaryDirectory(prefix='ctm-docs-gen-') as tmp:
-            project = Path(tmp)
-            (project / 'start').mkdir()
-            (project / 'start' / 'one.qmd').write_text('Text.\n\n{{< include ../_generated/one-table.md >}}\n\n{{< include ../_generated/kept.md >}}\n', encoding='utf-8')
-            (project / '_generated').mkdir()
-            (project / '_generated' / 'kept.md').write_text('real table\n', encoding='utf-8')
-            with mock.patch.object(build, 'PROJECT', project):
-                build.stub_generated_includes()
-            self.assertEqual((project / '_generated' / 'one-table.md').read_text(encoding='utf-8'), '')
-            self.assertEqual((project / '_generated' / 'kept.md').read_text(encoding='utf-8'), 'real table\n')
-
-    def test_the_pages_of_the_site_can_all_be_read_after_it(self):
-        # Every generated page that a page of this project includes has a name that generate.py writes.
-        source = (TOOLS / 'generate.py').read_text(encoding='utf-8')
-        for page in (TOOLS.parent).rglob('*.qmd'):
-            if page.relative_to(TOOLS.parent).parts[0] in ('_site', '_extensions', '.private-extensions'):
-                continue
-            for name in build.INCLUDE.findall(page.read_text(encoding='utf-8')):
-                self.assertIn("'%s'" % Path(name).name, source, '%s includes %s, which generate.py does not write' % (page, name))
-
-
 class SharedRuntime(unittest.TestCase):
     """The pages and the published folder name the runtime the same way: by the hash of the staged package.json."""
 

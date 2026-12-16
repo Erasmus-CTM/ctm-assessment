@@ -94,26 +94,6 @@ def write_runtime_profile(package):
     return url
 
 
-INCLUDE = re.compile(r'\{\{<\s*include\s+(\S*_generated/\S+?)\s*>\}\}')
-
-
-def stub_generated_includes():
-    """Create an empty file for every generated page that a page includes and that does not exist yet.
-
-    Installing the package (`quarto add`) reads every page of the project, and a page cannot be read while its include is
-    missing. The generated pages need the installed package, so on a fresh checkout neither step could come first.
-    generate.py replaces the empty files with the real tables."""
-    for page in sorted(PROJECT.rglob('*.qmd')):
-        relative = page.relative_to(PROJECT).parts
-        if relative[0] in ('_site', '_extensions', '_generated', '.private-extensions', '.quarto'):
-            continue
-        for name in INCLUDE.findall(page.read_text(encoding='utf-8')):
-            target = (page.parent / name).resolve()
-            if not target.exists():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text('', encoding='utf-8')
-
-
 def run(command, **kwargs):
     print('$', ' '.join(map(str, command)), flush=True)
     return subprocess.run([str(part) for part in command], **kwargs)
@@ -128,7 +108,6 @@ def main():
     parser.add_argument('--workspace', type=Path, help='build folder of the package (default: inside docs/draft/.private-extensions)')
     args = parser.parse_args()
 
-    stub_generated_includes()
     if not args.skip_install:
         command = [sys.executable, ROOT / 'scripts' / 'install-project.py', '--project', PROJECT, '--review-refs', args.review_refs]
         if args.workspace:
