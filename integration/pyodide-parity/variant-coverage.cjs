@@ -20,7 +20,7 @@ function recipes(root, files) {
   const found = [];
   for (const file of files) {
     const text = fs.readFileSync(path.join(root, file), 'utf8');
-    for (const match of text.matchAll(/^```\{math-exercise\}\r?\n([\s\S]*?)^```[ \t]*$/gm)) {
+    for (const match of text.matchAll(/^```\{\.?math-exercise\}\r?\n([\s\S]*?)^```[ \t]*$/gm)) {
       const source = match[1];
       if (/^#\|[ \t]*parameters:/m.test(source) && /^#\|[ \t]*tests:/m.test(source)) found.push({file, source});
     }

@@ -1,7 +1,7 @@
 name: Rendered offline Python website ZIP
 on:
   pull_request:
-    paths: [integration/offline-ide/**, integration/p13-worker/**, tools/p13-shared-worker.mjs, integration/feedback/repos.json, integration/p13*.json, integration/assets-licences/**, scripts/*p13*.py, tools/p13-loading.cjs, scripts/ctm_assets.py, scripts/serve-offline.py, tools/offline-check.mjs, tools/offline-ide-exercises.mjs, _extensions/ctm-assessment/**, tools/p13-seb-profile.mjs, tools/p13-controls.mjs, tools/p13-serve.mjs, tests/p13-serve.test.cjs, tests/p13-controls.browser.cjs, .github/workflows/exam-site-zip.yml, docs/exam-site-zip.md]
+    paths: [integration/offline-ide/**, integration/p13-worker/**, tools/p13-shared-worker.mjs, integration/feedback/repos.json, integration/p13*.json, integration/assets-licences/**, scripts/*p13*.py, tools/p13-loading.cjs, scripts/ctm_assets.py, scripts/serve-offline.py, tools/offline-check.mjs, tools/offline-ide-exercises.mjs, _extensions/ctm-assessment/**, tools/p13-seb-profile.mjs, tools/p13-webkit-stop.mjs, tools/p13-cpu.mjs, tests/p13-cpu.test.cjs, tools/p13-controls.mjs, tools/p13-serve.mjs, tests/p13-serve.test.cjs, tests/p13-controls.browser.cjs, .github/workflows/exam-site-zip.yml, docs/exam-site-zip.md]
   push:
     # A release tag: the accepted ZIP is attached to that release (job
     # publish-release-zip). Pull requests build and test it before.
@@ -342,7 +342,7 @@ jobs:
           - {os: ubuntu-24.04, engine: chromium, version: '147.0.7727.117', profile: cef147}
           - {os: macos-15, engine: webkit, version: '', profile: apple-webkit}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -412,12 +412,20 @@ jobs:
           P13_REPORT="$RUNNER_TEMP/seb-profile-root.json" node tools/p13-seb-profile.mjs
           P13_PATH_PREFIX=/dept/python/ P13_PORTS='{"plain":8767,"headers":8768}' \
             P13_REPORT="$RUNNER_TEMP/seb-profile-subdirectory.json" node tools/p13-seb-profile.mjs
+      - name: Check that Stop stops Python in WebKit (CPU returns to idle after each of 8 Stops)
+        if: matrix.engine == 'webkit'
+        env:
+          P13_BROWSER: webkit
+        run: |
+          node --test tests/p13-cpu.test.cjs
+          P13_REPORT="$RUNNER_TEMP/webkit-stop.json" node tools/p13-webkit-stop.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: p13-seb-${{ matrix.profile }}
           path: |
             ${{ runner.temp }}/seb-profile*.json
+            ${{ runner.temp }}/webkit-stop*.json
             ${{ runner.temp }}/chrome/receipt.json
             ${{ runner.temp }}/plain.log
             ${{ runner.temp }}/headers.log

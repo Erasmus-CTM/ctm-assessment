@@ -1,0 +1,50 @@
+# The fields of a feedback policy, described in plain words.
+# _tools/generate.py writes them to _generated/feedback-policy-fields.md.
+# tests/test_generate.py compares the names with the lists in feedback-core.js (policyKeys, stepKeys).
+policy:
+  - field: extends
+    type: name
+    description: The policy this one builds on. Only named policies can use it. Write null to start from nothing.
+  - field: base-prompt
+    type: text
+    description: The instructions for the AI. A policy that sets it replaces the inherited text.
+  - field: language
+    type: language code
+    description: The language the AI writes its feedback in. It does not depend on the language of the buttons.
+  - field: max-words
+    type: whole number, 20 to 2000
+    description: How long a reply may be.
+  - field: max-issues
+    type: whole number, 1 to 20
+    description: How many problems the AI may name in one reply.
+  - field: allow-full-solution
+    type: true or false
+    description: Whether the AI may give a full solution. The default is false.
+  - field: reset-on-run
+    type: true or false
+    description: Whether running or checking again starts the hints from the first step. The default is true.
+  - field: steps
+    type: list, at most 20 steps
+    description: The hints, from gentle to strong. A list replaces the inherited list. An empty list gives a plain review.
+  - field: harder
+    type: text
+    description: What a harder similar problem looks like. Only similar problems use it.
+  - field: easier
+    type: text
+    description: What an easier similar problem looks like. Only similar problems use it.
+  - field: same
+    type: text
+    description: What a similar problem of the same difficulty looks like. Only similar problems use it.
+step:
+  - field: step-prompt
+    type: text
+    description: What the AI should do at this step. Every step needs it.
+  - field: max-words
+    type: whole number, 20 to 2000
+    description: A length limit for this step only.
+  - field: max-issues
+    type: whole number, 1 to 20
+    description: A limit on the problems named at this step only.
+  - field: allow-full-solution
+    type: true or false
+    description: Lets the AI give a full solution at this step.

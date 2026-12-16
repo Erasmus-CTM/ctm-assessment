@@ -14,7 +14,19 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXTS = [ROOT / 'README.md', ROOT / 'CHANGELOG.md', *sorted((ROOT / 'docs').rglob('*.md'))]
+SKIP_DIRS = {'_extensions', '.private-extensions', '_site', '.quarto', '_freeze', '_ctm-stack-native', 'node_modules'}
+
+
+def draft_pages():
+    """The draft documentation's pages and generated tables, as written (not the installed package)."""
+    base = ROOT / 'docs' / 'draft'
+    if not base.is_dir():
+        return []
+    return sorted(p for p in base.rglob('*') if p.suffix in ('.qmd', '.md') and not SKIP_DIRS & set(p.relative_to(base).parts))
+
+
+TEXTS = [ROOT / 'README.md', ROOT / 'CHANGELOG.md', *sorted(p for p in (ROOT / 'docs').rglob('*.md') if not SKIP_DIRS & set(p.relative_to(ROOT / 'docs').parts)), *draft_pages()]
+TEXTS = list(dict.fromkeys(TEXTS))
 
 SHINGLE = 6
 REMOVED_SHINGLES = frozenset((

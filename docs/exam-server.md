@@ -84,8 +84,7 @@ location because location headers replace inherited ones. Outside assets set
 `no-cache`. Include MIME mappings for wasm/mjs/whl and enable ordinary ranges
 and ETags. Apache needs equivalent `mod_headers`, MIME types, strong ETags,
 and static gzip rewrites preserving original MIME, plus `Vary`; disable dynamic
-compression. The approved design contains the reviewed nginx/Apache examples:
-[Step 5 design](consolidation/2026-10-step5-offline-exam.md).
+compression.
 
 ## Exam-office checklist
 

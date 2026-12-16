@@ -1,0 +1,13 @@
+---
+title: "Start"
+description: "Install CTM Assessment, build your first page, set up a course repository, update and migrate."
+engine: markdown
+---
+
+Install CTM Assessment, build your first page, set up a course repository, update and migrate.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "Start" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

@@ -19,7 +19,7 @@ local report and independent re-check.
 
 ## 1. A derivative
 
-```{math-exercise}
+```{.math-exercise}
 #| label: similar-derivative
 #| vars: x
 #| context: none
@@ -30,7 +30,7 @@ Differentiate $f(x)=x^2$. $f'(x)=$ _[2*x].
 
 ## 2. A fixed matrix calculation
 
-```{math-exercise}
+```{.math-exercise}
 #| label: similar-matrix
 #| context: none
 #| harder: Use a different invertible 2 by 2 matrix with small exact entries.
@@ -46,7 +46,7 @@ dependent. This fixed scalar response permits different vector families without
 resizable answer inputs. The checker also rejects vectors longer than five
 coordinates, even if a candidate's independence answer happens to be correct.
 
-```{math-exercise}
+```{.math-exercise}
 #| label: similar-independence
 #| variables: |
 #|   A = Matrix([[1, 0, 1], [0, 1, 1], [0, 0, 1]])

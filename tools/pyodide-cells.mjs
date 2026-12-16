@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The Pyodide cells of a rendered site, run in a browser and compared between
-// two builds (consolidation step 3, T13: design docs/consolidation/2026-10-step3.md
+// two builds (consolidation step 3, T13: the step 3 design record, kept in the private audit repository,
 // §18.7). Works with pyodide-interaktiv 1.8 and 1.9.
 //
 //   node tools/pyodide-cells.mjs run --site DIR --out FILE [--runs N] [--browser chromium|firefox|webkit] [--pages a.html,b.html] [--isolate yes|no]
