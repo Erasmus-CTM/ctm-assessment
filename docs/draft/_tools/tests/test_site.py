@@ -56,11 +56,15 @@ class Site(unittest.TestCase):
 
     def test_the_footer_states_the_licences(self):
         footer = self.config['website']['page-footer']['center']
-        for needed in ('CC BY 4.0', 'CC0', 'AGPL-3.0-or-later'):
+        for needed in ('CC BY 4.0', 'CC0', "CTM Assessment's own code: AGPL-3.0-or-later", 'Included parts keep their own licences'):
             self.assertIn(needed, footer)
+        self.assertNotIn('Software: AGPL', footer)
         text = (PROJECT / 'help' / 'licences-and-credits.qmd').read_text(encoding='utf-8')
-        for needed in ('CC BY 4.0', 'CC0', 'AGPL-3.0-or-later'):
+        for needed in ('CC BY 4.0', 'CC0', "CTM Assessment's own code:** AGPL-3.0-or-later", '**Included parts keep their own licences.**',
+                       'blob/main/NOTICE', 'mostly BSD-3-Clause', 'PSF-2.0', 'MPL-2.0', 'MIT', 'Apache-2.0', 'LGPL-3.0-or-later', 'GNU General Public License'):
             self.assertIn(needed, text)
+        self.assertNotIn('(CTM Assessment and its parts): AGPL', text, 'the licence of the whole is not stated for the parts')
+        self.assertNotIn('Funding and credits, and the licences', text)
 
     def test_the_site_lists_the_package_filter_once_and_after_the_source_filter(self):
         self.assertEqual(self.config['filters'], [{'path': '_extensions/ctm-assessment/tab-ids.lua', 'at': 'pre-ast'}, '_filters/example-source.lua', 'ctm-assessment'])

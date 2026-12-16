@@ -89,7 +89,7 @@ try {
 
   await page.waitForFunction(() => document.querySelector('.py-exercise-check') &&
     !document.querySelector('.py-exercise-check').disabled, null, {timeout: 180000});
-  // Audit of 20 Nov: "not correct" alone also passed with a grader that
+  // "not correct" alone also passed with a grader that
   // returns invalid for everything. The starter passes one of its two tests;
   // a solution passes both.
   async function checkPython(value, expected) {

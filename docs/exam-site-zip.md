@@ -70,7 +70,9 @@ For a release tag (`vX.Y.Z`) the accepted ZIP, `SHA256SUMS` and
 `README-IT.txt` are attached to that GitHub release.
 
 Plain LAN HTTP supports Run and terminate/restart Stop; a restart resets Python
-variables but preserves editor text and saved answers. A secure page with
+variables but preserves editor text and saved answers. Because the answers are saved in the browser, every candidate
+must start with a fresh browser profile (their own login on the machine, or a wiped machine); otherwise the next
+candidate sees the previous one's code and answers. A secure page with
 COOP `same-origin` and COEP `require-corp` supports cooperative interruption and
 interactive input when its browser provides the required APIs. Stop falls back
 to a restart if an interrupt does not unwind within two seconds. stop-after
@@ -96,7 +98,7 @@ network-profile evidence. The curated local results are in
 This paragraph is included in the ZIP as `README-IT.txt`:
 
 <!-- IT -->
-Check the ZIP against SHA256SUMS (sha256sum -c SHA256SUMS). Extract every file in this ZIP into the webserver directory where the Python site should appear. Keep index.html, site_libs, _ctm-assets and the other supplied files together; do not rename or flatten their folders. Any static web server works. For the recommended isolation headers either configure them (docs/exam-server.md in CTM Assessment) or run the included server, which needs only Python 3.12 or newer: python3 serve.py <directory> --bind 0.0.0.0 --port 8443 --cert <certificate.pem> --key <key.pem>. Open the site's web address using the approved SEB configuration on Windows, macOS or iOS after its manual acceptance check (docs/exam-seb.md). Chrome/Edge can also open the site. No Quarto, Node or package installation is needed on the webserver. Plain HTTP supports Run and Stop; Stop restarts Python and resets its variables. Interactive input and cooperative interruption require a secure page with isolation headers and browser support. Copy and paste text into the exam answer window as usual; its SEB policy must permit this. Your code and saved answers stay in that browser. External internet access is not required.
+Check the ZIP against SHA256SUMS (sha256sum -c SHA256SUMS). Extract every file in this ZIP into the webserver directory where the Python site should appear. Keep index.html, site_libs, _ctm-assets and the other supplied files together; do not rename or flatten their folders. Any static web server works. For the recommended isolation headers either configure them (docs/exam-server.md in CTM Assessment) or run the included server, which needs only Python 3.12 or newer: python3 serve.py <directory> --bind 0.0.0.0 --port 8443 --cert <certificate.pem> --key <key.pem>. Open the site's web address using the approved SEB configuration on Windows, macOS or iOS after its manual acceptance check (docs/exam-seb.md). Chrome/Edge can also open the site. No Quarto, Node or package installation is needed on the webserver. Plain HTTP supports Run and Stop; Stop restarts Python and resets its variables. Interactive input and cooperative interruption require a secure page with isolation headers and browser support. Copy and paste text into the exam answer window as usual; its SEB policy must permit this. The candidate's code and saved answers are kept in the browser and shown again after a reload. Every candidate must therefore start with a fresh browser profile: each candidate logs in under their own name on the machine, or the machine is wiped before the next candidate. If two candidates use the same browser profile one after the other, the second sees the first one's code and answers. Do not clear browsing data during a candidate's sitting, because the saved answers are lost. External internet access is not required.
 <!-- /IT -->
 
 ## What is and is not tamper-proof

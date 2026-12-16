@@ -84,7 +84,7 @@ def problems(tag, root=None):
         for name, spec in repositories.items():
             commit = spec.get('commit', '')
             # The prefix as a word of its own on a line that names the component
-            # (audit of 20 Nov: a substring could match inside another SHA).
+            # (a substring could match inside another SHA).
             named = any(re.search(r'(?<![0-9a-f])' + commit[:7] + r'[0-9a-f]*(?![0-9a-zA-Z])', line) and name in line
                         for line in section.splitlines())
             if name != 'ctm-assessment' and re.fullmatch(r'[0-9a-f]{40}', commit) and not named:

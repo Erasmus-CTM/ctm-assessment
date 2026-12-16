@@ -155,7 +155,7 @@ class Workflow(unittest.TestCase):
         self.assertLess(publish['run'].index('!= open'), publish['run'].index('"$PUBLISH" --remote'))
 
     def test_only_the_docs_text_tests_of_the_public_text_file_run_here(self):
-        self.assertIn("-k removed_under_f08 -k no_text_calls", self.text)
+        self.assertIn("-k text_removed_earlier -k no_text_calls", self.text)
 
     def test_the_cache_key_covers_the_files_that_decide_the_staged_package(self):
         for needed in ('hashFiles(', 'native/release.json', 'native/stack-pin.json', 'native/stack-files.json', 'native/classified-errcatch.lisp',

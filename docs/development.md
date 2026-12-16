@@ -64,7 +64,7 @@ renders).
 courses with the pages' own math-exercise.js in jsdom (`cases.cjs`):
 
 - cells with answer keys: the keys, perturbations of each key (for a custom
-  checker also all keys wrong at once), the audit's challenge answers
+  checker also all keys wrong at once), the challenge answers
   (`challenges.json`), and for numeric cells with decimal
   places, significant figures or a tolerance boundary probes in a cell's
   first two variants (step-2 review S7): the two half-way values next to the
@@ -72,7 +72,7 @@ courses with the pages' own math-exercise.js in jsdom (`cases.cjs`):
   tolerance (where the binary difference equals it) and just inside and
   outside it;
 - cells that decide without answer keys (custom checkers, dynamic matrices;
-  step-2 finding 1 and review S1): the teacher answers of `answers.json`
+  step-2 review S1): the teacher answers of `answers.json`
   (by corpus and label, each with the verdict it must get), the challenge
   answers, a fixed probe set in the fields without a key (`PROBES`: numbers,
   symbols, expressions, collections, a matrix, invalid input, a dunder), and

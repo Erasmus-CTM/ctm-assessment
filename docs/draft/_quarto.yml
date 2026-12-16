@@ -51,7 +51,7 @@ website:
             href: contributing/writing.qmd
   page-footer:
     center: |
-      Draft documentation. Text: [CC BY 4.0](/help/licences-and-credits.qmd). Code blocks in examples: [CC0](/help/licences-and-credits.qmd). Software: AGPL-3.0-or-later.
+      Draft documentation. Text: [CC BY 4.0](/help/licences-and-credits.qmd). Code blocks in examples: [CC0](/help/licences-and-credits.qmd). CTM Assessment's own code: AGPL-3.0-or-later. [Included parts keep their own licences](/help/licences-and-credits.qmd).
 # STACK cards on the pages use Maxima. Saying so keeps a strict build quiet about the default.
 stack:
   cas: maxima

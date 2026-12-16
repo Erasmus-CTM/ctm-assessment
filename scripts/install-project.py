@@ -70,8 +70,8 @@ def git_identity(root=ROOT):
 
     Changed means a modified tracked file or an untracked file under a folder
     the package is built from. A checkout with .git that Git cannot read (no
-    git, "dubious ownership") is an error, not a checkout without Git (audit
-    of 20 Nov: R-04 failed open)."""
+    git, "dubious ownership") is an error, not a checkout without Git (a check that
+    cannot run must not pass)."""
     if not (root / ".git").exists():
         return None
     if shutil.which("git") is None:

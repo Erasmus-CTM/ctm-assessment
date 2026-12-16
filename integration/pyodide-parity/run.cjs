@@ -5,7 +5,7 @@
 // given rendered sites, every variant, graded with the page's own
 // math-exercise.js in jsdom (Node builds of Pyodide; SymPy, mpmath and
 // NetworkX from each version's verified wheels): the answer keys,
-// perturbations of each key, the October 2026 audit's challenge answers,
+// perturbations of each key, the challenge answers,
 // boundary probes of numeric cells, the generated variants' fixtures, and for
 // cells without keys or with a diagram response the teacher answers of
 // answers.json (with the verdict each must get), probes and the responses of

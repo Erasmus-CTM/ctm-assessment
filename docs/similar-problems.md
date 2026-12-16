@@ -300,7 +300,7 @@ Generator and solver are two different models by default here (decision 4). When
 ## 10. Pull requests
 
 Step 0 is one docs-only PR to ctm-assessment. Stop and report to AC before
-starting G1. G1–G4 are one PR each, prepared as a stacked set (step 1 design, §12.1, kept in the private audit repository).
+starting G1. G1–G4 are one PR each, prepared as a stacked set (step 1 design, §12.1).
 Pins and required shipped copies point at exact reviewed heads, without
 `CTM-Review-Refs` head trailers. AC alone merges in the order given, using merge
 commits only; no tag or deployment is part of this work.

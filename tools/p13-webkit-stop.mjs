@@ -10,9 +10,10 @@
 // (tools/p13-cpu.mjs: `ps`, so it works on macOS and Linux). If that meter does not see the spinning
 // program the check fails: it does not fall back to whole-host CPU, which includes background load.
 // It is a control as much as a measurement: while each program runs, the meter must read at least BUSY_MIN cores, otherwise the check would pass because it is blind. After a Stop
-// and the restart, it must read at most IDLE_MAX cores in IDLE_WINDOWS consecutive windows within
-// IDLE_WITHIN_MS (the restarted worker's own start-up is busy and is waited out first), and the next
-// Run must work. A stray worker shows as a core that stays busy.
+// and the restart, it must read at most IDLE_MAX cores in IDLE_WINDOWS consecutive windows, and the next
+// Run must work. A stray worker shows as a core that stays busy. The time counted is the time from the moment the
+// new worker is ready to the start of those quiet windows, and it must stay within a few seconds (tools/p13-stop-idle.mjs,
+// BUSY_AFTER_READY_MAX_MS, 5 s): the restarted worker's own warm-up is included, a slow restart is not.
 //
 // Limit: this check shows that Stop works on the shipped build; it does not prove that it would catch
 // the leak. A control run against a copy of the site with the self-stop probe patched out (both worker
@@ -25,8 +26,12 @@ import os from 'node:os';
 import {webkit,chromium} from 'playwright';
 import {control} from './p13-controls.mjs';
 import {createMeter} from './p13-cpu.mjs';
+import {judge,limitsFromEnv} from './p13-stop-idle.mjs';
 
-const BUSY_MIN=0.6, IDLE_MAX=0.35, IDLE_WINDOWS=3, IDLE_WITHIN_MS=90000, IDLE_WARN_MS=30000, RUN_AFTER_STOP_MS=30000;
+const BUSY_MIN=0.6, RUN_AFTER_STOP_MS=30000, GIVE_UP_MS=90000;
+const limits=limitsFromEnv(process.env);
+// The page that has just loaded is not a Stop: its own start-up may keep a core busy for longer, so the baseline is only waited for.
+const baselineLimits={...limits,BUSY_AFTER_READY_MAX_MS:90000,BUSY_AFTER_READY_WARN_MS:90000};
 const engine=process.env.P13_BROWSER||'webkit';
 const stops=Number(process.env.P13_STOPS||8);
 const lan=Object.values(os.networkInterfaces()).flat().find(x=>x.family==='IPv4'&&!x.internal)?.address;
@@ -56,15 +61,18 @@ async function finished(page,limit=timeout) {
 }
 const code=(page,text)=>page.evaluate(text=>qpyodideCellContainer.cells[0].primaryUnit.editor.setValue(text),text);
 
-// Idle: IDLE_WINDOWS consecutive one-second windows at or below IDLE_MAX, within the limit.
-async function settle() {
-  const started=Date.now();let quiet=0,last=0;const readings=[];
-  while(Date.now()-started<IDLE_WITHIN_MS) {
-    last=await meter.read(1000);readings.push(Number(last.toFixed(2)));
-    quiet=last<=IDLE_MAX?quiet+1:0;
-    if(quiet>=IDLE_WINDOWS)return {idle:true,afterMs:Date.now()-started,lastCores:last,readings};
+// Idle: the CPU is quiet for IDLE_WINDOWS consecutive one-second windows, and the time from "the new worker is ready" (now) to
+// the start of those windows is within BUSY_AFTER_READY_MAX_MS (a busy window past the limit fails the check at once). GIVE_UP_MS
+// only ends the loop for the baseline, which is waited for and not limited to a few seconds.
+async function settle(rules=limits) {
+  const started=Date.now();const samples=[],readings=[];
+  for(;;) {
+    const startMs=Date.now()-started;
+    const cores=await meter.read(1000);
+    samples.push({startMs,endMs:Date.now()-started,cores});readings.push(Number(cores.toFixed(2)));
+    const result=judge(samples,rules);
+    if(result.verdict!=='waiting'||Date.now()-started>=GIVE_UP_MS)return {idle:result.verdict==='idle',tooBusy:result.verdict==='too-busy',busyMs:result.busyMs,warn:Boolean(result.warn),afterMs:Date.now()-started,lastCores:cores,readings};
   }
-  return {idle:false,afterMs:Date.now()-started,lastCores:last,readings};
 }
 
 try {
@@ -84,7 +92,7 @@ try {
   await control(page,'.qpyodide-button-run').first().click();
   await page.waitForFunction(()=>document.querySelector('.qpyodide-output-code-area')?.textContent.includes('P13_STOP_BASE 42'),null,{timeout});
   await finished(page);
-  const baseline=await settle();
+  const baseline=await settle(baselineLimits);
   report.baseline=baseline;
   assert.ok(baseline.idle,'the page is idle before the first program: '+JSON.stringify(baseline));
 
@@ -105,9 +113,10 @@ try {
     await ready(page);await finished(page);
     entry.restartMs=Date.now()-stopped;
     const idle=await settle();
-    entry.idle=idle.idle;entry.idleAfterMs=idle.afterMs;entry.idleReadings=idle.readings;entry.lastCores=Number(idle.lastCores.toFixed(2));
+    entry.idle=idle.idle;entry.idleAfterMs=idle.afterMs;entry.busyAfterReadyMs=idle.busyMs;entry.idleReadings=idle.readings;entry.lastCores=Number(idle.lastCores.toFixed(2));
     if(!idle.idle) {
-      entry.leak=`CPU stays at ${idle.lastCores.toFixed(2)} cores ${idle.afterMs} ms after the restart`;
+      entry.leak=idle.tooBusy?`a core stayed busy for more than ${limits.BUSY_AFTER_READY_MAX_MS} ms after the new worker was ready (readings ${JSON.stringify(idle.readings)})`
+        :`CPU stays at ${idle.lastCores.toFixed(2)} cores ${idle.afterMs} ms after the restart`;
       assert.fail(`After Stop ${index+1} ("${program.name}") the browser is still busy: ${entry.leak}`);
     }
     // The next Run works and starts at once.
@@ -124,9 +133,9 @@ try {
 } finally {
   fs.writeFileSync(process.env.P13_REPORT||'/tmp/p13-webkit-stop.json',JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report));
-  // Idle time after each Stop in the job summary; a slow return to idle is a warning, not a failure.
-  const rows=report.stops.map(x=>`| ${x.stop} | ${x.program} | ${x.busyCores} | ${x.idleAfterMs===undefined?'-':(x.idleAfterMs/1000).toFixed(1)+' s'} | ${x.nextRunMs===undefined?'-':x.nextRunMs+' ms'} |`);
-  for(const x of report.stops)if(x.idleAfterMs>IDLE_WARN_MS)console.log(`::warning::Stop ${x.stop} (${x.program}): the CPU needed ${(x.idleAfterMs/1000).toFixed(1)} s to return to idle (above ${IDLE_WARN_MS/1000} s); readings ${JSON.stringify(x.idleReadings)}`);
-  if(process.env.GITHUB_STEP_SUMMARY)try{fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`### WebKit Stop check\n\n| Stop | Program | Busy cores | Idle after | Next Run |\n|---|---|---|---|---|\n${rows.join('\n')}\n\n`);}catch{}
+  // The busy time after the new worker was ready, per Stop, in the job summary; above the warning limit it is a warning, above the maximum a failure.
+  const rows=report.stops.map(x=>`| ${x.stop} | ${x.program} | ${x.busyCores} | ${x.busyAfterReadyMs===undefined?'-':(x.busyAfterReadyMs/1000).toFixed(1)+' s'} | ${x.nextRunMs===undefined?'-':x.nextRunMs+' ms'} |`);
+  for(const x of report.stops)if(x.busyAfterReadyMs>limits.BUSY_AFTER_READY_WARN_MS)console.log(`::warning::Stop ${x.stop} (${x.program}): a core stayed busy for ${(x.busyAfterReadyMs/1000).toFixed(1)} s after the new worker was ready (warning above ${limits.BUSY_AFTER_READY_WARN_MS/1000} s, failure above ${limits.BUSY_AFTER_READY_MAX_MS/1000} s); readings ${JSON.stringify(x.idleReadings)}`);
+  if(process.env.GITHUB_STEP_SUMMARY)try{fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`### WebKit Stop check\n\n| Stop | Program | Busy cores | Busy after ready | Next Run |\n|---|---|---|---|---|\n${rows.join('\n')}\n\n`);}catch{}
   await browser.close();
 }

@@ -28,6 +28,38 @@
 /tools/offline-check.mjs                         @aacchhee
 /_extensions/ctm-assessment/                     @aacchhee
 
+# Everything in these folders: the scripts that build, install and check what ships, the CI tools, the exam tools and the
+# integration inputs (pins, locks, the offline IDE and worker). A file added later is covered without a new line.
+/scripts/                                        @aacchhee
+/tools/ci/                                       @aacchhee
+/tools/p13-*                                     @aacchhee
+/tools/offline-ide-exercises.mjs                 @aacchhee
+/integration/                                    @aacchhee
+
+# The text that becomes the IT instructions in the exam ZIP (README-IT.txt) and the SEB guide
+/docs/exam-*.md                                  @aacchhee
+
+# The tests that gate the exam site, the package, the releases and the CI rules
+/tests/ci-policy.test.cjs                        @aacchhee
+/tests/test_exam_docs.py                         @aacchhee
+/tests/codeowners.test.cjs                       @aacchhee
+/tests/test_p13_assets.py                        @aacchhee
+/tests/p13-*                                     @aacchhee
+/tests/offline-check.test.mjs                    @aacchhee
+/tests/offline-check/                            @aacchhee
+/tests/test_ctm_assets.py                        @aacchhee
+/tests/test_assets_*.py                          @aacchhee
+/tests/test_serve_offline.py                     @aacchhee
+/tests/test_release.py                           @aacchhee
+/tests/test_check_component_pins.py              @aacchhee
+/tests/test_review_dependencies.py               @aacchhee
+/tests/test_weekly_repin.py                      @aacchhee
+/tests/test_build_course.py                      @aacchhee
+/tests/test_install_project.py                   @aacchhee
+/tests/test_licence_notices.py                   @aacchhee
+/tests/notices.test.cjs                          @aacchhee
+/tests/test_public_text.py                       @aacchhee
+
 # What runs the checks, and this file
 /.github/workflows/                              @aacchhee
 /.github/CODEOWNERS                              @aacchhee

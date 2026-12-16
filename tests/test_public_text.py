@@ -1,7 +1,7 @@
 """Public text says only what this code does, and names where the browser's Maxima comes from.
 
 Documentation, the CHANGELOG and the README are checked for two things the project's rules ask for:
-text removed under finding F08 does not come back, and the source of Maxima and ECL is precise.
+text that was removed does not come back, and the source of Maxima and ECL is precise.
 
 The removed text is not kept here. REMOVED_SHINGLES holds the SHA-256 of every run of SHINGLE
 consecutive words (lower case, letters and digits only) of the removed passages, so a copy of
@@ -10,6 +10,7 @@ them in any file, however it is wrapped or marked up, is found without this file
 import hashlib
 import json
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -67,7 +68,7 @@ def shingles(text):
 
 
 class PublicText(unittest.TestCase):
-    def test_text_removed_under_f08_does_not_come_back(self):
+    def test_text_removed_earlier_does_not_come_back(self):
         found = []
         for path in TEXTS:
             for start, digest in shingles(path.read_text(encoding='utf-8')):
@@ -116,6 +117,75 @@ class PublicText(unittest.TestCase):
         for path in TEXTS:
             for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
                 if re.search(r'\b(maxima|ecl)\b', line, re.I) and re.search(r'\b(runs unchanged|unchanged upstream|upstream (maxima|ecl)|official upstream)\b', line, re.I):
+                    found.append(f'{path.relative_to(ROOT)}:{number}')
+        self.assertEqual(found, [])
+
+
+# Where the independent review of the project is cited. Public text says what the code does; it names no review, no finding number
+# and no private repository. A line breaches the rule when it
+#   * names a finding identifier (F12, N07, GR-1, R-04, GOV-1, UX-1, P01, B6) and also says "audit" or "finding", or
+#   * has one of the phrases that cite a review: "audit found", "audit of", "audit finding", "audit report", "private audit",
+#     "independent audit", "consolidation audit", "audit's", "<month> audit", "audit text".
+# Technical uses of the word do not match: "request audit", "audit script", "audited context", "__storeAudit".
+FINDING_ID = re.compile(r'\b(?:F\d{2}|N\d{2}|GR-\d|R-0\d|GOV-\d|UX-\d|P0\d|B\d)\b')
+MENTIONS_REVIEW = re.compile(r'\b(?:audit|audits|finding|findings)\b', re.I)
+CITES_REVIEW = re.compile(
+    r"\baudit(?:'s| found| of| finding| report| repository| text)\b|\b(?:private|independent|consolidation|security) audit\b"
+    r"|\b(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\b(?: \d{1,4})? audit\b"
+    r"|\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* audit\b", re.I)
+TEXT_SUFFIXES = {'.md', '.qmd', '.py', '.js', '.mjs', '.cjs', '.lua', '.yml', '.yaml', '.json', '.txt', '.html', '.css', '.sh', '.toml', ''}
+
+
+def breach(line):
+    """Why this line cites a review in public text, or None."""
+    if CITES_REVIEW.search(line):
+        return 'cites a review: ' + CITES_REVIEW.search(line).group(0)
+    if MENTIONS_REVIEW.search(line) and FINDING_ID.search(line):
+        return 'names a finding: ' + FINDING_ID.search(line).group(0)
+    return None
+
+
+def tracked_text_files():
+    try:
+        names = subprocess.run(['git', 'ls-files'], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split('\n')
+    except (OSError, subprocess.CalledProcessError):
+        names = [str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and not SKIP_DIRS & set(p.relative_to(ROOT).parts)]
+    for name in names:
+        path = ROOT / name
+        if name and path.is_file() and path.suffix in TEXT_SUFFIXES and path.name != 'package-lock.json':
+            yield path
+
+
+class NoReviewCitations(unittest.TestCase):
+    def test_the_rule_finds_citations_and_leaves_technical_uses_alone(self):
+        for cited in ('an audit finding F12 about the pins', 'the audit of 20 Nov found it', 'R-04 of the 30 Oct audit', 'GOV-1 is a finding',
+                      'Audit 2026-12-12, findings F03, F04', 'the private audit repository', 'the audit\'s challenge answers', 'UX-1 finding',
+                      'The October 2026 audit says', 'the audit report', 'an independent audit', 'found by the audit text', 'in the 16 Dec audit'):
+            with self.subTest(cited=cited):
+                self.assertIsNotNone(breach(cited), cited)
+        for fine in ('request audit acknowledgement timeout', 'window.__storeAudit = {depth: 0}', 'an audited context route', 'the audit script runs first',
+                     'Try finding a missing length', 'Leave out finding numbers, step numbers and commit hashes', 'review A2 S1 and the B6 order fix',
+                     'a note on P01 in the product table', 'proxy.restart("audit restart")', 'the audit function is inserted', 'F12 is a function key'):
+            with self.subTest(fine=fine):
+                self.assertIsNone(breach(fine), fine)
+
+    def test_no_tracked_text_cites_a_review_or_a_finding(self):
+        this = Path(__file__).resolve()
+        found = []
+        for path in tracked_text_files():
+            if path.resolve() == this:
+                continue
+            for number, line in enumerate(path.read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+                why = breach(line)
+                if why:
+                    found.append(f'{path.relative_to(ROOT)}:{number}: {why}')
+        self.assertEqual(found, [])
+
+    def test_the_changelog_and_the_docs_name_no_private_repository(self):
+        found = []
+        for path in (ROOT / 'CHANGELOG.md', ROOT / 'README.md', *sorted((ROOT / 'docs').rglob('*.md'))):
+            for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+                if re.search(r'ctm-audits|private (?:audit )?repositor', line, re.I):
                     found.append(f'{path.relative_to(ROOT)}:{number}')
         self.assertEqual(found, [])
 

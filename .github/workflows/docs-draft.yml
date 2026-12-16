@@ -96,7 +96,7 @@ jobs:
         run: python -m unittest discover -s docs/draft/_tools/tests
       # Only the tests of the documentation text; the others of this file check the package's own files and have their own workflows.
       - name: Public text (nothing removed comes back), including the generated pages
-        run: python -m unittest discover -s tests -p 'test_public_text.py' -k removed_under_f08 -k no_text_calls
+        run: python -m unittest discover -s tests -p 'test_public_text.py' -k text_removed_earlier -k no_text_calls
       - name: Vale (writing rules, version pinned)
         uses: errata-ai/vale-action@v2
         with:

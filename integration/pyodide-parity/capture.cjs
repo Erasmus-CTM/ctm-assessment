@@ -196,7 +196,7 @@ function provenance(corpora, written, only) {
     'Inputs: each request is what a rendered page of the corpus sent to the checker library. The answers typed into the pages',
     'come from the corpus itself (answer keys, authored tests, variant fixtures) or were written for the harness in the umbrella,',
     'under the umbrella\'s licence (AGPL-3.0-or-later, compatible with every exported corpus): the probe set and the boundary',
-    'probes (`cases.cjs`), the audit\'s challenge answers (`challenges.json`) and the teacher answers (`answers.json`).', '',
+    'probes (`cases.cjs`), the challenge answers (`challenges.json`) and the teacher answers (`answers.json`).', '',
     '| File | Corpus | Rows | Source | Licence | Exported |', '|---|---|---|---|---|---|'];
   for (const [file, info] of Object.entries(written).sort()) {
     if (only === 'export' && !info.export) continue;

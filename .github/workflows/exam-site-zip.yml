@@ -491,7 +491,7 @@ jobs:
           done
           if [ -z "$found" ]; then echo "::error::No release $TAG after 2 hours; nothing uploaded"; exit 1; fi
           # A published ZIP is never replaced: the ZIP is not byte-reproducible
-          # and exam IT records its SHA-256 (audit of 20 Nov).
+          # and exam IT records its SHA-256.
           assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           for name in python-offline-website.zip SHA256SUMS README-IT.txt; do
             if printf '%s\n' "$assets" | grep -qxF "$name"; then

@@ -98,7 +98,7 @@ class Release(unittest.TestCase):
             installer.check_release('0.9.0')
 
     def test_a_git_checkout_must_be_the_clean_tag(self):
-        # R-04 of the 30 Oct audit: the version and pins alone did not bind the checkout to the tag.
+        # The version and pins alone did not bind the checkout to the tag.
         with patch.object(installer, 'package_version', return_value='0.9.0'), \
                 patch.object(installer, 'manifest', return_value=self.manifest()):
             with patch.object(installer, 'git_identity', return_value=(set(), False)), \
