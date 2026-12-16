@@ -300,8 +300,7 @@ Generator and solver are two different models by default here (decision 4). When
 ## 10. Pull requests
 
 Step 0 is one docs-only PR to ctm-assessment. Stop and report to AC before
-starting G1. G1–G4 are one PR each, prepared as a stacked set under
-[step 1 §12.1](consolidation/2026-10-step1.md#121-amendment-stacked-sets-ac-20-oct-2026-binding).
+starting G1. G1–G4 are one PR each, prepared as a stacked set (step 1 design, §12.1, kept in the private audit repository).
 Pins and required shipped copies point at exact reviewed heads, without
 `CTM-Review-Refs` head trailers. AC alone merges in the order given, using merge
 commits only; no tag or deployment is part of this work.
@@ -317,7 +316,7 @@ head tree. See step 1 §12.1 for the complete checks.
 | G1 | ctm-checkers | `math_exercise.compute_key` with the recipe list and its admission; tests including hostile recipe text |
 | G2 | ctm-libs | per-call generation options (§5), generator-model and `similar` settings, generation guidance in existing teaching policies (§6.1), strings |
 | G3 | math-exercise | button, panel, generation flow, author guidance (§6.1), checks, `#| similar:`, store nesting, copy/export and local key reports/re-check (§11), public `setupCell`; Playwright with a mocked provider |
-| G4 | ctm-assessment | re-pin, example page, reference docs, browser tests, log line in `docs/consolidation/README.md` |
+| G4 | ctm-assessment | re-pin, example page, reference docs, browser tests, log line in the consolidation work log |
 | R1 | rag_app | `/retrieve`, the relay and its hardening |
 | R2 | ctm-libs, math-exercise | retrieval as a context provider (`ai-feedback: retrieval:`), docs |
 

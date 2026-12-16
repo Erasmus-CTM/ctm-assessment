@@ -1,0 +1,9 @@
+extends: existence
+message: "Hedging word '%s'. State what works and what does not, once."
+level: warning
+ignorecase: true
+scope: sentence
+tokens:
+  - 'it should be noted that'
+  - 'may possibly'
+  - 'in some cases it may'

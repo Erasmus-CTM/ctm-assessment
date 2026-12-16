@@ -1,0 +1,13 @@
+---
+title: "Exams"
+description: "Build a site that works without internet for an exam, and serve it safely."
+engine: markdown
+---
+
+Build a site that works without internet for an exam, and serve it safely.
+
+::: {.callout-note}
+## This section is being written
+
+The pages for "Exams" are not ready yet. Until they are, the README of each part on GitHub still describes it.
+:::

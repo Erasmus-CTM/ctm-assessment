@@ -1,0 +1,94 @@
+# The `pyodide:` settings of pyodide-interaktiv, as CTM Assessment pages use them.
+# pyodide-interaktiv is a separate repository that this project does not change,
+# so its list lives here. _tools/tests/test_pyodide_options.py compares it with
+# the installed package (qpyodide.lua) in both directions.
+#
+# Cell options (`#| eval`, `#| echo`, `#| pdf-fallback` ...) are not listed yet.
+component: pyodide-interaktiv
+options:
+  - key: lang
+    where: settings
+    section: pyodide
+    type: string
+    description: Language of the buttons and messages in Python exercises. By default it follows the page language.
+    example: "lang: nb"
+  - key: base-url
+    where: settings
+    section: pyodide
+    type: string
+    description: Address of your own copy of Pyodide, the Python that runs in the browser. Use it only if you host Pyodide yourself.
+    example: "base-url: https://cdn.jsdelivr.net/pyodide/v0.28.3/"
+  - key: build-variant
+    where: settings
+    section: pyodide
+    type: string
+    default: full
+    description: Which Pyodide build to load. Use it together with base-url.
+    example: "build-variant: full"
+  - key: home-dir
+    where: settings
+    section: pyodide
+    type: string
+    default: /home/pyodide
+    description: The folder Python starts in, inside the browser.
+    example: "home-dir: /home/pyodide"
+  - key: show-startup-message
+    where: settings
+    section: pyodide
+    type: boolean
+    description: Shows a message at the top of the page while Python starts.
+    example: "show-startup-message: false"
+  - key: feedback
+    where: settings
+    section: pyodide
+    type: boolean
+    default: true
+    description: Gives Python cells a Feedback button with AI feedback.
+    example: "feedback: false"
+  - key: feedback-storage
+    where: settings
+    section: pyodide
+    type: choice
+    values: [session, local]
+    default: session
+    description: Keeps the students' AI settings until the tab closes (session) or on the computer (local).
+    example: "feedback-storage: local"
+  - key: feedback-hints
+    where: settings
+    section: pyodide
+    type: boolean
+    default: true
+    description: Gives AI feedback as hints that get stronger step by step.
+    example: "feedback-hints: false"
+  - key: pdf-fallback
+    where: settings
+    section: pyodide
+    type: boolean
+    default: false
+    description: In PDF and Word output, shows a cell as plain highlighted Python instead of raw text.
+    example: "pdf-fallback: true"
+  - key: local-storage
+    where: settings
+    section: pyodide
+    type: boolean
+    default: false
+    description: Saves what students type in their browser, so it is still there after a reload.
+    example: "local-storage: true"
+  - key: local-storage-epoch
+    where: settings
+    section: pyodide
+    type: string
+    description: Change this text to clear everything that students saved earlier. Use it on shared computers.
+    example: "local-storage-epoch: week-3"
+  - key: packages
+    where: settings
+    section: pyodide
+    type: list
+    description: Python packages to load when the page opens.
+    example: "packages: [numpy, matplotlib]"
+  - key: "<format>-autoexec"
+    where: settings
+    section: pyodide
+    type: boolean
+    description: For one output format, such as pdf-autoexec, runs the cells with a local Python and shows their real output.
+    example: "pdf-autoexec: true"

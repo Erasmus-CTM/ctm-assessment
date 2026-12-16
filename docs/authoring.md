@@ -33,7 +33,7 @@ the `.xml` file next to the page and name the question.
 ````
 
 The answer is checked in the browser by Maxima, with the STACK Maxima library
-(`cas: maxima`, the default for online pages since 1.0), or by SymPy
+(`cas: maxima`, the default for online pages), or by SymPy
 (`cas: sympy`).
 Building a page with Maxima questions needs the STACK runtime staged once;
 the [ctm-stack documentation](https://github.com/Erasmus-CTM/ctm-stack#readme)

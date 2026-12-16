@@ -28,7 +28,7 @@ JXG.QuartoAssessment.register({
 });
 ```
 
-```{math-exercise}
+```{.math-exercise}
 #| label: integration-jsxgraph-length
 #| context: task-jsxgraph-math, jsxgraph:assessment-triangle
 The right triangle has perpendicular sides 3 and 4. The sloping side has length _[5].

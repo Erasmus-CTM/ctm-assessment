@@ -1,6 +1,6 @@
 ---
 title: "Working feedback examples"
-# Quarto 1.10 would otherwise send the exercise blocks to Jupyter (docs/installation.md).
+# The Pyodide cells ({pyodide-python}, from the Pyodide extension) would otherwise go to Jupyter on newer Quarto (docs/installation.md).
 engine: markdown
 filters: [_filters/example-source.lua, ctm-assessment]
 ai-feedback:

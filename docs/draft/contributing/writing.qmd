@@ -1,0 +1,60 @@
+---
+title: "Writing style"
+description: "The rules every page of this documentation follows, and how they are checked."
+engine: markdown
+---
+
+Write for a teacher who knows Quarto a little and does not program. Every page follows these rules.
+
+## The rules
+
+1. Say what to do, then why, in that order.
+2. Keep sentences short: about 20 words or fewer. One idea in each. Use the active voice ("Add…", "Students see…").
+3. Use plain words. Leave out finding numbers, step numbers, pull request numbers, commit hashes and internal code names. Do not write "since 0.9" or "before step 3". History belongs in the CHANGELOG.
+4. State what works and what does not, once. Collect limits in a short "Limits" list. Do not hedge in every paragraph.
+5. Every page has at least one live example, with its exact source right under it. Source comes before explanation.
+6. Use one word for one thing: "exercise", "check", "feedback", "hint", "package". Explain a word the teacher may not know in one clause, or link the glossary.
+7. Say "you" for the teacher and "students" for learners.
+8. Headings name a task ("Accept any equivalent answer"), not a feature. The option name goes in the first line under the heading.
+9. Show no raw HTML in examples. Use Markdown forms. Every example works with `filters: [ctm-assessment]` and nothing else.
+10. A reference page may be a terse table. Each row has a plain one-sentence description and an example value.
+11. Write English first. Norwegian or German words appear only where a teacher sees them in the interface.
+12. Do not give false precision: "about 45 MB", not "45,113,872 bytes".
+
+## Before and after
+
+| Before | After |
+|---|---|
+| Without `storage:` the settings, the personal key included, stay in the browser tab (session storage); `storage: local` keeps them on the device, shared across pages on the same origin, and is an explicit choice. | Students' AI settings, including their key, are forgotten when they close the tab. To keep them on the computer, add `storage: local`. Do not use this on shared computers. |
+| (Packages before step 3 also installed `ai-feedback`, a thin alias of ctm-libs; an old copy left in a course is inert.) | Do you still have an `_extensions/ai-feedback` folder? You can delete it. |
+| A check that runs longer than 20 s offers **Stop** when Python runs in a worker, but loading is not counted, and a load that has not finished after 180 s offers Stop too. | If a check takes more than 20 seconds, students get a **Stop** button. To change the time, set `ctm-assessment: stop-after: 30`. |
+
+## Keep this voice
+
+"Start with a learning goal small enough for a student to attempt in a few minutes."
+"A useful hint leaves the student something to do."
+
+## A good example
+
+1. It starts from a real course situation, in one line.
+2. It says in two or three sentences why this check, policy or reveal fits.
+3. It is live on the page, with its exact source directly below and a copy button. Nothing is hidden: a policy file or a `.py` file is shown too.
+4. It works when pasted into a page with `filters: [ctm-assessment]`.
+5. A "Try this" line gives a correct answer, one typical mistake, and what students then see.
+6. It has `#| tests:` (or STACK tests) that include that mistake, so the build proves the example works.
+7. It is short: about 25 lines of source at most, with no HTML.
+8. A "Make it your own" line suggests an easier or harder version, or another language.
+9. It comes from real course material where possible, and says so.
+
+## How the rules are checked
+
+- **Vale** (`docs/draft/.vale.ini` and `docs/draft/_styles/CTM/`) warns about long sentences and the passive voice, and stops the build on banned words such as finding numbers and internal code names. This page is exempt: it has to name them.
+- **Public-text guards** (`docs/draft/_tools/tests/test_public_text.py`) apply the repository's text rules to every page and example under `docs/draft`.
+- **The build** fails on a broken internal link and on any warning from the CTM filters.
+
+## Pages and examples in this site
+
+- Put a shared example in `_examples/<name>.qmd` and include it with `{{< include ../_examples/<name>.qmd >}}`. The source filter shows its source under it.
+- Start each page with `engine: markdown` in its header. Quarto 1.11 needs it for pages with exercises. A test checks it.
+- Do not list `filters:` on a page. The site does that once.
+- Reference tables come from `_generated/`. Do not type option names by hand: add them to the component's `options.yml` and the tables follow.

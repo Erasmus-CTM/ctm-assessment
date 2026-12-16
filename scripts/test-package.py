@@ -16,7 +16,9 @@ import subprocess
 import sys
 import tempfile
 
+# The bootstrap (ctm-libs' file, copied by every component and by pyodide-interaktiv) prints the .tar.gz; the components' own messages print the .zip.
 INSTALL = 'quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.tar.gz'
+INSTALL_ZIP = INSTALL.replace('ctm-assessment.tar.gz', 'ctm-assessment.zip')
 archive = Path(sys.argv[1]).resolve()
 # Optional second argument: the ZIP build of the same package, which `quarto add <URL>` needs on Windows.
 archive_zip = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
@@ -141,12 +143,12 @@ Use exact values.
 Explain a half.
 :::
 
-```{math-exercise}
+```{.math-exercise}
 #| context: none
 Compute 2+2: _[4]
 ```
 
-```{py-exercise}
+```{.py-exercise}
 #| task: Return two.
 def answer():
     return 0
@@ -330,7 +332,8 @@ assert answer() == 2
         (course / '_quarto.yml').write_text(f'project:\n  type: default\n  render: [{page}]\nfilters: [ctm-assessment]\n')
         result = render(course, expect_ok=page == 'python.qmd')
         if page == 'mixed.qmd':
-            assert result.returncode != 0 and 'needs ctm-checkers' in result.stderr and INSTALL in result.stderr, result.stderr
+            # ctm-libs prints the .zip install command (the bootstrap hint below keeps the .tar.gz for now).
+            assert result.returncode != 0 and 'needs ctm-checkers' in result.stderr and INSTALL_ZIP in result.stderr, result.stderr
     shutil.move(away, extensions / 'ctm-checkers')
     # The migration command ships with the package. It moves the separately
     # added copies (still in Erasmus-CTM/ here) aside, repairs the filters entries
