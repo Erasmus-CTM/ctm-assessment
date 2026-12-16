@@ -122,6 +122,11 @@ class Check(unittest.TestCase):
         self.assertIn('sitemap.xml: cannot be reached', found[0])
         self.assertFalse(any('no sitemap' in note for note in notes), notes)
 
+    def test_search_index_hrefs_are_read_as_paths_below_the_site(self):
+        index = b'[{"href": "index.html"}, {"href": "#top"}, {"href": "a.html?x=1#s"}, {"href": "/site/b%20c.html"}, {"href": "sub/"}]'
+        pages = self.module.live_search_pages('https://h.example/site/', fetch=lambda url: index)
+        self.assertEqual(pages, ['index.html', 'a.html', 'b c.html', 'sub/'])
+
     def test_a_search_index_that_is_not_json_is_a_problem(self):
         with self.assertRaises(self.module.Unreadable):
             self.module.live_search_pages('http://x/', fetch=lambda url: b'<html>')

@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 
 REQUIRED = ['index.html', 'ctm-assessment.zip', 'ctm-assessment.tar.gz', 'resolved-repos.json', '.ctm-gh-pages']
@@ -94,9 +95,13 @@ def live_search_pages(base, fetch=get_listing):
     pages = []
     for entry in entries if isinstance(entries, list) else []:
         href = str(entry.get('href', '')) if isinstance(entry, dict) else ''
-        path = relative(href.split('#', 1)[0], base).lstrip('/')
-        if href and path not in pages:
-            pages.append(path or 'index.html')
+        if not href:
+            continue
+        path = urllib.parse.unquote(urllib.parse.urlsplit(urllib.parse.urljoin(base, href)).path)
+        root = urllib.parse.urlsplit(base).path
+        path = (path[len(root):] if path.startswith(root) else path).lstrip('/') or 'index.html'
+        if path not in pages:
+            pages.append(path)
     return pages
 
 
