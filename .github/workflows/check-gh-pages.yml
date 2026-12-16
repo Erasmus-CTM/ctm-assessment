@@ -1,0 +1,25 @@
+name: Check gh-pages against the live site
+
+# Run by hand before Settings, Pages, Source is switched from GitHub Actions to the gh-pages branch:
+# tools/ci/check-gh-pages.py checks that gh-pages holds every file the live site serves and that the
+# install files are the same bytes. It only reads; it changes neither the branch nor the site.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Compare gh-pages with the live site
+        run: python3 tools/ci/check-gh-pages.py --remote "https://github.com/${GITHUB_REPOSITORY}.git" --site-url "https://erasmus-ctm.github.io/ctm-assessment/"

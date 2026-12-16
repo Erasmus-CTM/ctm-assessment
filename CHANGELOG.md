@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A workflow runs the gh-pages check by hand** (no behaviour change of the package). `check-gh-pages.yml` (dispatch only, `contents: read`) runs `tools/ci/check-gh-pages.py` against the live site, so the check can be run before Settings, Pages, Source is switched to `gh-pages` without a local clone. Test: `tests/ci-policy.test.cjs`.
 - **The basis example names its space `plane`** (no behaviour change). `examples/_mathematics.qmd` passed `space_name="the plane"` to `assess_basis`, and the feedback sentences add "the" themselves ("the the plane"). The name is now `plane` (ctm-checkers also drops a leading "the" or "a" now).
 
 - **The package test accepts the `.zip` or the `.tar.gz` install command in the ctm-checkers error of ctm-libs** (no behaviour change). `quarto add .../ctm-assessment.tar.gz` fails on Windows, and ctm-libs, ctm-stack and the components now print the `.zip` in their own messages; the pinned ctm-libs prints the `.tar.gz` until the weekly re-pin moves it, so `scripts/test-package.py` accepts both. The shared `ctm-bootstrap.lua` keeps the `.tar.gz` hint for now, because pyodide-interaktiv copies it too; its hint moves to the `.zip` together with pyodide-interaktiv later. The `.tar.gz` stays published.
