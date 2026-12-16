@@ -82,7 +82,7 @@ python scripts/setup-feedback-integration.py --test --browser
 
 Commit the updated `repos.json` with the passing run. `--follow-branches`
 builds against the branch tips without changing the manifest; the scheduled
-**Track component branches** workflow does this weekly and fails early when a
+**Track component branches** workflow does this nightly and warns early when a
 component change breaks the combined page. A pin that its branch does not
 contain (the JSXGraph pin) stays, with a log line saying so.
 For unmerged dependencies, explicitly select a review branch:

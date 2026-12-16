@@ -1,0 +1,42 @@
+---
+title: "Checklist for exam IT"
+description: "What to do before the exam, on the day, and afterwards, for the offline Python exam site."
+engine: markdown
+---
+
+Print this page or copy it into your own exam plan. Each item links to the page
+that explains it.
+
+## Weeks before
+
+- [ ] Get the ZIP and check it with `SHA256SUMS`. Write the checksum in your exam notes. Use this ZIP for every sitting. [Get the exam site](build-exam-site.qmd)
+- [ ] Choose one fixed host name for the exam server. Students must always use this name, never an IP address. [Keep one address](serve.qmd#keep-one-address)
+- [ ] Get a certificate that every exam computer trusts. [Serve it on the exam network](serve.qmd)
+- [ ] Install Python 3.12 or newer on the server. Unpack the ZIP and start `serve.py`, or set up your own web server with the same headers.
+- [ ] Make the SEB configuration. [Settings](safe-exam-browser.qmd#settings)
+- [ ] Decide how students hand in. The default is text that they copy into the exam system. Downloads and uploads stay off unless you decide otherwise.
+- [ ] Decide how every candidate gets a fresh browser profile: own login, a wiped computer, or on a shared iPad SEB's clear-session setting. [Fresh browser profile](safe-exam-browser.qmd#give-every-candidate-a-fresh-browser-profile)
+
+## The week before
+
+- [ ] Do the [dry run](safe-exam-browser.qmd#dry-run-before-the-first-exam) on Windows, macOS and iOS, as many as your exam uses. Do it on plain HTTP and on HTTPS. Do it on the real exam computer image, with the internet off.
+- [ ] Run the [server check](serve.qmd#check-the-server-from-an-exam-computer) on every type of exam computer. Both lines must say `True`.
+- [ ] Only the exam server may appear in the network log.
+- [ ] Plan the load. Opening the editor downloads about 8 MB per student. A student who imports all five libraries downloads about 35 MB more. For 200 students that is about 1.6 GB at the start, and up to about 8.5 GB if everyone imports everything: over a minute on a 1 Gbit/s link. Let students check in in groups.
+- [ ] Test with 50 to 100 computers at once on the real server.
+- [ ] Tell students what they get: a Python editor with **Run** and **Stop**, the libraries numpy, scipy, sympy, matplotlib and networkx, and saved code. Tell them to ignore the **Exercises** page.
+- [ ] After you change the server or its settings, test again with a fresh browser profile.
+
+## On the day
+
+- [ ] Start the server before students arrive. Keep it running.
+- [ ] Open the start page on one computer and press **Run** once.
+- [ ] Check that each computer starts with empty editors. If it shows code, the profile is not fresh.
+- [ ] Do not change files on the server. Do not clear browser data during the sitting.
+- [ ] If the server stops, tell students to keep working. Open pages keep running and saved code stays. A reload may fail until you restart the server.
+
+## Afterwards
+
+- [ ] Quit SEB. Wipe the profiles, or reset the shared iPads.
+- [ ] Keep the checksum of the ZIP and the table from your dry run with the exam records.
+- [ ] Grade the text students handed in. Do not use the result of an exercise as evidence.
