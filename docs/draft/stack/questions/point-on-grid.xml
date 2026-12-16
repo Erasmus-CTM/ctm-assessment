@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example question written for the CTM Assessment documentation. CC0 1.0: use it as you like. -->
+<quiz><question type="stack">
+<name><text>Drag a point to a grid point</text></name>
+<questionvariables><text>a:rand(4)+1; b:rand(4)+1; ta:[a,b];</text></questionvariables>
+<questionsimplify>1</questionsimplify>
+<questiontext format="html"><text><![CDATA[<p>Drag the point \(P\) to \(({@a@},{@b@})\). The box under the graph shows where it is.</p>
+[[jsxgraph input-ref-ans='ansRef' width='360px' height='360px']]
+var board = JXG.JSXGraph.initBoard(divid, {boundingbox: [-1, 7, 7, -1], axis: true, showNavigation: false, showCopyright: false});
+var p = board.create('point', [0, 0], {name: 'P', size: 4, snapToGrid: true, snapSizeX: 1, snapSizeY: 1});
+stack_jxg.bind_point(ansRef, p);
+board.update();
+[[/jsxgraph]]
+<p>[[input:ans]] [[validation:ans]] [[feedback:prt1]]</p>]]></text></questiontext>
+<generalfeedback format="html"><text><![CDATA[<p>The point \(P\) belongs at \(({@a@},{@b@})\).</p>]]></text></generalfeedback>
+<questionnote format="html"><text><![CDATA[\(P=({@a@},{@b@})\)]]></text></questionnote>
+<defaultgrade>1</defaultgrade><penalty>0.1</penalty>
+<input><name>ans</name><type>algebraic</type><tans>ta</tans><boxsize>12</boxsize><strictsyntax>1</strictsyntax><insertstars>0</insertstars><forbidfloat>0</forbidfloat><checkanswertype>1</checkanswertype><mustverify>1</mustverify><showvalidation>1</showvalidation></input>
+<prt><name>prt1</name><value>1</value><autosimplify>1</autosimplify>
+<node><name>0</name><answertest>AlgEquiv</answertest><sans>ans</sans><tans>ta</tans>
+<truescoremode>=</truescoremode><truescore>1</truescore><truenextnode>-1</truenextnode><trueanswernote>prt1-T</trueanswernote><truefeedback format="html"><text><![CDATA[<p>The point is in the right place.]]></text></truefeedback>
+<falsescoremode>=</falsescoremode><falsescore>0</falsescore><falsenextnode>-1</falsenextnode><falseanswernote>prt1-F</falseanswernote><falsefeedback format="html"><text><![CDATA[<p>The point is not at the place asked for. Read both coordinates again.]]></text></falsefeedback>
+</node></prt>
+<qtest><testcase>1</testcase><testinput><name>ans</name><value>ta</value></testinput><expected><name>prt1</name><expectedscore>1</expectedscore><expectedpenalty>0</expectedpenalty><expectedanswernote>prt1-T</expectedanswernote></expected></qtest>
+<qtest><testcase>2</testcase><testinput><name>ans</name><value>[b,a]</value></testinput><expected><name>prt1</name><expectedscore>0</expectedscore><expectedpenalty>0.1</expectedpenalty><expectedanswernote>prt1-F</expectedanswernote></expected></qtest>
+</question></quiz>

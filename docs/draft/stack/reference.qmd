@@ -1,0 +1,16 @@
+---
+title: "STACK reference"
+description: "Every option of a STACK card and every STACK setting, with a short description and an example."
+engine: markdown
+---
+
+Look up an option here. For how to use a card, start with [STACK questions](index.qmd).
+
+A card is a code block that starts with `{.stack-question}`. It holds only lines that start with `#|`.
+
+{{< include ../_generated/stack-options.md >}}
+
+## Two settings that live elsewhere
+
+- **AI feedback** options such as `feedback-policy` are described in [AI feedback](../feedback/reference.qmd).
+- **Settings for the whole course**, such as `ctm-assessment: variants: approval`, are described in the [settings reference](../help/index.qmd).

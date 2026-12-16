@@ -1,0 +1,1781 @@
+{
+  "version": 1,
+  "question": "stack-determinant",
+  "proposals": [
+    {
+      "record": {
+        "id": "seed=1",
+        "hash": "5fb5302694ea59e5",
+        "note": "",
+        "snapshot": {
+          "math": [],
+          "teacher": [
+            [
+              "ans",
+              "matrix([1,1],[0,1])"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "6d1dc882d712bf8ffe9430a3754b1814fda6a3b772cb8cf02186ffa6345651b2",
+            "admissionWheelHash": "b7aad018294efb40fa9685518b27c34a3d85e4662184fe01bfbf077b32878d21",
+            "python": {
+              "baseWheelSha256": "f4e2e8555ffdfabfd456da72b52d10d0c1b461458139befbb25e6ab3623ed4a9",
+              "version": [
+                3,
+                13,
+                18
+              ],
+              "sympyVersion": "1.13.3",
+              "browserSympyVersion": "1.13.3"
+            },
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "matrix",
+                "teacher": "matrix([1,1],[0,1])",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "matrix": null,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "integers",
+                "value": 1.0,
+                "autosimplify": true,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "PythonChecker",
+                    "student": "ans",
+                    "teacher": "true",
+                    "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"integer_entries\"}}",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "integers-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "integers-F"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "determinant",
+                "value": 1.0,
+                "autosimplify": true,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "PythonChecker",
+                    "student": "ans",
+                    "teacher": "1",
+                    "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"determinant\"}}",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "determinant-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "determinant-F"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "nonidentity",
+                "value": 1.0,
+                "autosimplify": true,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "PythonChecker",
+                    "student": "ans",
+                    "teacher": "false",
+                    "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"identity\"}}",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "nonidentity-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "nonidentity-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "T": "matrix([1,1],[0,1])"
+          },
+          "checksum": "31bea67a9655cac3342e4fb07d1b8b4c68e8ebbbf2ca8362825a1bff745f5344"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "18c7cdcbebb7e730e8881f85c6c0077248ffaa70325baa93efc4e9455a38ba92",
+            "seed": 1,
+            "env": {
+              "T": "matrix([1,1],[0,1])"
+            },
+            "teachers": {
+              "ans": {
+                "source": "matrix([1,1],[0,1])",
+                "type": "matrix",
+                "shape": [
+                  2,
+                  2
+                ]
+              }
+            },
+            "testInputs": [
+              {
+                "ans": "matrix([1,1],[0,1])"
+              },
+              {
+                "ans": "matrix([2,1],[1,1])"
+              },
+              {
+                "ans": "matrix([0,-1],[1,0])"
+              },
+              {
+                "ans": "matrix([1,0],[0,1])"
+              },
+              {
+                "ans": "matrix([1/2,1],[0,2])"
+              },
+              {
+                "ans": "matrix([2,0],[0,2])"
+              },
+              {
+                "ans": "matrix([0,0],[0,0])"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "ans": "matrix([1,1],[0,1])"
+              },
+              {
+                "ans": "matrix([1,0],[0,1])"
+              },
+              {
+                "ans": "matrix([2,0],[0,1])"
+              }
+            ],
+            "approval": {
+              "math": [],
+              "grading": {
+                "integers": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "true",
+                    "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"integer_entries\"}}"
+                  }
+                },
+                "determinant": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "1",
+                    "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"determinant\"}}"
+                  }
+                },
+                "nonidentity": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "false",
+                    "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"identity\"}}"
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "ans": "matrix([1,1],[0,1])"
+              },
+              {
+                "ans": "matrix([2,1],[1,1])"
+              },
+              {
+                "ans": "matrix([0,-1],[1,0])"
+              },
+              {
+                "ans": "matrix([1,0],[0,1])"
+              },
+              {
+                "ans": "matrix([1/2,1],[0,2])"
+              },
+              {
+                "ans": "matrix([2,0],[0,2])"
+              },
+              {
+                "ans": "matrix([0,0],[0,0])"
+              }
+            ],
+            "question_html": "<p>Enter any integer \\(2\\times2\\) matrix \\(A\\ne I_2\\) with \\(\\det(A)=1\\).</p><p><span class=\"stack-answer stack-matrix\" data-name=\"ans\" data-matrix-spec=\"{&quot;name&quot;:&quot;ans&quot;,&quot;rows&quot;:{&quot;auto&quot;:false,&quot;initial&quot;:2,&quot;min&quot;:2,&quot;max&quot;:2},&quot;cols&quot;:{&quot;auto&quot;:false,&quot;initial&quot;:2,&quot;min&quot;:2,&quot;max&quot;:2}}\" role=\"group\" aria-label=\"Answer ans\"></span> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span></p><p><span class=\"stack-feedback\" data-name=\"integers\"></span> <span class=\"stack-feedback\" data-name=\"determinant\"></span> <span class=\"stack-feedback\" data-name=\"nonidentity\"></span></p>",
+            "question_places": [
+              {
+                "start": 80,
+                "end": 434,
+                "kind": "input",
+                "name": "ans"
+              },
+              {
+                "start": 435,
+                "end": 508,
+                "kind": "validation",
+                "name": "ans"
+              },
+              {
+                "start": 515,
+                "end": 572,
+                "kind": "feedback",
+                "name": "integers"
+              },
+              {
+                "start": 573,
+                "end": 633,
+                "kind": "feedback",
+                "name": "determinant"
+              },
+              {
+                "start": 634,
+                "end": 694,
+                "kind": "feedback",
+                "name": "nonidentity"
+              }
+            ],
+            "generalfeedback_html": "There are three equally weighted conditions: every entry is an integer, the determinant is one, and the matrix is not the identity. For example, a shear matrix with rows (1,k) and (0,1), where k is a nonzero integer, satisfies all three.",
+            "specificfeedback_html": "",
+            "questionnote_html": "",
+            "n": null,
+            "id": "seed=1",
+            "hash": "5fb5302694ea59e5"
+          },
+          "teacherInputs": {
+            "ans": "matrix([1,1],[0,1])"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "nonidentity",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[\\begin{array}{cc} 1 & 1 \\\\ 0 & 1 \\end{array}\\right]",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "integers-T"
+                      ],
+                      "answerNotes": [
+                        "integers-T"
+                      ],
+                      "note": "integers-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "determinant": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "determinant-T"
+                      ],
+                      "answerNotes": [
+                        "determinant-T"
+                      ],
+                      "note": "determinant-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "nonidentity": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "nonidentity-T"
+                      ],
+                      "answerNotes": [
+                        "nonidentity-T"
+                      ],
+                      "note": "nonidentity-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": ""
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "nonidentity",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[\\begin{array}{cc} 2 & 1 \\\\ 1 & 1 \\end{array}\\right]",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "integers-T"
+                      ],
+                      "answerNotes": [
+                        "integers-T"
+                      ],
+                      "note": "integers-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "determinant": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "determinant-T"
+                      ],
+                      "answerNotes": [
+                        "determinant-T"
+                      ],
+                      "note": "determinant-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "nonidentity": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "nonidentity-T"
+                      ],
+                      "answerNotes": [
+                        "nonidentity-T"
+                      ],
+                      "note": "nonidentity-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": ""
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "nonidentity",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[\\begin{array}{cc} 0 & -1 \\\\ 1 & 0 \\end{array}\\right]",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "integers-T"
+                      ],
+                      "answerNotes": [
+                        "integers-T"
+                      ],
+                      "note": "integers-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "determinant": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "determinant-T"
+                      ],
+                      "answerNotes": [
+                        "determinant-T"
+                      ],
+                      "note": "determinant-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "nonidentity": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "nonidentity-T"
+                      ],
+                      "answerNotes": [
+                        "nonidentity-T"
+                      ],
+                      "note": "nonidentity-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": ""
+                }
+              },
+              {
+                "testcase": "4",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "nonidentity",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0.6666666666666666,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[\\begin{array}{cc} 1 & 0 \\\\ 0 & 1 \\end{array}\\right]",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "integers-T"
+                      ],
+                      "answerNotes": [
+                        "integers-T"
+                      ],
+                      "note": "integers-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "determinant": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "determinant-T"
+                      ],
+                      "answerNotes": [
+                        "determinant-T"
+                      ],
+                      "note": "determinant-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "nonidentity": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " Choose a matrix different from the identity.",
+                      "feedback_places": [],
+                      "notes": [
+                        "nonidentity-F"
+                      ],
+                      "answerNotes": [
+                        "nonidentity-F"
+                      ],
+                      "note": "nonidentity-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " Choose a matrix different from the identity."
+                }
+              },
+              {
+                "testcase": "5",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "nonidentity",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0.6666666666666666,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[\\begin{array}{cc} \\frac{1}{2} & 1 \\\\ 0 & 2 \\end{array}\\right]",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " Use integer entries.",
+                      "feedback_places": [],
+                      "notes": [
+                        "integers-F"
+                      ],
+                      "answerNotes": [
+                        "integers-F"
+                      ],
+                      "note": "integers-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "determinant": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "determinant-T"
+                      ],
+                      "answerNotes": [
+                        "determinant-T"
+                      ],
+                      "note": "determinant-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "nonidentity": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "nonidentity-T"
+                      ],
+                      "answerNotes": [
+                        "nonidentity-T"
+                      ],
+                      "note": "nonidentity-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " Use integer entries."
+                }
+              },
+              {
+                "testcase": "6",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "nonidentity",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0.6666666666666666,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[\\begin{array}{cc} 2 & 0 \\\\ 0 & 2 \\end{array}\\right]",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "integers-T"
+                      ],
+                      "answerNotes": [
+                        "integers-T"
+                      ],
+                      "note": "integers-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "determinant": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " Check that ad-bc=1.",
+                      "feedback_places": [],
+                      "notes": [
+                        "determinant-F"
+                      ],
+                      "answerNotes": [
+                        "determinant-F"
+                      ],
+                      "note": "determinant-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "nonidentity": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "nonidentity-T"
+                      ],
+                      "answerNotes": [
+                        "nonidentity-T"
+                      ],
+                      "note": "nonidentity-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " Check that ad-bc=1."
+                }
+              },
+              {
+                "testcase": "7",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "nonidentity",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0.6666666666666666,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[\\begin{array}{cc} 0 & 0 \\\\ 0 & 0 \\end{array}\\right]",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "integers-T"
+                      ],
+                      "answerNotes": [
+                        "integers-T"
+                      ],
+                      "note": "integers-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "determinant": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " Check that ad-bc=1.",
+                      "feedback_places": [],
+                      "notes": [
+                        "determinant-F"
+                      ],
+                      "answerNotes": [
+                        "determinant-F"
+                      ],
+                      "note": "determinant-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "nonidentity": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": "",
+                      "feedback_places": [],
+                      "notes": [
+                        "nonidentity-T"
+                      ],
+                      "answerNotes": [
+                        "nonidentity-T"
+                      ],
+                      "note": "nonidentity-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " Check that ad-bc=1."
+                }
+              },
+              {
+                "name": "an allowed matrix",
+                "actual": {
+                  "name": "an allowed matrix",
+                  "declaration": {
+                    "name": "an allowed matrix",
+                    "answers": {
+                      "ans": "matrix([1,1],[0,1])"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "integers-T | determinant-T | nonidentity-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "5fb5302694ea59e5"
+                },
+                "declaration": {
+                  "name": "an allowed matrix",
+                  "answers": {
+                    "ans": "matrix([1,1],[0,1])"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: an allowed matrix",
+                "seed": 1
+              },
+              {
+                "name": "the identity matrix",
+                "actual": {
+                  "name": "the identity matrix",
+                  "declaration": {
+                    "name": "the identity matrix",
+                    "answers": {
+                      "ans": "matrix([1,0],[0,1])"
+                    },
+                    "expect": "partial"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "status": "partial",
+                  "score": 0.6666666666666666,
+                  "fields": {
+                    "ans": {
+                      "score": 0.6666666666666666,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "integers-T | determinant-T | nonidentity-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "5fb5302694ea59e5"
+                },
+                "declaration": {
+                  "name": "the identity matrix",
+                  "answers": {
+                    "ans": "matrix([1,0],[0,1])"
+                  },
+                  "expect": "partial"
+                },
+                "testcase": "authored: the identity matrix",
+                "seed": 1
+              },
+              {
+                "name": "determinant 2",
+                "actual": {
+                  "name": "determinant 2",
+                  "declaration": {
+                    "name": "determinant 2",
+                    "answers": {
+                      "ans": "matrix([2,0],[0,1])"
+                    },
+                    "expect": "partial"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "status": "partial",
+                  "score": 0.6666666666666666,
+                  "fields": {
+                    "ans": {
+                      "score": 0.6666666666666666,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "integers-T | determinant-F | nonidentity-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "5fb5302694ea59e5"
+                },
+                "declaration": {
+                  "name": "determinant 2",
+                  "answers": {
+                    "ans": "matrix([2,0],[0,1])"
+                  },
+                  "expect": "partial"
+                },
+                "testcase": "authored: determinant 2",
+                "seed": 1
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=1",
+                "hash": "5fb5302694ea59e5"
+              },
+              "results": [
+                {
+                  "name": "an allowed matrix",
+                  "actual": {
+                    "name": "an allowed matrix",
+                    "declaration": {
+                      "name": "an allowed matrix",
+                      "answers": {
+                        "ans": "matrix([1,1],[0,1])"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "5fb5302694ea59e5"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "ans": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "integers-T | determinant-T | nonidentity-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "declaration": {
+                    "name": "an allowed matrix",
+                    "answers": {
+                      "ans": "matrix([1,1],[0,1])"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "the identity matrix",
+                  "actual": {
+                    "name": "the identity matrix",
+                    "declaration": {
+                      "name": "the identity matrix",
+                      "answers": {
+                        "ans": "matrix([1,0],[0,1])"
+                      },
+                      "expect": "partial"
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "5fb5302694ea59e5"
+                    },
+                    "status": "partial",
+                    "score": 0.6666666666666666,
+                    "fields": {
+                      "ans": {
+                        "score": 0.6666666666666666,
+                        "status": "partial"
+                      }
+                    },
+                    "answer-note": "integers-T | determinant-T | nonidentity-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "declaration": {
+                    "name": "the identity matrix",
+                    "answers": {
+                      "ans": "matrix([1,0],[0,1])"
+                    },
+                    "expect": "partial"
+                  }
+                },
+                {
+                  "name": "determinant 2",
+                  "actual": {
+                    "name": "determinant 2",
+                    "declaration": {
+                      "name": "determinant 2",
+                      "answers": {
+                        "ans": "matrix([2,0],[0,1])"
+                      },
+                      "expect": "partial"
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "5fb5302694ea59e5"
+                    },
+                    "status": "partial",
+                    "score": 0.6666666666666666,
+                    "fields": {
+                      "ans": {
+                        "score": 0.6666666666666666,
+                        "status": "partial"
+                      }
+                    },
+                    "answer-note": "integers-T | determinant-F | nonidentity-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "declaration": {
+                    "name": "determinant 2",
+                    "answers": {
+                      "ans": "matrix([2,0],[0,1])"
+                    },
+                    "expect": "partial"
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\left[\\begin{array}{cc} 1 & 1 \\\\ 0 & 1 \\end{array}\\right]",
+                "lvars": "",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "integers": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": "",
+                "feedback_places": [],
+                "notes": [
+                  "integers-T"
+                ],
+                "answerNotes": [
+                  "integers-T"
+                ],
+                "note": "integers-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              },
+              "determinant": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": "",
+                "feedback_places": [],
+                "notes": [
+                  "determinant-T"
+                ],
+                "answerNotes": [
+                  "determinant-T"
+                ],
+                "note": "determinant-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              },
+              "nonidentity": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": "",
+                "feedback_places": [],
+                "notes": [
+                  "nonidentity-T"
+                ],
+                "answerNotes": [
+                  "nonidentity-T"
+                ],
+                "note": "nonidentity-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": ""
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 7,
+            "belowFull": 4
+          },
+          "wrongProbes": [],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 34
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=1",
+              "hash": "5fb5302694ea59e5"
+            },
+            "results": [
+              {
+                "name": "an allowed matrix",
+                "actual": {
+                  "name": "an allowed matrix",
+                  "declaration": {
+                    "name": "an allowed matrix",
+                    "answers": {
+                      "ans": "matrix([1,1],[0,1])"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "integers-T | determinant-T | nonidentity-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "5fb5302694ea59e5"
+                },
+                "declaration": {
+                  "name": "an allowed matrix",
+                  "answers": {
+                    "ans": "matrix([1,1],[0,1])"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "the identity matrix",
+                "actual": {
+                  "name": "the identity matrix",
+                  "declaration": {
+                    "name": "the identity matrix",
+                    "answers": {
+                      "ans": "matrix([1,0],[0,1])"
+                    },
+                    "expect": "partial"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "status": "partial",
+                  "score": 0.6666666666666666,
+                  "fields": {
+                    "ans": {
+                      "score": 0.6666666666666666,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "integers-T | determinant-T | nonidentity-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "5fb5302694ea59e5"
+                },
+                "declaration": {
+                  "name": "the identity matrix",
+                  "answers": {
+                    "ans": "matrix([1,0],[0,1])"
+                  },
+                  "expect": "partial"
+                }
+              },
+              {
+                "name": "determinant 2",
+                "actual": {
+                  "name": "determinant 2",
+                  "declaration": {
+                    "name": "determinant 2",
+                    "answers": {
+                      "ans": "matrix([2,0],[0,1])"
+                    },
+                    "expect": "partial"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "5fb5302694ea59e5"
+                  },
+                  "status": "partial",
+                  "score": 0.6666666666666666,
+                  "fields": {
+                    "ans": {
+                      "score": 0.6666666666666666,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "integers-T | determinant-F | nonidentity-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "5fb5302694ea59e5"
+                },
+                "declaration": {
+                  "name": "determinant 2",
+                  "answers": {
+                    "ans": "matrix([2,0],[0,1])"
+                  },
+                  "expect": "partial"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "n": 1,
+      "id": "seed=1",
+      "hash": "5fb5302694ea59e5",
+      "status": "approved",
+      "snapshot": {
+        "math": [],
+        "teacher": [
+          [
+            "ans",
+            "matrix([1,1],[0,1])"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "component": "ctm-stack",
+          "backend": "maxima",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+          "compilerHash": "6d1dc882d712bf8ffe9430a3754b1814fda6a3b772cb8cf02186ffa6345651b2",
+          "admissionWheelHash": "b7aad018294efb40fa9685518b27c34a3d85e4662184fe01bfbf077b32878d21",
+          "python": {
+            "baseWheelSha256": "f4e2e8555ffdfabfd456da72b52d10d0c1b461458139befbb25e6ab3623ed4a9",
+            "version": [
+              3,
+              13,
+              18
+            ],
+            "sympyVersion": "1.13.3",
+            "browserSympyVersion": "1.13.3"
+          },
+          "inputs": [
+            {
+              "name": "ans",
+              "type": "matrix",
+              "teacher": "matrix([1,1],[0,1])",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": false,
+              "requirelowestterms": false,
+              "checkanswertype": true,
+              "mustverify": true,
+              "matrix": null,
+              "forbiddenWords": []
+            }
+          ],
+          "prts": [
+            {
+              "name": "integers",
+              "value": 1.0,
+              "autosimplify": true,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "PythonChecker",
+                  "student": "ans",
+                  "teacher": "true",
+                  "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"integer_entries\"}}",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "integers-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "integers-F"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "determinant",
+              "value": 1.0,
+              "autosimplify": true,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "PythonChecker",
+                  "student": "ans",
+                  "teacher": "1",
+                  "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"determinant\"}}",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "determinant-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "determinant-F"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "nonidentity",
+              "value": 1.0,
+              "autosimplify": true,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "PythonChecker",
+                  "student": "ans",
+                  "teacher": "false",
+                  "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"identity\"}}",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "nonidentity-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "nonidentity-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "T": "matrix([1,1],[0,1])"
+        },
+        "checksum": "31bea67a9655cac3342e4fb07d1b8b4c68e8ebbbf2ca8362825a1bff745f5344"
+      },
+      "note": "",
+      "by": "",
+      "date": ""
+    }
+  ],
+  "events": [
+    {
+      "before": [],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "5fb5302694ea59e5",
+          "status": "approved",
+          "snapshot": {
+            "math": [],
+            "teacher": [
+              [
+                "ans",
+                "matrix([1,1],[0,1])"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "6d1dc882d712bf8ffe9430a3754b1814fda6a3b772cb8cf02186ffa6345651b2",
+              "admissionWheelHash": "b7aad018294efb40fa9685518b27c34a3d85e4662184fe01bfbf077b32878d21",
+              "python": {
+                "baseWheelSha256": "f4e2e8555ffdfabfd456da72b52d10d0c1b461458139befbb25e6ab3623ed4a9",
+                "version": [
+                  3,
+                  13,
+                  18
+                ],
+                "sympyVersion": "1.13.3",
+                "browserSympyVersion": "1.13.3"
+              },
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "matrix",
+                  "teacher": "matrix([1,1],[0,1])",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "matrix": null,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "integers",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "PythonChecker",
+                      "student": "ans",
+                      "teacher": "true",
+                      "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"integer_entries\"}}",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "integers-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "integers-F"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "determinant",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "PythonChecker",
+                      "student": "ans",
+                      "teacher": "1",
+                      "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"determinant\"}}",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "determinant-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "determinant-F"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "nonidentity",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "PythonChecker",
+                      "student": "ans",
+                      "teacher": "false",
+                      "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"identity\"}}",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "nonidentity-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "nonidentity-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "T": "matrix([1,1],[0,1])"
+            },
+            "checksum": "31bea67a9655cac3342e4fb07d1b8b4c68e8ebbbf2ca8362825a1bff745f5344"
+          },
+          "note": "",
+          "by": "",
+          "date": ""
+        }
+      ]
+    }
+  ]
+}

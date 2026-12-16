@@ -1,0 +1,2925 @@
+{
+  "version": 1,
+  "question": "stack-rational-sympy",
+  "proposals": [
+    {
+      "record": {
+        "id": "seed=1",
+        "hash": "fce703a91878fec5",
+        "note": "\\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+        "snapshot": {
+          "math": [
+            "2",
+            "2",
+            "5",
+            "2",
+            "2",
+            "2",
+            "(x + 5)/(x + 2)",
+            "2",
+            "5",
+            "2",
+            "2"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "(x + 5)/(x + 2)"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "options": {
+              "multiplicationsign": "none"
+            },
+            "component": "ctm-stack",
+            "backend": "sympy",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "(x + 5)/(x + 2)",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": true,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "(x + 5)/(x + 2)",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": 1,
+                      "note": "prt1-0-F"
+                    }
+                  },
+                  {
+                    "name": "1",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "(x + 2)/(x + 5)",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "n": "2",
+            "m": "5",
+            "ta": "(x + 5)/(x + 2)"
+          },
+          "checksum": "8caf85a1c12b17b619818e7cc47ffd4d455c100797155bcf95ecfaed9a33efcd"
+        },
+        "data": {
+          "backend": "sympy",
+          "plan": {
+            "seed": 1,
+            "env": {
+              "n": "2",
+              "m": "5",
+              "ta": "(x + 5)/(x + 2)"
+            },
+            "question_html": "<p>For \\(x\\neq-{2}\\), give an expression equivalent to \\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\). You may simplify it, or give any equivalent expression on this domain.</p><p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "generalfeedback_html": "<p>Cancel one common factor of \\(x+{2}\\) (valid when \\(x\\neq-{2}\\)) to obtain \\({\\frac{x + 5}{x + 2}}\\).</p>",
+            "specificfeedback_html": "<p><span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "questionnote_html": "\\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)"
+          },
+          "teacherInputs": {
+            "ans": "(x + 5)/(x + 2)"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 1,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 5)/(x + 2)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "prt1-0-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 1.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 5}{x + 2}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1.0,
+                      "feedback": "<p>Correct on the stated domain.</p>",
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "prt1-0-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>Correct on the stated domain.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>Correct on the stated domain.</p>"
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 1,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 5)/(x + 2)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "prt1-0-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 1.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 5}{x + 2}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1.0,
+                      "feedback": "<p>Correct on the stated domain.</p>",
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "prt1-0-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>Correct on the stated domain.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>Correct on the stated domain.</p>"
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 1,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 2)/(x + 5)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "prt1-0-F | prt1-1-T"
+                    },
+                    "actual": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "prt1-0-F | prt1-1-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 0.0,
+                    "penalty": 0.1,
+                    "note": "prt1-0-F | prt1-1-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 0.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 2}{x + 5}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0.0,
+                      "feedback": "<p>You inverted the fraction. Cancel a shared factor instead.</p>",
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "note": "prt1-0-F | prt1-1-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "false",
+                          "note": "prt1-0-F"
+                        },
+                        {
+                          "node": "1",
+                          "branch": "true",
+                          "note": "prt1-1-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>You inverted the fraction. Cancel a shared factor instead.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>You inverted the fraction. Cancel a shared factor instead.</p>"
+                }
+              },
+              {
+                "testcase": "simplified",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {
+                    "ans": {
+                      "score": 1.0,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                }
+              },
+              {
+                "testcase": "not simplified",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {
+                    "ans": {
+                      "score": 1.0,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                }
+              },
+              {
+                "testcase": "fraction turned upside down",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "wrong",
+                  "score": 0.0,
+                  "fields": {
+                    "ans": {
+                      "score": 0.0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                }
+              }
+            ]
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1.0,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\frac{x + 5}{x + 2}",
+                "feedback": ""
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1.0,
+                "feedback": "<p>Correct on the stated domain.</p>",
+                "notes": [
+                  "prt1-0-T"
+                ],
+                "note": "prt1-0-T",
+                "path": [
+                  {
+                    "node": "0",
+                    "branch": "true",
+                    "note": "prt1-0-T"
+                  }
+                ],
+                "feedbackParts": [
+                  {
+                    "html": "<p>Correct on the stated domain.</p>"
+                  }
+                ]
+              }
+            },
+            "feedback": "<p>Correct on the stated domain.</p>"
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0.0,
+                    "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>",
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      {
+                        "node": "0",
+                        "branch": "false",
+                        "note": "prt1-0-F"
+                      },
+                      {
+                        "node": "1",
+                        "branch": "false",
+                        "note": "prt1-1-F"
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "html": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+                      }
+                    ]
+                  }
+                },
+                "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0.0,
+                    "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>",
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      {
+                        "node": "0",
+                        "branch": "false",
+                        "note": "prt1-0-F"
+                      },
+                      {
+                        "node": "1",
+                        "branch": "false",
+                        "note": "prt1-1-F"
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "html": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+                      }
+                    ]
+                  }
+                },
+                "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+              },
+              "warning": false
+            }
+          ]
+        }
+      },
+      "tape": {
+        "backend": "sympy",
+        "seed": 1
+      }
+    },
+    {
+      "record": {
+        "id": "seed=2",
+        "hash": "1090bbd12724cd4e",
+        "note": "\\(\\dfrac{(x+{2})(x+{3})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+        "snapshot": {
+          "math": [
+            "2",
+            "2",
+            "3",
+            "2",
+            "2",
+            "2",
+            "(x + 3)/(x + 2)",
+            "2",
+            "3",
+            "2",
+            "2"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "(x + 3)/(x + 2)"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "options": {
+              "multiplicationsign": "none"
+            },
+            "component": "ctm-stack",
+            "backend": "sympy",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "(x + 3)/(x + 2)",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": true,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "(x + 3)/(x + 2)",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": 1,
+                      "note": "prt1-0-F"
+                    }
+                  },
+                  {
+                    "name": "1",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "(x + 2)/(x + 3)",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "n": "2",
+            "m": "3",
+            "ta": "(x + 3)/(x + 2)"
+          },
+          "checksum": "9bfbd545cbf51cc36bf9b3b57ed726df7ccd6478efe76a3e0415faa505333720"
+        },
+        "data": {
+          "backend": "sympy",
+          "plan": {
+            "seed": 2,
+            "env": {
+              "n": "2",
+              "m": "3",
+              "ta": "(x + 3)/(x + 2)"
+            },
+            "question_html": "<p>For \\(x\\neq-{2}\\), give an expression equivalent to \\(\\dfrac{(x+{2})(x+{3})}{(x+{2})^2}\\). You may simplify it, or give any equivalent expression on this domain.</p><p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "generalfeedback_html": "<p>Cancel one common factor of \\(x+{2}\\) (valid when \\(x\\neq-{2}\\)) to obtain \\({\\frac{x + 3}{x + 2}}\\).</p>",
+            "specificfeedback_html": "<p><span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "questionnote_html": "\\(\\dfrac{(x+{2})(x+{3})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)"
+          },
+          "teacherInputs": {
+            "ans": "(x + 3)/(x + 2)"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 2,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 3)/(x + 2)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "prt1-0-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 1.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 3}{x + 2}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1.0,
+                      "feedback": "<p>Correct on the stated domain.</p>",
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "prt1-0-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>Correct on the stated domain.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>Correct on the stated domain.</p>"
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 2,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 3)/(x + 2)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "prt1-0-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 1.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 3}{x + 2}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1.0,
+                      "feedback": "<p>Correct on the stated domain.</p>",
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "prt1-0-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>Correct on the stated domain.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>Correct on the stated domain.</p>"
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 2,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 2)/(x + 3)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "prt1-0-F | prt1-1-T"
+                    },
+                    "actual": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "prt1-0-F | prt1-1-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 0.0,
+                    "penalty": 0.1,
+                    "note": "prt1-0-F | prt1-1-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 0.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 2}{x + 3}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0.0,
+                      "feedback": "<p>You inverted the fraction. Cancel a shared factor instead.</p>",
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "note": "prt1-0-F | prt1-1-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "false",
+                          "note": "prt1-0-F"
+                        },
+                        {
+                          "node": "1",
+                          "branch": "true",
+                          "note": "prt1-1-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>You inverted the fraction. Cancel a shared factor instead.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>You inverted the fraction. Cancel a shared factor instead.</p>"
+                }
+              },
+              {
+                "testcase": "simplified",
+                "seed": 2,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {
+                    "ans": {
+                      "score": 1.0,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                }
+              },
+              {
+                "testcase": "not simplified",
+                "seed": 2,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {
+                    "ans": {
+                      "score": 1.0,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                }
+              },
+              {
+                "testcase": "fraction turned upside down",
+                "seed": 2,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "wrong",
+                  "score": 0.0,
+                  "fields": {
+                    "ans": {
+                      "score": 0.0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                }
+              }
+            ]
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1.0,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\frac{x + 3}{x + 2}",
+                "feedback": ""
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1.0,
+                "feedback": "<p>Correct on the stated domain.</p>",
+                "notes": [
+                  "prt1-0-T"
+                ],
+                "note": "prt1-0-T",
+                "path": [
+                  {
+                    "node": "0",
+                    "branch": "true",
+                    "note": "prt1-0-T"
+                  }
+                ],
+                "feedbackParts": [
+                  {
+                    "html": "<p>Correct on the stated domain.</p>"
+                  }
+                ]
+              }
+            },
+            "feedback": "<p>Correct on the stated domain.</p>"
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0.0,
+                    "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>",
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      {
+                        "node": "0",
+                        "branch": "false",
+                        "note": "prt1-0-F"
+                      },
+                      {
+                        "node": "1",
+                        "branch": "false",
+                        "note": "prt1-1-F"
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "html": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+                      }
+                    ]
+                  }
+                },
+                "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0.0,
+                    "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>",
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      {
+                        "node": "0",
+                        "branch": "false",
+                        "note": "prt1-0-F"
+                      },
+                      {
+                        "node": "1",
+                        "branch": "false",
+                        "note": "prt1-1-F"
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "html": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+                      }
+                    ]
+                  }
+                },
+                "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+              },
+              "warning": false
+            }
+          ]
+        }
+      },
+      "tape": {
+        "backend": "sympy",
+        "seed": 2
+      }
+    },
+    {
+      "record": {
+        "id": "seed=4",
+        "hash": "e04db3447388eea9",
+        "note": "\\(\\dfrac{(x+{2})(x+{4})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+        "snapshot": {
+          "math": [
+            "2",
+            "2",
+            "4",
+            "2",
+            "2",
+            "2",
+            "(x + 4)/(x + 2)",
+            "2",
+            "4",
+            "2",
+            "2"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "(x + 4)/(x + 2)"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "options": {
+              "multiplicationsign": "none"
+            },
+            "component": "ctm-stack",
+            "backend": "sympy",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "(x + 4)/(x + 2)",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": true,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "(x + 4)/(x + 2)",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": 1,
+                      "note": "prt1-0-F"
+                    }
+                  },
+                  {
+                    "name": "1",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "(x + 2)/(x + 4)",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "n": "2",
+            "m": "4",
+            "ta": "(x + 4)/(x + 2)"
+          },
+          "checksum": "71c8830150cead1e522dcabb8ac1652a59aa9a2f9d08b8db972b92249cc33e2a"
+        },
+        "data": {
+          "backend": "sympy",
+          "plan": {
+            "seed": 4,
+            "env": {
+              "n": "2",
+              "m": "4",
+              "ta": "(x + 4)/(x + 2)"
+            },
+            "question_html": "<p>For \\(x\\neq-{2}\\), give an expression equivalent to \\(\\dfrac{(x+{2})(x+{4})}{(x+{2})^2}\\). You may simplify it, or give any equivalent expression on this domain.</p><p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "generalfeedback_html": "<p>Cancel one common factor of \\(x+{2}\\) (valid when \\(x\\neq-{2}\\)) to obtain \\({\\frac{x + 4}{x + 2}}\\).</p>",
+            "specificfeedback_html": "<p><span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "questionnote_html": "\\(\\dfrac{(x+{2})(x+{4})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)"
+          },
+          "teacherInputs": {
+            "ans": "(x + 4)/(x + 2)"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 4,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 4)/(x + 2)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "prt1-0-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 1.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 4}{x + 2}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1.0,
+                      "feedback": "<p>Correct on the stated domain.</p>",
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "prt1-0-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>Correct on the stated domain.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>Correct on the stated domain.</p>"
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 4,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 4)/(x + 2)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "prt1-0-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "prt1-0-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 1.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 4}{x + 2}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1.0,
+                      "feedback": "<p>Correct on the stated domain.</p>",
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "prt1-0-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>Correct on the stated domain.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>Correct on the stated domain.</p>"
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 4,
+                "passed": true,
+                "inputs": {
+                  "ans": "(x + 2)/(x + 4)"
+                },
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "expected": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "prt1-0-F | prt1-1-T"
+                    },
+                    "actual": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "prt1-0-F | prt1-1-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "prt1": {
+                    "score": 0.0,
+                    "penalty": 0.1,
+                    "note": "prt1-0-F | prt1-1-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 0.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{x + 2}{x + 4}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0.0,
+                      "feedback": "<p>You inverted the fraction. Cancel a shared factor instead.</p>",
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "note": "prt1-0-F | prt1-1-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "false",
+                          "note": "prt1-0-F"
+                        },
+                        {
+                          "node": "1",
+                          "branch": "true",
+                          "note": "prt1-1-T"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "<p>You inverted the fraction. Cancel a shared factor instead.</p>"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "<p>You inverted the fraction. Cancel a shared factor instead.</p>"
+                }
+              },
+              {
+                "testcase": "simplified",
+                "seed": 4,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {
+                    "ans": {
+                      "score": 1.0,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                }
+              },
+              {
+                "testcase": "not simplified",
+                "seed": 4,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {
+                    "ans": {
+                      "score": 1.0,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                }
+              },
+              {
+                "testcase": "fraction turned upside down",
+                "seed": 4,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "wrong",
+                  "score": 0.0,
+                  "fields": {
+                    "ans": {
+                      "score": 0.0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                }
+              }
+            ]
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1.0,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\frac{x + 4}{x + 2}",
+                "feedback": ""
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1.0,
+                "feedback": "<p>Correct on the stated domain.</p>",
+                "notes": [
+                  "prt1-0-T"
+                ],
+                "note": "prt1-0-T",
+                "path": [
+                  {
+                    "node": "0",
+                    "branch": "true",
+                    "note": "prt1-0-T"
+                  }
+                ],
+                "feedbackParts": [
+                  {
+                    "html": "<p>Correct on the stated domain.</p>"
+                  }
+                ]
+              }
+            },
+            "feedback": "<p>Correct on the stated domain.</p>"
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0.0,
+                    "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>",
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      {
+                        "node": "0",
+                        "branch": "false",
+                        "note": "prt1-0-F"
+                      },
+                      {
+                        "node": "1",
+                        "branch": "false",
+                        "note": "prt1-1-F"
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "html": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+                      }
+                    ]
+                  }
+                },
+                "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0.0,
+                    "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>",
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      {
+                        "node": "0",
+                        "branch": "false",
+                        "note": "prt1-0-F"
+                      },
+                      {
+                        "node": "1",
+                        "branch": "false",
+                        "note": "prt1-1-F"
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "html": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+                      }
+                    ]
+                  }
+                },
+                "feedback": "<p>Cancel one factor in the numerator against one in the squared denominator.</p>"
+              },
+              "warning": false
+            }
+          ]
+        }
+      },
+      "tape": {
+        "backend": "sympy",
+        "seed": 4
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "n": 1,
+      "id": "seed=1",
+      "hash": "fce703a91878fec5",
+      "status": "approved",
+      "snapshot": {
+        "math": [
+          "2",
+          "2",
+          "5",
+          "2",
+          "2",
+          "2",
+          "(x + 5)/(x + 2)",
+          "2",
+          "5",
+          "2",
+          "2"
+        ],
+        "teacher": [
+          [
+            "ans",
+            "(x + 5)/(x + 2)"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "options": {
+            "multiplicationsign": "none"
+          },
+          "component": "ctm-stack",
+          "backend": "sympy",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "inputs": [
+            {
+              "name": "ans",
+              "type": "algebraic",
+              "teacher": "(x + 5)/(x + 2)",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": true,
+              "requirelowestterms": false,
+              "checkanswertype": true,
+              "mustverify": true
+            }
+          ],
+          "prts": [
+            {
+              "name": "prt1",
+              "value": 1.0,
+              "autosimplify": false,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "(x + 5)/(x + 2)",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt1-0-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": 1,
+                    "note": "prt1-0-F"
+                  }
+                },
+                {
+                  "name": "1",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "(x + 2)/(x + 5)",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-1-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-1-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "n": "2",
+          "m": "5",
+          "ta": "(x + 5)/(x + 2)"
+        },
+        "checksum": "8caf85a1c12b17b619818e7cc47ffd4d455c100797155bcf95ecfaed9a33efcd"
+      },
+      "note": "\\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+      "by": "",
+      "date": ""
+    },
+    {
+      "n": 2,
+      "id": "seed=2",
+      "hash": "1090bbd12724cd4e",
+      "status": "approved",
+      "snapshot": {
+        "math": [
+          "2",
+          "2",
+          "3",
+          "2",
+          "2",
+          "2",
+          "(x + 3)/(x + 2)",
+          "2",
+          "3",
+          "2",
+          "2"
+        ],
+        "teacher": [
+          [
+            "ans",
+            "(x + 3)/(x + 2)"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "options": {
+            "multiplicationsign": "none"
+          },
+          "component": "ctm-stack",
+          "backend": "sympy",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "inputs": [
+            {
+              "name": "ans",
+              "type": "algebraic",
+              "teacher": "(x + 3)/(x + 2)",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": true,
+              "requirelowestterms": false,
+              "checkanswertype": true,
+              "mustverify": true
+            }
+          ],
+          "prts": [
+            {
+              "name": "prt1",
+              "value": 1.0,
+              "autosimplify": false,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "(x + 3)/(x + 2)",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt1-0-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": 1,
+                    "note": "prt1-0-F"
+                  }
+                },
+                {
+                  "name": "1",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "(x + 2)/(x + 3)",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-1-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-1-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "n": "2",
+          "m": "3",
+          "ta": "(x + 3)/(x + 2)"
+        },
+        "checksum": "9bfbd545cbf51cc36bf9b3b57ed726df7ccd6478efe76a3e0415faa505333720"
+      },
+      "note": "\\(\\dfrac{(x+{2})(x+{3})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+      "by": "",
+      "date": ""
+    },
+    {
+      "n": 3,
+      "id": "seed=4",
+      "hash": "e04db3447388eea9",
+      "status": "approved",
+      "snapshot": {
+        "math": [
+          "2",
+          "2",
+          "4",
+          "2",
+          "2",
+          "2",
+          "(x + 4)/(x + 2)",
+          "2",
+          "4",
+          "2",
+          "2"
+        ],
+        "teacher": [
+          [
+            "ans",
+            "(x + 4)/(x + 2)"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "options": {
+            "multiplicationsign": "none"
+          },
+          "component": "ctm-stack",
+          "backend": "sympy",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "inputs": [
+            {
+              "name": "ans",
+              "type": "algebraic",
+              "teacher": "(x + 4)/(x + 2)",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": true,
+              "requirelowestterms": false,
+              "checkanswertype": true,
+              "mustverify": true
+            }
+          ],
+          "prts": [
+            {
+              "name": "prt1",
+              "value": 1.0,
+              "autosimplify": false,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "(x + 4)/(x + 2)",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt1-0-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": 1,
+                    "note": "prt1-0-F"
+                  }
+                },
+                {
+                  "name": "1",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "(x + 2)/(x + 4)",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-1-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-1-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "n": "2",
+          "m": "4",
+          "ta": "(x + 4)/(x + 2)"
+        },
+        "checksum": "71c8830150cead1e522dcabb8ac1652a59aa9a2f9d08b8db972b92249cc33e2a"
+      },
+      "note": "\\(\\dfrac{(x+{2})(x+{4})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+      "by": "",
+      "date": ""
+    }
+  ],
+  "events": [
+    {
+      "before": [],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "fce703a91878fec5",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "5",
+              "2",
+              "2",
+              "2",
+              "(x + 5)/(x + 2)",
+              "2",
+              "5",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 5)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 5)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 5)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 5)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "5",
+              "ta": "(x + 5)/(x + 2)"
+            },
+            "checksum": "8caf85a1c12b17b619818e7cc47ffd4d455c100797155bcf95ecfaed9a33efcd"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "fce703a91878fec5",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "5",
+              "2",
+              "2",
+              "2",
+              "(x + 5)/(x + 2)",
+              "2",
+              "5",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 5)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 5)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 5)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 5)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "5",
+              "ta": "(x + 5)/(x + 2)"
+            },
+            "checksum": "8caf85a1c12b17b619818e7cc47ffd4d455c100797155bcf95ecfaed9a33efcd"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "fce703a91878fec5",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "5",
+              "2",
+              "2",
+              "2",
+              "(x + 5)/(x + 2)",
+              "2",
+              "5",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 5)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 5)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 5)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 5)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "5",
+              "ta": "(x + 5)/(x + 2)"
+            },
+            "checksum": "8caf85a1c12b17b619818e7cc47ffd4d455c100797155bcf95ecfaed9a33efcd"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        },
+        {
+          "n": 2,
+          "id": "seed=2",
+          "hash": "1090bbd12724cd4e",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "3",
+              "2",
+              "2",
+              "2",
+              "(x + 3)/(x + 2)",
+              "2",
+              "3",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 3)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 3)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 3)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 3)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "3",
+              "ta": "(x + 3)/(x + 2)"
+            },
+            "checksum": "9bfbd545cbf51cc36bf9b3b57ed726df7ccd6478efe76a3e0415faa505333720"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{3})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "fce703a91878fec5",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "5",
+              "2",
+              "2",
+              "2",
+              "(x + 5)/(x + 2)",
+              "2",
+              "5",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 5)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 5)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 5)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 5)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "5",
+              "ta": "(x + 5)/(x + 2)"
+            },
+            "checksum": "8caf85a1c12b17b619818e7cc47ffd4d455c100797155bcf95ecfaed9a33efcd"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        },
+        {
+          "n": 2,
+          "id": "seed=2",
+          "hash": "1090bbd12724cd4e",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "3",
+              "2",
+              "2",
+              "2",
+              "(x + 3)/(x + 2)",
+              "2",
+              "3",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 3)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 3)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 3)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 3)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "3",
+              "ta": "(x + 3)/(x + 2)"
+            },
+            "checksum": "9bfbd545cbf51cc36bf9b3b57ed726df7ccd6478efe76a3e0415faa505333720"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{3})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "fce703a91878fec5",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "5",
+              "2",
+              "2",
+              "2",
+              "(x + 5)/(x + 2)",
+              "2",
+              "5",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 5)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 5)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 5)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 5)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "5",
+              "ta": "(x + 5)/(x + 2)"
+            },
+            "checksum": "8caf85a1c12b17b619818e7cc47ffd4d455c100797155bcf95ecfaed9a33efcd"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{5})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        },
+        {
+          "n": 2,
+          "id": "seed=2",
+          "hash": "1090bbd12724cd4e",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "3",
+              "2",
+              "2",
+              "2",
+              "(x + 3)/(x + 2)",
+              "2",
+              "3",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 3)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 3)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 3)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 3)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "3",
+              "ta": "(x + 3)/(x + 2)"
+            },
+            "checksum": "9bfbd545cbf51cc36bf9b3b57ed726df7ccd6478efe76a3e0415faa505333720"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{3})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        },
+        {
+          "n": 3,
+          "id": "seed=4",
+          "hash": "e04db3447388eea9",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "4",
+              "2",
+              "2",
+              "2",
+              "(x + 4)/(x + 2)",
+              "2",
+              "4",
+              "2",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "(x + 4)/(x + 2)"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "(x + 4)/(x + 2)",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 4)/(x + 2)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "(x + 2)/(x + 4)",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "n": "2",
+              "m": "4",
+              "ta": "(x + 4)/(x + 2)"
+            },
+            "checksum": "71c8830150cead1e522dcabb8ac1652a59aa9a2f9d08b8db972b92249cc33e2a"
+          },
+          "note": "\\(\\dfrac{(x+{2})(x+{4})}{(x+{2})^2}\\), for \\(x\\neq-{2}\\)",
+          "by": "",
+          "date": ""
+        }
+      ]
+    }
+  ]
+}

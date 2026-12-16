@@ -1,13 +1,95 @@
 ---
 title: "STACK questions"
-description: "Use questions exported from Moodle STACK on your own pages, with Maxima or SymPy."
+description: "Put a question exported from Moodle STACK on your own page. Students answer it there and get the same marks and feedback."
 engine: markdown
 ---
 
-Use questions exported from Moodle STACK on your own pages, with Maxima or SymPy.
+STACK is the question type that many Moodle courses use for math.
+You write a question once. It has random numbers, accepts any equivalent answer and gives feedback for typical mistakes.
 
-::: {.callout-note}
-## This section is being written
+You can export such a question from Moodle and put it on a page. Students type an answer. The page marks it in their browser, with Maxima, the program that STACK itself uses.
+There is no Moodle and no server.
 
-The pages for "STACK questions" are not ready yet. Until they are, the README of each part on GitHub still describes it.
-:::
+## Put a question on a page
+
+**Situation.** Week 2, algebra. Your Moodle course has the question "Expand a product". You want it on a practice page too.
+
+**Set up once.**
+
+1. [Install the package](../start/install.qmd).
+2. Install [Node](https://nodejs.org/), version 22 or 24. It prepares the question when you render.
+3. Download the Maxima files into your course folder. This takes a minute. The folder is about 45 MB:
+
+   ```sh
+   python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
+   ```
+
+   Add `_ctm-stack-native/` to your `.gitignore`. Do not commit it.
+4. Add this to `_quarto.yml`:
+
+   ```yaml
+   stack:
+     cas: maxima
+   ```
+
+**Export the question.** In Moodle, open the question bank, choose **Export** and the format **Moodle XML**.
+Save the file in a `questions` folder next to your page.
+To follow this page, save [polynomial-expansion.xml](questions/polynomial-expansion.xml) as `questions/polynomial-expansion.xml`.
+
+**Add the card.** Paste this on your page. It needs only the lines that start with `#|`.
+
+{{< include ../_examples/stack-expand-product.qmd >}}
+
+A card goes to students only after you approve its variants. A variant is one set of random numbers. The variants of the card above are already approved.
+
+In your own project, nothing is approved yet. To try the card now, add this to the page header:
+
+```yaml
+ctm-assessment:
+  variants:
+    approval: optional
+```
+
+Then approve the variants as [Variants and review](variants-review.qmd) shows, and remove these lines.
+
+**Try this.**
+
+- Say the card shows $(x+3)(x+4)$. Type `x^2+7*x+12` and press **Check answer**. The first press shows how the page read your answer. Press it again to get the mark. You get full marks.
+- Now type the product as it stands, `(x+3)*(x+4)`. It has the right value, but it is not expanded. You get half marks and a hint.
+- Type `x^2+8*x+12`. The middle term is wrong. You get no marks.
+- Press **New variant** to get other numbers, and do the same with them.
+
+**Why.** The question has two checks in a row. The first asks for the expanded form. If that fails, the second accepts any equal expression for half marks.
+This gives students feedback on form, not only on value. The `tests` lines run when you render, so you know the question still marks as you meant.
+
+**Make it your own.** Change the numbers or the checks in Moodle, export again and approve the new variants.
+To see the exported question in detail, add `#| source-panels: true`. It shows the XML under the card.
+
+## Render and publish
+
+```sh
+quarto preview practice.qmd
+```
+
+The first **Check answer** on a page can take a few seconds while Maxima starts.
+
+To publish with GitHub, add the `stage-native.py` line to your workflow. [Maxima files](maxima-runtime.qmd) shows where.
+With many pages, keep one copy of the Maxima files on your site. That page shows how too.
+
+## Next steps
+
+| You want to | Read |
+|---|---|
+| Choose between Maxima and SymPy | [Maxima or SymPy](choose-backend.qmd) |
+| See more questions to copy | [Examples](examples.qmd) |
+| Know what STACK features work | [What works](what-works.qmd) |
+| Give each student other numbers | [Variants and review](variants-review.qmd) |
+| Check a basis or a matrix property | [Python checks](python-checkers.qmd) |
+| Install and share the Maxima files | [Maxima files](maxima-runtime.qmd) |
+| Look up an option | [Reference](reference.qmd) |
+
+## Good to know
+
+- The page keeps no marks. Moodle features such as attempts, penalties between tries and the gradebook do not exist here.
+- The answers are in the page source. Use STACK cards for practice, not for marks that count.
+- STACK cards do not work in [exam builds](../exams/index.qmd). Leave them out of exam pages.

@@ -1,0 +1,17 @@
+```{.stack-question}
+#| label: stack-nullspace
+#| file: questions/course-b-nullspace.xml
+#| question: A basis for the null space of B
+#| cas: sympy
+#| variants: 1
+#| tests:
+#|   - name: the basis from the notes
+#|     answers: {ans: 'matrix([-1],[-1],[1])'}
+#|     expect: correct
+#|   - name: another basis of the same space
+#|     answers: {ans: 'matrix([2],[2],[-2])'}
+#|     expect: correct
+#|   - name: a vector that is not in the null space
+#|     answers: {ans: 'matrix([1],[1],[1])'}
+#|     expect: wrong
+```

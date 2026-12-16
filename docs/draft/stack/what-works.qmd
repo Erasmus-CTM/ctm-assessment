@@ -1,0 +1,107 @@
+---
+title: "What works"
+description: "Which STACK inputs, answer tests and features work on a page, and which do not."
+engine: markdown
+---
+
+Most questions from a STACK course work on a page. This page lists what does and what does not.
+
+If a question uses something that is not supported, the render stops. The message names the question and the reason. A page is never published with a hidden gap.
+
+## Lists and sets
+
+**Situation.** Week 5, sequences and sets. Students learn that order matters in a list but not in a set.
+
+The question shows a list and a set. Students type each one back. The first box checks a list, so the order must be right. The second box checks a set, so any order is fine.
+The third box also checks a set. It tells students which members are missing or extra.
+Save [finite-collections.xml](questions/finite-collections.xml) as `questions/finite-collections.xml` to use it.
+
+{{< include ../_examples/stack-collections.qmd >}}
+
+**Try this.** Say the question shows the list $[4, 2x]$ and the set $\{4, 2x\}$. Type the list as `[4,2*x]`, the set as `{2*x,4}` and the same set again as `{4,2*x}`. All three are right.
+Now type the list as `[2*x,4]`. It has the same members in the wrong order, so the first box is marked wrong. Type the set as `{4}` to see which member is missing.
+
+**Why.** The question needs a different answer test for each box. `AlgEquiv` compares lists member by member. `Sets` also explains what is missing or extra.
+You choose the test for each answer box when you write the question in Moodle. The page then marks as the course does.
+
+**Make it your own.** Ask for a list of three roots, or for the set of solutions of an equation.
+
+## What students can type
+
+| Answer box | Maxima | SymPy |
+|---|---|---|
+| An expression, a list or a set | Yes | Yes |
+| A number | Yes | Yes |
+| A matrix (up to 16 rows and 16 columns, at most 64 entries) | Yes | Yes |
+| A number with a unit | Yes | No |
+| Multiple choice: dropdown, checkboxes, radio buttons, true or false | Yes | No |
+| Text: a word, a single character, several lines | Yes | No |
+| Put steps in order by drag and drop | Yes | No |
+| A chain of equivalent steps | Yes | No |
+| A point on a graph (JSXGraph) | Yes | No |
+
+A box that students fill from a drag and drop or a chain of steps has its own pages. See [Inputs](../inputs/index.qmd).
+A board goes in the question text. [Examples](examples.qmd#let-students-drag-a-point) has one.
+
+## What the page can check
+
+| Answer test | Use it to check |
+|---|---|
+| `AlgEquiv` | The answer has the same value. `2(x+1)` and `2x+2` are equal. |
+| `EqualComAss` | The answer is written in the same form. Terms may come in another order. |
+| `FacForm` | The answer is factored. |
+| `SingleFrac` | The answer is one fraction. |
+| `LowestTerms` | A fraction is fully reduced. |
+| `NumAbsolute`, `NumRelative` | A number is within a margin, in units or in percent. |
+| `NumDecPlaces` | A number is written with the right number of decimal places. `17.50` is not `17.5`. |
+| `Sets` | A set is right. The message names the missing and extra members. |
+| `SameType` | The answer is the same kind of thing: a list, a set, an equation or an expression. |
+
+The Maxima engine runs every STACK answer test except `Validator`. The SymPy engine runs the ten tests above.
+A question can use several tests in a row, each with its own marks and feedback. That is how a half mark for the right value in the wrong form works.
+
+## What else works
+
+- Random numbers, with a separate set of variants to approve. See [Variants and review](variants-review.qmd).
+- Feedback for typical mistakes, and a worked solution.
+- Question tests, the examples that an author stores in the question. They run when you render.
+- Images in the question, when they are stored in the XML file.
+- Hints from AI feedback. See [AI feedback](../feedback/index.qmd).
+
+## What does not work
+
+On both engines:
+
+- Moodle's quiz functions do not exist on the page: attempts, penalties between tries, the gradebook and question behaviours. The page keeps no marks. Students' answers stay in their own browser.
+- Exam builds do not take STACK cards. The render stops and says so.
+- Question text can use ordinary HTML such as paragraphs, lists, tables and images. Scripts and styles are not allowed.
+
+On the Maxima engine:
+
+- `plot()` does not draw anything. Use a JSXGraph board instead.
+- The question blocks `[[javascript]]`, `[[geogebra]]`, `[[reveal]]`, `[[foreach]]` and `[[include]]` are not supported.
+- The `Validator` answer test is not supported.
+- A free-text box that a person marks by hand cannot be marked on the page. The render stops.
+- Some Maxima add-on packages are not in the runtime, for example `orthopoly` and `ode2`.
+
+On the SymPy engine:
+
+- Only the expression, number and matrix answer boxes work, with the ten answer tests above. Maxima code in the question variables is limited to a short list of functions.
+
+A few questions work on one engine only. If a render stops for one of them, try the [other engine](choose-backend.qmd).
+
+## When a question does not render
+
+The message tells you the question and the reason. To see it on the page while you work, add `#| diagnostics: true` to the card. The card then shows the message in place of the question.
+Remove that line before you publish, so that the page cannot go out with an unsupported question.
+
+## Check a question before students see it
+
+Add `#| review: true` to a card. It shows a **Run question tests** button. The button runs the tests that came with the question.
+Compare a few answers in Moodle too, when the marks matter.
+
+## Limits
+
+- The page is for practice. The answers are in the page source.
+- Students must type `*` for a product, as in `2*x`, unless the question also accepts `2x`. The card shows how it read their answer.
+- A long calculation stops after 30 seconds with a message, and the student can try again.

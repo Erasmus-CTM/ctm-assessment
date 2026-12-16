@@ -1,0 +1,13 @@
+```{.stack-question}
+#| label: stack-collections
+#| file: questions/finite-collections.xml
+#| question: Finite scalar collections
+#| variants: 3
+#| tests:
+#|   - name: right order, any order for the set
+#|     answers: {sequence: '[a,2*x]', members: '{2*x,a}', explained: '{a,2*x}'}
+#|     expect: correct
+#|   - name: list in the wrong order
+#|     answers: {sequence: '[2*x,a]', members: '{a,2*x}', explained: '{a,2*x}'}
+#|     expect: partial
+```

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example question written for the CTM Assessment documentation. CC0 1.0: use it as you like. -->
+<quiz><question type="stack">
+<name><text>A positive multiple</text></name>
+<questionvariables><text>d:rand(3)+2;</text></questionvariables>
+<questionsimplify>1</questionsimplify>
+<questiontext format="html"><text><![CDATA[<p>Enter any positive whole-number multiple of {@d@}.</p><p>[[input:ans]] [[validation:ans]] [[feedback:checker]]</p>]]></text></questiontext>
+<generalfeedback format="html"><text><![CDATA[<p>Multiply {@d@} by any positive whole number, for example {@2*d@}.</p>]]></text></generalfeedback>
+<questionnote format="html"><text><![CDATA[Multiples of {@d@}]]></text></questionnote>
+<defaultgrade>1</defaultgrade><penalty>0.1</penalty>
+<input><name>ans</name><type>algebraic</type><tans>d</tans><boxsize>8</boxsize><strictsyntax>1</strictsyntax><insertstars>0</insertstars><forbidfloat>0</forbidfloat><checkanswertype>1</checkanswertype><mustverify>1</mustverify><showvalidation>1</showvalidation></input>
+</question></quiz>

@@ -1,0 +1,87 @@
+---
+title: "STACK examples"
+description: "STACK questions to copy. Each one comes from a real teaching situation and has tests for a typical mistake."
+engine: markdown
+---
+
+Every card is live. Try it, then copy its source under it into your page.
+
+Each example needs its XML file. Save the file under `questions/`, as the line above the example says.
+The `tests` lines run when you render. Each has a right answer and a typical mistake. Change the tests when you change the question.
+Before the page shows a card, you [approve its variants](variants-review.qmd). The cards here are approved already.
+
+[Equal fractions](#accept-any-equal-fraction) ·
+[Written precision](#mark-written-precision) ·
+[Rank and pivots](#mark-two-parts-separately) ·
+[Drag a point](#let-students-drag-a-point) ·
+[More examples](#more-examples)
+
+## Accept any equal fraction
+
+**Situation.** Week 4, rational expressions. Students simplify a fraction on a stated domain. Some write the simplified form, some leave a factor in. Both are right.
+
+The question uses `AlgEquiv`, which accepts any equal expression. A second check recognises the typical mistake of turning the fraction upside down, and gives a hint.
+Save [rational-equivalence.xml](questions/rational-equivalence.xml) as `questions/rational-equivalence.xml`.
+
+{{< include ../_examples/stack-rational.qmd >}}
+
+**Try this.** Say the card shows $\frac{(x+2)(x+3)}{(x+2)^2}$. Type `(x+3)/(x+2)`. It is correct. Type `(x+2)*(x+3)/(x+2)^2`. It is correct too. Type `(x+2)/(x+3)`. It is wrong, with the hint "You inverted the fraction."
+
+**Make it your own.** Change the fraction in Moodle. Add a second hint for another typical mistake, such as cancelling terms instead of factors.
+
+## Mark written precision
+
+**Situation.** Week 2, measurement. Students find a perimeter and an area from two sides. The values must be right, and the report must show two decimal places.
+
+The question has three answer boxes. One accepts a perimeter within 0.25 cm. One accepts an area within 2 percent. The third wants `17.50`, with the zero, to show how precisely students report.
+The three boxes carry 30, 40 and 30 percent of the marks. Save [numerical-measurement.xml](questions/numerical-measurement.xml) as `questions/numerical-measurement.xml`.
+
+{{< include ../_examples/stack-measurement.qmd >}}
+
+**Try this.** The sides are 7 and 5 cm. Type `24`, `17.5` and `17.50`. You get full marks. Now type `17.5` in the third box. The value is right, but the written precision is not, so you lose 30 percent.
+Type `19` for the perimeter. It is outside 0.25 cm, so you lose that box.
+
+**Why.** The numerical answer tests compare the value. Only `NumDecPlaces` looks at how the number is written. That is the one that tells `17.50` from `17.5`.
+
+**Make it your own.** Change the margins, or make the sides random with `rand` in the question variables.
+
+## Mark two parts separately
+
+**Situation.** Week 3, linear algebra. Students find the rank of a matrix and its pivot columns. Each part is its own answer and has its own mark. This question comes from the lecture notes of a course at NTNU, in [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu).
+
+The matrix input lets students choose how many columns to type. The second part is marked as a whole: the pivot columns must be listed in increasing order.
+Save [course-b-rank-pivots.xml](questions/course-b-rank-pivots.xml) as `questions/course-b-rank-pivots.xml`.
+
+{{< include ../_examples/stack-rank-pivots.qmd >}}
+
+**Try this.** The matrix is $B=\begin{pmatrix}1&0&1\\0&1&1\\1&1&2\end{pmatrix}$. Type `2` for the rank. For the pivot columns, add a second column to the matrix box and type `1` and `2`. You get full marks.
+Swap them to `2` and `1`. The rank part still counts, so you get half marks.
+
+**Why.** Two response trees with equal weight give each part its own feedback. A student who knows the rank but not the pivots still earns half.
+
+**Make it your own.** Give the parts different weights, or pick another matrix.
+
+## Let students drag a point
+
+**Situation.** Week 2, coordinates. Students place a point on a grid instead of typing numbers.
+
+A STACK question can hold a JSXGraph board. The board is bound to an answer box. When students drag the point, the box shows its coordinates, and the page marks the box as it would any answer.
+The board snaps to whole numbers, so the answer is exact. Save [point-on-grid.xml](questions/point-on-grid.xml) as `questions/point-on-grid.xml`.
+
+{{< include ../_examples/stack-board.qmd >}}
+
+**Try this.** Drag $P$ to the point the question names. The box shows `[3,2]`, or the numbers of your variant. Press **Check answer** twice. It is correct. Drag it to the wrong place, or swap the two numbers. It is wrong.
+
+**Why.** Drawing the answer tests a different skill than typing it. The mark still comes from an ordinary answer test on the bound box.
+
+**Make it your own.** Bind two points to one box to ask for a line segment. The board code sits in the question text. See the XML.
+
+## More examples
+
+| You want | Where |
+|---|---|
+| The form of an answer: expanded or not | [STACK questions](index.qmd) |
+| Lists and sets | [What works](what-works.qmd#lists-and-sets) |
+| Any basis of a space, a matrix with a property, a positive definite matrix | [Python checks](python-checkers.qmd) |
+| The same question on Maxima and SymPy | [Maxima or SymPy](choose-backend.qmd#same-question-both-engines) |
+| Drag-and-drop proofs and chains of equivalent steps | [Inputs](../inputs/index.qmd) |

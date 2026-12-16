@@ -1,0 +1,16 @@
+```{.stack-question}
+#| label: stack-determinant
+#| file: questions/determinant-one.xml
+#| question: A nonidentity integer matrix with determinant one
+#| variants: 1
+#| tests:
+#|   - name: an allowed matrix
+#|     answers: {ans: 'matrix([1,1],[0,1])'}
+#|     expect: correct
+#|   - name: the identity matrix
+#|     answers: {ans: 'matrix([1,0],[0,1])'}
+#|     expect: partial
+#|   - name: determinant 2
+#|     answers: {ans: 'matrix([2,0],[0,1])'}
+#|     expect: partial
+```

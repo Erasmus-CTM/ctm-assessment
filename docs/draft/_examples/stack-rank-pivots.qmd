@@ -1,0 +1,13 @@
+```{.stack-question}
+#| label: stack-rank-pivots
+#| file: questions/course-b-rank-pivots.xml
+#| question: Rank and pivot columns of B
+#| variants: 1
+#| tests:
+#|   - name: both right
+#|     answers: {rankans: r, pivots: P}
+#|     expect: correct
+#|   - name: pivot columns in the wrong order
+#|     answers: {rankans: r, pivots: 'matrix([2,1])'}
+#|     expect: {status: partial, score: 0.5}
+```
