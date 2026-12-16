@@ -56,6 +56,11 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: ${{ env.QUARTO }}
+      # The five copies of options_drift.py (four components at their pins, and this repository's) must be byte for byte the same.
+      - name: Check that the copies of options_drift.py are identical
+        run: |
+          python -m unittest discover -s tests -p 'test_check_options_drift_copies.py'
+          python tools/ci/check-options-drift-copies.py
       - name: Install the package from this commit
         run: python docs/draft/_tools/build.py --install-only
       # The staged package depends on ctm-stack's release record, STACK pin, file list, startup files and the staging script:
