@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+- **The gh-pages check can be run on GitHub, and it checks every page the live site lists** (the package does not change). `check-gh-pages.yml` (started by hand from the Actions tab, read-only) runs `tools/ci/check-gh-pages.py` against the live site, so it can be checked without a local clone before Settings, Pages, Source is switched to `gh-pages`. When the live site has no sitemap, the script now checks the pages of its search index (`search.json`) too; a sitemap or search index that cannot be read (other than "not found") is reported as a problem. Tests: `tests/ci-policy.test.cjs`, `tests/test_check_gh_pages.py`.
+- **Examples and guides use the dot form `{.math-exercise}` / `{.py-exercise}`** (no behaviour change of the package beyond what math-exercise and py-exercise now accept). Newer Quarto reads the
+  older form's name up to the hyphen as a language and sends the page to Jupyter; the dot form is a class that every Quarto leaves for the filter, so a page of such exercises needs no
+  `engine: markdown`. The older form still works (on Quarto 1.8, or with `engine: markdown` on newer Quarto). `{pyodide-python}` (the Pyodide extension's block) still needs `engine: markdown`
+  on newer Quarto, so `example.qmd`, which includes Pyodide cells, keeps its setting (its comment now says why). `_filters/example-source.lua` shows the whole opening line the author wrote (id, classes and attributes). `docs/installation.md` says that anything on the opening line except the class is ignored. The comment and a step name of `quarto-versions.yml` say what still needs Jupyter on newer Quarto.
+  `docs/installation.md` says which form needs what; `scripts/test-package.py` builds its first page with dot-form blocks. Needs math-exercise, py-exercise and ctm-checkers with the dot
+  form: `integration/feedback/repos.json` pins ctm-checkers `effd967`, math-exercise `8adb18b` and py-exercise `5200ece` (`--update-pins --only ctm-checkers,math-exercise,py-exercise`), all merged mains, and ctm-libs `04752bf` (its main prints the `.zip` install command that math-exercise's tests expect); the P13 receipt is regenerated for it (`p13-lock-review.yml`, 3230 files, pyodide-interaktiv unchanged).
+- **The basis example names its space `plane`** (no behaviour change). `examples/_mathematics.qmd` passed `space_name="the plane"` to `assess_basis`, and the feedback sentences add "the" themselves ("the the plane"). The name is now `plane` (ctm-checkers also drops a leading "the" or "a" now).
+
+- **The package test expects the `.zip` install command in the ctm-checkers error of ctm-libs** (no behaviour change). `quarto add .../ctm-assessment.tar.gz` fails on Windows, and ctm-libs, ctm-stack and the components now print the `.zip` in their own messages; `scripts/test-package.py` expects the `.zip` from the pinned ctm-libs. The shared `ctm-bootstrap.lua` keeps the `.tar.gz` hint for now, because pyodide-interaktiv copies it too; its hint moves to the `.zip` together with pyodide-interaktiv later. The `.tar.gz` stays published.
+- **A draft documentation site is built and published from `docs/draft`** (no behaviour change of the package). Quarto website with a teacher menu and a separate "For developers" menu; the
+  build (`docs/draft/_tools/build.py`) installs the package from the same commit with `scripts/install-project.py`, writes the generated reference pages (`docs/draft/_generated/`: options of every component
+  from their `options.yml`, languages, reveal titles, policy fields, migrate exit codes, versions and sources), renders with `ctm-assessment: strict: true`-style behaviour (any CTM filter warning fails the build,
+  except the one page and message in `docs/draft/_tools/allowed-warnings.yml`), and a filter (`docs/draft/_filters/example-source.lua`) shows the source of every live example under it. New `docs-draft.yml`
+  (main -> `/docs/`, same-repository pull requests -> `/preview/pr-N/`, removed when the pull request closes; nightly browser smoke test and pull requests labelled `docs-smoke`; Vale and an offline link check)
+  and `tools/ci/publish-pages.py` (normal pushes to the `gh-pages` branch, one part each; each part has its own concurrency group, and a push that lost a race is redone after a random wait; a pull request publishes with the
+  script on main; before `gh-pages` exists the docs and preview parts print a notice and exit 0; the root refuses a site without `ctm-assessment.zip`, `.tar.gz` and `resolved-repos.json`). The shared Maxima runtime is one folder,
+  `/runtime/maxima-<hash>/`, named by the hash of the staged `package.json`; `build.py` writes that name into the pages. `examples-pages.yml` gets a `publish-gh-pages` job that writes the site root to `gh-pages`; the Actions deploy stays
+  until a maintainer switches Settings, Pages, Source to `gh-pages` and sets the repository variable `CTM_PAGES_SOURCE` to `gh-pages` (the deploy job is then skipped). `tools/ci/check-gh-pages.py` checks the branch holds every file of the live
+  site first and that the install files are the same bytes. An activity that a page shows with its source lives in `docs/draft/_examples/NAME.qmd`: the page includes it and shows the file. The draft and its previews say "Draft documentation" and are not indexed
+  (`noindex`). Needs `ctm-assessment: strict:` of ctm-libs, `options.yml` files of the components and `stack: runtime-url:` of ctm-stack. `ctm-assessment.lua` reports its nested-JSXGraph warning to strict builds, and `tab-ids.lua` its two tab-id warnings.
+  `tests/test_public_text.py` now also checks the pages of `docs/draft`. Tests: `docs/draft/_tools/tests/`, `tests/test_publish_pages.py`.
+- **Audit, consolidation and release records moved out of the public repository** (documentation only, no behaviour change). `docs/audit-2026-10-16.md`, `docs/audit-2026-10/`, `docs/audit-2026-11/`, `docs/consolidation/` and `docs/release-1.0/` are now kept in the private audit repository; they stay in this repository's git history. Wrong or outdated statements in the guides are fixed: JSXGraph is pinned at the upstream `main` commit (upstream merged pull request #2), `ctm-assessment: exam` is listed, Maxima is the default for STACK questions now, and the notes that refer to the 1.0 release or to earlier package steps are removed.
+- **Cached component sources are checked against the commit's own file list.** `scripts/setup-feedback-integration.py` reuses a cached snapshot only if its files match the file list
+  that GitHub gives for the pinned commit (`git/trees/<sha>?recursive=1`, compared by Git blob id); the marker records only the repository and the commit. A cache that differs is fetched
+  again, a fresh download that differs from the list is refused, and if the list cannot be had (offline, rate limit, truncated tree) the script says so and fetches again instead of trusting
+  the cache. The cached copy is replaced only when the new one is complete. Tests: `tests/test_sources.py` (`SnapshotCache`).
+- **Exam site: script paths are checked.** `verify_deployment` (`scripts/p13_assets.py`) also fails, naming the path, on any `.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.pyc`, `.whl`, `.zip` or `.so` file of the
+  rendered site (and a gzip copy without its script) that is not a locked application file, not under `_ctm-assets/` at the site root and not on the reviewed list `SITE_SCRIPTS`. A gzip copy of any file must
+  unpack to the bytes of the file it sits next to, and a component has one version folder. Paths are checked, not contents: the listed scripts are not hashed and inline `<script>` code in pages is not
+  checked. The lock and its receipt are unchanged. `docs/exam-site-zip.md` says exactly what is checked. Tests: `tests/test_p13_assets.py` (`UnlistedScripts`).
+- **CI checks that Stop stops Python in WebKit.** `tools/p13-webkit-stop.mjs` runs in the WebKit job of `exam-site-zip.yml` on the plain-LAN exam page: eight Stops across a numpy loop,
+  a loop that catches `KeyboardInterrupt` and `while True: pass`; the browser's CPU (`tools/p13-cpu.mjs`) must read busy while each program runs and idle after each Stop, and the next Run
+  must work. A control run against a copy of the site with the self-stop probe patched out did not show a leak on the macOS runner, so the check shows that Stop works on the shipped build but is not known to catch the leak. See `docs/exam-seb.md`.
+- **`.github/CODEOWNERS`** names AC as owner of the exam lock and receipt files, the asset lock inputs, the scripts that check, build and serve the exam site, `integration/offline-ide/`,
+  `integration/p13-worker/`, `integration/feedback/repos.json`, `.github/workflows/` and the file itself. It takes effect when branch protection for `main` requires review from Code Owners.
 - **The heads of the components are checked at release only, and a weekly pull request re-pins them** (no behaviour change of the package).
   `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
   heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose
@@ -10,7 +46,7 @@
   (`tools/ci/weekly-repin.py`; the JSXGraph pin stays), merges `main` into the existing `bot/weekly-repin` (or creates it from `main`), commits and pushes normally (never forced), dispatches `assets-complete-candidate.yml`, `assets-compose.yml`, `exam-site-zip.yml` and `similar-problems.yml` on the branch, and opens or updates one pull request that lists the moved commits. It never merges;
   when ctm-libs or pyodide-interaktiv moved, the body says that the P13 lock must be regenerated with `p13-lock-review.yml`, which stays a manual step. With the repository
   setting "Allow GitHub Actions to create and approve pull requests" off, the job fails with a message that names it. Tests: `tests/ci-policy.test.cjs`,
-  `tests/test_check_component_pins.py`, `tests/test_weekly_repin.py`; docs: `docs/development/ci-policy.md`, `docs/release-1.0/runbook.md`, `docs/development.md`.
+  `tests/test_check_component_pins.py`, `tests/test_weekly_repin.py`; docs: `docs/development/ci-policy.md`, the release runbook, `docs/development.md`.
 - **The authoring guide names the runtime that ships, and the pins follow ctm-stack and math-exercise** (no behaviour change). `docs/authoring.md` ("Where the browser's Maxima
   comes from") said `runtime-v3`, Maxima 5.49 and ECL 26.3.27. It now says `runtime-v4`: Maxima `5.50.0_88_g81ab11aba` (`81ab11abad30`), ECL `26.5.5` (`b32625bd`), Emscripten 4.0.10,
   and the ECL overlay in `src/c/alloc_2.d` (the fix for issue 860 of the ECL project). The docstring of `stage_stack_native` and the help of `--stack-native` in
@@ -50,7 +86,7 @@
   `integration/assets-licences/` are dropped (the coi-serviceworker entry and text stay: `scripts/p13_assets.py` ships it); the licence scan ignores the
   `*-NOTICE.txt` copies in `licenses/`; NOTICE names the SDK's borrowed line decoder and ReadableStream polyfill (as ctm-libs' NOTICE does).
 
-Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [finding register](docs/release-1.0/finding-register.md)):
+Towards **1.0.0**:
 
 - **Exam docs say what is not tamper-proof (audit finding F12):** `docs/exam-site-zip.md` and `docs/exam-seb.md`
   state that math-exercise and py-exercise are practice tools, that learner code shares their interpreter, and that
@@ -130,7 +166,7 @@ Towards **1.0.0** ([plan](docs/consolidation/2026-11-release-1.0-plan.md), [find
   `current-closure-store-d2.yml` (L8, M24).
 - **Components for review** (branches `claude/nice-dirac-uz5r4x`, named by
   this branch's `CTM-Review-Refs` trailer; the package re-pins them when they
-  merge, [runbook](docs/release-1.0/runbook.md)):
+  merge):
   - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic
     (GR-1); learner answers admitted by token, no Python evaluation (A-01/M3).
   - ctm-libs: bounded AI feedback streams with an explicit end (P01, P02);
