@@ -125,12 +125,19 @@ class PageSources(unittest.TestCase):
 
     def test_no_page_writes_an_activity_inline(self):
         from helpers import site_pages
-        inline = re.compile(r'^\s*:{3,}\s*\{[^}]*\.ai-feedback', re.M)
+        inline = PageSources.ACTIVITY
         for page in site_pages():
             self.assertIsNone(inline.search(page.read_text(encoding='utf-8')), '%s writes an activity inline: move it to _examples/NAME.qmd, include it, and show it with an example-file div' % page.relative_to(PROJECT))
 
-    ACTIVITY = re.compile(r'^\s*:{3,}\s*\{[^}]*\.ai-feedback', re.M)
+    # The class .ai-feedback exactly: a box of the class .ai-feedback-ignore is author text, not an activity.
+    ACTIVITY = re.compile(r'^\s*:{3,}\s*\{[^}]*\.ai-feedback(?![\w-])', re.M)
     INCLUDE = re.compile(r'\{\{<\s*include\s+(?:\.\./)*(_examples/[^\s>]+\.qmd)\s*>\}\}')
+
+    def test_a_box_of_the_class_ai_feedback_ignore_is_not_an_activity(self):
+        self.assertIsNone(self.ACTIVITY.search('::: {.ai-feedback-ignore}\nNote.\n:::\n'))
+        self.assertIsNone(self.ACTIVITY.search('::: {#note .callout-note .ai-feedback-ignore}\nNote.\n:::\n'))
+        self.assertIsNotNone(self.ACTIVITY.search('::: {.ai-feedback #essay}\nTask.\n:::\n'))
+        self.assertIsNotNone(self.ACTIVITY.search('::: {#essay .ai-feedback model="x"}\nTask.\n:::\n'))
 
     def includes(self):
         """(page, text, path, has an activity) for every include of an example file."""
