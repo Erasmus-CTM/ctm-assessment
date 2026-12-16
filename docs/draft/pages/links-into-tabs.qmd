@@ -1,0 +1,106 @@
+---
+title: "Links into tabs and closed blocks"
+description: "Link to something inside a tab, a hint or a reading step. The page opens it for the student."
+engine: markdown
+---
+
+Long pages often hide material in tabs and closed blocks. A normal link cannot
+reach it. With CTM Assessment, a link to anything inside a tab or a closed
+block opens the tab and the block. The page then scrolls to the target and
+moves the keyboard focus there. This works for links on the same page, links
+from other pages, and the browser's Back and Forward buttons.
+
+You can link to:
+
+- a heading, in a tab or in a closed block;
+- a hint, solution, reading step or details block that has an id;
+- a tab title;
+- an anchor: an empty block `::: {#name}` followed by `:::`. Put one in front
+  of an exercise to link to the exercise.
+
+## Set up tab titles once
+
+Quarto drops the ids of tab headings. To link to a tab title, add one filter
+line to `_quarto.yml`, before `ctm-assessment`:
+
+```yaml
+filters:
+  - path: _extensions/ctm-assessment/tab-ids.lua
+    at: pre-ast
+  - ctm-assessment
+```
+
+Do this once for the project. Everything else on this page works without it.
+This documentation site has the line, so the tab example below works.
+
+## Link to a tab or to an exercise in a tab
+
+**Situation.** Physics preparation course. A page has the tabs Theory,
+Exercise and Summary. Students should be able to jump from the theory to the
+exercise, and from the summary to the hint.
+
+**Why this way.** Every tab title and the hint have an id. The links use these
+ids, so the student never has to find the right tab.
+
+::: {.example-file src="_examples/pages-tabs.qmd" lang="markdown"}
+{{< include ../_examples/pages-tabs.qmd >}}
+:::
+
+**Try this.** Open the **Theory** tab and follow "Go to the exercise". The
+**Exercise** tab opens. Now open **Summary** and follow "Open the hint". The
+tab and the hint both open. Type `39.2` in the exercise and press **Check** to
+see what a forgotten $\tfrac12$ gives: "Not correct – try again."
+
+**Make it your own.** Give each tab title an id, like `{#week3-vectors}`. Link
+to it from your course overview.
+
+## Link into the middle of a long explanation
+
+**Situation.** Discrete mathematics, week 2. Students who are short on time
+should be able to jump to the check inside a long derivation.
+
+**Why this way.** An empty anchor marks the spot. The reading step stays closed,
+and the link opens it.
+
+::: {.example-file src="_examples/pages-link-anchor.qmd" lang="markdown"}
+{{< include ../_examples/pages-link-anchor.qmd >}}
+:::
+
+**Try this.** Follow "Jump to the check". The reading step opens and the page
+scrolls to the anchor. Type `8` and press **Check**. This is $n^2/2$, a common
+wrong guess. Then type `10`.
+
+**Make it your own.** Put the anchor before a worked example instead of a
+check.
+
+## Link from another page
+
+Add the page name before the id:
+
+{{< include ../_examples/pages-link-other-page.qmd >}}
+
+**Try this.** Follow the link. The other page opens, the hint opens and the
+page scrolls to it.
+
+You can use any id on the other page: a heading, an anchor, a hint or a tab
+title.
+
+## Switch it off
+
+Links into tabs are on by default. If your site already has its own script for
+this, turn the built-in links off:
+
+```yaml
+ctm-assessment:
+  tab-links: false
+```
+
+## Limits
+
+- An id that starts with `fig-`, `tbl-`, `thm-`, `sec-` or `eq-` (or another
+  Quarto cross-reference prefix) is not kept on a tab title. Quarto would turn it
+  into an empty figure or theorem. The render warns you. Use a different id.
+- An id that looks like Quarto's own tab id, such as `tabset-1-2`, is not kept
+  either, and the render warns you.
+- With `markdown-lint: true`, a page with tabs in a project without the
+  `tab-ids.lua` line gets a warning.

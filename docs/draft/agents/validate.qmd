@@ -105,7 +105,7 @@ On Windows, write `py` instead of `python3`. The command changes nothing. It rep
 
 {{< include ../_generated/migrate-exit-codes.md >}}
 
-To fix what it finds, see "Move an older project" in [Start](../start/index.qmd).
+To fix what it finds, see "Move an older project" in [Move an older project](../start/migrate.qmd).
 
 ## Look at the page
 

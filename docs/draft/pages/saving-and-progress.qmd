@@ -1,0 +1,163 @@
+---
+title: "Saved answers and progress"
+description: "Students keep their answers when they come back. You decide what is saved, and students see how far they have come."
+engine: markdown
+---
+
+Students rarely finish a page in one sitting. CTM Assessment saves their
+answers in their own browser, so the work is still there when they return.
+Saving sends nothing to a server.
+
+## See it work
+
+**Situation.** Linear algebra, week 4. Students solve a small system on paper,
+then enter and check the result. Another exercise asks for a short Python
+function. They come back to the page the next day.
+
+**Why this way.** Saving is on by default. You do not set anything up. Every
+exercise needs a unique `label`, so the page can tell the exercises apart.
+
+::: {.example-file src="_examples/pages-saved-answers.qmd" lang="markdown"}
+{{< include ../_examples/pages-saved-answers.qmd >}}
+:::
+
+**Try this.** Type `3` and `2` in the first exercise and press **Check**. It
+is not correct. Change the answers to `2` and `3`. In the Python exercise, write
+`return x + 2` and press **Check**: one test fails. Change the code to
+`return 2 * x`. Now reload the page. Your answers and your code are back. The
+page does not run or check anything again.
+
+Near the top of the page, a small button says "Saving in this browser", and
+then "Saved in this browser". The gear button next to it opens **Settings**.
+Both lead to the section **Answers & storage**.
+
+![The section Answers & storage in Settings](images/settings-answers.png){fig-alt="The Settings section Answers & storage. It says the page keeps answers only in this browser. It has the buttons Do not save on this device, Export my answers, Delete answers on this page and Delete all your answers in this course."}
+
+**Make it your own.** Add more exercises. Give each one its own label.
+
+## What is saved
+
+- Math answers, exactly as the student typed them.
+- Python code from exercises and editor cells. The output is not saved.
+- If you change an exercise after a student answered it, the student sees "The
+  exercise has changed since you answered." They can choose **Show your saved
+  answer**.
+
+Each answer can be up to 64 KB. Students can delete their answers on one page or
+in the whole course, and they can stop saving on their device.
+
+## Turn saving off
+
+Turn saving off for lab computers, exams and practice tests. You can do it for a
+whole course, for one page or for one exercise.
+
+**Situation.** A practice test in a computer lab. Students sit at shared
+computers. Nothing should stay behind.
+
+::: {.example-file src="_examples/pages-no-saving.qmd" lang="markdown"}
+{{< include ../_examples/pages-no-saving.qmd >}}
+:::
+
+**Try this.** Type `0.75` and press **Check**. You see "Correct!". Reload the
+page. The answer is gone. Answers in the other exercises on this page are still
+there.
+
+To turn saving off for everything, write this in `_quarto.yml`. For one page,
+write it in that page's header:
+
+```yaml
+ctm-assessment:
+  save: none
+```
+
+A component's own setting wins over `ctm-assessment:`. Use `math-exercise:`,
+`py-exercise:` or `pyodide:` with `save: none` to switch off one kind of
+exercise. `#| save: false` on an exercise wins over everything.
+
+## Show progress
+
+Add `progress: true` to show a small panel with one numbered tile for each math
+or Python exercise. A tile fills as the student scores. A student can click a
+tile to jump to the exercise, even if it is hidden in a tab or a reading
+step.
+
+```yaml
+ctm-assessment:
+  progress: true
+```
+
+To show progress for only one part of a page, start a quiz. The panel then shows
+only the exercises that belong to the quiz, with a total.
+
+**Situation.** Calculus, week 3. A short quiz of two questions at the end of
+the page.
+
+**Why this way.** Students see at a glance what they have not tried yet.
+
+::: {.example-file src="_examples/pages-quiz.qmd" lang="markdown"}
+{{< include ../_examples/pages-quiz.qmd >}}
+:::
+
+**Try this.** Check the first exercise with `x^2`. It is not correct, and
+tile 1 shows a cross. Change the answer to `3x^2`. The tile fills.
+
+There are three ways to start a quiz. Each quiz needs its own name:
+
+- `::: {.quiz #week3-quiz}` and `:::` in the place where the quiz starts. The
+  quiz runs to the end of that section.
+- `{quiz=week3-quiz}` on a heading. The quiz is that section.
+- `{quiz=week3-quiz}` on a tab heading. The quiz is that tab. This needs the
+  `tab-ids.lua` line from [Links into tabs and closed blocks](links-into-tabs.qmd#set-up-tab-titles-once).
+
+## Let students export their answers
+
+Students can copy or download all their answers: open **Settings**, then
+**Answers & storage**, and press **Export my answers**. They can choose **Copy
+all**, **Download .md** or **Download .html**. Use this for a student's own
+notes or a portfolio.
+
+To remove the button, add `export: false`:
+
+```yaml
+ctm-assessment:
+  export: false
+```
+
+## Keep answers when you rename the site folder
+
+The browser files answers under the name of the course. By default this is the
+folder of your site, such as `/my-course/`. If you rename the folder, students
+lose their saved answers. To keep them, give the course a name once and never
+change it:
+
+```yaml
+ctm-assessment:
+  storage-key: my-course
+```
+
+Courses on the same server need different names. A site on a new server always
+starts empty: answers cannot move between servers.
+
+## Shared computers
+
+Answers live in the browser. Anyone who uses the same browser and the same
+computer account can see them.
+
+- In a lab or an exam room, set `save: none`.
+- Ask students to press **Delete all your answers in this course** when they
+  leave. Or they can press **Do not save on this device** at the start.
+- For Python editor cells in an exam room, set
+  `pyodide: local-storage-epoch: true`. Every render then starts with a clean
+  slate. Render again before each sitting.
+
+## Limits
+
+- Saved answers stay in one browser on one device. They do not follow a
+  student to another computer. Clearing the browser data deletes them. They have
+  no expiry date.
+- An exercise without a `label`, or with the same label as another exercise on
+  the page, is not saved. The render warns you.
+- If you rewrite an exercise, students see a note instead of their old answer.
+- If the browser blocks storage, answers stay in memory until the page closes.
+  Students see a message.
+- In a private window, answers disappear when the window closes.

@@ -1,0 +1,24 @@
+---
+title: "A page built without AI feedback"
+engine: markdown
+ai-feedback:
+  enabled: false
+  without-ai: text
+---
+
+{{< include ../_examples/feedback-without-ai-demo.qmd >}}
+
+```{.math-exercise}
+#| label: no-ai-check
+#| tests:
+#|   - name: the right answer
+#|     answers: [raw("5")]
+#|     expect: correct
+#|   - name: adds 2 instead of subtracting it
+#|     answers: [raw("9")]
+#|     expect: wrong
+Solve $x+2=7$: $x=$ _[5].
+```
+
+::: {.example-file src="_examples/feedback-without-ai-demo.qmd" lang="markdown"}
+:::

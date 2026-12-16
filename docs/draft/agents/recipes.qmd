@@ -40,7 +40,7 @@ Put the hint and the solution right after the exercise, as plain blocks. They st
 
 Try it above. Open the hint before you answer.
 
-Make it your own: add a `{.reading-step title="Go deeper"}` block for a longer explanation. See the [Pages](../pages/index.qmd) section.
+Make it your own: add a `{.reading-step title="Go deeper"}` block for a longer explanation. See [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd).
 
 ## Add a Python exercise
 
@@ -97,7 +97,7 @@ ai-feedback:
   enabled: false
 ```
 
-No page can switch it back on. Exercises that only AI feedback can assess need a decision from the teacher. Set `without-ai:` to `text`, `self-check` or `drop`, or the build stops. See [AI feedback](../feedback/index.qmd) for what a build without AI does. For exams, read [exams](../exams/index.qmd) instead.
+No page can switch it back on. Exercises that only AI feedback can assess need a decision from the teacher. Set `without-ai:` to `text`, `self-check` or `drop`, or the build stops. See [A site without AI feedback](../feedback/without-ai.qmd) for what a build without AI does. For exams, read [exams](../exams/index.qmd) instead.
 
 ## Fix a failing build
 

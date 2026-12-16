@@ -1,0 +1,76 @@
+---
+title: "What students can type"
+description: "How students write powers, roots, fractions and functions in an answer field."
+engine: markdown
+---
+
+Students type answers on one line, with the keys on a normal keyboard.
+Every exercise has an **Input help** button that shows this table in the page.
+Tell your students about it. You can also copy the table into your course notes.
+
+## Try typing
+
+Type the same value in different ways and press **Check**. All of the first three below are correct.
+The last one is a common slip.
+
+{{< include ../_examples/math-try-typing.qmd >}}
+
+Type `x^(5/2)`, `x**2*sqrt(x)` or `x^2 sqrt(x)`. They are correct.
+Type `x^5/2` and you see "Not correct – try again", because it means $x^5$ divided by 2.
+
+## The table
+
+| To write | Type | Notes |
+|---|---|---|
+| $x^2$ | `x^2` or `x**2` | Put the exponent in brackets when it is more than one symbol: `x^(n+1)`. |
+| $2x$ | `2*x`, `2x` or `2(x+1)` | The `*` is optional between a number and a letter or bracket. |
+| $\dfrac{a}{b}$ | `a/b` | Use brackets for a longer top or bottom: `(x+1)/(x-1)`. |
+| $\sqrt{x}$ | `sqrt(x)` | |
+| $\sqrt[n]{x}$ | `root(x, n)` | |
+| $\pi$ | `pi` | |
+| $e$ | `E` | Use a capital E. A lower case `e` is just a letter. |
+| $e^x$ | `exp(x)` or `E^x` | |
+| $\sin x$ | `sin(x)` | Also `cos(x)` and `tan(x)`. |
+| $\ln x$ | `ln(x)` or `log(x)` | Both are the natural logarithm. |
+| $\log_a x$ | `log(x, a)` | |
+| $|x|$ | `Abs(x)` | Capital A. |
+| $\dfrac{d}{dx}f$ | `diff(f, x)` | |
+| $\int f\,dx$ | `integrate(f, x)` | |
+
+## Tips for students
+
+- Write numbers with a decimal point, not a comma: `0.5`.
+- Capital and small letters are different. `X` is not `x`, and `Sqrt(x)` is not `sqrt(x)`.
+- Write exact values unless the question asks for a decimal. Use `1/3`, not `0.333`.
+- Write fractions as `a/b` and add brackets when in doubt.
+- If the page says it cannot read an answer, look for a missing bracket.
+
+Put the rules your question needs in the question itself, for example:
+"Enter an exact value. Use `sqrt(2)` for a square root."
+
+## Name your variables
+
+Add `#| vars: x, y` to list the variables that answers use. Separate the names with commas or spaces.
+Plain letters such as `x` and `y` work even without it.
+Names that are also function names do not. Examples are `beta`, `gamma`, `N` and `S`.
+Without `vars`, an answer that uses one of them shows an error.
+
+## Choose the shape of the field
+
+The marker in your question decides the field:
+
+| Marker | Field |
+|---|---|
+| `_[answer]` | A short field |
+| `__[answer]` | A medium field |
+| `___[answer]` | A wide field with two lines |
+| `vec[a, b, c]` | A vector, one field for each component |
+| `mat[a, b; c, d]` | A matrix, one field for each entry |
+| `mat{name=B, rows=3, cols=auto}` | A matrix that students resize. It needs [a custom check](custom-checkers.qmd). |
+
+You can put several fields in one exercise. **Check** marks all of them together.
+
+## Limits
+
+- Students cannot type some symbols, for example `²`, `√` or `|x|`. Use the forms in the table.
+- A decimal exponent such as `x^0.5` is not the same as `sqrt(x)`. Ask for exact values.

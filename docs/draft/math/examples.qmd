@@ -1,0 +1,213 @@
+---
+title: "Math examples"
+description: "Math exercises to copy. Each one comes from a real teaching situation and has tests for a typical mistake."
+engine: markdown
+---
+
+Every example is live. Try it, then open the source below it and copy it into your page.
+
+Each example has a **Try this** line with a right answer and a typical mistake.
+Each also has `tests` for that mistake. The build runs them, so the example you copy works.
+Change the question, the answer and the tests together.
+
+Use the headings to find the check you need:
+
+[Simplify](#simplify-without-retyping-the-question) ·
+[Factor](#ask-for-a-factored-form) ·
+[Measured number](#accept-a-measured-number) ·
+[All solutions](#list-all-solutions) ·
+[Vector](#answer-with-a-vector) ·
+[Matrix](#answer-with-a-matrix) ·
+[Several steps](#split-a-method-into-steps) ·
+[Any answer that works](#accept-any-answer-that-works) ·
+[Basis](#build-a-basis) ·
+[Diagram](#answer-on-a-diagram) ·
+[Task pool](#give-each-student-a-different-task) ·
+[Two kinds of help](#compare-two-kinds-of-feedback) ·
+[Tests](#test-a-check-with-partial-credit)
+
+## Simplify without retyping the question
+
+*Algebra. Students simplify a fraction.*
+
+Without `reject`, a student could type the question again and be marked right.
+`reject` refuses that one expression. The check accepts any other form.
+
+{{< include ../_examples/math-simplify.qmd >}}
+
+**Try this.** Type `x+1`. It is correct. Now type the question again, `(x^2-1)/(x-1)`.
+Students see "Mathematically correct, but not simplified yet."
+
+**Make it your own.** Change the fraction, the answer and `reject` together.
+
+## Ask for a factored form
+
+*Algebra. Students factor a quadratic.*
+
+`form: factored` asks for a particular shape. A student who expands instead has the right value but the wrong form.
+They are told exactly that.
+
+{{< include ../_examples/math-factor.qmd >}}
+
+**Try this.** Type `(x+1)*(x+2)`. It is correct. Type `x^2+3x+2` and you see
+"Mathematically correct, but not written in factored form."
+
+**Make it your own.** Use `form: expanded` to ask for the opposite. See [Check an answer](checking.qmd#ask-for-a-form).
+
+## Accept a measured number
+
+*Physics. Students find the speed from two velocity components.*
+
+In physics, a rounded answer such as 8.5 is usually good enough. `mode: numeric` with `tolerance: 2%`
+accepts anything within 2% of the right answer. Students may type `sqrt(73)` or a rounded decimal.
+
+{{< include ../_examples/math-numeric.qmd >}}
+
+**Try this.** Type `8.5`. It is correct. Type `8`, the vertical part only, and you see "Not correct – try again."
+
+**Make it your own.** Change the percentage, or use `tolerance: 0.1` for a fixed margin.
+This example comes from a physics course in [ctm-demo](https://github.com/aacchhee/ctm-demo).
+
+## List all solutions
+
+*Algebra. Students solve a quadratic equation.*
+
+`mode: set` takes a list in any order. With `partial-credit: true`, a student who finds one of two solutions gets half the marks.
+
+{{< include ../_examples/math-roots.qmd >}}
+
+**Try this.** Type `-2, 2`. It is correct. Type only `2` and you see "Partially correct (50%)."
+
+**Make it your own.** Ask for the solutions of a cubic. Remove `partial-credit` if only a complete list should count.
+
+## Answer with a vector
+
+*Calculus. Students find a gradient.*
+
+`vec[...]` makes one field per component. The page checks each field on its own. With `partial-credit: true` the page shows a score.
+`field-labels` names the fields in the feedback.
+
+{{< include ../_examples/math-gradient.qmd >}}
+
+**Try this.** Type `2*x+y` and `x`. It is correct. Type `2*x` and `x`.
+The page marks the first component wrong and the second right. The score is 50%.
+
+**Make it your own.** Use `vecdir: row` for a row vector. Add a third component for a function of three variables.
+
+## Answer with a matrix
+
+*Linear algebra. Students transpose a matrix.*
+
+`mat[...]` makes one field for each entry. Commas separate columns. Semicolons separate rows.
+A student who copies the matrix instead of transposing it still gets the diagonal right. The score shows this.
+
+{{< include ../_examples/math-transpose.qmd >}}
+
+**Try this.** Enter `1` and `3` in the first row, `2` and `4` in the second. It is correct.
+Now copy the original matrix instead: `1` and `2`, then `3` and `4`. The score is 50%.
+
+**Make it your own.** Use a 3 by 3 matrix. Ask for the inverse.
+
+## Split a method into steps
+
+*Linear algebra. Students do Gaussian elimination, one row operation at a time.*
+
+Ask for one step so students see where their mistake is. A `.math-exercise-context` block holds the system and the instruction.
+It stays visible on the page, and the exercise points to it with `context`.
+If students ask for AI feedback, it uses that text too.
+
+::: {.example-file src="_examples/math-gauss-step.qmd" lang="markdown"}
+{{< include ../_examples/math-gauss-step.qmd >}}
+:::
+
+**Try this.** Enter `1`, `1`, `5` in the first row and `0`, `-3`, `-9` in the second. It is correct.
+Change the last entry to `1`. That is the common slip of leaving the right-hand side unchanged.
+The page marks that entry wrong. The score is 83%.
+
+**Make it your own.** Add the next step as a second exercise that points to a second context block.
+This example comes from [ctm-demo](https://github.com/aacchhee/ctm-demo).
+
+## Accept any answer that works
+
+*Calculus. Students find an antiderivative.*
+
+Many correct answers exist: `x^2`, `x^2+7`, and more. A fixed answer cannot decide that.
+A custom check can. It differentiates the student's answer and compares with $2x$.
+It returns a message for wrong answers. [Write your own check](custom-checkers.qmd) explains the pieces.
+
+{{< include ../_examples/math-antiderivative.qmd >}}
+
+**Try this.** Type `x^2+7`. It is correct. Type `2`, the derivative, and you see
+"Not correct" with the hint "Differentiate your answer. Do you get 2x?"
+
+**Make it your own.** Change `2*x` in the check to another function.
+
+## Build a basis
+
+*Linear algebra. Students find a basis for a plane.*
+
+Students decide how many vectors they need. The matrix has a **+** button for adding columns.
+The helper `assess_basis` marks columns that are in the plane and independent, and tells students what is missing.
+
+{{< include ../_examples/math-basis.qmd >}}
+
+**Try this.** Use the **+** next to the column count to add a second column.
+Enter `1`, `-1`, `0` in the first and `1`, `0`, `-1` in the second. It is correct.
+Check with the first column only. You see "Partially correct" and a note to add more columns.
+
+**Make it your own.** Change the plane, or use `axis="rows"` to ask for rows. This example comes from the
+[CTM Assessment examples](https://erasmus-ctm.github.io/ctm-assessment/example.html).
+
+## Answer on a diagram
+
+*Geometry. Students place a point on a graph.*
+
+Sometimes the answer is a drawing. The exercise reads the position of the point from the board.
+The check can then use it like any other answer. `embed-response: true` puts the board inside the exercise.
+
+::: {.example-file src="_examples/math-point-on-board.qmd" lang="markdown"}
+{{< include ../_examples/math-point-on-board.qmd >}}
+:::
+
+**Try this.** Check with the point where it starts. You see "Not correct – try again."
+Drag $P$ above the line and check again. It is correct.
+
+**Make it your own.** Change the check to a different region. See [JSXGraph](../jsxgraph/index.qmd).
+
+## Give each student a different task
+
+*Geometry. Students practise the area of a circle.*
+
+A pool has several tasks. Each student gets one at random, and the page remembers it. The **↻** button gives another.
+Separate the tasks with a line that contains only `---`.
+
+{{< include ../_examples/math-circle-pool.qmd >}}
+
+**Try this.** Type the area for the radius you see. It is correct. The **↻** button gives another task.
+The typical mistake is the circumference, for example `6*pi` for radius 3. The tests mark it wrong for every task.
+
+**Make it your own.** Add more tasks. For numbers that change without you writing each one, see [Variants](variants.qmd).
+
+## Compare two kinds of feedback
+
+*Algebra. One problem, two kinds of help.*
+
+Two feedback policies, a guiding question and a worked explanation, are an example in the AI feedback section. See [AI feedback](../feedback/index.qmd).
+
+## Test a check with partial credit
+
+*Calculus. Students simplify an expression with logarithms.*
+
+The check has three outcomes: right and simple (full marks), right but not simplified (half marks), and wrong.
+Writing the outcomes as tests proves the check does what you think. Tests like these catch a check that is
+too strict or too loose before students meet it.
+
+{{< include ../_examples/math-logarithm.qmd >}}
+
+**Try this.** Type `2`. It is correct. Type `(a-2)/(1/2*a-1)`. It is equal but not simple, so you see "Partially correct (50%)."
+Type `5/2*ln(b)` and you see "Not equal to the given expression."
+
+**Make it your own.** Change the expression and the size limit in the check. This example is a shorter version of an
+exercise in [freehand_ai_assessment](https://github.com/aacchhee/freehand_ai_assessment).
+
+The example code on this page is free to copy and change (CC0).

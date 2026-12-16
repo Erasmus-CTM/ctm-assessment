@@ -1,0 +1,21 @@
+Short on time? [Jump to the check](#sum-check).
+
+::: {.reading-step title="Go deeper: why does $1+2+\\dots+n=\\tfrac{n(n+1)}{2}$?"}
+Write the sum twice, once backwards. Each pair adds up to $n+1$, and there are
+$n$ pairs. That counts everything twice.
+
+::: {#sum-check}
+:::
+
+Check it with $n=4$: $1+2+3+4$.
+:::
+
+```{.math-exercise}
+#| label: sum-to-four
+#| mode: numeric
+#| tests:
+#|   - {name: right answer, answers: [raw("10")], expect: correct}
+#|   - {name: n squared over two, answers: [raw("8")], expect: wrong}
+
+$1+2+3+4=$ _[10]
+```

@@ -1,0 +1,295 @@
+---
+title: "Set up a course repository"
+description: "Put your course in a Git repository. Everyone who edits it gets the same CTM Assessment, and GitHub publishes the site."
+engine: markdown
+---
+
+A course repository is a Quarto website in a Git repository. It gives you three
+things:
+
+- Everyone who edits the course uses the **same version** of CTM Assessment.
+- A new person can start with three commands.
+- GitHub **builds and publishes** the site each time you save a change to the main branch.
+
+This page gives you the files to start from. Copy them into a new repository.
+It takes about 20 minutes.
+
+For two real courses that work this way, open the
+[CTM demo](https://github.com/aacchhee/ctm-demo) and the
+[Freehand AI assessment](https://github.com/aacchhee/freehand_ai_assessment).
+
+## What you need
+
+- A GitHub account and [Git](https://git-scm.com/).
+- [Quarto](https://quarto.org/docs/get-started/) 1.8.27 or newer.
+- [Python 3.12](https://www.python.org/downloads/).
+- An editor. [VS Code](https://code.visualstudio.com/) with the Quarto extension works well.
+
+## The files
+
+Make a new repository on GitHub and clone it. Then add these files. The folder
+looks like this when you are done:
+
+```text
+my-course/
+  _quarto.yml
+  index.qmd
+  quarto-extensions.yml
+  requirements.txt
+  AGENTS.md
+  .gitignore
+  scripts/setup.py
+  .github/workflows/build.yml
+```
+
+### The site: `_quarto.yml` and `index.qmd`
+
+`_quarto.yml` names the site and switches CTM Assessment on for every page.
+Pages in this project do not need their own `filters` line. The `render` line
+makes Quarto build only your `.qmd` pages, so `AGENTS.md` does not become a web
+page.
+
+```{.yaml filename="_quarto.yml"}
+project:
+  type: website
+  render:
+    - "**/*.qmd"
+
+lang: en
+
+filters:
+  - ctm-assessment
+
+website:
+  title: "My course"
+
+format:
+  html:
+    theme: cosmo
+```
+
+`index.qmd` is your first page. Replace the exercise with your own.
+
+````{.markdown filename="index.qmd"}
+---
+title: "My course"
+---
+
+Welcome. Try the exercise below, then replace it with your own.
+
+```{.math-exercise}
+#| label: first-exercise
+What is $6\cdot7$? _[42]
+```
+````
+
+Exercises start with a dot, as in `{.math-exercise}`. See the [Quick start](install.qmd).
+
+### The version: `quarto-extensions.yml`
+
+This file says which CTM Assessment your course uses.
+
+```{.yaml filename="quarto-extensions.yml"}
+# The CTM Assessment that this course uses.
+plugins:
+- name: ctm-assessment
+  repo: https://github.com/Erasmus-CTM/ctm-assessment.git
+  ref: main
+  path: _extensions/ctm-assessment
+```
+
+`ref: main` always takes the newest tested package. When your course is
+running, replace `main` with a full commit address (40 letters and digits).
+Your site then stays the same until you decide to
+[update](update.qmd).
+
+### The installer: `scripts/setup.py`
+
+This short script reads `quarto-extensions.yml` and installs that version.
+You run it on your computer and GitHub runs it for every build.
+
+```{.python filename="scripts/setup.py"}
+"""Install CTM Assessment at the version named in quarto-extensions.yml."""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+root = Path(__file__).resolve().parent.parent
+settings = yaml.safe_load((root / "quarto-extensions.yml").read_text(encoding="utf-8"))
+package = settings["plugins"][0]
+source = root / ".private-extensions" / "ctm-assessment"
+
+for tool in ("git", "quarto"):
+    if shutil.which(tool) is None:
+        sys.exit(f"{tool} was not found. Install it and run this script again.")
+
+source.mkdir(parents=True, exist_ok=True)
+if not (source / ".git").exists():
+    subprocess.run(["git", "init", "-q", str(source)], check=True)
+subprocess.run(["git", "-C", str(source), "fetch", "--depth", "1", package["repo"], package["ref"]], check=True)
+subprocess.run(["git", "-C", str(source), "checkout", "-q", "--detach", "FETCH_HEAD"], check=True)
+installer = source / "scripts" / "install-project.py"
+subprocess.run([sys.executable, str(installer), "--project", str(root), *sys.argv[1:]], check=True)
+```
+
+Anything you type after the script name goes to the installer. On Windows with a
+long folder path, use `python scripts/setup.py --workspace C:\ctm-build`.
+
+### Python packages: `requirements.txt`
+
+```{.text filename="requirements.txt"}
+PyYAML>=6
+# The version that runs in the browser, so build-time tests match it.
+sympy==1.13.3
+```
+
+PyYAML is for the setup script. SymPy runs the `#| tests:` of math checks while
+the site is built.
+
+### Files Git should ignore: `.gitignore`
+
+These folders are made by Quarto and by the setup script. Do not commit them.
+
+```{.text filename=".gitignore"}
+/_site/
+/.quarto/
+/_extensions/
+/.private-extensions/
+/.venv/
+__pycache__/
+*.quarto_ipynb
+```
+
+### The publisher: `.github/workflows/build.yml`
+
+This workflow builds the site for every pull request. When you push to `main`,
+it also publishes the site to the `gh-pages` branch.
+
+```{.yaml filename=".github/workflows/build.yml"}
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: "1.8.27"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Python packages
+        run: python -m pip install -r requirements.txt
+      - name: Install CTM Assessment
+        run: python scripts/setup.py
+      - name: Render the site
+        run: quarto render
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: _site
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: site
+          path: _site
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
+```
+
+### A note for AI assistants: `AGENTS.md`
+
+If you let an AI assistant edit your course, this file tells it the basic
+rules. Most assistants read it on their own.
+
+```{.markdown filename="AGENTS.md"}
+# Notes for AI assistants
+
+This is a Quarto course site that uses CTM Assessment.
+Read the agent guide before you write exercises:
+https://erasmus-ctm.github.io/ctm-assessment/docs/agents/
+
+- List only `filters: [ctm-assessment]`. Do not add other CTM filters.
+- Write Markdown. Do not write raw HTML.
+- Give every exercise its own `#| label:`.
+- Do not edit `_extensions/` or `.private-extensions/`. Run `python scripts/setup.py` instead.
+- Never put API keys in any file.
+- Run `quarto render` and fix every warning before you finish.
+```
+
+## Run the course on your computer
+
+In the repository folder:
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/setup.py
+quarto preview
+```
+
+On Windows PowerShell, activate the environment with
+`.venv\Scripts\Activate.ps1` instead of the `source` line.
+
+Open the `http://localhost` address that Quarto prints. Do not open the HTML
+files by double-clicking them: exercises need a web address.
+
+## Publish with GitHub Pages
+
+1. Commit all files and push them to `main`. GitHub builds the site and creates the `gh-pages` branch. Watch the **Actions** tab.
+2. Open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `gh-pages` and `/ (root)`. Save. You do this once.
+3. Your site is at `https://<your-name>.github.io/<repository>/`.
+
+From now on, every push to `main` publishes a new version. A pull request is
+built and tested but not published.
+
+If publishing stops with a permission error, open **Settings → Actions →
+General → Workflow permissions** and choose **Read and write permissions**.
+
+## Which files do you edit?
+
+| File | What it is for |
+|---|---|
+| `index.qmd` and your other `.qmd` pages | Your course content. |
+| `_quarto.yml` | Site title, menu, language. List new pages under `website:`. |
+| `quarto-extensions.yml` | The CTM Assessment version. |
+| `_extensions/`, `.private-extensions/`, `_site/` | Made by the tools. Do not edit them. |
+
+To add a page, create a new `.qmd` file. Give it the header from the
+[first page](first-page.qmd), without the `filters` line.
+
+## Next steps
+
+- [Update CTM Assessment](update.qmd) when a new version is out.
+- [Build your first page](first-page.qmd) if you have not done it yet.

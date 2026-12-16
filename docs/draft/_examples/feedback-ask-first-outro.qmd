@@ -1,0 +1,5 @@
+::: {.ai-feedback-ignore}
+**Try this.** Press **Feedback** three times. Each message names a hint number and a different instruction: first a question, then the kind of mistake, then the corrected sentence. Edit the sentence and press **Feedback** again. Editing does not bring a step back: the next press gives the next step, and the last step repeats.
+
+**Make it your own.** Add a fourth step, or change `max-words`. Use the same policy on other activities with `feedback-policy="ask-first"`.
+:::
