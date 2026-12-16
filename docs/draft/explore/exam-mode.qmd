@@ -1,0 +1,71 @@
+---
+title: "Exam mode"
+description: "Use the Python editor in an exam: what students see, and the settings that go with it."
+engine: markdown
+pyodide:
+  output-mode: exam
+  preload-packages: false
+  feedback: false
+---
+
+In an exam, students need a plain Python editor that works without internet.
+Exam mode keeps the output to text and pictures. The editors on this page are in exam mode.
+
+This page is about the editor. To build and serve the whole exam site, see [Exams](../exams/index.qmd).
+
+## Switch it on
+
+*Programming exam. Students write and run small programs, then copy their answer into the exam system.*
+
+Add these lines to the page header, or to `_quarto.yml` for the whole site:
+
+```yaml
+pyodide:
+  output-mode: exam
+  preload-packages: false
+  feedback: false
+```
+
+- `output-mode: exam` limits the output to text and pictures.
+- `preload-packages: false` loads nothing at the start. A package loads when the code imports it.
+- `feedback: false` removes the **Feedback** button.
+
+Also set `ctm-assessment: exam: true` for a real exam. It turns off AI feedback everywhere on the page. A build without local assets then stops. See [Exams](../exams/index.qmd).
+
+## See what students see
+
+Try the editors. They are the same as in the exam site. The first one prints text.
+
+{{< include ../_examples/explore-exam-text.qmd >}}
+
+**Try this.** Press **Run code**. You see two lines of text.
+
+A plot is a normal picture. There is no toolbar for zooming.
+
+{{< include ../_examples/explore-exam-plot.qmd >}}
+
+**Try this.** Run it. You see the parabola as a picture.
+
+If the result looks like HTML, the page shows it as plain text. Nothing on the page can run it.
+
+{{< include ../_examples/explore-exam-html.qmd >}}
+
+**Try this.** Run it. You see `<b>Hello</b> <i>exam</i>` as written, not in bold.
+
+An animation shows as one still picture. Run the wave from the [examples](examples.qmd#watch-something-move) on this page to compare.
+
+## What changes in exam mode
+
+| | Normal page | Exam mode |
+|---|---|---|
+| Text output | Yes | Yes |
+| Plots | Picture with a zoom toolbar | Picture only |
+| Animations | Player | One still picture |
+| HTML results | Shown as a page | Shown as text |
+| Packages | Loaded when the page opens | Loaded when the code imports them (with `preload-packages: false`) |
+
+## Before the exam
+
+- **Stop and `input()`.** Students always get a **Stop** button. On a page served with the right headers, Stop keeps their variables and `input()` works. Without them, Stop restarts Python and clears the variables. The [Exams](../exams/index.qmd) section explains the server.
+- **Saved code.** Students' code stays in their browser. On shared computers, set `local-storage-epoch: true` and render again before each group. Every group then starts with a clean editor.
+- **Checks.** Do not mix editors with exercises that mark answers on an exam page. Code in an editor can change how a later check on the same page marks.

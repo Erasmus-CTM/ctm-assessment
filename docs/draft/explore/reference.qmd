@@ -1,0 +1,42 @@
+---
+title: "Python editor reference"
+description: "Every setting and cell option of the Python editor, with a short description and an example."
+engine: markdown
+---
+
+Use this page to look up an option. For how to use the options, start with the [examples](examples.qmd).
+
+## Settings
+
+{{< include ../_generated/explore-options.md >}}
+
+Two more settings belong to this list:
+
+| Setting | Value | Default | What it does | Example |
+|---|---|---|---|---|
+| `preload-packages` | `auto`, `true` or `false` | `auto` | What to load when the page opens. `auto` loads the packages the code on the page imports. `true` loads matplotlib. `false` loads nothing. | `preload-packages: false` |
+| `output-mode` | `rich` or `exam` | `rich` | `exam` limits the output to text and pictures. See [Exam mode](exam-mode.qmd). | `output-mode: exam` |
+
+## Cell options
+
+Write a cell option on its own line at the top of the block. Each line starts with `#|`.
+
+| Option | Value | Default | What it does | Example |
+|---|---|---|---|---|
+| `label` | text | – | A unique name for the editor. Saved code is kept under it. | `#| label: week-2-loop` |
+| `task` | text | – | What students should do. Only the AI feedback reads it. | `#| task: Add up the values.` |
+| `read-only` | `true` or `false` | `false` | Students cannot change the code. There is no **Feedback** button. | `#| read-only: true` |
+| `autorun` | `true` or `false` | `false` | Runs the cell when the page opens. | `#| autorun: true` |
+| `context` | `interactive`, `setup` or `output` | `interactive` | `setup` runs at the start and stays hidden. `output` shows only the output. | `#| context: setup` |
+| `code-fold` | `true` or `false` | the page's `code-fold` | Starts the code collapsed (`true`) or open (`false`). | `#| code-fold: true` |
+| `canvas` | `false` | – | Shows plots as plain pictures, without the zoom toolbar. | `#| canvas: false` |
+| `fig-cap` | text | – | A caption for the plot. | `#| fig-cap: "The parabola"` |
+| `feedback-context` | text | – | The `.ai-context` block that feedback should read. | `#| feedback-context: formula` |
+| `feedback-policy` | text | – | The name of a feedback policy for this editor. | `#| feedback-policy: gentle-coach` |
+| `save` | `true` or `false` | the page's `save` | Whether students' code is kept in their browser. | `#| save: false` |
+| `pdf-fallback` | `true` or `false` | the page's setting | In PDF and Word, shows the code with colors. | `#| pdf-fallback: true` |
+
+## Python helpers
+
+- `plt.show()` shows the plots and animations that exist so far. Without it, nothing appears.
+- `zeige_animation(ani, fps=30)` shows an animation with a frame rate you choose. `format="gif"` makes an animated GIF and needs the `Pillow` package.

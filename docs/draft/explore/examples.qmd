@@ -1,0 +1,114 @@
+---
+title: "Python examples"
+description: "Python editors to copy: a plot you can change, an animation, a program that asks for input, and a worked example."
+engine: markdown
+---
+
+Every example is live. Try it, then copy the source under it into your page.
+
+Each example has a **Try this** line. Change the code as it says, press **Run code** and look at the result.
+Editors have no checks, so these examples have no tests.
+You decide what students should notice.
+
+[Plot](#change-a-number-and-see-the-plot) ·
+[Animation](#watch-something-move) ·
+[Input](#ask-for-input) ·
+[Worked example](#show-a-worked-example) ·
+[Numbered figure](#number-a-figure)
+
+## Change a number and see the plot
+
+*Numerical linear algebra. Students see how fast the power method settles.*
+
+Students change one number, `mu`, and run the cell again.
+The code is short, so they can read all of it. The plot gives them something to explain.
+The cell has `autorun: true`, so the first plot is there when the page opens.
+Plots come with a toolbar to zoom, move and save.
+
+{{< include ../_examples/explore-plot-ratio.qmd >}}
+
+**Try this.** Run it with `mu = 2.9`. The curve falls slowly. Change `mu` to `1` and run again. It falls fast.
+Ask: why does a value of `mu` close to 3 make the method slow?
+
+**Make it your own.** Plot `np.exp(-a * t)` and let students change `a`.
+This example comes from the numerical course in [ctm-demo](https://github.com/aacchhee/ctm-demo).
+
+## Watch something move
+
+*Physics. Students see a wave travel.*
+
+Students change `speed` and watch the wave. An animation needs no extra call.
+Write the same code you would write on a computer, and end with `plt.show()`.
+The page shows a player with play, pause and speed buttons.
+
+{{< include ../_examples/explore-animation.qmd >}}
+
+**Try this.** Run it. Press the play button under the plot. Change `speed` to `3` and run again. The wave moves faster.
+
+**Make it your own.** Use `interval=33` for smooth movement. A bigger `interval` is slower and jumpier.
+More `frames` make the animation longer, not smoother. The page draws every frame before the player appears, so a long animation makes students wait.
+
+## Ask for input
+
+*Programming, week 1. Students write a program that asks a question.*
+
+`input()` stops the program and waits for the student to type.
+Students see a small field under the editor. They type and press Enter.
+
+{{< include ../_examples/explore-input-radius.qmd >}}
+
+**Try this.** Run it and type `3`. The page prints `Area: 28.27 cm²`. Run it again and type `abc`.
+Python stops with `could not convert string to float: 'abc'`.
+Students learn that `input()` always gives text.
+
+**Make it your own.** Ask for two numbers and print their sum. Ask what happens without `float(...)`.
+
+`input()` needs a page that the browser treats as isolated. The package sets this up. The page reloads once the first time.
+On a server that does not allow it, the editor says so and `input()` does not work.
+Everything else still works. See [Limits](#limits).
+
+## Show a worked example
+
+*Programming. First students read a finished loop, then they change it.*
+
+`read-only: true` stops students from changing the code. `autorun: true` runs it when the page opens, so the output is already there.
+Students press **Code block** to add an editor of their own below it.
+
+{{< include ../_examples/explore-worked-example.qmd >}}
+
+**Try this.** Press **Code block** under the example. Type `print(sum([3, 5, 2]))` and run it.
+The new editor shares the list and the names of the example above it.
+
+**Make it your own.** Ask students to change the list and predict the last line before they run.
+
+## Number a figure
+
+*A lab report. The text refers to "Figure 1".*
+
+A figure in an editor cannot be a numbered figure that you refer to with `@fig-parabola`.
+For that, write the cell as a normal `{python}` cell with a marker line, `# pyodide: autorun`.
+The page then shows the editor, and Quarto keeps the caption and the number.
+This needs Python and Jupyter on the computer that renders your site. This site does not run Python when it is built, so the example is not live.
+
+````markdown
+```{python}
+#| label: fig-parabola
+#| fig-cap: "The parabola $y=x^2$."
+# pyodide: autorun
+import numpy as np
+import matplotlib.pyplot as plt
+x = np.linspace(-2, 2, 200)
+plt.plot(x, x**2)
+plt.show()
+```
+````
+
+After `# pyodide:`, you can add the options of an editor, separated by commas. For example: `# pyodide: autorun, read-only=true`.
+
+## Limits
+
+- Editors run one at a time. While code runs, **Run code** turns into **Stop**.
+- An animation draws all its frames before it shows. Many frames make the page wait, and matplotlib stops at 20 MB of frames.
+- `input()` needs a server that allows browser isolation. It does not work on a page opened as a file, and many learning platforms block it.
+- Python loads again on every page. Names do not carry over to the next page.
+- In PDF and Word versions of your page, editors do not run. Add `pdf-fallback: true` under `pyodide:` to show the code with colors.

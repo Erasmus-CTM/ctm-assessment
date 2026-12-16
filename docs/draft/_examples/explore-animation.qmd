@@ -1,0 +1,21 @@
+```{pyodide-python}
+#| label: explore-animation
+#| task: Change speed and run the cell. Watch how the wave moves.
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.animation as animation
+
+speed = 1.0  # try 0.5 or 2
+x = np.linspace(0, 2 * np.pi, 200)
+fig, ax = plt.subplots()
+line, = ax.plot(x, np.sin(x))
+ax.set_ylim(-1.2, 1.2)
+ax.set_title("A wave moving to the right")
+
+def update(frame):
+    line.set_ydata(np.sin(x - speed * frame / 10))
+    return line,
+
+ani = animation.FuncAnimation(fig, update, frames=40, interval=33, blit=True)
+plt.show()
+```

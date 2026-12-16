@@ -4,10 +4,55 @@ description: "Let students run and change Python code on the page: plots, animat
 engine: markdown
 ---
 
-Let students run and change Python code on the page: plots, animations and `input()`, and an exam mode.
+A Python editor lets students run and change code right on your page.
+They change a number, press **Run code** and see what happens.
+Use it for small experiments, plots, simulations and open practice.
 
-::: {.callout-note}
-## This section is being written
+Python runs in the student's browser. There is nothing to install and no server to run.
 
-The pages for "Explore with Python" are not ready yet. Until they are, the README of each part on GitHub still describes it.
-:::
+## Add your first editor
+
+Copy this block into your page. It is a code block with the language `{pyodide-python}`.
+
+{{< include ../_examples/explore-running-total.qmd >}}
+
+Try it above. Press **Run code**. The page prints `2`, not `10`.
+Change `total = value` to `total = total + value` and run it again.
+
+Each editor has these buttons:
+
+- **Run code** runs the code. Shift+Enter does the same.
+- The circular arrow (**Reset**) puts back your version of the code.
+- **Copy output** and **Copy code** copy the result or the code.
+- **Feedback** prepares help for the student. See [AI feedback](../feedback/index.qmd).
+- **Code block** adds an empty editor under this one, for the student's own tries.
+
+The first line of the block starts the options. Each option is one line that starts with `#|`.
+`label` gives the editor a unique name.
+`task` tells the AI feedback what students should do. Students never see it.
+Write the task for students as normal text above the editor.
+
+The editors on one page share one Python. A name that one editor defines is there in the next one.
+Students can run them in any order, so a page reads best from top to bottom.
+
+## What this is, and what it is not
+
+An editor has no checks. Students see what the code prints, and you can ask them to explain it.
+To mark an answer right or wrong, use a [Python exercise](../python/index.qmd).
+Both work on the same page, in the same Python.
+
+## Pages in this section
+
+| You want to | Read |
+|---|---|
+| Plot, animate or ask for input | [Examples](examples.qmd) |
+| Give students data, or keep their work | [Data files and saving](files.qmd) |
+| Run the editor in an exam | [Exam mode](exam-mode.qmd) |
+| Look up an option | [Reference](reference.qmd) |
+
+## Good to know
+
+- In your own project, list only `filters: [ctm-assessment]`. See [Quick start](../start/install.qmd).
+- The page starts loading Python when it opens. The first run can take a few seconds.
+- Students see the code you wrote. Do not put a secret in it.
+- Using pyodide-interaktiv on its own, in an older project? See its [README](https://github.com/Erasmus-CTM/pyodide-interaktiv#readme).

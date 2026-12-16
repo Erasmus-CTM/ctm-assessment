@@ -1,0 +1,78 @@
+---
+title: "Data files and saving"
+description: "Give students a data file to read, and decide what is kept when they come back."
+engine: markdown
+---
+
+Python in the browser has its own small file system. It is empty at the start, and it is the same for every editor on the page.
+You can fill it before students start, and students can write files of their own.
+
+## Give students a data file
+
+*Physics lab. Students fit a line to the measurements of a moving car.*
+
+Students should work with the data, not type it in. A hidden setup cell writes the file.
+`context: setup` makes a cell run when the page opens. Students do not see it.
+The next editor reads `measurements.csv`, as it would on any computer.
+The page loads nothing from a server, so this also works without internet.
+
+::: {.example-file src="_examples/explore-data-file.qmd" lang="markdown"}
+{{< include ../_examples/explore-data-file.qmd >}}
+:::
+
+**Try this.** Press **Run code**. The page prints `speed: 1.99 m/s`.
+Now delete `, skiprows=1` and run again. Python stops with `could not convert string to float: 'time'`.
+`time` is the header line, and `np.loadtxt` cannot turn it into a number.
+
+**Make it your own.** Use your own numbers in the setup cell. Ask students for the start position, the second value that `np.polyfit` returns.
+
+## Where files live
+
+- The working folder is `/home/pyodide`. Files you write without a folder name go there.
+- Every editor on the page sees the same files.
+- Files exist only while the page is open. Students lose them when they reload.
+  Their code is kept, so a setup cell can write the files again.
+- Files never leave the student's computer.
+
+To change the working folder, set `pyodide: home-dir`. Most courses do not need to.
+
+## Read data from a web address
+
+If students are online, Python can read a file from a web address:
+
+````markdown
+```{pyodide-python}
+import pandas as pd
+
+data = pd.read_csv("https://example.org/measurements.csv")
+print(data.head())
+```
+````
+
+The web server must allow other sites to read the file. Use this for open data sets.
+It does not work offline or in an [exam](exam-mode.qmd). A setup cell like the one above does.
+
+## Load packages
+
+Python loads the packages that your code imports, such as `numpy`, `matplotlib`, `scipy`, `sympy` and `pandas`.
+To load a package at the start, list it in the page header or in `_quarto.yml`:
+
+```yaml
+pyodide:
+  packages: [numpy, scipy]
+```
+
+By default, the page loads what the code on the page imports, and nothing more.
+[Exam mode](exam-mode.qmd) shows how to load nothing at the start.
+
+## Keep students' code
+
+The browser keeps students' code, so it is there when they come back.
+The output is not saved, and neither are the files.
+See [Saved answers and progress](../pages/saving-and-progress.qmd) to turn saving off or to clear it between groups.
+
+## Limits
+
+- Students cannot upload a file from their own computer.
+- A file written by one student's code is not visible to anyone else.
+- A page that imports a package Python does not offer cannot load it. The error names the package.

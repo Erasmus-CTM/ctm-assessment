@@ -1,0 +1,5 @@
+```{pyodide-python}
+#| label: explore-exam-html
+#| autorun: false
+"<b>Hello</b> <i>exam</i>"
+```
