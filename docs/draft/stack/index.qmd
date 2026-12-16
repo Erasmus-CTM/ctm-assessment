@@ -43,7 +43,7 @@ To follow this page, save [polynomial-expansion.xml](questions/polynomial-expans
 A variant is one set of random numbers. You choose how the page treats variants. [Variants and review](variants-review.qmd) explains both ways.
 
 - **Ask first (the default).** The render stops until a person has approved at least one variant. The card shows only approved variants.
-- **Publish without approval.** Add this to your `_quarto.yml` or to a page header. The card shows the variants that the tool proposes, with the label **Not approved** above it. The render also the render prints two warnings for each card.
+- **Publish without approval.** Add this to your `_quarto.yml` or to a page header. The card shows the variants that the tool proposes, with the label **Not approved** above it. The render also prints two warnings for each card.
 
 ```yaml
 ctm-assessment:

@@ -17,5 +17,6 @@
 #|       assert one(2, -4, 1, -2)["score"] == 1
 #|       assert one(0, 0, 0, 0)["score"] == 0
 #|       assert one(1, 0, 0, 1)["score"] == 0
+#|       assert one(1, 2, 2, 4)["score"] == 0
 Enter a $2\times2$ matrix $A$ that is not the zero matrix, but with $A\cdot A$ equal to the zero matrix: mat[0,1;0,0]
 ```

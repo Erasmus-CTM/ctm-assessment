@@ -1,20 +1,20 @@
-Here `odd_squares(values)` works. Press **Feedback** to review how easy it is to read.
+Here `is_sorted(values)` works. Press **Feedback** to review how easy it is to read.
 
 ```{.py-exercise}
 #| label: py-feedback-review
-#| task: Review odd_squares(values), which returns a list with the square of each odd value, in the same order. Keep its behaviour. Help the student write clearer code.
+#| task: Review is_sorted(values), which returns True when every value is at most the next one. Keep its behaviour. Help the student write clearer code.
 #| feedback-policy: python-readability-review
 #| context: none
-def odd_squares(values):
-    result = []
-    for i in range(len(values)):
-        if values[i] % 2 == 1:
-            result.append(values[i] * values[i])
-    return result
+def is_sorted(values):
+    ok = True
+    for i in range(len(values) - 1):
+        if values[i] > values[i + 1]:
+            ok = False
+    return ok
 
 ## TESTS ##
-assert odd_squares([1, 2, 3]) == [1, 9], "Square only the odd values"
-assert odd_squares([2, 4]) == [], "If no value is odd, the list is empty"
-assert odd_squares([-3]) == [9], "A negative odd value counts too"
-assert odd_squares([]) == [], "An empty list gives an empty list"
+assert is_sorted([1, 2, 2, 5]) is True, "Equal neighbours are allowed"
+assert is_sorted([3, 1]) is False, "A value larger than the next one means the list is not sorted"
+assert is_sorted([7]) is True, "One value is sorted"
+assert is_sorted([]) is True, "An empty list is sorted"
 ```

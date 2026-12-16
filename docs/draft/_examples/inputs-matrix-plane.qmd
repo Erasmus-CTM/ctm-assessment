@@ -1,23 +1,22 @@
 ```{.math-exercise}
-#| label: inputs-matrix-columnspace
+#| label: inputs-matrix-plane
 #| mode: custom
 #| checker: |
 #|   def check(response, symbols):
-#|       M = Matrix([[1, 2, 3], [2, 4, 6], [1, 0, 1]])
 #|       Z = response["inputs"]["Z"]["matrix"]
-#|       return assess_basis(Z, axis="columns", target_dimension=M.rank(),
-#|           belongs=lambda v: Z.rows == M.rows and M.row_join(v).rank() == M.rank(),
-#|           name="Z", space_name="column space")
+#|       return assess_basis(Z, axis="columns", target_dimension=2,
+#|           belongs=lambda v: Z.rows == 3 and simplify(v[0] + v[1] + v[2]) == 0,
+#|           name="Z", space_name="plane")
 #| tests: |
 #|   def test(check, symbols):
 #|       def score(Z):
 #|           return check({"inputs": {"Z": {"matrix": Z}}}, symbols)["score"]
-#|       basis = Matrix([[1, 0], [2, 0], [0, 1]])
+#|       basis = Matrix([[1, 1], [-1, 0], [0, -1]])
 #|       assert score(basis) == score(basis[:, ::-1]) == 1
 #|       assert 0 < score(basis[:, :1]) < 1
 #|       assert score(basis.row_join(basis[:, :1])) < 1
-#|       assert score(Matrix([[1], [0], [0]])) == 0
-Find a basis for the column space of $M=\begin{pmatrix}1&2&3\\2&4&6\\1&0&1\end{pmatrix}$.
+#|       assert score(Matrix([[1], [1], [1]])) == 0
+Find a basis for the plane $x+y+z=0$ in $\mathbb{R}^3$.
 Enter the basis vectors as columns:
 mat{name=Z, rows=3, cols=auto, initial-cols=1, min-cols=0, max-cols=3}
 ```

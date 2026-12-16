@@ -1,12 +1,15 @@
 ```{.math-exercise}
 #| label: mx-initial-value
-#| initial-values: ["2/5"]
+#| initial-values: ["0.45"]
 #| tests:
-#|   - name: the right answer
-#|     answers: [raw("5/6")]
+#|   - name: as a fraction
+#|     answers: [raw("3/4")]
+#|     expect: correct
+#|   - name: as a decimal
+#|     answers: [raw("0.75")]
 #|     expect: correct
 #|   - name: the draft left as it is
-#|     answers: [raw("2/5")]
+#|     answers: [raw("0.45")]
 #|     expect: wrong
-What is $\frac12+\frac13$? _[5/6]
+How many hours are 45 minutes? _[3/4]
 ```

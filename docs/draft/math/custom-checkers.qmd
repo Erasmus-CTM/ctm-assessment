@@ -90,7 +90,7 @@ For "find a basis" questions, `assess_basis` does the work. It checks that the v
 that they are independent and that there are enough of them. It marks each column or row and tells the student what is missing.
 You only say what the space is.
 
-The example with a live matrix is in [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size). It asks for a basis of a column space. If you know the dimension, write it as a number: `target_dimension=2` for a plane. For a plane such as $x+y+z=0$, `belongs` can be `lambda v: simplify(v[0] + v[1] + v[2]) == 0`.
+The example with a live matrix is in [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size). It asks for a basis of the plane $x+y+z=0$. If you know the dimension, write it as a number: `target_dimension=2`. For this plane, `belongs` is `lambda v: simplify(v[0] + v[1] + v[2]) == 0`.
 
 You name the matrix in the question with `mat{name=Z, ...}`. The same name goes into `assess_basis`. These are the arguments:
 

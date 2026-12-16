@@ -53,7 +53,7 @@ Enter the identity matrix, `1`, `0`, `0`, `1`. You see "A times A is not the zer
 
 ## Let students choose the size
 
-*Linear algebra, column spaces. Students find a basis. They decide how many vectors it has.*
+*Linear algebra, a plane in space. Students find a basis. They decide how many vectors it has.*
 
 Write `mat{name=Z, rows=3, cols=auto}` to get a matrix with buttons for adding and removing columns.
 Students choose the number of columns. The rows stay at 3.
@@ -62,13 +62,13 @@ The check reads the matrix with `response["inputs"]["Z"]["matrix"]`.
 The helper `assess_basis` does the rest. It colors the columns that belong to the space, tells students if vectors depend on each other,
 and says if a vector is missing. See [Write your own check](../math/custom-checkers.qmd#check-a-basis).
 
-{{< include ../_examples/inputs-matrix-columnspace.qmd >}}
+{{< include ../_examples/inputs-matrix-plane.qmd >}}
 
-**Try this.** Add a column with the **+** button. Enter `1`, `2`, `0` in the first column and `0`, `0`, `1` in the second. It is correct, although neither is a column of $M$.
-Check with only the first column. You see "Partially correct. The green columns are valid and independent. Add more independent columns until they span the whole column space."
-Enter `1`, `0`, `0` in one column. It is not in the column space. You see "Not correct" and "Remove or replace the red columns."
+**Try this.** Add a column with the **+** button. Enter `1`, `-1`, `0` in the first column and `0`, `1`, `-1` in the second. It is correct.
+Check with only the first column. You see "Partially correct. The green columns are valid and independent. Add more independent columns until they span the whole plane."
+Enter `1`, `1`, `1` in one column. It is not in the plane. You see "Not correct" and "Remove or replace the red columns."
 
-**Make it your own.** Change the matrix. Use `axis="rows"` to ask for the row space.
+**Make it your own.** Change the plane, or give a matrix and ask for its null space. Use `axis="rows"` to ask for vectors written as rows.
 
 These options go inside the braces. Separate them with commas.
 

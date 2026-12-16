@@ -1,16 +1,16 @@
 ```{.math-exercise}
-#| label: taxi-price
-#| vars: k
+#| label: consecutive-sum
+#| vars: n
 #| tests:
-#|   - name: start fee plus kilometres
-#|     answers: [raw("50+20*k")]
+#|   - name: the sum
+#|     answers: [raw("3*n+3")]
 #|     expect: correct
 #|   - name: written another way
-#|     answers: [raw("10*(5+2*k)")]
+#|     answers: [raw("n+(n+1)+(n+2)")]
 #|     expect: correct
-#|   - name: charged the start fee for every kilometre
-#|     answers: [raw("70*k")]
+#|   - name: counted the smallest number three times
+#|     answers: [raw("3*n")]
 #|     expect: wrong
-A taxi charges a start fee of 50 and 20 for each kilometre. Write the price for $k$ kilometres.
-$P=$ __[50+20*k]
+Three whole numbers follow each other. The smallest is $n$. Write their sum.
+$S=$ __[3*n+3]
 ```

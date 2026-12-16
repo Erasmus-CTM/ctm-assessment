@@ -109,6 +109,7 @@ opens it. The title is optional. Without it, the block shows its kind ("Hint",
 "Solution") in the page language. Here is a hint and a solution for the tax
 exercise:
 
+````markdown
 ::: {.hint title="Hint"}
 `tax` already holds the tax. What should the function give back?
 :::
@@ -116,14 +117,15 @@ exercise:
 ::: {.solution}
 `return price + tax`
 :::
+````
 
 **Why.** A hint should leave the student something to do. The solution is there
 for the student who has tried.
 
 **Try this.**
 
-- Open the hint above, then the solution.
-- Copy the two blocks under the Python exercise of your page and change the hint to one sentence of your own. Save the page and open it in the browser.
+- Paste the two blocks under the Python exercise of your page. Change the hint to one sentence of your own.
+- Save the page, and open the hint and the solution in the browser.
 
 For a complete exercise with a hint and a solution, see [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd#add-a-hint-and-a-solution).
 
