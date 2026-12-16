@@ -3,9 +3,16 @@
 -- The documentation has one rule: an example runs on the page and its source is right below, so
 -- what you read is what runs. This filter runs before the package's filters (see _quarto.yml), so it
 -- sees the block as the author wrote it. It adds, under each block:
---   * a ```{math-exercise}, ```{py-exercise}, ```{pyodide-python}, ```{.stack-question} or ```{.jsxgraph} block
+--   * a ```{.math-exercise}, ```{.py-exercise} (or the older ```{math-exercise}), ```{pyodide-python}, ```{.stack-question} or ```{.jsxgraph} block,
+--     shown with the same id, classes and attributes (Pandoc keeps no order between them: the class comes first, then the other
+--     classes, the id and the key="value" pairs)
 --   * a ::: {.example-file src="_examples/policy.yml" lang="yaml"} div, which becomes the file's text
---     (policy YAML, .py files and whole activities that an example needs; src is a path from the project root)
+--     (policy YAML, .py files and whole activities that an example needs; src is a path from the project root).
+--     An example with more than one block (an exercise with its hint and solution, a note, tabs) is written
+--       ::: {.example-file src="_examples/NAME.qmd" lang="markdown"}
+--       {{< include _examples/NAME.qmd >}}
+--       :::
+--     The page shows the example, then the whole file under it. Nothing inside the div gets a panel of its own.
 -- An activity (::: {.ai-feedback}) is not shown from the page: the page keeps it in _examples/NAME.qmd, runs it with
 --   {{< include _examples/NAME.qmd >}}
 -- and shows it with an example-file div (lang="markdown") that names the same file. The text shown is then the file itself, byte
@@ -31,18 +38,27 @@ local function fenced(opening, text)
   return fence .. opening .. '\n' .. text .. '\n' .. fence
 end
 
+-- The opening of a block as the author wrote it: its class first, then other classes, the id and key="value" pairs.
+local function attributes_of(el, first)
+  local args = {'.' .. first}
+  for _, class in ipairs(el.classes) do if class ~= first then table.insert(args, '.' .. class) end end
+  if el.identifier ~= '' then table.insert(args, '#' .. el.identifier) end
+  for key, value in pairs(el.attributes) do table.insert(args, key .. '="' .. tostring(value):gsub('"', '\\"') .. '"') end
+  return '{' .. table.concat(args, ' ') .. '}'
+end
+
 local function opening_of(el)
   for _, name in ipairs(EXERCISES) do
-    if el.classes:includes('{' .. name .. '}') or el.classes:includes(name) then return '{' .. name .. '}' end
+    -- The older form {math-exercise} (and the Pyodide cell) is a class with braces in its name.
+    if el.classes:includes('{' .. name .. '}') then return '{' .. name .. '}' end
+    if el.classes:includes(name) then
+      -- The dot form {.math-exercise} keeps whatever else the author put on the line. Only the Pyodide cell has no dot form.
+      if name == 'pyodide-python' then return '{' .. name .. '}' end
+      return attributes_of(el, name)
+    end
   end
   for _, name in ipairs(CLASSES) do
-    if el.classes:includes(name) then
-      local args = {'.' .. name}
-      for _, class in ipairs(el.classes) do if class ~= name then table.insert(args, '.' .. class) end end
-      if el.identifier ~= '' then table.insert(args, '#' .. el.identifier) end
-      for key, value in pairs(el.attributes) do table.insert(args, key .. '="' .. tostring(value):gsub('"', '\\"') .. '"') end
-      return '{' .. table.concat(args, ' ') .. '}'
-    end
+    if el.classes:includes(name) then return attributes_of(el, name) end
   end
 end
 
@@ -63,8 +79,14 @@ local function div(el)
     assert(file, 'example-file: cannot read ' .. path)
     local text = file:read('*a'); file:close()
     local name = pandoc.path.filename(path)
-    return pandoc.Div({pandoc.Para({pandoc.Strong({pandoc.Str('File ' .. name)})}),
+    local panel = pandoc.Div({pandoc.Para({pandoc.Strong({pandoc.Str('File ' .. name)})}),
       pandoc.CodeBlock((text:gsub('\n$', '')), pandoc.Attr('', {el.attributes['lang'] or 'text'}))}, pandoc.Attr('', {'example-source'}))
+    if #el.content == 0 then return panel end
+    -- The div holds the live example (the page includes the file inside it): show it, then the file. false: do not look inside,
+    -- so no exercise in it gets a panel of its own. The panel is the whole file, hints, solutions, notes and all.
+    local blocks = pandoc.List(el.content)
+    blocks:insert(panel)
+    return blocks, false
   end
   if el.classes:includes('ai-feedback') then
     -- false: do not look inside, so a fenced exercise in the activity gets no source block of its own;
