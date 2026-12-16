@@ -18,7 +18,7 @@ filters:
 - Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order.
 - Do not list `filters:` on a page.
 - Do not run `quarto add` for a single part, such as JSXGraph. A separate copy lands inside the package and the render warns that it is not used.
-- Do not edit `_extensions/`. The course's setup script puts it there. See [Start](../start/index.qmd).
+- Do not edit `_extensions/`, unless a build message tells you to remove a folder there. The course's setup script puts the package there. See [Start](../start/index.qmd).
 - Set the language once, for example `lang: nb`. The buttons and messages follow it.
 - Do not pin versions of single parts. The course pins one thing: its CTM Assessment commit in `quarto-extensions.yml`.
 
@@ -86,25 +86,33 @@ Write at least two tests. One has a right answer. One has the mistake students r
 
 - Keep the check as it is. Do not switch an exercise to `mode: custom` only to get tests. Tests with `- name:` and `expect:` work in the equivalent, numeric, exact, set, string, string_ci and custom modes.
 - Write `raw("...")` around what a student types, exactly as they type it.
+- A comma or a brace in an answer breaks the short list form `answers: [raw("...")]`. Use single quotes, `answers: ['raw("(1, 2)")']`, or a list with one dash per answer:
+
+  ```yaml
+  #|     answers:
+  #|       - raw("(1, 2)")
+  ```
 - The Python form `def test(check, symbols)` needs `mode: custom`.
 - A Python exercise keeps its tests under `## TESTS ##`. They run in the browser, not when you render. See [check your work](validate.qmd#python-exercises).
 
 ### Copy option names
 
-Options differ per part. Copy them from the reference for that part:
+Options differ per part. Copy the names from the `options.yml` file of the part. It is in your project, in the package you installed:
 
-| Part | Where the options are |
+| Part | The list of options |
 |---|---|
-| Math exercises | [Math](../math/index.qmd), reference page |
-| Python exercises | [Python](../python/index.qmd) |
-| STACK questions | [STACK questions](../stack/index.qmd) |
-| AI feedback | [AI feedback](../feedback/index.qmd), reference page |
+| Math exercises | `_extensions/math-exercise/options.yml` |
+| Python exercises | `_extensions/py-exercise/options.yml` |
+| STACK questions | `_extensions/ctm-stack/options.yml` |
+| AI feedback and course settings | `_extensions/ctm-libs/options.yml` |
 
-Quarto does not warn about a misspelled option in an exercise. The exercise just does not do what you meant. Only the `ai-feedback:` and `ctm-assessment:` sections name an unknown key.
+The Math, Python, STACK and AI feedback sections list the same options with a description of each. Start at [Math](../math/index.qmd), [Python](../python/index.qmd), [STACK](../stack/index.qmd) or [AI feedback](../feedback/index.qmd).
 
-## Use one checker contract
+Quarto ignores a misspelled option in an exercise and says nothing. The exercise just does not do what you meant. Only the `ai-feedback:` and `ctm-assessment:` sections name an unknown key.
 
-Your own Python check always looks the same, in math exercises and in STACK cards:
+## Write your own check the same way everywhere
+
+Your own Python check looks the same in math exercises and in STACK cards:
 
 - `#| checker:` holds a function `check(response, symbols)`.
 - `#| tests:` holds the cases to run against it: the answers and the result you expect for each.
@@ -113,7 +121,7 @@ For a math exercise, read "Write your own check" in [Math](../math/index.qmd). U
 
 ## Keep secrets out
 
-Never write an API key, a token or a password in any file. This includes `_quarto.yml`, page headers and policy files. Quarto publishes metadata with the site. A key named `api-key`, `key`, `token`, `secret`, `password` or `authorization` stops the render.
+Never write an API key, a token or a password in any file. This includes `_quarto.yml`, page headers and policy files. Quarto publishes metadata with the site. A key named `api-key`, `key`, `token`, `secret`, `password` or `authorization` stops the render under `ai-feedback:`, `ctm-assessment:`, `math-exercise:`, `py-exercise:`, `stack:` or `pyodide:`. Anywhere else the render does not notice it. So keep keys out of every file.
 
 Students type their own key in the Feedback settings. The default mode needs no key. Students copy a prompt to an AI service of their choice. See [AI feedback](../feedback/index.qmd).
 
@@ -131,7 +139,7 @@ To look at proposals yourself, render with the environment variable `CTM_VARIANT
 ## STACK questions
 
 - Set `stack: cas: maxima` or `stack: cas: sympy` in `_quarto.yml`. Without it, every page with a card warns.
-- Maxima is the default. It needs a runtime in the project. Stage it once, as [the STACK recipe](recipes.qmd#add-a-stack-question) shows.
+- Maxima is the default. It needs the Maxima files in the project and Node 22 or 24. Download the Maxima files once, as [the STACK recipe](recipes.qmd#add-a-stack-question) shows. The folder `_ctm-stack-native/` is about 45 MB. Add it to `.gitignore`.
 - Keep the exported Moodle XML as it is. When a card option does the job, use the option.
 - Cards take only `#| key: value` lines.
 

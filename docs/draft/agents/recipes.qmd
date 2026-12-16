@@ -60,12 +60,12 @@ Make it your own: use `forbidden-imports: os, sys` to keep a module away from st
 
 *"Add the question 'Expand a product' from the Moodle export."*
 
-Keep the exported XML file in the project. Name the file and the exact question name. Give the card a label.
+Keep the exported XML file in the project, for example in a `questions/` folder. `file:` is a path from the page. This page sits in `pages/`, so the path starts with `../`. Name the exact question and give the card a label.
 
 ````markdown
 ```{.stack-question}
 #| label: expand-product
-#| file: questions/polynomial-expansion.xml
+#| file: ../questions/polynomial-expansion.xml
 #| question: Expand a product (form-sensitive)
 #| variants: 3
 #| review: true
@@ -75,7 +75,7 @@ Keep the exported XML file in the project. Name the file and the exact question 
 Then do these things, in this order:
 
 1. Set `stack: cas: maxima` in `_quarto.yml`. Use `sympy` for the smaller engine.
-2. For Maxima, stage the runtime once in the project folder: `python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native`.
+2. For Maxima, install Node 22 or 24. Then download the Maxima files once, in the project folder: `python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native`. The folder is about 45 MB, so add `_ctm-stack-native/` to `.gitignore`.
 3. Run the XML tests, as [check your work](validate.qmd#stack-questions) shows.
 4. Generate proposals for the teacher. The next block shows the command.
 5. Stop. The teacher reviews and approves. Do not approve them yourself.
@@ -118,7 +118,7 @@ Find the message, then do what the right column says.
 | `This page combines filters that use different ai-feedback versions` | Remove `ai-feedback` from `filters:` and delete the old `_extensions/ai-feedback` folder. |
 | `A block is either .hint or .details, not both` | A block has two reveal classes. Keep one. |
 | `An .embed block needs src=` or `title=` | Add the missing attribute. |
-| `Stage the owned runtime-v4 package for cas: maxima` | Run the stage command from the STACK recipe, or choose `sympy`. |
+| `Stage the owned runtime-v4 package for cas: maxima` | Download the Maxima files, as the STACK recipe shows, or choose `sympy`. |
 | `required variants publishing needs at least one current approved variant` | Ask the teacher to review the variants. |
 | `STACK variants require a unique safe #| label:` | Use a label that starts with a letter or digit, then letters, digits, `_`, `.` or `-`. |
 | `only #| key: value options are allowed` | A STACK card has other text in it. Keep only `#|` lines. |

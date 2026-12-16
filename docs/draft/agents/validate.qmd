@@ -74,11 +74,19 @@ Keep the scratch file outside the course folder, and delete it afterwards.
 
 ### STACK questions
 
-A STACK card takes `#| tests:` as well. The render runs them for every variant. To run the question's own `<qtest>` cases from the command line, point Python at the two wheels in `_extensions/ctm-checkers/`:
+A STACK card takes `#| tests:` as well. The render runs them for every variant. A Maxima card needs Node 22 or 24 and the Maxima files in `_ctm-stack-native/`. That folder is about 45 MB and stays out of git. To run the question's own `<qtest>` cases from the command line, point Python at the two wheels in `_extensions/ctm-checkers/`:
 
 ```sh
 export PYTHONPATH="$(ls _extensions/ctm-checkers/ctm_checkers-*.whl):$(ls _extensions/ctm-checkers/ctm_checkers_stack-*.whl)"
 python -m ctm_checkers.stack.cli test --file questions/polynomial-expansion.xml
+```
+
+On Windows, use PowerShell:
+
+```powershell
+$wheels = Get-ChildItem _extensions/ctm-checkers/ctm_checkers-*.whl, _extensions/ctm-checkers/ctm_checkers_stack-*.whl
+$env:PYTHONPATH = $wheels.FullName -join ';'
+py -m ctm_checkers.stack.cli test --file questions\polynomial-expansion.xml
 ```
 
 It needs SymPy 1.13.3 in your Python (`python -m pip install 'sympy==1.13.3'`). It prints a report. The line `"passed": true` at the top means every test passed. The exit code is 0 when all pass, 1 when a test fails and 2 when the question cannot be read.
@@ -90,10 +98,10 @@ This command uses the SymPy engine. It can refuse a question that needs Maxima. 
 If a project used to add the parts one by one, run:
 
 ```sh
-python3 _extensions/ctm-assessment/migrate-project.py --check
+python3 _extensions/ctm-assessment/migrate-project.py --check --filters
 ```
 
-On Windows, write `py` instead of `python3`. The command changes nothing. It reports old folders and old `filters:` entries. For a project that uses `ctm-assessment` alone, it prints `No old CTM installs found.`
+On Windows, write `py` instead of `python3`. The command changes nothing. It reports old folders and old `filters:` entries. With `--filters`, it also reports a `filters:` list that names a part, such as `math-exercise`, next to or instead of `ctm-assessment`. For a project that uses `ctm-assessment` alone, it prints `No old CTM installs found.` Otherwise it names the files and exits with 1.
 
 {{< include ../_generated/migrate-exit-codes.md >}}
 

@@ -14,7 +14,7 @@ Give it this address and ask it to read these pages first:
 https://erasmus-ctm.github.io/ctm-assessment/docs/agents/
 ```
 
-The course template (see [Start](../start/index.qmd)) already has an `AGENTS.md` file that points here. Most assistants read that file on their own.
+Put the same address in an `AGENTS.md` file at the top of your course. Most assistants read that file on their own.
 
 ## The rules in one minute
 
@@ -22,7 +22,7 @@ The course template (see [Start](../start/index.qmd)) already has an `AGENTS.md`
 2. List `filters: [ctm-assessment]` once in `_quarto.yml`. Do not list other CTM filters on pages.
 3. Give every exercise its own `#| label:`.
 4. Add `#| tests:` with one right answer and one typical mistake.
-5. Copy option names from the reference. Quarto ignores a misspelled option in a math or Python exercise and says nothing.
+5. Copy option names from the `options.yml` file of the part, in `_extensions/` in your project. Quarto ignores a misspelled option in an exercise and says nothing.
 6. Never put an API key or a password in any file.
 7. Turn on `ctm-assessment: strict: true` and render until there is no warning.
 8. Leave the approval of generated variants to the teacher.
