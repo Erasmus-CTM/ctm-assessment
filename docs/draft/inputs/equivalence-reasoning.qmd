@@ -1,0 +1,181 @@
+---
+title: "Equivalence reasoning"
+description: "Let students write an argument line by line, and check that each step follows from the one before."
+engine: markdown
+---
+
+Some tasks are about the way, not only the result. With this input, students write an argument with one step on each line.
+**Check** looks at every step. Each line must mean the same as the line before it. The last line must be your result.
+
+Use it to solve an equation in steps, to simplify an expression in steps, or to write a chain of equivalent statements.
+
+Students type lines such as `x^2-5*x+6=0`. They use `*` for a product and `^` for a power, like in any [math answer](../math/answers.qmd).
+Students press **Enter** for a new line. **Shift+Enter** starts a new line with a copy of the current one.
+**Backspace** on an empty line removes it.
+
+## Set up the Maxima files once
+
+Equivalence reasoning uses Maxima, the program behind STACK. Your project needs its files once.
+Install Node 22 or 24. Then run this in the project folder:
+
+```bash
+python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
+```
+
+The folder `_ctm-stack-native` is about 45 MB. Add it to `.gitignore`.
+Without it, a page with this input does not build. The error message gives the same command.
+The [agent recipes](../agents/recipes.qmd#add-a-stack-question) show the same step.
+
+## Check a chain of equivalent equations
+
+*Algebra, week 3. Students solve a quadratic equation in steps.*
+
+The equation is the first line. Students keep it and add the steps that lead to the solutions.
+Each step must give the same solutions as the line above. Students write `or` between the solutions.
+This catches a student who guesses the answer without a method, and one who loses a solution on the way.
+
+{{< include ../_examples/inputs-equiv-quadratic.qmd >}}
+
+**Try this.** Add the lines `(x-2)*(x-3)=0` and `x=2 or x=3`. It is correct.
+Stop after the factored line. You see "The argument does not end with the result that the exercise asks for."
+Write `(x-2)(x-3)=0` without the `*`. The page says of the line "You seem to be missing * characters."
+Write `(x-2)*(x+3)=0` as the second line, a sign slip. The page puts a red **?** in front of the line and says "Some steps do not follow from the line before them."
+
+**Make it your own.** Change the equation and the model answer. Give the model answer the lines you want to see.
+
+Here is what each part does:
+
+- `::: {.equiv #steps}` starts the input. Its name is only for you. The text inside is the first line, which students start with.
+- `#| answer: |` is the model answer, one line of the argument on each line. It uses the same typing rules as students.
+- The last line of the model answer is the result. Students must end with it. The order of terms and factors does not matter,
+  and neither does the order of the parts of an `or`. `x=3 or x=2` ends the argument as well as `x=2 or x=3`.
+- Students may go straight from the first line to the result if the step is correct. One correct step is a complete argument.
+
+## A step that does not follow
+
+*Algebra. Students solve $x^2=4$.*
+
+A very common slip is to write `x=2` and forget that $x=-2$ also solves the equation.
+That step is not an equivalence, because the new line has fewer solutions. The page marks the line and shows an arrow where the argument breaks.
+
+{{< include ../_examples/inputs-equiv-lost-root.qmd >}}
+
+**Try this.** Write `x=2 or x=-2`. It is correct. `x=-2 or x=2` and `x=+-2` are correct as well.
+Write only `x=2`. You see "Some steps do not follow from the line before them." The page puts **⇐** in front of the second line, where the argument breaks.
+
+**Make it your own.** Try $x^2=x$. A student who divides both sides by $x$ loses the solution $x=0$.
+
+## Ask students to say what they do
+
+*Algebra. Students solve $x^2-9=0$ and name each step.*
+
+With `comments=true`, a line in double quotes is a comment. The page shows it with the argument. It is not a step.
+
+{{< include ../_examples/inputs-equiv-comments.qmd >}}
+
+**Try this.** Add the lines `"factorise the left side"`, `(x-3)*(x+3)=0` and `x=3 or x=-3`. It is correct.
+Leave out the comment. It is correct too, because the page does not mark comments. End with `x=3` instead. That step loses a solution, and the page says so.
+
+**Make it your own.** Ask for a comment before every step in your question text. The page does not require one.
+
+## Tell the page that a variable is positive
+
+*Geometry. Students find the side of a square from its area.*
+
+Normally, `x^2=9` has two solutions. A side length is positive, so only $x=3$ counts.
+`assume_pos=true` tells the page to take the variables as positive. Then `x^2=9` and `x=3` mean the same.
+Use `assume_real=true` when the variables are real numbers, but not necessarily positive.
+
+{{< include ../_examples/inputs-equiv-positive.qmd >}}
+
+**Try this.** Add the line `x=3`. It is correct.
+Add `x=3 or x=-3`. The page does not accept it as the result. You see "The argument does not end with the result that the exercise asks for."
+
+**Make it your own.** Remove `assume_pos=true` and write `x=3 or x=-3` in the model answer.
+
+## Rewrite an expression in steps
+
+*Algebra. Students write $x^2+2x+1$ as a square.*
+
+An argument can be a chain of expressions, not equations. Each line must be equal to the line before it.
+Do not mix expressions and equations in one argument. The page does not accept an equation after an expression.
+
+{{< include ../_examples/inputs-equiv-expression.qmd >}}
+
+**Try this.** Add the line `(x+1)^2`. It is correct.
+Add the line `(x+1)^2=0`. The page says "You appear to mix both, which is invalid", because the argument now mixes an expression and an equation.
+
+**Make it your own.** Ask for the difference of two squares in steps.
+
+## What the page asks of an argument
+
+When the model answer has two lines or more, the page asks for three things.
+An argument that starts with another line, or that only repeats the given line, gets no marks. Students are told why.
+
+1. **The given first line.** The argument starts with the first line of the model answer.
+2. **At least two lines.** A line that only repeats an earlier line, in another order or with the sides turned, does not count.
+3. **The last line is your result.** It is the last line of the model answer, up to the order of terms and factors.
+   `x=+-2` is the same as `x=2 or x=-2`, and `2<x` is the same as `x>2`.
+   A decimal is not a fraction, so `0.5` is not `1/2`. A power is not a root, so `2^(1/2)` is not `sqrt(2)`.
+
+Every step must also follow from the line before it. The score is 0 or 1. There is no partial credit.
+
+## Options of the input
+
+Write the options on the input line, for example `::: {.equiv #steps comments=true}`.
+
+| Option | What it does |
+|---|---|
+| `firstline` | `false` lets the argument start anywhere. The default is `true` for a model answer of two lines or more. |
+| `minlines` | The fewest lines that count, from 0 to 20. The default is 2, or 0 for a model answer of one line. |
+| `final` | How the last line is compared with your result. `form` is the default. `equiv` accepts any equivalent last line. `none` does not check it. |
+| `comments` | `true` lets students write comments in double quotes. |
+| `assume_pos`, `assume_real` | `true` takes the variables as positive, or as real. |
+| `hideequiv`, `hidedomain` | `true` hides the equivalence signs, or the domain, in the argument shown back. |
+| `forbidfloat` | `true` refuses decimal numbers in a line. |
+| `insertstars` | A number from 0 to 5. It sets where the page adds a missing `*`. |
+| `checkvars` | A number from 0 to 20. How many variables the page checks in a line. |
+| `calculus` | `true` uses the calculus setting of the equivalence test. |
+| `align`, `monospace` | How the boxes look. `align` is `left` or `right`. |
+
+Use `final=equiv` with care. A student can then finish with the first line again, so the page cannot tell an argument from a repeated line.
+Use it only when something else in the exercise checks the work.
+
+## Test your exercise
+
+This input has no `tests`. An exercise with an `.equiv` input does not accept `#| tests:`, and it does not accept `checker`, `variables`, `pool` or `partial-credit`.
+Instead, the build checks your model answer. It must be valid input and get full marks against itself.
+The build stops and names the exercise if it does not. The build takes about 15 seconds for the first cell on a page, and about 4 seconds for each further one.
+
+Check the other answers by hand. Type the typical mistakes into the page after you render it.
+
+## Loading time and exams
+
+The first **Check** on a page loads the Maxima program that does the checking. The download is about 4 MB when the server compresses it, and about 26 MB when it does not.
+The first check can take ten seconds or more. Later checks are quick. The page then works without a connection.
+For an exam, serve the page from a server that compresses files, and open it once before the exam. See [Exams](../exams/index.qmd).
+
+## Use it in a STACK question
+
+The same input works in a [STACK question](../stack/index.qmd). Use an input of type `equiv` and the answer test `Equiv`, or `EquivFirst` to require the first line.
+
+```xml
+<input>
+  <name>ans1</name>
+  <type>equiv</type>
+  <tans>[x^2-1=0,(x-1)*(x+1)=0,x=1 nounor x=-1]</tans>
+  <options>comments</options>
+</input>
+```
+
+The input options are `comments`, `firstline`, `hideequiv`, `hidedomain`, `assume_pos`, `assume_real`, `calculus`, `allowempty`, `checkvars`, `align`, `monospace`, `hideanswer` and `nounits`.
+The score of a STACK question comes from its response tree, so a STACK question can give partial credit.
+
+## Limits
+
+- An exercise has one equivalence input. It does not mix with answer fields or drag-and-drop inputs.
+- An argument has at most 200 lines. A line of your model answer has at most 500 characters.
+- A comment may only use letters, digits, spaces and a few signs.
+- A line is a math expression. The page refuses a line that makes text, such as `concat`.
+- The page does not keep the lines. A student who reloads starts again.
+- The right answer is in the page source. Use these exercises for practice, not for marks that count.

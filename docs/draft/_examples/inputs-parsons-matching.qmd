@@ -1,0 +1,26 @@
+```{.math-exercise}
+#| label: inputs-parsons-matching
+#| compare: set-rows
+#| tests: |
+#|   - name: every function with its derivative
+#|     answers: {pairs: {Function: [f1, f2, f3], Derivative: [d1, d2, d3]}}
+#|     expect: correct
+#|   - name: the pairs in another row order
+#|     answers: {pairs: {Function: [f3, f1, f2], Derivative: [d3, d1, d2]}}
+#|     expect: correct
+#|   - name: sine matched with minus cosine
+#|     answers: {pairs: {Function: [f1, f2, f3], Derivative: [d1, d4, d3]}}
+#|     expect: wrong
+Match each function with its derivative. One derivative is not needed.
+
+::: {.parsons #pairs columns="Function|Derivative" rows="3"}
+- f1: $x^2$
+- f2: $\sin x$
+- f3: $\ln x$
+- d1: $2x$
+- d2: $\cos x$
+- d3: $1/x$
+- d4: $-\cos x$
+:::
+#| answer: {Function: [f1, f2, f3], Derivative: [d1, d2, d3]}
+```

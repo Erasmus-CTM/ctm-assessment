@@ -1,0 +1,5 @@
+::: {.ai-feedback-ignore}
+**Try this.** Press **Feedback** with the draft as it is. The page prepares a message with the draft and the board. Paste it into an AI chat to read the advice.
+
+**Make it your own.** Draw the shapes of your own course, such as a triangle or a graph, and change the criteria.
+:::

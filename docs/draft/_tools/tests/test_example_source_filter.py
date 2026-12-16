@@ -81,7 +81,7 @@ class ExampleSourceFilter(unittest.TestCase):
         cls.html = render()
 
     def sources(self):
-        return re.findall(r'<div class="example-source">', self.html)
+        return re.findall(r'<div class="example-source[^"]*">', self.html)
 
     def test_each_live_block_gets_a_source_and_plain_code_does_not(self):
         # math-exercise, stack-question and the two example files (the activity's file and the policy): four.
@@ -178,7 +178,7 @@ class ExampleFileAroundAnInclude(unittest.TestCase):
         self.assertEqual(self.text.count('Source of this example'), 1)
 
     def test_an_empty_file_div_inside_the_example_still_becomes_its_panel(self):
-        self.assertEqual(len(re.findall(r'<div class="example-source">', self.html)), 2)
+        self.assertEqual(len(re.findall(r'<div class="example-source[^"]*">', self.html)), 2)
         self.assertIn('File policy.yml', self.text)
         self.assertIn('mode: demo', self.text)
 

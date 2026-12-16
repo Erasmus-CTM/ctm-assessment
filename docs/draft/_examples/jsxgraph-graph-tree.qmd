@@ -1,0 +1,44 @@
+```{.jsxgraph assessment_id="jsx-tree-board" width="100" unit="%" aspect_ratio="4/3" style="max-width:640px; border:1px solid #ddd; border-radius:8px;"}
+var editor = JXG.QuartoGraphEditor.createBoard();
+editor.register({
+  ai: {
+    render: true,
+    summary: function (data) {
+      return JXG.QuartoGraphEditor.summarize(data, {feedbackPolicy: 'Discuss connectedness and cycles. Do not draw the finished tree.'});
+    }
+  }
+});
+```
+
+```{.math-exercise}
+#| label: jsx-tree
+#| mode: custom
+#| packages: networkx
+#| response: jsxgraph:jsx-tree-board
+#| embed-response: true
+#| partial-credit: true
+#| checker: |
+#|   def check(response, symbols):
+#|       import networkx as nx
+#|       graph = graph_from_response(response)
+#|       if graph.number_of_nodes() < 5:
+#|           return {"score": 0, "feedback": "Use at least five vertices."}
+#|       if graph.number_of_edges() == 0:
+#|           return {"score": 0, "feedback": "Join the vertices with edges."}
+#|       if not nx.is_connected(graph):
+#|           return {"score": 0.5, "feedback": "A tree is connected. Join the separate pieces."}
+#|       if graph.number_of_edges() >= graph.number_of_nodes():
+#|           return {"score": 0.5, "feedback": "A tree has no cycle. Remove an edge."}
+#|       return True
+#| tests: |
+#|   def test(check, symbols):
+#|       nodes = [{"id": i, "x": i, "y": 0} for i in range(1, 6)]
+#|       def graph(edges):
+#|           return {"representation": "undirected-graph", "nodes": nodes, "edges": edges}
+#|       path = [[1, 2], [2, 3], [3, 4], [4, 5]]
+#|       assert check(graph(path), symbols) is True
+#|       assert check(graph(path + [[1, 5]]), symbols)["score"] == 0.5  # a cycle
+#|       assert check(graph(path[:-1]), symbols)["score"] == 0.5  # one piece too many
+#|       assert check(graph([]), symbols)["score"] == 0
+Draw a tree with at least five vertices.
+```
