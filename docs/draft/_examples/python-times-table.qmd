@@ -1,0 +1,18 @@
+Complete `times_table(n)` so that it prints the first ten lines of the table of `n`, like `3 x 1 = 3`.
+
+```{.py-exercise}
+#| label: py-times-table
+def times_table(n):
+    for i in range(10):  # TODO: the table starts at 1 and ends at 10
+        print(f"{n} x {i} = {n * i}")
+
+times_table(3)
+
+## TESTS ##
+with __import__("contextlib").redirect_stdout(__import__("io").StringIO()) as printed:
+    times_table(3)
+    lines = printed.getvalue().splitlines()
+    assert len(lines) == 10, f"The table should have 10 lines, not {len(lines)}"
+    assert lines[0] == "3 x 1 = 3", f"The first line should be '3 x 1 = 3', not '{lines[0]}'"
+    assert lines[-1] == "3 x 10 = 30", f"The last line should be '3 x 10 = 30', not '{lines[-1]}'"
+```

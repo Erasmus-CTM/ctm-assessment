@@ -1,0 +1,12 @@
+Complete `average(values)` so that it returns the average of a list of numbers. An empty list has no average: return `0` for it.
+
+```{.py-exercise}
+#| label: py-empty-list
+def average(values):
+    return sum(values) / len(values)  # TODO: what if the list is empty?
+
+## TESTS ##
+assert average([2, 4, 6]) == 4, "The average of 2, 4 and 6 is 4"
+assert average([5]) == 5, "One value is its own average"
+assert average([]) == 0, "An empty list should give 0"
+```
