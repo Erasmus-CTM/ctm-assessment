@@ -6,19 +6,6 @@ engine: markdown
 
 Two ways to give students more than one version of a problem. A **variant template** writes many versions of one exercise. You review and approve them before students see them. **Similar problems** are practice problems that an AI service makes on request. Read [Variants](variants.qmd) and [Similar problems](similar-problems.qmd) first. The variant templates need approvals before a page can be published, so this page gives them as source only.
 
-### A ratio in a right triangle
-
-*Trigonometry. The legs of a triangle change from variant to variant.*
-
-`variables` picks the legs and works out the ratio. The answer is a number rounded to three decimals.
-
-::: {.example-file src="_examples/mx-var-triangle.qmd" lang="markdown"}
-:::
-
-This example is source only. A generated exercise can appear on a page only after someone approves a variant.
-
-**Try this.** Copy the source into a page and follow the steps in [Variants](variants.qmd#review-and-approve). After you approve at least one variant, the exercise is live.
-
 ### A vector perpendicular to a given one
 
 *Linear algebra. The given vector changes from variant to variant.*

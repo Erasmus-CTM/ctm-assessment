@@ -1,6 +1,6 @@
 ---
 title: "Feedback that uses the lesson"
-description: "Math exercises with AI feedback that reads a named note, a worked example or nothing at all."
+description: "Math exercises with AI feedback that reads a named note, several notes, or nothing at all."
 engine: markdown
 ---
 
@@ -40,7 +40,7 @@ The feedback can use the same formulas the students see. This helps when a cours
 
 **Try this.** Type `true exponent plus 15`. It is correct. Type `true exponent` and it is wrong. The page compares the words one by one, so the page also refuses `true exponent + 15`. Ask for a number when you can, so that students do not have to guess your phrase.
 
-### One note for two exercises
+### A long note for two pools of tasks
 
 *Computing. Students decode a bit pattern, then encode a number, in a small floating-point format.*
 

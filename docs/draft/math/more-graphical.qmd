@@ -1,6 +1,6 @@
 ---
 title: "Answers on a graph or a diagram"
-description: "Students move points, draw curves, adjust sliders or build a graph, and the page checks the result."
+description: "Students move points, draw curves or adjust sliders, and the page checks the result."
 engine: markdown
 ---
 

@@ -10,7 +10,7 @@ These exercises have no single right answer. A checker written in Python looks a
 
 *Number theory. Students find three whole numbers with $a^2+b^2=c^2$.*
 
-The checker looks at the three fields together, so $(3,4,5)$ and $(5,12,13)$ are both accepted.
+The checker looks at the three fields together, so $(3,4,5)$ and $(5,12,13)$ are both accepted. A field can also hold an expression, such as a polynomial in `x`. Declare `x` with `#| vars: x`, and the checker gets every field as a SymPy expression in `response["expressions"]`.
 
 {{< include ../_examples/mx-pythagorean.qmd >}}
 

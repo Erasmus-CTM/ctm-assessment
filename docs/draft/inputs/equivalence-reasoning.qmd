@@ -120,6 +120,18 @@ An argument that starts with another line, or that only repeats the given line, 
 
 Every step must also follow from the line before it. The score is 0 or 1. There is no partial credit.
 
+## Let students start anywhere
+
+*Algebra. Students choose their own first line.*
+
+`firstline=false` lets the argument start with any line, as long as every step follows and the last line is the result. The default asks for the given line first when the model answer has two lines or more.
+
+{{< include ../_examples/mx-equiv-anystart.qmd >}}
+
+**Try this.** Write `x^2=9`, then `x=3 or x=-3`. It is correct. Write `x^2=9`, then `x=3`: a step is lost, so the page marks it down.
+
+**Make it your own.** Change the equation and the model answer.
+
 ## Options of the input
 
 Write the options on the input line, for example `::: {.equiv #steps comments=true}`.

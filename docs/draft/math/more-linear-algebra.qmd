@@ -32,6 +32,16 @@ This exercise uses the note of the null-space example. Copy that note into your 
 
 **Try this.** Press **+** once to get two rows. Type `1`, `0`, `1`, `2` and `0`, `1`, `1`, `1`. It is correct. One row alone is not a complete basis.
 
+### A basis of a space of polynomials
+
+*Linear algebra. Students write polynomials as coefficient vectors.*
+
+The same checker works when each vector stands for a polynomial $a+bx+cx^2+dx^3$. The conditions are $p(1)=0$ and $p'(-1)=0$. This exercise also uses the note of the null-space example. Copy that note into your page too.
+
+{{< include ../_examples/mx-polynomial-subspace.qmd >}}
+
+**Try this.** Press **+** once to get two columns. Enter two independent coefficient vectors that satisfy both conditions, for example $(-3,2,1,0)$ and $(2,-3,0,1)$. It is correct. Give only one column and the answer is not complete.
+
 ### A Hessian of a different size than it starts with
 
 *Calculus of several variables. Students first fix the size of the matrix, then fill it.*

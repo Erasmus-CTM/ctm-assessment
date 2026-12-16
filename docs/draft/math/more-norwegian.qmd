@@ -1,41 +1,21 @@
 ---
 title: "Vektorer og matriser (Norwegian)"
-description: "Vectors and matrices as ready-made fields, with a page in Norwegian Bokmål."
+description: "The Norwegian setup, with vector and matrix fields on a page in Norwegian Bokmål."
 engine: markdown
 lang: nb
 ---
 
 Her skriver du vektorer og matriser direkte i svarfelt. Hver komponent har sitt eget felt. Fyll inn alle feltene og trykk **Sjekk**. Skriv `*` for multiplikasjon, `^` for potens og parenteser for gruppering. (English: add `lang: nb` to your page header, and the buttons and messages come out in Norwegian.)
 
-### Kolonnevektor
-
-*Vektorer. Studentene skriver en vektor med tre komponenter.*
-
-`vec[2,-1,3]` gir tre felt under hverandre.
-
-{{< include ../_examples/mx-nb-column.qmd >}}
-
-**Try this.** Skriv `2`, `-1` og `3`. Det er riktig. Skriv `1` i det andre feltet, og bare det feltet er feil.
-
 ### Radvektor
 
-*Vektorer. Den samme vektoren som en rad.*
+*Vektorer. Studentene skriver en vektor som en rad.*
 
 `vecdir: row` stiller feltene ved siden av hverandre.
 
 {{< include ../_examples/mx-nb-row.qmd >}}
 
 **Try this.** Skriv `2`, `-1` og `3`. Det er riktig. Bytt om to komponenter, og svaret er feil.
-
-### Symbolsk vektor
-
-*Flervariabel analyse. Studentene skriver gradienten til $f(x,y)=x^2+xy$.*
-
-Hver komponent godtar uttrykk som er lik det riktige svaret, for eksempel `x+x` i stedet for `2*x`.
-
-{{< include ../_examples/mx-nb-symbolic.qmd >}}
-
-**Try this.** Skriv `2*x+y` og `x`. Det er riktig. Skriv `2*x` i det første feltet, og det er feil.
 
 ### Polarkoordinater som komponenter
 
@@ -76,24 +56,4 @@ Feltene nummereres i rekkefølge. `partial-credit: true` gir poeng for feltene s
 {{< include ../_examples/mx-nb-mixed.qmd >}}
 
 **Try this.** Skriv `2`, så `1`, `2` og til slutt `1`, `0`, `0`, `1`. Det er riktig. Skriv `2`, `1` i vektoren, og du får delvis poeng.
-
-### Egne navn på feltene
-
-*Geometri. Et punkt som vektor.*
-
-`field-labels` gir feltene egne navn, for eksempel «Første koordinat», i stedet for tall.
-
-{{< include ../_examples/mx-nb-names.qmd >}}
-
-**Try this.** Skriv `4` og `5`. Det er riktig. Bytt koordinatene, og begge er feil.
-
-### Tilfeldig oppgave
-
-*Øving. Tre små oppgaver om vektorer og matriser.*
-
-`pool: true` gir hver student en av tre oppgaver, og knappen **Ny variant** bytter oppgave.
-
-{{< include ../_examples/mx-nb-pool.qmd >}}
-
-**Try this.** Skriv svaret på oppgaven du får. Trykk **Ny variant** for en annen oppgave.
 
