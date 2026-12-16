@@ -1,0 +1,168 @@
+---
+title: "Get the exam site"
+description: "The offline exam site is one ZIP file with a Python editor. Download it, check it, and unpack it on your server."
+engine: markdown
+# The exam site sets these three options for the whole site. They are here so the live editor below behaves the same.
+pyodide:
+  feedback: false
+  preload-packages: false
+  output-mode: exam
+---
+
+The offline exam site is a small website in one ZIP file. Students write and
+run Python in it. It needs no internet, no Quarto and no installation on the
+server. You unpack it and serve it.
+
+## What is in the ZIP
+
+The site has three pages:
+
+- **Python** is the exam editor. Students edit code and press **Run**.
+- **Second window** is a second editor, for a quick test on the side.
+- **Exercises** has three small practice exercises. They show that checking works without internet. Their results are practice feedback, not exam evidence. Tell students to ignore this page.
+
+The ZIP also holds `serve.py`, a small web server for the exam room, and
+`README-IT.txt`, a one-page note for exam IT.
+
+## Download and check the ZIP
+
+Each release of CTM Assessment on GitHub has three files attached:
+
+- `python-offline-website.zip`, about 125 MB.
+- `SHA256SUMS`, the checksum of the ZIP.
+- `README-IT.txt`, the note for exam IT.
+
+You can also take the newest build from the **Actions** tab of the
+[repository](https://github.com/Erasmus-CTM/ctm-assessment/actions). Open the
+workflow "Rendered offline Python website ZIP", then a successful run. Under
+**Artifacts**, download `python-offline-website.zip` and
+`python-offline-website-sha256`. You need to be signed in to GitHub.
+
+Check that the ZIP arrived whole. Put the three files in one folder and run:
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+On macOS, use `shasum -a 256 -c SHA256SUMS`. On Windows, run
+`certutil -hashfile python-offline-website.zip SHA256` and compare the result
+with the line in `SHA256SUMS`.
+
+Use the same ZIP for every sitting of one exam. Write its checksum in your
+exam notes.
+
+## Unpack it
+
+Unpack **every** file into the folder that your web server shows. Keep
+`index.html`, `site_libs`, `_ctm-assets` and the other folders together. Do not
+rename or move them.
+
+The site also works below a path such as `/dept/python/`. Then the address
+of the editor is that path.
+
+Next: [serve the site](serve.qmd).
+
+## What works offline
+
+| Feature | In the exam site |
+|---|---|
+| Python editor with **Run** and **Stop** | Yes |
+| numpy, scipy, sympy, matplotlib and networkx | Yes |
+| Other Python libraries | No |
+| Text output and plots as pictures | Yes |
+| Typing with `input()` | Yes on an HTTPS page. No on plain HTTP; the page says so. |
+| Saved code and answers, and **Export my answers** | Yes, in the student's browser |
+| Math and Python exercises with **Check** | Yes, as practice |
+| AI feedback | Off |
+| JSXGraph boards | No |
+| STACK questions | No |
+
+The hand-in is text. A student cannot hand in a plot from the site. Ask the
+exam office if you need that.
+
+## See the exam editor
+
+**Situation.** Programming 1, a three-hour exam. The tasks are in the exam
+system. Students write and test their functions in the editor, then paste the
+final code into the answer field.
+
+**Why this way.** The editor is the only thing on the page. It shows text and
+pictures only, so a program cannot show web content or run scripts on the page.
+Python and its libraries run in the browser, so the exam does not need the
+internet.
+
+The exam site sets these options for all its pages. This page has the same
+lines in its header, so the editor below behaves like the one in the ZIP:
+
+```yaml
+pyodide:
+  feedback: false
+  preload-packages: false
+  output-mode: exam
+```
+
+{{< include ../_examples/exams-python-editor.qmd >}}
+
+**Try this.**
+
+- Press **Run**. You see the Python version and "Ready to write Python".
+- Replace the code with `print(6 * 7)` and press **Run**. You see `42`.
+- Reload the page. Your code is back in the editor. The page does not run it again.
+- Run `while True: pass`. While it runs, the button says **Stop**. Press it. The page works again.
+
+**Make it your own.** For practice before the exam, put the same kind of
+cell on a practice page of your course. It works the same way.
+
+## Practice before the exam
+
+The week before, let students work in the same editor on a task like those in
+the exam. A practice page can add tests, so students see at once what is
+wrong. The exam editor has no tests.
+
+**Situation.** Programming 1, one week before the exam. Students practise a
+function with a typical trap: the average must leave out the negative numbers.
+
+**Why this way.** The second test is the trap. A student who divides by the
+length of the whole list gets "Leave out the negative number. Divide by how
+many numbers you kept." The message says what to fix, not how.
+
+::: {.example-file src="_examples/exams-practice-average.qmd" lang="markdown"}
+{{< include ../_examples/exams-practice-average.qmd >}}
+:::
+
+**Try this.** Replace `pass` with this code and press **Check**:
+
+```python
+    total = 0
+    for value in values:
+        if value > 0:
+            total = total + value
+    return total / len(values)
+```
+
+Two tests fail. The second says to divide by how many numbers you kept. Now
+write a version that divides by the number of positive values, with a check
+for the empty case. All four tests pass.
+
+**Make it your own.** Ask for the average of the even numbers. Change the
+four asserts to match.
+
+## What the site does not protect
+
+The math and Python exercises check answers inside the student's own browser,
+next to the student's code. A student can change the page, the tests and the
+saved answers. Safe Exam Browser does not prevent this.
+
+- Do not use a result of an exercise as exam evidence.
+- Grade the text that students hand in.
+- Leave the **Exercises** page out of your exam instructions.
+
+What does hold in the exam site:
+
+- Returned HTML appears as plain text and runs no script.
+- There is no AI feedback.
+- A student's Python runs in its own worker, never as a script of the page.
+
+## Limits
+
+- The ZIP has the three pages above. CTM Assessment has no installer option that makes an offline copy of your own course. If you need other pages in the exam site, open an issue on [GitHub](https://github.com/Erasmus-CTM/ctm-assessment/issues).

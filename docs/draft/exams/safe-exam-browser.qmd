@@ -1,0 +1,111 @@
+---
+title: "Safe Exam Browser"
+description: "The settings that the exam site needs in Safe Exam Browser, and a dry run to do on real exam computers before the first exam."
+engine: markdown
+---
+
+Safe Exam Browser (SEB) locks a computer to the exam. This page is for exam
+IT. CTM Assessment gives you no `.seb` file. You make your own configuration
+with the settings below, then run the dry run on real exam computers.
+
+SEB runs on Windows, macOS and iOS. The exam site works in all three. Windows
+SEB is built on Chromium. SEB on macOS and iOS is built on WebKit, the engine of
+Safari.
+
+## Settings
+
+| Setting | Value |
+|---|---|
+| Start URL | The address of the site on your exam server, for example `https://exam.example.org/python/` |
+| URL filter | Allow only the exam server (scheme, host and port of the start URL). The site loads nothing from elsewhere. |
+| Embedded content | The site opens as its own window. In a frame of another page it loses its isolation. |
+| JavaScript, WebAssembly, Web Workers | On. Python runs in a worker. |
+| Service workers | Not needed. The exam site works with them blocked. |
+| `blob:` and `data:` addresses | Allowed for the exam server's pages. Exports and plots use them. |
+| Browser data | Fresh for every candidate (see below). Do not clear it during a sitting. |
+| Clipboard | SEB's own clipboard, so students can paste code into the exam answer field. |
+| Downloads and uploads | Off, unless your exam office hands in answers as files. |
+| Reload | Allowed. The page restores saved code. |
+| Quit | Your usual quit link or password. |
+
+For the server, see [Serve it on the exam network](serve.qmd). Use HTTPS with
+a certificate that the exam computers trust.
+
+## Give every candidate a fresh browser profile
+
+The site saves each candidate's code and answers in the browser and shows them
+again after a reload. If two candidates use the same browser profile one after
+the other, the second sees the code of the first.
+
+So every candidate must start with a fresh profile:
+
+- Each candidate logs in under their own name on the computer, or
+- you wipe the computer between candidates, or
+- on a shared iPad, turn on SEB's setting that clears the session when an exam ends, or reset the iPad.
+
+Do not clear browser data **during** a sitting. A student who reloads would
+lose the saved code.
+
+## Stop in Safari and SEB on Mac and iPad
+
+On a plain HTTP page, **Stop** restarts Python. In WebKit, a long numeric
+calculation, such as a big NumPy loop, may keep running for a few seconds after
+**Stop**. The computer can feel slow for that time. The editor works again and
+the next **Run** starts normally.
+
+Our tests check this on WebKit: the browser must be quiet again within about
+eight seconds. They run on a test machine, not on SEB. Watch for it in the dry
+run on a real iPad or Mac.
+
+## Dry run before the first exam
+
+Do this on **Windows, macOS and iOS** with your final SEB configuration, with
+the internet switched off. Do it once against a server on plain HTTP and once
+against the HTTPS server.
+
+1. Open the start URL. Open **Python**, **Second window** and **Exercises** in the menu bar. Type in an editor and reload. The text comes back, and nothing runs by itself.
+2. Run the four test programs [below](#the-four-test-programs) in the editor, one after the other.
+3. On **Exercises**, answer `1` in the first exercise and `3.14` in the second, and press **Check** on each. Both are correct. Press **Check** on the Python exercise without changes. It reports failing tests.
+4. Copy code and output. Open **Export my answers** and press **Copy all**. Paste the text into the real exam answer field in the SEB window.
+5. Quit SEB the way your configuration says.
+6. Start the next candidate's session the way your exam rooms do it. Open the start URL again. All editors are empty.
+
+Write the results in this table:
+
+| Platform | Device and OS | SEB version | Server | ZIP checksum | Steps passed | Notes |
+|---|---|---|---|---|---|---|
+| Windows | | | plain HTTP | | | |
+| Windows | | | HTTPS | | | |
+| macOS | | | plain HTTP | | | |
+| macOS | | | HTTPS | | | |
+| iOS | | | plain HTTP | | | |
+| iOS | | | HTTPS | | | |
+
+## The four test programs
+
+**Situation.** Two weeks before the exam. You have a server, a certificate and
+a SEB configuration, and you want to know that students can work.
+
+**Why this way.** The programs are what students do in an exam: run code, stop
+a program, type input and import a library. Our test machines cannot stand in
+for your exam computers and your SEB version.
+
+Run the cells here first to see what each step looks like. Then type the same
+code into the editor on the exam computers.
+
+::: {.example-file src="_examples/exams-dry-run.qmd" lang="markdown"}
+{{< include ../_examples/exams-dry-run.qmd >}}
+:::
+
+**Try this.** On the exam computer:
+
+- Step 1 prints `42` both times.
+- In step 2, the page stays quick after **Stop**. On plain HTTP, a notice says that the variables were reset.
+- In step 3 on HTTPS, enter a name with letters like æ or ü. Then run step 3 again and press **Stop** while it waits. On plain HTTP, the page says that input is not available.
+- Step 4 prints `42`.
+
+**Make it your own.** Add the steps your exam needs. For example a library you
+tell students about, or a plot.
+
+Our own tests run the exam site in Chromium versions that match Windows SEB and
+in WebKit on macOS. They test the site, not SEB. Your dry run tests SEB.
