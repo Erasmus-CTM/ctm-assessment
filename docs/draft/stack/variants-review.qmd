@@ -1,0 +1,92 @@
+---
+title: "Variants and review"
+description: "Give each student other numbers in a STACK question. You look at the variants first and approve the ones students may see."
+engine: markdown
+---
+
+A STACK question often has random numbers. One set of numbers is a **variant**.
+Students can press **New variant** to practise again, and neighbours do not get the same task.
+
+By default, you decide which variants students see. You look at each one and approve it. The page then shows only approved variants. This keeps a bad draw, such as a question with no sensible answer, away from students.
+
+The page saves your decisions in a file, `_variants/<label>.yml`. Keep it in your course repository.
+
+## Look at the variants students get
+
+Try the card. Press **New variant** to see other numbers.
+
+{{< include ../_examples/stack-expand-product.qmd >}}
+
+The question's numbers come from the question variables in the XML. `a:rand(4)+2;` picks a number from 2 to 5.
+On Maxima, the first variants use the seeds that Moodle had deployed for the question. The tool adds more seeds after them.
+
+## Approve variants
+
+**Situation.** You put "Expand a product" on `practice.qmd` and gave the card the label `expand-product`.
+
+1. Make proposals. The command runs the question for each seed and runs its tests. It adds up to 25 new proposals each time:
+
+   ```sh
+   python _extensions/ctm-stack/question-variants.py \
+     --project . --file practice.qmd --label expand-product generate25more
+   ```
+
+2. Open the review page:
+
+   ```sh
+   python _extensions/ctm-stack/variants-review.py \
+     --project . --file practice.qmd --label expand-product
+   ```
+
+   The page opens in your browser. The address belongs to your own computer and only you can use it. It shows each variant as students see it, with the results of the question's tests.
+
+3. Approve the variants you want. Reject the others, with a reason.
+4. Stop the tool with Ctrl-C and render the page. Students now get approved variants only.
+
+Do this again for each card. A page with a card but no approved variant stops the render with "required variants publishing needs at least one current approved variant".
+
+## Make the variants tell each other apart
+
+The tool counts two variants with the same **question note** as one. The note is a field of the question in Moodle.
+A note that says "Expansion of a product" gives you only one variant. A note with the numbers gives you all of them:
+
+```text
+({@a@}+x)({@b@}+x) = {@ta@}
+```
+
+Write the note so that it shows the numbers that change. Then each draw is its own variant, and the review page shows each one by its note.
+
+## Change a question later
+
+- Fixing the wording of the question keeps your approvals.
+- Changing the mathematics or the marking needs a new review. The page tells you which cards are affected.
+- After you update the package, open the review page for each Maxima card and approve its variants again. If the answers did not change, you can approve them all at once.
+- A student's saved answer is kept only for the same variant. If you change a variant, the old answer stays readable but does not count for the new one.
+
+## Choose: ask first or publish without approval
+
+You can set this for the whole project or for one page.
+
+- **Ask first (the default).** A person looks at the variants and approves them. The render stops until at least one variant of each card is approved. Students see only approved variants. Choose this when a bad draw would confuse students, for example when some numbers give a question with no sensible answer.
+- **Publish without approval.** Nobody approves anything. The card shows the variants that the tool proposes, with the label **Not approved** above it. The render also prints two warnings for each card. Choose this for practice pages, or while you write.
+
+To publish without approval, add this to `_quarto.yml` for the whole project, or to a page header for that page:
+
+```yaml
+ctm-assessment:
+  variants:
+    approval: optional
+```
+
+This documentation site uses it, so you can try its cards at once.
+
+## What students see
+
+Students get one variant: an approved one if you ask first, otherwise one of the proposed ones. **New variant** gives another and avoids repeats until they have seen them all.
+If a student has typed an answer, the page asks before it clears it.
+
+## Limits
+
+- Approval is a decision for you, a person. Do not let a program approve variants for you.
+- Approvals belong to one engine. A card that you move from SymPy to Maxima needs a new review. See [Maxima or SymPy](choose-backend.qmd).
+- Commit `_variants/`. Everyone who renders the page then gets your decisions.

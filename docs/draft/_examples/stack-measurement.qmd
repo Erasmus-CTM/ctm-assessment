@@ -1,0 +1,16 @@
+```{.stack-question}
+#| label: stack-measurement
+#| file: questions/numerical-measurement.xml
+#| question: Rectangle and triangle measurements
+#| variants: 1
+#| tests:
+#|   - name: all three right
+#|     answers: {perimeter: ta_perimeter, area: ta_area, reported: 'raw("17.50")'}
+#|     expect: correct
+#|   - name: area written as 17.5
+#|     answers: {perimeter: ta_perimeter, area: ta_area, reported: 'raw("17.5")'}
+#|     expect: {status: partial, score: 0.7}
+#|   - name: area too far off
+#|     answers: {perimeter: ta_perimeter, area: 'ta_area+1', reported: 'raw("17.50")'}
+#|     expect: {status: partial, score: 0.6}
+```

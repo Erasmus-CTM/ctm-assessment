@@ -1,0 +1,13 @@
+```{.stack-question}
+#| label: stack-board
+#| file: questions/point-on-grid.xml
+#| question: Drag a point to a grid point
+#| variants: 3
+#| tests:
+#|   - name: the right point
+#|     answers: {ans: ta}
+#|     expect: correct
+#|   - name: x and y swapped
+#|     answers: {ans: '[b,a]'}
+#|     expect: wrong
+```

@@ -8,6 +8,7 @@ engine: markdown
 
 - **Text of this documentation:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may share and adapt it. Say where it comes from.
 - **Code blocks in the examples:** [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Paste them into your course notes. You need no credit and no permission.
+- **STACK question files** have their own licences: see [STACK examples](../stack/examples.qmd#licences-of-the-question-files).
 - **CTM Assessment's own code:** AGPL-3.0-or-later. The code of an example page, for instance the filter that builds this site, stays under that licence.
 - **Included parts keep their own licences.** The package and the offline exam site carry code, fonts and data from other projects. Each part stays under the licence of its project:
   Among them:

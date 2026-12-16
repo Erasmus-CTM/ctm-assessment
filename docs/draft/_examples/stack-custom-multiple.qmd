@@ -1,0 +1,26 @@
+```{.stack-question}
+#| label: stack-custom-multiple
+#| file: questions/multiple-of.xml
+#| question: A positive multiple
+#| cas: sympy
+#| variants: 3
+#| checker: |
+#|   def check(response, symbols):
+#|       answer = response["answers"]["ans"]
+#|       divisor = response["variables"]["d"]
+#|       if answer.is_Integer is not True:
+#|           return {"valid": False, "feedback": "Enter a whole number."}
+#|       correct = answer > 0 and answer % divisor == 0
+#|       return {"correct": bool(correct),
+#|               "feedback": "" if correct else "Use a positive multiple of the given number."}
+#| tests:
+#|   - name: the number itself
+#|     answers: {ans: d}
+#|     expect: correct
+#|   - name: one more than a multiple
+#|     answers: {ans: d+1}
+#|     expect: wrong
+#|   - name: a fraction
+#|     answers: {ans: 'raw("1/2")'}
+#|     expect: invalid
+```
