@@ -1,0 +1,156 @@
+---
+title: "Boards in exercises"
+description: "Let the answer be a point, a slider or some clicks on a board, or show a board next to a typed answer."
+engine: markdown
+---
+
+There are two ways to use a board in an exercise:
+
+- **The board is the answer.** Students move a point or a slider, or click on the figure. The check reads the board.
+- **The board is background.** Students type their answer. The board shows the figure, and AI feedback can see it too.
+
+## Let the answer be a point
+
+Do three things.
+
+1. Give the board an `assessment_id`. This is its name.
+2. In the board code, call `JXG.QuartoAssessment.register`. Its `response` function returns what the check needs. It can return any JSON: numbers, lists and text.
+3. In the exercise, write `mode: custom` and `response: jsxgraph:` followed by the board's name. The check then gets the returned data as `response`.
+
+*Quadratic functions. Students read the vertex off a graph.*
+
+Students must place the point themselves. The check gives a hint for each kind of near miss.
+`embed-response: true` moves the board into the exercise, between the question and the buttons.
+
+::: {.example-file src="_examples/jsxgraph-vertex.qmd" lang="markdown"}
+{{< include ../_examples/jsxgraph-vertex.qmd >}}
+:::
+
+**Try this.** Check with $P$ where it starts. Move $P$ to the point where the curve crosses the $y$-axis, $(0, 3)$.
+Students see "Look for the lowest point of the curve." Now move $P$ to $(1, 2)$. It is correct.
+
+**Make it your own.** Change the parabola, the vertex in the check and the width `0.2`. A larger width accepts a less exact point.
+The check and its tests need the same numbers, so change them together.
+
+The pieces of the check:
+
+- `response` is exactly what your `response` function returned, so `response["point"]` is the point.
+- Return `True` for right, or a dictionary with `"correct": False` and a message. [Write your own check](../math/custom-checkers.qmd) lists all the ways to answer.
+- `tests` call the check with a made-up response. Give each test a `response` and the result you `expect`.
+  The first test is a right answer. The second is a typical mistake.
+
+If you leave out `embed-response`, the board stays where you put it on the page. The exercise still reads it.
+
+## Let the answer be a slider
+
+A slider gives a number. Use it when students must find a value.
+
+*Quadratic functions. Students find the factor $a$ in $y=ax^2$.*
+
+The graph follows the slider, and the point $Q$ stays fixed. Students turn the slider until the graph meets $Q$.
+
+::: {.example-file src="_examples/jsxgraph-slider-answer.qmd" lang="markdown"}
+{{< include ../_examples/jsxgraph-slider-answer.qmd >}}
+:::
+
+**Try this.** Check with $a=1.5$. This is the typical mistake: solving $2a=3$ and forgetting the square. You see "At x = 2 the curve is at 4a, not 2a."
+Set $a=0.75$. The graph goes through $Q$ and the answer is correct.
+
+**Make it your own.** Use `snapWidth` to make the slider jump in steps. Allow a small margin in the check, as here, because a slider is not exact.
+
+## Let students click on a figure
+
+Sometimes the answer is several places. The board code collects the clicks, and the check compares them with the right places.
+
+*Quadratic functions. Students mark the zeros of a graph.*
+
+The check gives half marks for one zero, and nothing for a point that is not a zero.
+The **Clear clicks** button lets students start again.
+
+::: {.example-file src="_examples/jsxgraph-click-zeros.qmd" lang="markdown"}
+{{< include ../_examples/jsxgraph-click-zeros.qmd >}}
+:::
+
+**Try this.** Click once on the curve where it crosses the $x$-axis at $x=1$. You see "Partially correct (50%)".
+Click at $(0, -1)$ too, where the curve crosses the $y$-axis. This is the typical mistake. The answer is wrong.
+Press **Clear clicks**, then click both zeros.
+
+**Make it your own.** Use a different function. Change the zeros in the check, and the tolerance `0.3`.
+
+## Show a board next to a typed answer
+
+Students can type their answer while a board shows the figure. Add the board's name to `context`, like this: `context: jsxgraph:board-name`.
+When students press **Feedback**, the message includes what the board's code reports and a picture of the board.
+In copy mode, the page reminds students to attach the picture in their AI chat.
+The board must send a picture: write `ai: {render: true}` in its `register`. Without it, **Feedback** shows an error.
+
+*Geometry. Students find the length of the sloping side.*
+
+An `.ai-context` block holds the task text. The exercise lists it and the board in `context`.
+Read more about notes in [Lesson text](../feedback/context.qmd).
+
+::: {.example-file src="_examples/jsxgraph-triangle-context.qmd" lang="markdown"}
+{{< include ../_examples/jsxgraph-triangle-context.qmd >}}
+:::
+
+**Try this.** Type `7`, the sum of the two sides. This is the typical mistake. It is wrong.
+Press **Feedback**. The message includes the three corners of the triangle and the summary line from the board.
+Then type `5`.
+
+**Make it your own.** Keep `render: true`. Say what the AI must know about the figure in `summary`.
+
+The same works for a writing activity. Write `context="jsxgraph:board-name"` on the `.ai-feedback` block.
+See [JSXGraph examples](examples.qmd#name-the-shapes-in-another-language).
+
+## What `ai` does
+
+`register` can have an `ai` part. It is only used when a student asks for feedback.
+
+| Key | What it does |
+|---|---|
+| `render: true` | Sends a picture of the board. |
+| `summary` | A short text about the board. It can be a string, or a function that gets the response and returns text or data. |
+
+A board in `context` needs `render: true`. Without `ai`, feedback learns nothing about an answer board.
+The data goes only where feedback already goes. See [Providers and privacy](../feedback/providers-and-privacy.qmd).
+
+## Show a generated variant on a board
+
+If an exercise has generated variants, a board can show the numbers of the variant a student got. This is for exercises that use `variables`.
+See [Variants](../math/variants.qmd).
+
+Add the board's name to `boards`. The board then receives each variable of the variant, by name, in a message.
+Add `board-title` to give the board's frame a short title for screen readers.
+
+````markdown
+```{.math-exercise}
+#| label: variant-tangent
+#| boards: tangent-board
+#| board-title: Tangent to a parabola
+#| variables: |
+#|   a = pick([1, 2, 3])
+...
+```
+````
+
+The board listens for the message and redraws:
+
+```javascript
+window.addEventListener('message', function (event) {
+  if (event.source !== parent || event.data?.protocol !== 'ctm-variant') return;
+  var a = event.data.values.a;
+  // redraw the figure with the new value of a
+});
+parent.postMessage({protocol: 'ctm-variant', type: 'ready', label: 'variant-tangent'}, '*');
+```
+
+This page shows the source only. A generated exercise cannot appear until someone approves a variant.
+
+## Limits
+
+- The page reads the board when students press **Check**.
+- The check has about five seconds to get the board's answer. The answer may be at most 1 MB.
+- One exercise reads one board for its answer.
+- A board that is not on the page stops the render. The message names the exercise and the missing name.
+- If **Check** says "The input could not be processed – use the input help for the correct spelling." and you use a board, the page got no answer from the board. Check that the board code calls `JXG.QuartoAssessment.register` and that its `response` function has no typo.
+- The check is in the page source, so use board exercises for practice.
