@@ -1,0 +1,103 @@
+---
+title: "Quick start"
+description: "Install CTM Assessment and render a practice page in about ten minutes."
+engine: markdown
+---
+
+Install the package once, list one filter, and render. Your page then has
+exercises that students can check on their own.
+
+{{< include ../_generated/package-version.md >}}
+
+## What you need
+
+- **Quarto.** Check your version with `quarto --version`. If it is older than the version above, [install a newer Quarto](https://quarto.org/docs/get-started/).
+- **A folder for your course.** A new, empty folder is fine.
+- **Python on your computer (only for some pages).** You need it when you test math checks with `#| tests:`, generate math variants, or use STACK questions. Install Python 3.12, then run `python -m pip install pyyaml sympy==1.13.3`. Python exercises for students need nothing on your computer.
+
+## Install the package
+
+Open a terminal in your course folder and run:
+
+```sh
+quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip
+```
+
+Quarto asks if you trust the authors. Answer yes. Use the address that ends in
+`.zip`. It works on Windows too.
+
+Quarto adds an `_extensions` folder. It holds every part of the package: math
+checks, Python exercises, JSXGraph boards, STACK questions and AI feedback. Do
+not edit it. Do not run `quarto add` for any of these parts on their own.
+
+## Write a page
+
+Make a file called `practice.qmd` and paste this at the top:
+
+```yaml
+---
+title: "My first practice page"
+filters: [ctm-assessment]
+---
+```
+
+`filters: [ctm-assessment]` switches everything on. List only this one filter.
+
+An exercise starts with a dot: `{.math-exercise}` and `{.py-exercise}`. Use this
+form. The older form without the dot, `{math-exercise}`, still works on
+Quarto 1.8. On newer Quarto, add `engine: markdown` to the page header to use it.
+
+Below the header, paste this page body. It has a math check, a Python exercise
+and a hint that students can open.
+
+**Situation.** Week 1, any course. You want students to try something small
+before you explain it. A one-line math check and a short Python function are
+enough.
+
+::: {.example-file src="_examples/start-quick-page.qmd" lang="markdown"}
+{{< include ../_examples/start-quick-page.qmd >}}
+:::
+
+**Try this.**
+
+- Type `42` in the math field and press **Check**. It is marked correct.
+- Type `13` instead. It is marked wrong.
+- In the Python editor, replace `pass` with `return a + b` and press **Check**. Both tests pass.
+- Press **Reset** to get the starter code back.
+- Open **Hint**. A hint stays closed until a student opens it.
+
+**Why.** The math field has one right answer, so a short
+check is enough. The Python exercise gives students the first line and the
+tests. They fill the gap. The hint costs nothing: students who do not need it
+never see it.
+
+**Make it your own.** Change `6\cdot7` and `42` to another product. Change
+`add` to `multiply` and update the tests to match. Then write a new hint.
+
+## Render and open the page
+
+```sh
+quarto preview practice.qmd
+```
+
+Quarto prints an address that starts with `http://localhost`. Open that
+address in your browser. Do not double-click the HTML file: exercises need a
+web address to work.
+
+The first check on a page can take a few seconds while Python loads. Students
+need internet when they open the page. For exams without internet, see
+[Exams](../exams/index.qmd).
+
+## If something goes wrong
+
+- **Quarto cannot find the filter `ctm-assessment`.** Run `quarto add` again, in the folder that holds `practice.qmd` or its project folder. Check that `_extensions/ctm-assessment` exists.
+- **Quarto prints "Starting python3 kernel", or the page shows plain code.** Check that the exercise starts with a dot, as in `{.math-exercise}`, and that the `filters` line is there. If you use the older form without the dot, add `engine: markdown` to the page header.
+- **The render stops with "duplicate question id".** Two exercises on the page have the same `#| label:`. Give every exercise its own label.
+- **The render stops and mentions an API key.** Remove the key from your page or `_quarto.yml`. Students enter their own key in the Feedback settings.
+
+## Next steps
+
+- [Build your first page](first-page.qmd). A 15-minute walk-through with three exercises.
+- [Set up a course repository](course-repo.qmd). One shared version for everyone who edits the course, and a published site.
+- [Update the package](update.qmd) when a new version is out.
+- Already use `math-exercise`, `py-exercise` or `pyodide-interaktiv` on their own? See [Move an older project](migrate.qmd).

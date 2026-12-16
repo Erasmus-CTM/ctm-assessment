@@ -1,0 +1,11 @@
+```{.math-exercise}
+#| label: solve-linear
+#| tests:
+#|   - name: the correct answer
+#|     answers: [raw("2")]
+#|     expect: correct
+#|   - name: forgot to divide by 2
+#|     answers: [raw("4")]
+#|     expect: wrong
+Solve $2x+3=7$. Then $x=$ _[2]
+```

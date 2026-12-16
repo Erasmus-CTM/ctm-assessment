@@ -1,0 +1,9 @@
+```{.math-exercise}
+#| label: tax-formula
+#| vars: p
+#| tests:
+#|   - {name: model answer, answers: [1.25*p], expect: correct}
+#|   - {name: same value in another form, answers: [5*p/4], expect: correct}
+#|   - {name: adds 0.25 instead of 25 percent, answers: [p+0.25], expect: wrong}
+A price $p$ gets 25% tax. Write the price with tax in terms of $p$: _[1.25*p]
+```

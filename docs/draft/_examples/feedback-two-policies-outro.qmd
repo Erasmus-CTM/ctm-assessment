@@ -1,0 +1,5 @@
+::: {.ai-feedback-ignore}
+**Try this.** Press **Feedback** in A and in B, without changing the answer. Read the two messages. Then enter 4 and press **Check**. **Check** marks it right. Enter 16/3, the typical mistake of adding 2, and **Check** marks it wrong.
+
+**Make it your own.** Use the same two policies on your own exercises. Change `max-words` to make the answer longer or shorter.
+:::

@@ -1,0 +1,127 @@
+---
+title: "Recipes for agents"
+description: "Short patterns for the tasks an AI agent gets most often, and what to do when a build fails."
+engine: markdown
+---
+
+Each recipe starts from a request a teacher might make. Copy the example, change the content and keep the shape.
+
+## Turn a worksheet question into an exercise
+
+*"Make question 3 of the worksheet an exercise. Students differentiate x cubed."*
+
+Use the default check. It accepts any answer with the same value. Put the right answer in the field and a label on the first line. Add four tests: the right answer, the same value written another way, and two typical mistakes.
+
+{{< include ../_examples/agents-derivative.qmd >}}
+
+Try it above. Type `x^2*3`. Students see that it is correct. Type `3*x^3` and they see it is not.
+
+Make it your own: change the function and the two mistakes. Add `#| form: expanded` when the form is part of the goal.
+
+## Ask for a number with a margin
+
+*"Students compute the fall time. Accept a rounded answer."*
+
+Use `mode: numeric` and a `tolerance`. With `1%`, the answer may be 1% away from the right one. Put the unit after the field, not inside it. Test one rounded answer that must pass and one slip that must fail.
+
+{{< include ../_examples/agents-numeric.qmd >}}
+
+Try it above. Type `2.02`, then `1.43`.
+
+Make it your own: use `decplaces: 2` to compare after rounding to two decimals instead.
+
+## Add a hint and a solution
+
+*"Add a hint and a worked solution to the exercise."*
+
+Put the hint and the solution right after the exercise, as plain blocks. They stay closed until a student opens them.
+
+{{< include ../_examples/agents-hint-solution.qmd >}}
+
+Try it above. Open the hint before you answer.
+
+Make it your own: add a `{.reading-step title="Go deeper"}` block for a longer explanation. See [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd).
+
+## Add a Python exercise
+
+*"Give students a loop to finish. They may not use `sum`."*
+
+Give the starting code, then `## TESTS ##`, then one `assert` for each case. Add a message to each assert. Students see the message when it fails. Cover the empty case, because that is where loops often fail.
+
+{{< include ../_examples/agents-python-total.qmd >}}
+
+Try it above. Press **Check** at once. The first test fails and shows its message. Finish the loop with `result = result + value` and check again. Replace the loop with `sum(values)` and students see that `sum` is not allowed.
+
+The render does not run these tests. [Check them in plain Python](validate.qmd#python-exercises) before you hand the page back.
+
+Make it your own: use `forbidden-imports: os, sys` to keep a module away from students.
+
+## Add a STACK question
+
+*"Add the question 'Expand a product' from the Moodle export."*
+
+Keep the exported XML file in the project, for example in a `questions/` folder. `file:` is a path from the page. This page sits in `pages/`, so the path starts with `../`. Name the exact question and give the card a label.
+
+````markdown
+```{.stack-question}
+#| label: expand-product
+#| file: ../questions/polynomial-expansion.xml
+#| question: Expand a product (form-sensitive)
+#| variants: 3
+#| review: true
+```
+````
+
+Then do these things, in this order:
+
+1. Set `stack: cas: maxima` in `_quarto.yml`. Use `sympy` for the smaller engine.
+2. For Maxima, install Node 22 or 24. Then download the Maxima files once, in the project folder: `python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native`. The folder is about 45 MB, so add `_ctm-stack-native/` to `.gitignore`.
+3. Run the XML tests, as [check your work](validate.qmd#stack-questions) shows.
+4. Generate proposals for the teacher. The next block shows the command.
+5. Stop. The teacher reviews and approves. Do not approve them yourself.
+
+```sh
+python _extensions/ctm-stack/question-variants.py --project . --file pages/week-3.qmd --label expand-product generate25more
+```
+
+Until the teacher approves a variant, the render stops with `required variants publishing needs at least one current approved variant`. That is the right result. See [STACK questions](../stack/index.qmd).
+
+## Build a page without AI feedback
+
+*"This page is for a group that may not use AI services."*
+
+Switch AI feedback off for the project:
+
+```yaml
+ai-feedback:
+  enabled: false
+```
+
+No page can switch it back on. Exercises that only AI feedback can assess need a decision from the teacher. Set `without-ai:` to `text`, `self-check` or `drop`, or the build stops. See [A site without AI feedback](../feedback/without-ai.qmd) for what a build without AI does. For exams, read [exams](../exams/index.qmd) instead.
+
+## Fix a failing build
+
+Find the message, then do what the right column says.
+
+| Message starts with | What to do |
+|---|---|
+| `Saved answers: not saved on ... (unlabelled)` | Add a unique `#| label:` to the exercise. |
+| `math-exercise: duplicate question id` | Two exercises on the page share a label. Rename one. |
+| `ctm-stack: duplicate STACK label` | Two STACK cards share a label. Rename one. |
+| `math-exercise question tests failed` | A test gave another result than you wrote. Fix the test or the right answer. |
+| `... looks like a credential. Remove it` | Delete the key from the file. Use no key at all. |
+| `ctm-assessment: unknown option ...` | A key is misspelled. The message lists the known keys. |
+| `ai-feedback: unknown option ...` | Same, for the `ai-feedback:` section. |
+| `markdown-lint: raw HTML ...` | Replace the HTML with the Markdown block the message names. |
+| `markdown-lint: .details without a title` | Add `title="..."` to the `.details` block. |
+| `ctm-assessment: a separately added JSXGraph extension ...` | Delete the folder `_extensions/jsxgraph/jsxgraph`. |
+| `This page combines filters that use different ai-feedback versions` | Remove `ai-feedback` from `filters:` and delete the old `_extensions/ai-feedback` folder. |
+| `A block is either .hint or .details, not both` | A block has two reveal classes. Keep one. |
+| `An .embed block needs src=` or `title=` | Add the missing attribute. |
+| `Stage the owned runtime-v4 package for cas: maxima` | Download the Maxima files, as the STACK recipe shows, or choose `sympy`. |
+| `required variants publishing needs at least one current approved variant` | Ask the teacher to review the variants. |
+| `STACK variants require a unique safe #| label:` | Use a label that starts with a letter or digit, then letters, digits, `_`, `.` or `-`. |
+| `only #| key: value options are allowed` | A STACK card has other text in it. Keep only `#|` lines. |
+| `ctm-assessment: strict: true stops the render` | Read the warnings under it. Fix each one. |
+
+If a message is not here, read it to the end. It usually says what to do.

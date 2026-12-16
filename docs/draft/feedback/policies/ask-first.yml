@@ -1,0 +1,9 @@
+ai-feedback:
+  policies:
+    ask-first:
+      max-words: 100
+      steps:
+        - step-prompt: Ask one question that helps the student notice a mistake. Do not say what the mistake is.
+        - step-prompt: Say what kind of mistake it is and where it is. Do not correct it.
+        - step-prompt: Show the corrected sentence and explain the rule in one or two sentences.
+          allow-full-solution: true

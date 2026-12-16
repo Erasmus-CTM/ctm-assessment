@@ -1,0 +1,26 @@
+A ball rolls off a cliff edge at $10\,\mathrm{m/s}$ and lands after
+$5.0\,\mathrm{s}$. Ignore air resistance. How far from the edge does it land?
+
+```{.math-exercise}
+#| label: ball-range
+#| mode: numeric
+#| tolerance: 0.1
+#| tests:
+#|   - name: speed times time
+#|     answers: [raw("50")]
+#|     expect: correct
+#|   - name: drop height instead of distance
+#|     answers: [raw("122.5")]
+#|     expect: wrong
+
+Distance from the edge: _[50] m
+```
+
+::: {.hint #ball-hint title="Hint"}
+Nothing pushes the ball sideways, so its horizontal speed stays
+$10\,\mathrm{m/s}$.
+:::
+
+::: {.solution title="Solution"}
+Distance = speed $\times$ time $= 10 \cdot 5.0 = 50\,\mathrm{m}$.
+:::

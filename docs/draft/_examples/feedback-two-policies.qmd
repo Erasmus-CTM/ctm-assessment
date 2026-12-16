@@ -1,0 +1,33 @@
+**A: guiding question**
+
+```{.math-exercise}
+#| label: two-policies-question
+#| initial-values: ["3"]
+#| context: none
+#| feedback-policy: guiding-question
+#| tests:
+#|   - name: the right answer
+#|     answers: [raw("4")]
+#|     expect: correct
+#|   - name: adds 2 instead of subtracting it
+#|     answers: [raw("16/3")]
+#|     expect: wrong
+Solve $3x+2=14$: $x=$ _[4].
+```
+
+**B: worked explanation**
+
+```{.math-exercise}
+#| label: two-policies-worked
+#| initial-values: ["3"]
+#| context: none
+#| feedback-policy: worked-explanation
+#| tests:
+#|   - name: the right answer
+#|     answers: [raw("4")]
+#|     expect: correct
+#|   - name: adds 2 instead of subtracting it
+#|     answers: [raw("16/3")]
+#|     expect: wrong
+Solve $3x+2=14$: $x=$ _[4].
+```

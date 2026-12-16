@@ -1,0 +1,20 @@
+::: {#gauss-step-context .math-exercise-context}
+Solve $x+y=5,\ 2x-y=1$ by elimination. The augmented matrix is
+$\left[\begin{smallmatrix}1&1&5\\2&-1&1\end{smallmatrix}\right]$.
+Apply $R_2\leftarrow R_2-2R_1$ and keep $R_1$. Apply the operation to the
+right-hand column too.
+:::
+
+```{.math-exercise}
+#| label: gauss-step
+#| context: gauss-step-context
+#| partial-credit: true
+#| tests:
+#|   - name: all six entries right
+#|     answers: [raw("1"), raw("1"), raw("5"), raw("0"), raw("-3"), raw("-9")]
+#|     expect: correct
+#|   - name: forgot the right-hand column
+#|     answers: [raw("1"), raw("1"), raw("5"), raw("0"), raw("-3"), raw("1")]
+#|     expect: [correct, correct, correct, correct, correct, wrong]
+$[U\mid c]=$ mat[1,1,5;0,-3,-9]
+```
