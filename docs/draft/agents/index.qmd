@@ -4,10 +4,54 @@ description: "Rules, commands and recipes for an AI agent that writes pages for 
 engine: markdown
 ---
 
-Rules, commands and recipes for an AI agent that writes pages for you.
+You can let an AI assistant write exercises and pages for your course. This section tells the assistant what to write and how to check its work.
 
-::: {.callout-note}
-## This section is being written
+## Tell your assistant
 
-The pages for "For AI agents" are not ready yet. Until they are, the README of each part on GitHub still describes it.
-:::
+Give it this address and ask it to read these pages first:
+
+```text
+https://erasmus-ctm.github.io/ctm-assessment/docs/agents/
+```
+
+The course template (see [Start](../start/index.qmd)) already has an `AGENTS.md` file that points here. Most assistants read that file on their own.
+
+## The rules in one minute
+
+1. Write only Markdown. Never write raw HTML.
+2. List `filters: [ctm-assessment]` once in `_quarto.yml`. Do not list other CTM filters on pages.
+3. Give every exercise its own `#| label:`.
+4. Add `#| tests:` with one right answer and one typical mistake.
+5. Copy option names from the reference. Quarto ignores a misspelled option in a math or Python exercise and says nothing.
+6. Never put an API key or a password in any file.
+7. Turn on `ctm-assessment: strict: true` and render until there is no warning.
+8. Leave the approval of generated variants to the teacher.
+
+The [rules](rules.qmd) page explains each one.
+
+## One finished exercise
+
+Week 2 of a calculus course. Students differentiate a power. The default check accepts any answer with the same value, so `3*x^2` and `x^2*3` both count.
+
+{{< include ../_examples/agents-derivative.qmd >}}
+
+Try it above. Type `3*x^2` and press **Check**. Then type `3*x^3`. Students see that the answer is not correct.
+
+The tests are the important part. The first two say what must count. The last two are mistakes students really make. If a test gives a different result, the render stops and names the test. So the page proves that the exercise works before any student sees it.
+
+## How an agent works
+
+1. Read the [rules](rules.qmd).
+2. Pick a [recipe](recipes.qmd) and write the page.
+3. [Check the work](validate.qmd): render with `strict`, run the tests and look at the page in a browser.
+4. Tell the teacher what you changed and what they must review. Variants and AI feedback wording always need a human look.
+
+## The pages
+
+| Page | What it gives you |
+|---|---|
+| [Rules](rules.qmd) | What to write, what to avoid and why |
+| [Check your work](validate.qmd) | The commands to run and what a failure looks like |
+| [Recipes](recipes.qmd) | Short patterns for the tasks agents get most often, and a table of build messages |
+
+{{< include ../_generated/package-version.md >}}

@@ -1,0 +1,135 @@
+---
+title: "Check your work"
+description: "The commands an AI agent runs before it hands a page back, and what a failure looks like."
+engine: markdown
+---
+
+Run these checks in this order. Fix every problem first. Then tell the teacher the page is ready.
+
+## Render with strict
+
+Add this to `_quarto.yml`:
+
+```yaml
+ctm-assessment:
+  strict: true
+```
+
+Then render the page you changed, or the whole project:
+
+```sh
+quarto render pages/week-3.qmd
+quarto render
+```
+
+With `strict: true`, any warning from a CTM filter stops the render. Quarto then names every warning. A render that stops looks like this:
+
+```text
+ctm-assessment: strict: true stops the render, because the CTM filters gave 1 warning:
+  - Saved answers: not saved on week-3.qmd: math-exercise (unlabelled). Add unique exercise labels.
+Fix them, or remove `strict: true` to build with warnings.
+```
+
+A project without `strict` still prints these warnings, in lines that start with `(W)` or `WARN`. Treat each one as an error.
+
+What the render checks for you:
+
+| It checks | What you see when it fails |
+|---|---|
+| A missing label | A warning that answers are not saved |
+| Two exercises with one label | `math-exercise: duplicate question id` |
+| Tests of math exercises | `math-exercise question tests failed` and the name of the test |
+| A key that looks like a credential | `looks like a credential. Remove it` |
+| A misspelled key under `ai-feedback:` or `ctm-assessment:` | `unknown option`, with the list of known ones |
+| Raw HTML that has a Markdown form | `markdown-lint:` and the line |
+
+The [recipes](recipes.qmd#fix-a-failing-build) page lists more messages and what to do about each.
+
+## Run the tests
+
+Here is a numeric exercise with three tests. One of them is a typical mistake.
+
+{{< include ../_examples/agents-numeric.qmd >}}
+
+Try it above. Type `2.02` and press **Check**. Then type `1.43`.
+
+The render runs the tests of every math exercise. Change the last test to `expect: correct` and render again. The render stops with a message like this:
+
+```text
+math-exercise question tests failed: Quarto: falling-stone: AssertionError: test 'left out the factor 2':
+expected correct, got {'status': 'wrong', 'score': 0, ...}
+```
+
+Change it back. A test that cannot fail proves nothing, so try this once for any new kind of exercise.
+
+### Python exercises
+
+The tests of a Python exercise run in the browser when a student presses **Check**. The render does not run them. Check them yourself in plain Python before you hand the page back:
+
+1. Copy the model solution and the lines under `## TESTS ##` into a scratch file, for example `check_total.py`.
+2. Run `python check_total.py`. It must print nothing and stop without an error.
+3. Do the same with the starting code from the page. It must fail on at least one assert. If it passes, the exercise is already solved.
+
+Keep the scratch file outside the course folder, and delete it afterwards.
+
+### STACK questions
+
+A STACK card takes `#| tests:` as well. The render runs them for every variant. To run the question's own `<qtest>` cases from the command line, point Python at the two wheels in `_extensions/ctm-checkers/`:
+
+```sh
+export PYTHONPATH="$(ls _extensions/ctm-checkers/ctm_checkers-*.whl):$(ls _extensions/ctm-checkers/ctm_checkers_stack-*.whl)"
+python -m ctm_checkers.stack.cli test --file questions/polynomial-expansion.xml
+```
+
+It needs SymPy 1.13.3 in your Python (`python -m pip install 'sympy==1.13.3'`). It prints a report. The line `"passed": true` at the top means every test passed. The exit code is 0 when all pass, 1 when a test fails and 2 when the question cannot be read.
+
+This command uses the SymPy engine. It can refuse a question that needs Maxima. Then rely on the card's `#| tests:`, and add `#| review: true` so the teacher can run the question tests on the page.
+
+## Look for old parts
+
+If a project used to add the parts one by one, run:
+
+```sh
+python3 _extensions/ctm-assessment/migrate-project.py --check
+```
+
+On Windows, write `py` instead of `python3`. The command changes nothing. It reports old folders and old `filters:` entries. For a project that uses `ctm-assessment` alone, it prints `No old CTM installs found.`
+
+{{< include ../_generated/migrate-exit-codes.md >}}
+
+To fix what it finds, see "Move an older project" in [Start](../start/index.qmd).
+
+## Look at the page
+
+A build that passes can still show a broken page. Open the page over HTTP, never by double-click:
+
+```sh
+quarto preview
+```
+
+Or serve the built site:
+
+```sh
+quarto render
+python -m http.server -d _site
+```
+
+Then check these things in a browser:
+
+1. Every exercise appears and has a **Check** button.
+2. Type the model answer into each exercise and press **Check**. The page says the answer is correct.
+3. Type the typical mistake from your tests. The page says it is not correct.
+4. Open every hint, solution and reading step.
+5. Open the browser console. It shows no red errors.
+
+An agent without a browser says so in its report. The teacher then does this check.
+
+## What to tell the teacher
+
+End with a short report:
+
+- Which pages and exercises you added or changed.
+- That `quarto render` finished with no warning, with `strict: true`.
+- That the tests pass, and which tests are yours.
+- What needs a human: variants waiting for review, the wording of AI feedback, and the maths itself.
+- What you did not check, for example the look in a browser.

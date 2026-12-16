@@ -1,0 +1,156 @@
+---
+title: "Rules for agents"
+description: "What an AI agent writes, what it leaves alone, and why."
+engine: markdown
+---
+
+These rules keep pages small, safe and easy for a teacher to review. Each rule says what to do first, then why.
+
+## Set up the project once
+
+List one filter in `_quarto.yml`:
+
+```yaml
+filters:
+  - ctm-assessment
+```
+
+- Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order.
+- Do not list `filters:` on a page.
+- Do not run `quarto add` for a single part, such as JSXGraph. A separate copy lands inside the package and the render warns that it is not used.
+- Do not edit `_extensions/`. The course's setup script puts it there. See [Start](../start/index.qmd).
+- Set the language once, for example `lang: nb`. The buttons and messages follow it.
+- Do not pin versions of single parts. The course pins one thing: its CTM Assessment commit in `quarto-extensions.yml`.
+
+To move an older project, use the migrate script from [Start](../start/index.qmd). Do not move the parts by hand.
+
+## Write Markdown, not HTML
+
+Use these forms, and nothing else, for help and layout:
+
+| You want | Write |
+|---|---|
+| A hint or a solution | `::: {.hint}` or `::: {.solution}`, closed with `:::` |
+| A longer explanation that stays closed | `::: {.reading-step title="Go deeper"}` |
+| A closed block with your own title | `::: {.details title="Table of values"}` |
+| A page inside the page | `::: {.embed src="applet.html" title="What it shows" height="600px"}` |
+| A target for a link | `::: {#my-target}` and `:::` on the next line |
+
+Add this to `_quarto.yml` while you work. It warns about raw HTML that has a Markdown form:
+
+```yaml
+ctm-assessment:
+  markdown-lint: true
+```
+
+See the [Pages](../pages/index.qmd) section for what each block does.
+
+Open every exercise with the dot form: `{.math-exercise}` or `{.py-exercise}`. The older form without the dot sends Quarto 1.10 and newer to Jupyter, unless the page has `engine: markdown`.
+
+## Write each exercise the same way
+
+Every exercise has the same shape:
+
+1. A unique `#| label:` on the first line.
+2. The other options, as `#| key: value` lines.
+3. The task text in Markdown, with the answer fields in it.
+4. Tests.
+
+Here is a finished exercise with a hint and a solution:
+
+{{< include ../_examples/agents-hint-solution.qmd >}}
+
+Try it above. Type `cos(2*x)` and see what a student sees. Then open the hint.
+
+The exercise has `tests:`. The hint and the solution are plain blocks after the exercise:
+
+````markdown
+::: {.hint}
+Differentiate the outer function first. Then multiply by the derivative of what is inside.
+:::
+
+::: {.solution}
+The outer function is $\sin$, with derivative $\cos$. ...
+:::
+````
+
+### Give every exercise a label
+
+Saved answers and AI feedback are kept under the label. Without a label the render warns that answers are not saved. Two exercises with one label stop the render. A STACK card needs a label that starts with a letter or digit and holds only letters, digits, `_`, `.` or `-`.
+
+Never change a label after students have used the page. They lose their saved answers.
+
+### Add tests with a typical mistake
+
+Write at least two tests. One has a right answer. One has the mistake students really make. The render runs them and stops when one gives another result.
+
+- Keep the check as it is. Do not switch an exercise to `mode: custom` only to get tests. Tests with `- name:` and `expect:` work in the equivalent, numeric, exact, set, string, string_ci and custom modes.
+- Write `raw("...")` around what a student types, exactly as they type it.
+- The Python form `def test(check, symbols)` needs `mode: custom`.
+- A Python exercise keeps its tests under `## TESTS ##`. They run in the browser, not when you render. See [check your work](validate.qmd#python-exercises).
+
+### Copy option names
+
+Options differ per part. Copy them from the reference for that part:
+
+| Part | Where the options are |
+|---|---|
+| Math exercises | [Math](../math/index.qmd), reference page |
+| Python exercises | [Python](../python/index.qmd) |
+| STACK questions | [STACK questions](../stack/index.qmd) |
+| AI feedback | [AI feedback](../feedback/index.qmd), reference page |
+
+Quarto does not warn about a misspelled option in an exercise. The exercise just does not do what you meant. Only the `ai-feedback:` and `ctm-assessment:` sections name an unknown key.
+
+## Use one checker contract
+
+Your own Python check always looks the same, in math exercises and in STACK cards:
+
+- `#| checker:` holds a function `check(response, symbols)`.
+- `#| tests:` holds the cases to run against it: the answers and the result you expect for each.
+
+For a math exercise, read "Write your own check" in [Math](../math/index.qmd). Use a custom check only when the built-in checks cannot say what you need.
+
+## Keep secrets out
+
+Never write an API key, a token or a password in any file. This includes `_quarto.yml`, page headers and policy files. Quarto publishes metadata with the site. A key named `api-key`, `key`, `token`, `secret`, `password` or `authorization` stops the render.
+
+Students type their own key in the Feedback settings. The default mode needs no key. Students copy a prompt to an AI service of their choice. See [AI feedback](../feedback/index.qmd).
+
+## Let the teacher approve variants
+
+Generated variants (`variables:` in a math exercise, or a STACK card) need a person to approve them before they go on the page. The render stops without that approval.
+
+- You may generate proposals.
+- You may not approve them. Do not edit the approval files in `_variants/`.
+- Do not set `variants: {approval: optional}` to get past the stop.
+- Tell the teacher which labels wait for review.
+
+To look at proposals yourself, render with the environment variable `CTM_VARIANTS=review`. The page then marks unapproved proposals.
+
+## STACK questions
+
+- Set `stack: cas: maxima` or `stack: cas: sympy` in `_quarto.yml`. Without it, every page with a card warns.
+- Maxima is the default. It needs a runtime in the project. Stage it once, as [the STACK recipe](recipes.qmd#add-a-stack-question) shows.
+- Keep the exported Moodle XML as it is. When a card option does the job, use the option.
+- Cards take only `#| key: value` lines.
+
+## Settings for the whole course
+
+These go under `ctm-assessment:` in `_quarto.yml`. Agents most often need `strict`, `markdown-lint` and `exam`.
+
+{{< include ../_generated/settings-options.md >}}
+
+## Versions
+
+These tables show the parts and versions of the package that this page describes.
+
+{{< include ../_generated/package-components.md >}}
+
+{{< include ../_generated/versions-and-sources.md >}}
+
+## Limits
+
+- Checks run in the student's browser. A determined student can change them. Use exercises for practice, not for marks that count.
+- You cannot see how a page looks from the build alone. [Look at it in a browser](validate.qmd#look-at-the-page).
+- Python exercise tests are not part of the render.
