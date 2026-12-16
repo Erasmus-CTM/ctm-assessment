@@ -42,7 +42,7 @@ Use `profile="translation"` and put the original text in a `.feedback-source` bl
 
 {{< include ../_examples/feedback-german-norwegian-outro.qmd >}}
 
-The source can also be a block elsewhere on the page. Give that block the class `.ai-context` and an id. Then write `source="the-id"` on the activity.
+The source can also be a block elsewhere on the page. Give that block the class `.ai-context` and an id. (An `.ai-context` block is a named note. See [Lesson text](context.qmd#name-a-note-and-use-it-where-you-need-it).) Then write `source="the-id"` on the activity.
 
 ## Ask for a photo of handwriting
 

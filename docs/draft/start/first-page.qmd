@@ -123,6 +123,18 @@ for the student who has tried. Put both right under the exercise they belong to.
 students, and change the answer and the tests to fit your own equation. Use `::: {.details title="..."}` for background material that is not
 a hint.
 
+## Give the AI a note (optional)
+
+Some pages in this documentation have a block with the class `.ai-context`. It is a short note with a name.
+
+```markdown
+::: {#tax-notes .ai-context}
+A tax rate of 25% means multiplying the price by 1.25.
+:::
+```
+
+Students can read the note on the page. The AI feedback also reads it, but only for an exercise that points to it, for example with `#| context: tax-notes`. If you do not use AI feedback, the note is just text on the page. You can leave it out. See [Lesson text](../feedback/context.qmd#name-a-note-and-use-it-where-you-need-it) for the full story.
+
 ## Look at the page as a student
 
 Press **Check** on every exercise with a right answer and with the typical
