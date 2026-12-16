@@ -8,7 +8,7 @@ Safe Exam Browser (SEB) locks a computer to the exam. This page is for exam
 IT. CTM Assessment gives you no `.seb` file. You make your own configuration
 with the settings below, then run the dry run on real exam computers.
 
-SEB runs on Windows, macOS and iOS. The exam site works in all three. Windows
+SEB runs on Windows, macOS and iOS. The exam site works on all three. Your dry run checks it. Windows
 SEB is built on Chromium. SEB on macOS and iOS is built on WebKit, the engine of
 Safari.
 
@@ -49,9 +49,10 @@ lose the saved code.
 ## Stop in Safari and SEB on Mac and iPad
 
 On a plain HTTP page, **Stop** restarts Python. In WebKit, a long numeric
-calculation, such as a big NumPy loop, may keep running for a few seconds after
-**Stop**. The computer can feel slow for that time. The editor works again and
-the next **Run** starts normally.
+calculation, such as a big NumPy loop, can keep running for a while after
+**Stop**, and the computer may feel slow until it ends. The editor works again
+and the next **Run** starts normally. Check this in the dry run on a real Mac
+or iPad.
 
 Our tests check this on WebKit: the browser must be quiet again within about
 eight seconds. They run on a test machine, not on SEB. Watch for it in the dry
@@ -64,7 +65,7 @@ the internet switched off. Do it once against a server on plain HTTP and once
 against the HTTPS server.
 
 1. Open the start URL. Open **Python**, **Second window** and **Exercises** in the menu bar. Type in an editor and reload. The text comes back, and nothing runs by itself.
-2. Run the four test programs [below](#the-four-test-programs) in the editor, one after the other.
+2. Run the five test programs [below](#the-five-test-programs) in the editor, one after the other.
 3. On **Exercises**, answer `1` in the first exercise and `3.14` in the second, and press **Check** on each. Both are correct. Press **Check** on the Python exercise without changes. It reports failing tests.
 4. Copy code and output. Open **Export my answers** and press **Copy all**. Paste the text into the real exam answer field in the SEB window.
 5. Quit SEB the way your configuration says.
@@ -81,7 +82,7 @@ Write the results in this table:
 | iOS | | | plain HTTP | | | |
 | iOS | | | HTTPS | | | |
 
-## The four test programs
+## The five test programs
 
 **Situation.** Two weeks before the exam. You have a server, a certificate and
 a SEB configuration, and you want to know that students can work.
@@ -99,10 +100,11 @@ code into the editor on the exam computers.
 
 **Try this.** On the exam computer:
 
-- Step 1 prints `42` both times.
-- In step 2, the page stays quick after **Stop**. On plain HTTP, a notice says that the variables were reset.
-- In step 3 on HTTPS, enter a name with letters like æ or ü. Then run step 3 again and press **Stop** while it waits. On plain HTTP, the page says that input is not available.
-- Step 4 prints `42`.
+- The Run program prints `42` both times.
+- After **Stop** in the Stop program, the page stays quick. On plain HTTP, a notice says that the variables were reset.
+- The long calculation keeps the computer busy for a moment after **Stop**, most of all on WebKit. The next **Run** works.
+- For the Input program on HTTPS, enter a name with letters like æ or ü. Then run it again and press **Stop** while it waits. On plain HTTP, the page says that input is not available.
+- The library program prints `42`.
 
 **Make it your own.** Add the steps your exam needs. For example a library you
 tell students about, or a plot.

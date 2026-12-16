@@ -85,15 +85,33 @@ Every response, including error pages, needs these headers:
 Also set these:
 
 - Serve `.wasm` as `application/wasm`, `.js` and `.mjs` as `text/javascript`, and `.whl` as `application/octet-stream`.
-- Files below `_ctm-assets` never change under the same address. Send `Cache-Control: public, max-age=31536000, immutable` for them. Send `no-cache` for everything else.
+- Files below `_ctm-assets` never change under the same address. Send `Cache-Control: public, max-age=31536000, immutable` for them, on successful responses only. Send `no-cache` for everything else.
 - Many files come as `.gz` copies next to the original. Serve the copy when the browser accepts gzip. Keep the content type of the original and add `Content-Encoding: gzip` and `Vary: Accept-Encoding`. Do not compress on the fly.
 - Allow range requests. The browser fetches Python packages in parts.
 - Send strong ETags.
 
-On nginx, use `gzip_static on;` and add the headers with `always`. Repeat the
-isolation headers in every `location` block, because a `location` block drops
-the headers of the block above it. On Apache, use `mod_headers`, the MIME types
-above and static gzip rewrites, and turn dynamic compression off.
+On nginx, use `gzip off; gzip_static on; gzip_vary on;`. Add the isolation headers with `always`. Add the immutable `Cache-Control` for assets without `always`, so error pages do not get it. A `location` block with its own `add_header` lines drops the headers of the block above it, so repeat the isolation headers there. This setup works:
+
+```nginx
+server {
+  listen 8899;
+  root /srv/exam/python;
+  gzip off; gzip_static on; gzip_vary on;
+  add_header Cross-Origin-Opener-Policy same-origin always;
+  add_header Cross-Origin-Embedder-Policy require-corp always;
+  add_header Cross-Origin-Resource-Policy cross-origin always;
+  add_header Cache-Control no-cache always;
+  location ~ /_ctm-assets/ {
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Embedder-Policy require-corp always;
+    add_header Cross-Origin-Resource-Policy cross-origin always;
+    add_header Access-Control-Allow-Origin * always;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+  }
+}
+```
+
+Add the MIME types for `.mjs` (`text/javascript`) and `.whl` (`application/octet-stream`) to nginx's `types`. On Apache, use `mod_headers`, the MIME types above and static gzip rewrites, and turn dynamic compression off.
 
 Check the result with `curl -I https://exam.example.org/` and look for the
 headers. Then run the check above in a browser.
@@ -102,5 +120,5 @@ headers. Then run the check above in a browser.
 
 - Serve the site at **one fixed host name** for the whole exam. The browser files saved code under that address. Do not switch between a host name and an IP address.
 - Do not change the files on the server during an exam.
-- If you tested over plain HTTP first and then switched to HTTPS, clear the browser's data for the exam address before you test again. The browser remembers that the page was not isolated.
-- If the server stops, open pages keep working and saved code stays. A reload may fail.
+- After you change the server or its settings, test again with a fresh browser profile.
+- If the server stops, open pages keep working and keep saved code. A reload may fail.

@@ -26,19 +26,16 @@ The ZIP also holds `serve.py`, a small web server for the exam room, and
 
 ## Download and check the ZIP
 
-Each release of CTM Assessment on GitHub has three files attached:
+Download the exam site from the
+[Releases page](https://github.com/Erasmus-CTM/ctm-assessment/releases) of CTM
+Assessment on GitHub. A release that includes the exam site has these files
+among its downloads:
 
-- `python-offline-website.zip`, about 125 MB.
-- `SHA256SUMS`, the checksum of the ZIP.
-- `README-IT.txt`, the note for exam IT.
+- `python-offline-website.zip`, the site, about 127 MB.
+- `SHA256SUMS`, its checksum.
+- `README-IT.txt`, a short note for exam IT.
 
-You can also take the newest build from the **Actions** tab of the
-[repository](https://github.com/Erasmus-CTM/ctm-assessment/actions). Open the
-workflow "Rendered offline Python website ZIP", then a successful run. Under
-**Artifacts**, download `python-offline-website.zip` and
-`python-offline-website-sha256`. You need to be signed in to GitHub.
-
-Check that the ZIP arrived whole. Put the three files in one folder and run:
+Put the ZIP and `SHA256SUMS` in one folder and run:
 
 ```sh
 sha256sum -c SHA256SUMS
@@ -70,7 +67,7 @@ Next: [serve the site](serve.qmd).
 | numpy, scipy, sympy, matplotlib and networkx | Yes |
 | Other Python libraries | No |
 | Text output and plots as pictures | Yes |
-| Typing with `input()` | Yes on an HTTPS page. No on plain HTTP; the page says so. |
+| Typing with `input()` | Yes on HTTPS with the headers from [Serve it](serve.qmd). No on plain HTTP; the page says so. |
 | Saved code and answers, and **Export my answers** | Yes, in the student's browser |
 | Math and Python exercises with **Check** | Yes, as practice |
 | AI feedback | Off |
@@ -124,7 +121,7 @@ function with a typical trap: the average must leave out the negative numbers.
 
 **Why this way.** The second test is the trap. A student who divides by the
 length of the whole list gets "Leave out the negative number. Divide by how
-many numbers you kept." The message says what to fix, not how.
+many numbers you kept." The message points to the mistake without giving the code.
 
 ::: {.example-file src="_examples/exams-practice-average.qmd" lang="markdown"}
 {{< include ../_examples/exams-practice-average.qmd >}}
@@ -140,12 +137,12 @@ many numbers you kept." The message says what to fix, not how.
     return total / len(values)
 ```
 
-Two tests fail. The second says to divide by how many numbers you kept. Now
+Two tests fail. One says to divide by how many numbers you kept. Now
 write a version that divides by the number of positive values, with a check
-for the empty case. All four tests pass.
+for the empty case. All five tests pass.
 
 **Make it your own.** Ask for the average of the even numbers. Change the
-four asserts to match.
+asserts to match.
 
 ## What the site does not protect
 
@@ -159,7 +156,7 @@ saved answers. Safe Exam Browser does not prevent this.
 
 What does hold in the exam site:
 
-- Returned HTML appears as plain text and runs no script.
+- If a program prints HTML, the page shows it as text.
 - There is no AI feedback.
 - A student's Python runs in its own worker, never as a script of the page.
 

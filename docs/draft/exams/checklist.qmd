@@ -22,10 +22,10 @@ that explains it.
 - [ ] Do the [dry run](safe-exam-browser.qmd#dry-run-before-the-first-exam) on Windows, macOS and iOS, as many as your exam uses. Do it on plain HTTP and on HTTPS. Do it on the real exam computer image, with the internet off.
 - [ ] Run the [server check](serve.qmd#check-the-server-from-an-exam-computer) on every type of exam computer. Both lines must say `True`.
 - [ ] Only the exam server may appear in the network log.
-- [ ] Plan the load. One student needs up to about 40 MB for the first page. For 200 students that is about 8 GB, which takes at least 70 seconds at full speed on a 1 Gbit/s link. Let students check in in groups.
+- [ ] Plan the load. Opening the editor downloads about 8 MB per student. A student who imports all five libraries downloads about 35 MB more. For 200 students that is about 1.6 GB at the start, and up to about 8.5 GB if everyone imports everything: over a minute on a 1 Gbit/s link. Let students check in in groups.
 - [ ] Test with 50 to 100 computers at once on the real server.
 - [ ] Tell students what they get: a Python editor with **Run** and **Stop**, the libraries numpy, scipy, sympy, matplotlib and networkx, and saved code. Tell them to ignore the **Exercises** page.
-- [ ] If you tested on plain HTTP first and then switched to HTTPS, clear the site data for the exam address on the test computers.
+- [ ] After you change the server or its settings, test again with a fresh browser profile.
 
 ## On the day
 
