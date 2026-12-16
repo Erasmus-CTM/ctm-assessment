@@ -1,0 +1,251 @@
+---
+title: "Drag-and-drop answers"
+description: "Let students put the steps of a proof in order, sort items into columns or match items in pairs."
+engine: markdown
+---
+
+Students drag items instead of typing. Three shapes cover most teaching needs:
+
+- **Order.** Students put the steps of a proof or a method in order.
+- **Group.** Students sort items into columns, such as "Converges" and "Diverges".
+- **Match.** Students pair items in a table, such as a function and its derivative.
+
+You write the items as a list in the question. You write the right answer in `#| answer:`.
+Students can also use the keyboard or a touch screen. See [Keyboard and touch](#keyboard-and-touch).
+
+## Put the steps of a proof in order
+
+*Discrete math, week 2. Students order a proof that the sum of two odd numbers is even.*
+
+An ordering shows whether students see how an argument is built. They do not have to write it.
+The last item is a **distractor**. It is not in the answer, so students must decide that it does not belong.
+With `partial-credit: true`, students get a score for how close their order is.
+
+{{< include ../_examples/inputs-parsons-proof.qmd >}}
+
+**Try this.** Drag the four steps into the box, from "Let $m$ and $n$ be odd numbers" to "Hence $m+n$ is even". It is correct.
+Swap the two middle steps, or end with "Hence $m+n$ is odd". You see "Partially correct (75%). Steps to change: 1."
+
+**Make it your own.** Change the items and the answer together. Add a second distractor.
+
+Here is what each part does:
+
+- Each item is one line: a short key, a colon, and the text. For example `- a: Let $m$ and $n$ be odd.`
+  A key can use letters, digits, `_`, `.` and `-`. Students never see it.
+- The text can use Markdown and math between `$` signs.
+- `#| answer: [a, b, c, d]` is the right order. An item that is not in the answer is a distractor.
+- `{.parsons #proof}` names the input. The `tests` use the name.
+
+## Steps that can come in either order
+
+*Discrete math. Students order a proof that has two independent assumptions.*
+
+Some proofs have steps that may swap places. Write `c(a, b)` in the answer. It accepts `a, b` and `b, a`.
+
+{{< include ../_examples/inputs-parsons-any-order.qmd >}}
+
+**Try this.** Put "Let $n$ be even" first and "Let $m$ be even" second, then the sum, then the conclusion. It is correct.
+Put the conclusion before the sum. You see "Not correct – try again. Steps to change: 1."
+
+**Make it your own.** Add a third assumption and write `c(a, b, e)`.
+
+## Two directions of an "if and only if" proof
+
+*Discrete math. Students order a proof that has two directions.*
+
+`iff([a, b], [c, d, e])` accepts the two directions in either order. The steps inside each direction keep their order.
+
+{{< include ../_examples/inputs-parsons-iff.qmd >}}
+
+**Try this.** Put the direction that starts "Suppose $n^2$ is even" first. It is correct.
+Mix the steps of the two directions. You see "Not correct – try again. Steps to change: 1."
+
+**Make it your own.** Use `cases(...)` for a proof by cases. The next table lists more forms.
+
+## Write the model answer
+
+`#| answer:` uses a short notation. Keys go in brackets, separated by commas.
+
+| You write | It accepts |
+|---|---|
+| `[a, b, c]` | The steps in this order |
+| `c(b, c)` | `b` and `c` in either order |
+| `opt(b)` | The step `b` present or left out |
+| `iff([a, b], [c, d])` | Two directions, in either order |
+| `cases(a, [b], [c])` | `a` first, then the two cases in either order |
+| `goal(a, b, g)` | The cases `a` and `b` in either order, then the goal `g` |
+| `ind(a, [b], [c], d)` | A first step `a`, then the base `b` and the step `c` in either order, then `d` |
+
+You can put one inside another: `[a, iff([b, c], [d]), e]`.
+Put a key in quotes if it needs other characters: `"a b"`.
+
+The page counts the changes that turn the student's list into the right one.
+Adding, removing or moving a step is one change. Swapping two neighbours is one change.
+No change means correct. With `partial-credit: true`, the score is 1 minus the number of changes divided by the number of steps.
+Without it, anything else is wrong. Students see how many steps to change.
+
+## Chains of steps that can mix
+
+*Algebra. Students show an identity by expanding two squares.*
+
+Use `depends` when two lines of argument can run side by side. Each chain keeps its own order.
+Steps of different chains may mix. The chains are lists of keys, and every step must be in a chain.
+The messages name the steps by their keys, so give the keys names that read well.
+
+{{< include ../_examples/inputs-parsons-depends.qmd >}}
+
+**Try this.** Write both products first, then expand both, then subtract. It is correct.
+Put the expanded line of the first square before the line that writes it.
+You see "Partially correct (80%). plus-write must come before plus-expand."
+
+**Make it your own.** Add a third chain. List each key in every chain it belongs to.
+
+## Sort items into columns
+
+*Calculus. Students sort series by what they do.*
+
+Add `columns="Converges|Diverges"` to the input. The answer lists the keys of each column.
+The order inside a column does not matter. Partial credit counts the items in the right column.
+
+{{< include ../_examples/inputs-parsons-groups.qmd >}}
+
+**Try this.** Put $\sum 1/n^2$ and $\sum (1/2)^n$ under "Converges" and the other two under "Diverges". It is correct.
+Put $\sum 1/n$ under "Converges", too. You see "Partially correct (50%). Placed correctly: 3 of 4."
+
+**Make it your own.** Use `columns="3"` for three columns that have numbers, not names.
+
+## Match items in pairs
+
+*Calculus. Students match each function with its derivative.*
+
+Add `rows` to get a table. Each cell holds one item.
+Students can fill the rows in any order, so `compare: set-rows` accepts the pairs in any row order.
+This way of marking is all or nothing.
+One derivative has no partner. Students must leave it out.
+
+{{< include ../_examples/inputs-parsons-matching.qmd >}}
+
+**Try this.** Put each function in a row and its derivative in the same row. It is correct.
+Pair $\sin x$ with $-\cos x$. You see "Not correct – try again."
+
+**Make it your own.** Add `index="|1|2|3"` to number the rows. The corner text comes first, then one name for each row.
+
+`compare` says how the page matches the answer with yours:
+
+| `compare:` | The page ignores | Marks |
+|---|---|---|
+| `cells` | Nothing. Every cell must match. This is the default for a table. | Partial credit works. |
+| `column-sets` | The order inside a column. This is the default for columns. | Partial credit works. |
+| `row-sets` | The order inside a row. | Partial credit works. |
+| `set-columns` | The order of the columns. | All or nothing |
+| `set-rows` | The order of the rows. | All or nothing |
+
+## Use an item more than once
+
+*Number theory. Students write a number as a product of primes.*
+
+With `clone="true"`, an item stays in the list when students drag it. They can use it as often as they like.
+Students remove a copy with the bin or the **Delete** key.
+This is the only case where the right answer may use a key twice.
+
+{{< include ../_examples/inputs-parsons-clone.qmd >}}
+
+**Try this.** Build 2, 2, 2, 3, 3, 5. It is correct.
+Leave out one 2. You see "Partially correct (83%). Steps to change: 1."
+
+**Make it your own.** Ask for the prime factors of another number.
+
+## Test your exercise
+
+The `tests` of a drag-and-drop exercise write each answer in the notation of the model answer.
+Name the input first. Use `expect` as in other exercises: `correct`, `partial` or `wrong`.
+
+```yaml
+#| tests: |
+#|   - name: the proof in order
+#|     answers: {proof: [a, b, c, d]}
+#|     expect: correct
+#|   - name: a grouping
+#|     answers: {series: {Converges: [a, c], Diverges: [b, d]}}
+#|     expect: correct
+```
+
+The build runs every test. A failed test stops the build and names the exercise and the test.
+Test the right answer and a typical mistake, such as two steps swapped or an item in the wrong column.
+
+## Size and layout
+
+Put these on the input line, for example `::: {.parsons #series columns="Converges|Diverges"}`.
+
+| Attribute | What it does |
+|---|---|
+| `columns` | A number, or the column names separated by `\|`. This makes a grouping. |
+| `rows` | A number. With `columns`, this makes a table for matching. |
+| `transpose` | `true` puts the lists one under the other. |
+| `clone` | `true` lets students use each item more than once. |
+| `header` | The heading over the answer box of an ordering. |
+| `available-header` | The heading over the list that students drag from. |
+| `index` | A corner text and one name for each row, separated by `\|`. For a table. |
+| `item-width`, `item-height` | The size of an item, in pixels. |
+| `width`, `height` | The size of the input, with a unit such as `500px` or `30rem`. |
+| `aspect-ratio` | The shape, for example `4/3`. Give it with `width` or `height`. |
+| `answer`, `depends`, `compare` | The same options as on the exercise. Use them on the input when one exercise has two inputs. |
+
+A wrong or unknown attribute stops the build with a message.
+
+One exercise can hold more than one drag-and-drop input. Give each its own name.
+The score of the exercise is the mean of their scores.
+A drag-and-drop input does not combine with `variables:`, `pool:` or answer fields such as `_[ ]` and `mat[ ]`.
+
+## Keyboard and touch
+
+Everything works without a mouse.
+
+- **Tab** moves into the list of items. The arrow keys move between items.
+- **Space** or **Enter** picks an item up. The arrow keys move it. **Space** or **Enter** drops it.
+- **Escape** puts the item back where it was. **Delete** returns it to the list.
+- A screen reader announces each move.
+
+On a touch screen, students can drag or tap. In an ordering, a tap on a listed item adds it to the answer.
+A tap on a placed item shows buttons to move it up, move it down or return it.
+In a group or a table, students tap an item and then tap the column or the cell.
+On a narrow screen the answer sits above the list, at full width.
+
+The words on the buttons are in English, German and Norwegian (bokmål and nynorsk). They follow the page language.
+
+## Use it in a STACK question
+
+The same input works in a [STACK question](../stack/index.qmd). Put a `[[parsons]]` block in the question text,
+and add an input of type `parsons`. STACK's own proof functions mark the answer.
+This outline shows the parts of the question file that matter. The other fields stay as Moodle writes them.
+
+```xml
+<questiontext format="html"><text><![CDATA[<p>Put the steps in order.</p>
+[[parsons input="ans1"]]
+{# parsons_encode(proof_steps) #}
+[[/parsons]]
+<p>[[input:ans1]] [[validation:ans1]]</p>]]></text></questiontext>
+<questionvariables><text><![CDATA[stack_include_contrib("prooflib.mac");
+proof_steps: [
+  ["assume", "Let \\(m\\) and \\(n\\) be even numbers."],
+  ["write", "Then \\(m = 2a\\) and \\(n = 2b\\) for integers \\(a\\) and \\(b\\)."],
+  ["add", "So \\(m + n = 2a + 2b = 2(a + b)\\)."],
+  ["conc", "Hence \\(m + n\\) is even."]
+];
+ta: proof("assume", "write", "add", "conc");]]></text></questionvariables>
+<input>
+  <name>ans1</name>
+  <type>parsons</type>
+  <tans>[ta, proof_steps]</tans>
+</input>
+```
+
+In the feedback variables of the response tree, read the answer with `parsons_decode(ans1)` and mark it with `proof_assessment`.
+The block takes `columns`, `rows`, `transpose`, `clone`, `width`, `height`, `aspect-ratio`, `item-width` and `item-height`.
+The model answer `[ta, steps]` is an ordering. A model answer with three or four parts is a grouping or a table.
+
+## Limits
+
+- An input holds up to 400 items. A table has at most 12 columns, 30 rows and 240 cells.
+- The page does not keep a drag-and-drop answer. A student who reloads starts again.
+- The right answer is in the page source. Use drag-and-drop exercises for practice, not for marks that count.

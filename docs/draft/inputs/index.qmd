@@ -4,10 +4,16 @@ description: "Drag-and-drop proofs, matrix fields, equivalence reasoning and gra
 engine: markdown
 ---
 
-Drag-and-drop proofs, matrix fields, equivalence reasoning and graph editors.
+Most exercises ask for one typed answer. These inputs ask for more.
+Each one works inside a [math exercise](../math/index.qmd). The first three also work in a [STACK question](../stack/index.qmd).
 
-::: {.callout-note}
-## This section is being written
+| Students... | Read |
+|---|---|
+| Put the steps of a proof in order, sort items into columns or match pairs | [Drag-and-drop answers](drag-and-drop.qmd) |
+| Fill in a matrix, or choose how many rows and columns it has | [Matrix answers](matrices.qmd) |
+| Write an argument line by line, and the page checks each step | [Equivalence reasoning](equivalence-reasoning.qmd) |
+| Draw a graph with points and edges | [Graph editor](graphs.qmd) |
 
-The pages for "Special inputs" are not ready yet. Until they are, the README of each part on GitHub still describes it.
-:::
+Every example on these pages is live, with its source right under it. Copy the source into your own page.
+Drag-and-drop and matrix exercises can have `#| tests:`. The build runs them.
+Equivalence reasoning checks your model answer instead.
