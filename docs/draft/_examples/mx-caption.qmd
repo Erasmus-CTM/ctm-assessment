@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: basic-caption
+#| label: mx-basic-caption
 #| caption: Click this heading to open the exercise
 #| tests:
 #|   - name: square

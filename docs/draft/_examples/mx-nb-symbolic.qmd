@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: nb-symbolsk-vektor
-#| caption: Algebraisk ekvivalente komponenter
+#| label: mx-nb-symbolsk-vektor
+#| caption: Symbolsk vektor
 #| vars: x,y
 #| tests:
 #|   - name: riktig

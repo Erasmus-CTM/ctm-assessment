@@ -40,7 +40,7 @@ Straight segments join consecutive points. Flat segments are fine, but no segmen
 {{< include ../_examples/mx-pwl.qmd >}}
 :::
 
-**Try this.** Drag the points up from left to right and press **Check**. It is correct. Drag one point so that a segment goes down and it is wrong.
+**Try this.** Drag the points up from left to right and press **Check**. It is correct. Drag one point so that a segment goes down and the page gives part of the credit.
 
 ### Draw a non-decreasing curve
 
@@ -90,62 +90,3 @@ Four sliders set $r_{\min}$, $r_{\max}$, $\varphi_{\min}$ and $\varphi_{\max}$. 
 
 **Try this.** Move the sliders until the orange outline covers the blue sector, then press **Check**. A sector with the wrong radii is wrong.
 
-### Match a cylindrical-coordinate region
-
-*Calculus. Students find the bounds of a region in cylindrical coordinates.*
-
-Six sliders set the bounds for $r$, $\varphi$ and $z$. You can turn the 3D view to see hidden edges.
-
-::: {.example-file src="_examples/mx-cylindrical.qmd" lang="markdown"}
-{{< include ../_examples/mx-cylindrical.qmd >}}
-:::
-
-**Try this.** Move the sliders until the orange wireframe covers the green one, then press **Check**.
-
-### Construct a tree
-
-*Graph theory. Students draw a graph with a given property.*
-
-`JXG.QuartoGraphEditor` is a board where students place vertices and edges. The checker turns the answer into a NetworkX graph.
-
-::: {.example-file src="_examples/mx-tree.qmd" lang="markdown"}
-{{< include ../_examples/mx-tree.qmd >}}
-:::
-
-**Try this.** Draw five vertices joined in a path. It is correct. Add an edge that closes a cycle and it is wrong, because a tree has no cycle.
-
-### A graph with an Euler circuit
-
-*Graph theory. Students draw a graph that has a closed trail through every edge once.*
-
-The checker tests the property, not a fixed graph, so every correct drawing counts.
-
-::: {.example-file src="_examples/mx-euler.qmd" lang="markdown"}
-{{< include ../_examples/mx-euler.qmd >}}
-:::
-
-**Try this.** Draw four vertices joined in a square. It is correct. Draw a path of four vertices and it is wrong.
-
-### A non-planar graph
-
-*Graph theory. Students draw a graph that cannot be drawn without crossing edges.*
-
-Moving vertices changes the picture but not whether the graph is planar. The checker tests planarity.
-
-::: {.example-file src="_examples/mx-nonplanar.qmd" lang="markdown"}
-{{< include ../_examples/mx-nonplanar.qmd >}}
-:::
-
-**Try this.** Draw five vertices, all joined to each other ($K_5$). It is correct. Draw a square and it is wrong.
-
-### A connected bipartite graph
-
-*Graph theory. Students draw a graph that can be split into two groups with no edge inside a group.*
-
-The checker tests that the graph is bipartite, has one piece, and has at least four vertices and four edges.
-
-::: {.example-file src="_examples/mx-bipartite.qmd" lang="markdown"}
-{{< include ../_examples/mx-bipartite.qmd >}}
-:::
-
-**Try this.** Draw four vertices joined in a square. It is correct. Draw a triangle with a tail and it is wrong.

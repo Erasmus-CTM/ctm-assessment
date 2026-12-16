@@ -1,6 +1,17 @@
+::: {#dynamic-basis-method .ai-context}
+
+To check a proposed basis:
+
+1. Verify that every vector belongs to the required subspace.
+2. Verify that the vectors are linearly independent. Dependence is a property
+   of the entire family, not of whichever vector happens to appear last.
+3. Verify that the independent family spans the entire subspace.
+
+:::
+
 ```{.math-exercise}
-#| label: dynamic-nullspace-basis
-#| caption: A basis without announcing nullity
+#| label: mx-dynamic-nullspace-basis
+#| caption: A basis of the null space
 #| mode: custom
 #| context: dynamic-basis-method
 #| checker: |

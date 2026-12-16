@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: sympy-complex
+#| label: mx-sympy-complex
 #| tests:
 #|   - name: product
 #|     answers: [raw("5+5*I")]

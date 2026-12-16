@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: ai-no-context
+#| label: mx-ai-no-context
 #| context: none
 #| tests:
 #|   - name: quotient

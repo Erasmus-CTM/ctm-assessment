@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: variant-coupled
+#| label: mx-variant-coupled
 #| variables: |
 #|   total = pick([3, 5])
 #| field-labels: u,v

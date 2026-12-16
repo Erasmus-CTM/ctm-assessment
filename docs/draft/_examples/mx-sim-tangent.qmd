@@ -1,9 +1,10 @@
 ```{.math-exercise}
-#| label: similar-tangent
+#| label: mx-similar-tangent
 #| vars: x
 #| mode: custom
 #| field-labels: Tangent
 #| context: none
+#| similar: true
 #| givens: |
 #|   h = x*log(x)
 #|   x0 = E

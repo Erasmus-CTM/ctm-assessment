@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: sympy-logarithm
+#| label: mx-sympy-logarithm
 #| vars: x
 #| tests:
 #|   - name: chain rule

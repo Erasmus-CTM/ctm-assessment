@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: dynamic-hessian
-#| caption: Build a 3 × 3 Hessian from a 2 × 2 start
+#| label: mx-dynamic-hessian
+#| caption: A Hessian of three variables
 #| mode: custom
 #| checker: |
 #|   def check(response, symbols):

@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: nb-egne-feltnavn
-#| caption: Et punkt med navngitte koordinater
+#| label: mx-nb-egne-feltnavn
+#| caption: Et punkt med navn på koordinatene
 #| field-labels: Første koordinat, Andre koordinat
 #| tests:
 #|   - name: riktig

@@ -1,6 +1,6 @@
 ---
 title: "Linear algebra with matrices of any size"
-description: "Matrix fields whose size students choose: bases of subspaces, a Hessian, an adjacency matrix, points, and the empty matrix."
+description: "Matrix fields whose size students choose: bases of subspaces, a Hessian, an adjacency matrix and a list of points."
 engine: markdown
 ---
 
@@ -12,19 +12,13 @@ A matrix field can let students choose the number of rows or columns. Use this w
 
 `mat{name=Z, rows=3, cols=auto, ...}` is a matrix with a free number of columns. The checker uses `assess_basis`.
 
+::: {.example-file src="_examples/mx-nullspace.qmd" lang="markdown"}
 {{< include ../_examples/mx-nullspace.qmd >}}
+:::
 
-**Try this.** Press **+** once to get two columns. Fill the columns with `-2`, `1`, `0` and `-3`, `0`, `1`. It is correct. With one column only, the basis is not complete and it is wrong.
+The exercise names a note with `#| context: dynamic-basis-method`. The note sits above the exercise and tells the AI feedback how to check a basis. Copy the note into your page too, or the feedback does not find it.
 
-### A basis of a column space
-
-*Linear algebra. Students choose independent columns or other vectors of the space.*
-
-The helper `assess_basis` gives a score, colours each vector and writes the usual message.
-
-{{< include ../_examples/mx-columnspace.qmd >}}
-
-**Try this.** Press **+** once. Fill the columns with `1`, `0`, `1` and `2`, `1`, `3`. It is correct. A single column is not a complete basis, so it is wrong.
+**Try this.** Press **+** once to get two columns. Fill the columns with `-2`, `1`, `0` and `-3`, `0`, `1`. It is correct. With one column only, the basis is not complete and the page gives part of the credit.
 
 ### A basis of a row space
 
@@ -34,27 +28,9 @@ The helper `assess_basis` gives a score, colours each vector and writes the usua
 
 {{< include ../_examples/mx-rowspace.qmd >}}
 
+This exercise uses the note of the null-space example. Copy that note into your page too.
+
 **Try this.** Press **+** once to get two rows. Type `1`, `0`, `1`, `2` and `0`, `1`, `1`, `1`. It is correct. One row alone is not a complete basis.
-
-### A basis of an eigenspace
-
-*Linear algebra. Students find the eigenvectors for the eigenvalue 2.*
-
-The number of columns is part of the answer: the eigenspace has dimension 2.
-
-{{< include ../_examples/mx-eigenspace.qmd >}}
-
-**Try this.** Press **+** once. Type `1`, `0`, `0` and `0`, `1`, `-1`. It is correct. One eigenvector is not enough.
-
-### A basis of a space of polynomials
-
-*Linear algebra. A coefficient vector stands for each polynomial.*
-
-The same checker works when the vectors stand for polynomials. The constraints are $p(1)=0$ and $p'(-1)=0$.
-
-{{< include ../_examples/mx-polynomial-subspace.qmd >}}
-
-**Try this.** Press **+** once to get two columns and enter two independent coefficient vectors that satisfy both conditions, for example $(-3,2,1,0)$ and $(2,-3,0,1)$. Give only one column and the answer is not complete.
 
 ### A Hessian of a different size than it starts with
 
@@ -84,34 +60,5 @@ The checker accepts every size from 2 to 5 and builds the right matrix for that 
 
 {{< include ../_examples/mx-point-rows.qmd >}}
 
-**Try this.** Type `0`, `0` and `1`, `2`. It is correct. Type `1`, `2` twice and it is wrong, because the points must differ.
+**Try this.** Type `0`, `0` and `1`, `2`. It is correct. Type `1`, `2` twice and the page gives part of the credit, because the points must differ.
 
-### A zero matrix that is not square
-
-*Linear algebra. Both the size and the entries are part of the answer.*
-
-Rows and columns are both free. The checker accepts any zero matrix that is not square.
-
-{{< include ../_examples/mx-zero-matrix.qmd >}}
-
-**Try this.** Keep the size 2 by 1 and type `0`, `0`. It is correct. Press **+** on columns to get a square 2 by 2 zero matrix and it is wrong.
-
-### An empty basis
-
-*Linear algebra. The null space of the identity matrix has only the zero vector, so its basis is empty.*
-
-The page shows a matrix with no columns as **Empty matrix**. The checker accepts it.
-
-{{< include ../_examples/mx-empty-nullspace.qmd >}}
-
-**Try this.** Press **−** until the field says **Empty matrix**, then press **Check**. It is correct. A matrix with one column is wrong.
-
-### The empty state after removing rows
-
-*Linear algebra. A check of the empty matrix.*
-
-Whether you remove the last row or the last column, the field shows the same **Empty matrix**. Adding a row brings back the other size.
-
-{{< include ../_examples/mx-empty-rows.qmd >}}
-
-**Try this.** Press **−** on the rows until the field is empty and press **Check**. It is correct. Press **+** and the two columns come back.

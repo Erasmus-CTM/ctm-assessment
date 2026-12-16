@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: dynamic-point-rows
-#| caption: Choose how many points to submit
+#| label: mx-dynamic-point-rows
+#| caption: A list of points on a line
 #| mode: custom
 #| checker: |
 #|   def check(response, symbols):

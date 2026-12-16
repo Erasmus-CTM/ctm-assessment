@@ -4,7 +4,7 @@ board.create('point',[0.5,0.5],{name:'P',snapToGrid:false});
 ```
 
 ```{.math-exercise}
-#| label: variant-geometry
+#| label: mx-variant-geometry
 #| variables: |
 #|   radius = pick([1, 2])
 #| field-labels: x,y

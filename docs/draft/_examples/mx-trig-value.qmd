@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: sympy-trig-value
+#| label: mx-sympy-trig-value
 #| tests:
 #|   - name: exact
 #|     answers: [raw("1/2")]

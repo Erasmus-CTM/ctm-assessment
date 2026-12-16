@@ -71,26 +71,6 @@ This example is source only. A generated exercise can appear on a page only afte
 
 **Try this.** After approval, type the radius and `0`. It is correct. Type `0` and `0` and it is wrong.
 
-### Similar problems for a derivative
-
-*Calculus. A student who has solved $x^2$ can ask for a similar problem that is harder or simpler.*
-
-`#| harder:` and `#| simpler:` tell the AI how to change the problem. The button needs an AI service, so the button stays disabled until you set one up. See [Similar problems](similar-problems.qmd).
-
-{{< include ../_examples/mx-sim-derivative.qmd >}}
-
-**Try this.** Type `2*x`. It is correct. Type `x^2` and it is wrong.
-
-### Similar problems for a matrix inverse
-
-*Linear algebra. Students invert a 2 by 2 matrix. The hints keep the numbers small and exact.*
-
-`#| context: none` stops the page from sending the text around the exercise to the AI.
-
-{{< include ../_examples/mx-sim-inverse.qmd >}}
-
-**Try this.** Type `1`, `-2` in the first row and `0`, `1` in the second. It is correct. Type the matrix itself and it is wrong.
-
 ### Similar problems for linear independence
 
 *Linear algebra. Students decide whether the columns of a matrix are independent.*
@@ -112,4 +92,4 @@ This example is source only. A generated exercise can appear on a page only afte
 
 {{< include ../_examples/mx-sim-tangent.qmd >}}
 
-**Try this.** Type `2*x-E`. It is correct. Type `x` and it is wrong.
+**Try this.** Type `2*x-E`, with a capital `E` for Euler's number. It is correct. The page refuses a small `e`. Type `x` and it is wrong.

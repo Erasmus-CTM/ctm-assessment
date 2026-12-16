@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: custom-pythagorean
-#| caption: A positive integer Pythagorean triple
+#| label: mx-custom-pythagorean
+#| caption: A Pythagorean triple
 #| mode: custom
 #| field-labels: a, b, c
 #| checker: |

@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: variant-triangle
+#| label: mx-variant-triangle
 #| variables: |
 #|   ab = pick([3, 4, 5])
 #|   offset = pick([1, 2])

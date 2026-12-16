@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: nb-numerisk-matrise
+#| label: mx-nb-numerisk-matrise
 #| caption: Numeriske celler med absolutt toleranse
 #| mode: numeric
 #| tolerance: 0.01

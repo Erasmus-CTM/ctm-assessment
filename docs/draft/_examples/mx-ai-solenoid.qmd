@@ -11,7 +11,7 @@ $$
 
 
 ```{.math-exercise}
-#| label: ai-solenoid-source
+#| label: mx-ai-solenoid-source
 #| caption: Turn density
 #| context: solenoid-notation
 #| vars: N,l

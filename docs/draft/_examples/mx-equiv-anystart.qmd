@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: equiv-anystart
+#| label: mx-equiv-anystart
 Solve $x^2=9$. Start from the equation in the form you like.
 
 ::: {.equiv #solve firstline=false}

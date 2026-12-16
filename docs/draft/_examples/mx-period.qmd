@@ -94,7 +94,7 @@ JXG.QuartoAssessment.register({
 ```
 
 ```{.math-exercise}
-#| label: jsxgraph-period-window
+#| label: mx-jsxgraph-period-window
 #| caption: Mark one complete period with the orange dots
 #| mode: custom
 #| response: jsxgraph:period-window-board

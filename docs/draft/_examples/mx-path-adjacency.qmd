@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: dynamic-path-adjacency
-#| caption: Let the matrix size choose the graph
+#| label: mx-dynamic-path-adjacency
+#| caption: The adjacency matrix of a path
 #| mode: custom
 #| checker: |
 #|   def check(response, symbols):

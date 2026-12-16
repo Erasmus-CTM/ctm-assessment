@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: variant-perpendicular
+#| label: mx-variant-perpendicular
 #| variables: |
 #|   a = pick([2, 3])
 #|   b = pick([1, 4])

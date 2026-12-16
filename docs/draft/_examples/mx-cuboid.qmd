@@ -96,7 +96,7 @@ JXG.QuartoAssessment.register({
 ```
 
 ```{.math-exercise}
-#| label: jsxgraph-cube-transform
+#| label: mx-jsxgraph-cube-transform
 #| caption: Match the 3D cuboid
 #| mode: custom
 #| response: jsxgraph:cube-transform-board

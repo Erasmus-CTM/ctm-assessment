@@ -63,7 +63,7 @@ JXG.QuartoAssessment.register({
 ```
 
 ```{.math-exercise}
-#| label: ex-jsxgraph-pwl-monotonicity
+#| label: mx-ex-jsxgraph-pwl-monotonicity
 #| caption: Construct a non-decreasing piecewise-linear function
 #| mode: custom
 #| response: jsxgraph:pwl-monotonicity-board

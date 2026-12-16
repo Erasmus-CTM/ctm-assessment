@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: dynamic-row-space-basis
-#| caption: Compute a basis using row vectors
+#| label: mx-dynamic-row-space-basis
+#| caption: A basis of the row space
 #| mode: custom
 #| context: dynamic-basis-method
 #| checker: |

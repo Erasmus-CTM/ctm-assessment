@@ -11,8 +11,8 @@ it can be represented without a separate sign bit for the exponent itself.
 
 
 ```{.math-exercise}
-#| label: ex-context-explicit
-#| caption: IEEE-754 half precision (explicit, multiple context blocks)
+#| label: mx-ex-context-explicit
+#| caption: Half precision: the exponent field
 #| context: ieee-half, ieee-bias
 #| mode: string_ci
 #| tests:

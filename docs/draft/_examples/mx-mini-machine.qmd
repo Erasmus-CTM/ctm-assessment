@@ -52,7 +52,50 @@ $S$, $E$, and $M$ as bit fields.
 
 
 ```{.math-exercise}
-#| label: ex-mini-encode
+#| label: mx-ex-mini-decode
+#| caption: Decode a mini floating-point number
+#| pool: true
+#| mode: equivalent
+#| context: mini-machine-representation
+#| tests:
+#|   - name: the five values
+#|     answers: [raw("11/4"), raw("11/2"), raw("-2"), raw("3/2"), raw("5/8")]
+#|     expect: correct
+#|   - name: leading 1 forgotten
+#|     answers: [raw("3/4"), raw("3/2"), raw("0"), raw("1/2"), raw("1/8")]
+#|     expect: [wrong, wrong, wrong, wrong, wrong]
+
+$$0\;|\;100\;|\;0110$$
+
+The represented value is: _[11/4]
+
+---
+
+$$0\;|\;101\;|\;0110$$
+
+The represented value is: _[11/2]
+
+---
+
+$$1\;|\;100\;|\;0000$$
+
+The represented value is: _[-2]
+
+---
+
+$$0\;|\;011\;|\;1000$$
+
+The represented value is: _[3/2]
+
+---
+
+$$0\;|\;010\;|\;0100$$
+
+The represented value is: _[5/8]
+```
+
+```{.math-exercise}
+#| label: mx-ex-mini-encode
 #| caption: Encode a number in the mini-machine format
 #| pool: true
 #| mode: string

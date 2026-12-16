@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: sympy-radicals
+#| label: mx-sympy-radicals
 #| tests:
 #|   - name: simplified
 #|     answers: [raw("6*sqrt(2)")]

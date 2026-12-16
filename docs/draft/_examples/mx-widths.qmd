@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: basic-widths
+#| label: mx-basic-widths
 #| field-labels: Short answer, Medium answer, Long answer
 #| tests:
 #|   - name: all three right

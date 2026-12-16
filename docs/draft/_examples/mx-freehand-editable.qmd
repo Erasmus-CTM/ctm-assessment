@@ -217,7 +217,7 @@ JXG.QuartoAssessment.register({
 ```
 
 ```{.math-exercise}
-#| label: ex-jsxgraph-editable-freehand-monotonicity
+#| label: mx-ex-jsxgraph-editable-freehand-monotonicity
 #| caption: Draw and refine a non-decreasing curve
 #| mode: custom
 #| response: jsxgraph:editable-freehand-monotonicity-board

@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: nb-symbolsk-matrise
-#| caption: Symbolske uttrykk og ekvivalenskontroll
+#| label: mx-nb-symbolsk-matrise
+#| caption: Symbolsk matrise
 #| vars: x
 #| tests:
 #|   - name: riktig

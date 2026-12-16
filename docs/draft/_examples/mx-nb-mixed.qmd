@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: nb-blandede-felt
-#| caption: Alle markørtypene nummereres i riktig rekkefølge
+#| label: mx-nb-blandede-felt
+#| caption: Skalar, vektor og matrise
 #| partial-credit: true
 #| tests:
 #|   - name: riktig

@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: nb-nestet-komma
+#| label: mx-nb-nestet-komma
 #| caption: Polarkoordinater som vektorkomponenter
 #| vars: x,y
 #| tests:

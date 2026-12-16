@@ -1,19 +1,19 @@
 ---
 title: "More math examples"
-description: "Every example exercise of the math-exercise component, grouped by topic. Each one is live and has tests."
+description: "More math exercises to copy, grouped by topic."
 engine: markdown
 ---
 
-These pages hold the example exercises of the math-exercise component, grouped by topic. Every example is live, except the variant templates, which this site gives as source. Each has a one-line "what this shows", a **Try this** line, and `tests` for a typical mistake where the component supports them. The first examples to read are on [Math examples](examples.qmd).
+These pages hold more math exercises to copy, grouped by topic. Each example shows an idea that the other pages do not. Most are live. The variant templates show source only. Each live example has a one-line "what this shows" and a **Try this** line. Where tests are possible, the build checks the right answer and a typical mistake. The first examples to read are on [Math examples](examples.qmd).
 
 | Page | What you find there |
 |---|---|
-| [More ways to check an answer](more-checks.qmd) | Field widths, several fields, forms, tolerances, rounding and text answers. |
-| [Algebra and calculus drills](more-algebra.qmd) | Expand, factor, fractions, roots, logarithms, trigonometry, derivatives, complex numbers. |
-| [Answers that can be right in many ways](more-open-ended.qmd) | A property, a relation between fields, a process, a matrix constraint. |
-| [Linear algebra with matrices of any size](more-linear-algebra.qmd) | Bases of subspaces, a Hessian, an adjacency matrix, the empty matrix. |
-| [Equivalence reasoning and drag and drop](more-equivalence-parsons.qmd) | Arguments written line by line, proofs put in order, sorting and matching. |
-| [Answers on a graph or a diagram](more-graphical.qmd) | Points, curves, sliders, 3D regions and graphs on a board. |
-| [Variants and similar problems](more-variants.qmd) | Generated variants and practice problems that an AI makes. |
-| [Feedback that uses the lesson](more-feedback-context.qmd) | Exercises whose AI feedback reads a note or the text above them. |
+| [More ways to check an answer](more-checks.qmd) | Field widths, a collapsible exercise, one fraction and a draft answer in the field. |
+| [Algebra and calculus drills](more-algebra.qmd) | Radicals, a logarithm derivative, a trigonometric value and complex numbers. |
+| [Answers that can be right in many ways](more-open-ended.qmd) | A relation between fields and a process. |
+| [Linear algebra with matrices of any size](more-linear-algebra.qmd) | Bases of subspaces, a Hessian, an adjacency matrix and a list of points. |
+| [An argument that starts anywhere](more-equivalence.qmd) | An equivalence argument where students choose the first line. |
+| [Answers on a graph or a diagram](more-graphical.qmd) | Points, curves, sliders and 3D regions on a board. |
+| [Variants and similar problems](more-variants.qmd) | Generated variants from a template and practice problems that an AI makes. |
+| [Feedback that uses the lesson](more-feedback-context.qmd) | AI feedback that reads a named note, or no note at all. |
 | [Vektorer og matriser](more-norwegian.qmd) | Vector and matrix fields on a page in Norwegian. |

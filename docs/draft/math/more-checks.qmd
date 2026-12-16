@@ -1,16 +1,16 @@
 ---
 title: "More ways to check an answer"
-description: "Fields of different widths, several fields, forms, tolerances, rounding and text answers, each in a small teaching situation."
+description: "Fields of different widths, a collapsible exercise, one fraction and a draft answer in the field."
 engine: markdown
 ---
 
-These examples add to [Check an answer](checking.qmd). Each one is live. Open the source under it and copy it into your page. Each has `tests` with the right answer and a typical mistake, and the build runs them.
+These examples add to [Check an answer](checking.qmd). Each one is live. Open the source under it and copy it into your page. Each has `tests` with the right answer and a typical mistake, and the build runs them. The other check modes, such as `numeric`, `exact`, `set` and `string`, have their examples on [Check an answer](checking.qmd).
 
 ### Answer fields of different widths
 
 *Arithmetic. Students enter a short, a medium and a long answer.*
 
-`_[...]`, `__[...]` and `___[...]` make a short, a medium and a long field. The width follows the length of the right answer.
+`_[...]`, `__[...]` and `___[...]` make a short field, a medium field and a wide field with two lines. Choose the marker by how long you expect the answer to be.
 
 {{< include ../_examples/mx-widths.qmd >}}
 
@@ -26,195 +26,15 @@ These examples add to [Check an answer](checking.qmd). Each one is live. Open th
 
 **Try this.** Click the title to open the exercise. Type `25`. It is correct. Type `10`, the product of 5 and 2, and it is wrong.
 
-### Several fields with their own names
-
-*Arithmetic with two numbers. Students give a sum, a product and a difference.*
-
-`#| field-labels:` names each field, so hints and messages can say "Product" instead of "field 2". `partial-credit: true` gives a score for the fields that are right.
-
-{{< include ../_examples/mx-labels.qmd >}}
-
-**Try this.** Type `10`, `21` and `4`. All three are correct. Change the last field to `10`, the sum again. Two fields stay right and one is wrong.
-
-### A word answer that ignores capitals
-
-*Constants. Students name the constant pi.*
-
-`mode: string_ci` compares text and ignores capital letters. The page does not read the answer as math.
-
-{{< include ../_examples/mx-text-ci.qmd >}}
-
-**Try this.** Type `pi` or `PI`. Both are correct. Type `e` and it is wrong.
-
-### A pool of three arithmetic tasks
-
-*Mental arithmetic. Each student gets one of three tasks.*
-
-`pool: true` and a line with `---` between the tasks give each student one task at random. The page remembers it.
-
-{{< include ../_examples/mx-pool.qmd >}}
-
-**Try this.** Answer the task you see: `15`, `54` or `256`. Press the **New variant** button for another task. A wrong answer such as `16` for $8+7$ is wrong.
-
-### Refuse the unfinished form
-
-*Algebra. Students must multiply out, not retype the square.*
-
-`#| reject:` names one form that is not accepted, even though it has the right value.
-
-{{< include ../_examples/mx-reject.qmd >}}
-
-**Try this.** Type `x^2+2*x+1`. It is correct. Type `(x+1)^2` or `(1+x)^2`. They have the right value, but they are the question again, so the page refuses them. For full expansion use `form: expanded` instead.
-
-### Ask for the expanded form
-
-*Algebra. Students multiply out a product of two brackets.*
-
-`form: expanded` accepts only an expanded answer.
-
-{{< include ../_examples/mx-form-expanded.qmd >}}
-
-**Try this.** Type `x^2-1`. It is correct. Type `(x-1)*(x+1)`: the value is right, but it is not expanded.
-
 ### Ask for one fraction
 
 *Algebra. Students add two fractions with letters.*
 
-`form: single_fraction` accepts only one fraction.
+`form: single_fraction` accepts only one fraction. `form: lowest_terms` works the same way for fractions with letters, so the page refuses `(x^2-1)/(x^2-x)` until you reduce it.
 
 {{< include ../_examples/mx-form-single-fraction.qmd >}}
 
 **Try this.** Type `(x+y)/(x*y)`. It is correct. Type `1/x+1/y`: the value is right, but it is two fractions.
-
-### Reduce a fraction with letters
-
-*Algebra. Students cancel a common factor.*
-
-`form: lowest_terms` also works for fractions with letters.
-
-{{< include ../_examples/mx-form-lowest-terms.qmd >}}
-
-**Try this.** Type `(x+1)/x`. It is correct. Type `(x^2-1)/(x^2-x)`: the value is right, but it is not reduced.
-
-### Accept one written form only
-
-*Algebra. The form is the learning goal: students write a perfect square as a power.*
-
-`mode: exact` accepts the form you wrote. The page refuses an equal expression in another form.
-
-{{< include ../_examples/mx-exact-algebra.qmd >}}
-
-**Try this.** Type `(x+1)^2`. It is correct. Type `x^2+2*x+1`: it has the same value, but it is not in the requested form.
-
-### Exact, with the expanded form as the model
-
-*Algebra. Students write the expanded form of a perfect square.*
-
-`mode: exact` also works the other way round: here the expanded form is the one accepted.
-
-{{< include ../_examples/mx-exact-expanded.qmd >}}
-
-**Try this.** Type `x^2+2*x+1`. It is correct. Type `(x+1)^2` and the page refuses it.
-
-### A fixed margin around pi
-
-*Measurement. Students approximate pi to two decimal places.*
-
-`tolerance: 0.005` accepts any number within 0.005 of the right one.
-
-{{< include ../_examples/mx-tolerance-pi.qmd >}}
-
-**Try this.** Type `3.14`. It is correct. Type `3.15` or `3.10`. They are too far away.
-
-### A fixed margin around the square root of 2
-
-*Numerical methods. Students give an approximation.*
-
-`tolerance: 0.001` is a fixed distance from the right value.
-
-{{< include ../_examples/mx-abs-tol.qmd >}}
-
-**Try this.** Type `1.4142`. It is correct. Type `1.41`: it is 0.004 away, so it is wrong.
-
-### A percentage margin around e to the fifth
-
-*Numerical methods. A large value, so a percentage margin suits better than a fixed one.*
-
-`tolerance: 1%` accepts any number within one percent of the right one.
-
-{{< include ../_examples/mx-rel-tol.qmd >}}
-
-**Try this.** Type `148.4`. It is correct. Type `155`: it is more than 1% away.
-
-### Round one third to two decimals
-
-*Rounding. Students round a fraction.*
-
-`decplaces: 2` rounds both numbers to two decimal places and compares them.
-
-{{< include ../_examples/mx-dec-third.qmd >}}
-
-**Try this.** Type `0.33` or `1/3`. Both are correct. Type `0.3` and it is wrong.
-
-### Round pi to three decimals
-
-*Rounding. Students round a constant.*
-
-`decplaces: 3` compares the numbers after rounding. It does not count the digits typed.
-
-{{< include ../_examples/mx-dec-pi3.qmd >}}
-
-**Try this.** Type `3.142`. It is correct. Type `3.14`: it rounds to 3.140, which is not 3.142.
-
-### Three significant figures of a length
-
-*Physics lab. A length of 1234 mm needs three significant figures.*
-
-`sigfigs: 3` rounds both numbers to three significant figures and compares them.
-
-{{< include ../_examples/mx-sig-mm.qmd >}}
-
-**Try this.** Type `1230`. It is correct. Type `1200` and it is wrong.
-
-### Four significant figures of one seventh
-
-*Rounding. Students round a fraction.*
-
-`sigfigs: 4` compares the numbers after rounding to four significant figures.
-
-{{< include ../_examples/mx-sig-seventh.qmd >}}
-
-**Try this.** Type `0.1429`. It is correct. Type `0.143`: that is 0.1430, not 0.1429.
-
-### A name that must match exactly
-
-*Computer algebra. Students give the SymPy name of Euler's number.*
-
-`mode: string` compares text letter by letter, with capitals.
-
-{{< include ../_examples/mx-string-euler.qmd >}}
-
-**Try this.** Type `E`. It is correct. Type `e` or `Euler` and it is wrong.
-
-### A name, capitals ignored
-
-*Computer algebra. Students give the SymPy name of pi.*
-
-`mode: string_ci` ignores capital letters.
-
-{{< include ../_examples/mx-string-ci-pi.qmd >}}
-
-**Try this.** Type `Pi`, `pi` or `PI`. All are correct. Type `e` and it is wrong.
-
-### List all the roots, with partial credit
-
-*Algebra. A polynomial that is already factored has four roots.*
-
-`mode: set` accepts the roots in any order. `partial-credit: true` gives a score for a part of the list.
-
-{{< include ../_examples/mx-set-partial.qmd >}}
-
-**Try this.** Type `4, 3, 2, 1`. It is correct. Type `1, 2, 3` and the page gives part of the credit.
 
 ### Start the field with a draft answer
 

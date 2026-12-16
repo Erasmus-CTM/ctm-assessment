@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: initial-value
+#| label: mx-initial-value
 #| initial-values: ["40"]
 #| tests:
 #|   - name: the right answer

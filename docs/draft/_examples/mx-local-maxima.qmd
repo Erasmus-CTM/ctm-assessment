@@ -104,7 +104,7 @@ JXG.QuartoAssessment.register({
 ```
 
 ```{.math-exercise}
-#| label: jsxgraph-pooled-maxima
+#| label: mx-jsxgraph-pooled-maxima
 #| caption: Click every visible local maximum
 #| mode: custom
 #| response: jsxgraph:pooled-maxima-board

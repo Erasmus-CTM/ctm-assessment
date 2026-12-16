@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: variant-matrix
+#| label: mx-variant-matrix
 #| variables: |
 #|   a = pick([2, 3])
 #| field-labels: A11,A12,A21,A22

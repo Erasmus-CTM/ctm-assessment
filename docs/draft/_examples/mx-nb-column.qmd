@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: nb-kolonnevektor
+#| label: mx-nb-kolonnevektor
 #| caption: En kolonnevektor med tre komponenter
 #| tests:
 #|   - name: riktig

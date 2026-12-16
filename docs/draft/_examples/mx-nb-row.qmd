@@ -1,5 +1,5 @@
 ```{.math-exercise}
-#| label: nb-radvektor
+#| label: mx-nb-radvektor
 #| caption: Den samme vektoren som radvektor
 #| vecdir: row
 #| tests:

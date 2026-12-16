@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: custom-newton-sequence
-#| caption: Two consistent iterations toward sqrt(2)
+#| label: mx-custom-newton-sequence
+#| caption: Two steps of Newton's method for the square root of 2
 #| mode: custom
 #| field-labels: x₀, x₁, x₂
 #| checker: |

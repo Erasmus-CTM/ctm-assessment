@@ -1,6 +1,6 @@
 ```{.math-exercise}
-#| label: ex-form-single-fraction
-#| caption: form: single_fraction
+#| label: mx-ex-form-single-fraction
+#| caption: Write one fraction
 #| vars: x, y
 #| mode: equivalent
 #| form: single_fraction

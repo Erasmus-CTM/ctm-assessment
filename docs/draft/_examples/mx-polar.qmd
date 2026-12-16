@@ -43,7 +43,7 @@ JXG.QuartoAssessment.register({
 ```
 
 ```{.math-exercise}
-#| label: jsxgraph-polar-sector
+#| label: mx-jsxgraph-polar-sector
 #| caption: Match the annular sector
 #| mode: custom
 #| response: jsxgraph:polar-sector-board
