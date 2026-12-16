@@ -222,7 +222,8 @@ class SourceSelection(unittest.TestCase):
     def test_keep_pins_needs_follow_branches_and_known_pinned_names(self):
         for argv, message in ((['--keep-pins', 'jsxgraph'], 'use it with --follow-branches'),
                               (['--follow-branches', '--keep-pins', 'nonesuch'], 'nonesuch'),
-                              (['--follow-branches', '--keep-pins', ','], 'none given')):
+                              (['--follow-branches', '--keep-pins', ','], 'none given'),
+                              (['--follow-branches', '--keep-pins', 'jsxgraph', '--keep-pins', 'ctm-libs'], 'given once')):
             with self.subTest(argv=argv), patch.object(builder, 'remote_revision') as remote, patch('sys.argv', ['setup', *argv]):
                 with self.assertRaises(SystemExit) as stop:
                     builder.main()

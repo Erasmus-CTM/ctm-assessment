@@ -90,7 +90,8 @@ must stay stable. This policy does not authorize changing or deploying that main
   of `docs/development.md`). When ctm-libs or pyodide-interaktiv moved, the pull
   request also needs a new P13 receipt: dispatch `p13-lock-review.yml` on its
   branch; read the summary and the lock diff from the job log or from the
-  artifact `unapproved-p13-lock-review` (artifacts may not download); review the
+  artifact `unapproved-p13-lock-review`, or from the job log if the artifact is
+  unavailable; review the
   lock diff; then commit the regenerated `integration/p13-complete-assets.json`
   and the matching hashes and pins in `docs/exam-site-zip.md`.
   `exam-site-zip.yml` fails on the pull request until the lock matches. The

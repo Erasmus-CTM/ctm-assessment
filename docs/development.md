@@ -458,7 +458,7 @@ Pins move when a component change matters, and at each release: one pull request
 runs `scripts/setup-feedback-integration.py --update-pins`. When ctm-libs or
 pyodide-interaktiv moved, it also needs a new P13 receipt: dispatch
 `p13-lock-review.yml` on that branch, read the summary and the lock diff from
-the job log or from the artifact `unapproved-p13-lock-review`, review the diff,
+the job log or from the artifact `unapproved-p13-lock-review` (the job log if the artifact is unavailable), review the diff,
 and commit the regenerated `integration/p13-complete-assets.json` and the
 matching hashes in `docs/exam-site-zip.md`. No workflow moves the pins by
 itself. The nightly **Track component branches** run fails in its `heads` job

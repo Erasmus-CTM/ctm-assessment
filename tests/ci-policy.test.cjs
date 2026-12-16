@@ -154,7 +154,8 @@ test('the nightly run fails when a pin is behind the head of its branch, in a jo
   assert.ok(['schedule'].every(name => workflow.on[name] !== undefined));
   const job = workflow.jobs.heads;
   assert.ok(job, 'a heads job');
-  assert.ok(!needs(job).includes('campaign') && !job.if, 'it runs every night, whatever the other job does');
+  assert.equal(needs(job).length, 0, 'it needs no other job: a needs on follow-branches would skip it when that fails');
+  assert.ok(!job.if, 'it runs every night, whatever the other job does');
   assert.ok(job['timeout-minutes'] <= 10);
   const check = job.steps.find(step => step.run === 'python3 tools/ci/check-component-pins.py --require-heads');
   assert.ok(check, 'the head check, failing on a pin behind its head');
@@ -211,6 +212,7 @@ test('nightly branch-tip tracking runs without confirmation, warns only and neve
   const follow = job.steps.find(step => /--follow-branches/.test(String(step.run)));
   assert.ok(follow, 'the follow-branches step');
   assert.match(follow.run, /--keep-pins jsxgraph\b/);
+  assert.equal((follow.run.match(/--keep-pins/g) || []).length, 1, 'the flag is given once');
   assert.doesNotMatch(follow.run, /--keep-pins[ =][^ ]*,/, 'only jsxgraph is kept');
   assert.ok(job.steps.every(step => !String(step.uses || '').includes('pages') && !String(step.run || '').includes('--strict')));
 });

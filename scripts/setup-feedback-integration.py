@@ -415,7 +415,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', type=Path, default=ROOT / '.feedback-workspace')
     parser.add_argument('--follow-branches', action='store_true', help='Resolve each component\'s branch tip instead of its pinned commit (early warning; not a release build); a pin its branch does not contain is kept')
-    parser.add_argument('--keep-pins', metavar='NAME[,NAME]', help='With --follow-branches: these repositories stay at their pinned commit instead of their branch tip (a pin that is moved by hand after a review, such as JSXGraph)')
+    parser.add_argument('--keep-pins', metavar='NAME[,NAME]', action='append', help='With --follow-branches: these repositories stay at their pinned commit instead of their branch tip (a pin that is moved by hand after a review, such as JSXGraph)')
     parser.add_argument('--update-pins', action='store_true', help='Write the current branch tips into repos.json and stop; then run --test')
     parser.add_argument('--check-pins', action='store_true', help='Check that every pin is a commit of its branch (after a stacked set merged: each pin is on its dependency\'s main) and stop')
     parser.add_argument('--only', metavar='NAME[,NAME]', help='With --update-pins: re-pin only these repositories (others, such as the JSXGraph fork pin, stay as they are)')
@@ -432,7 +432,9 @@ def main():
     if args.only and not args.update_pins:
         raise SystemExit('--only selects the repositories that --update-pins re-pins; use it with --update-pins.')
     config = json.loads((TEMPLATE / 'repos.json').read_text())
-    keep = {name.strip() for name in (args.keep_pins or '').split(',') if name.strip()}
+    if args.keep_pins is not None and len(args.keep_pins) > 1:
+        raise SystemExit('--keep-pins is given once, with the names separated by commas: a second flag must not replace or widen the first.')
+    keep = {name.strip() for name in ((args.keep_pins or [''])[0]).split(',') if name.strip()}
     if args.keep_pins is not None:
         if not args.follow_branches:
             raise SystemExit('--keep-pins keeps a pin while --follow-branches follows the other branches; use it with --follow-branches.')
