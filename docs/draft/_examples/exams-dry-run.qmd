@@ -6,7 +6,7 @@
 print(6 * 7)
 ```
 
-**Stop.** Run this, then press **Stop**. Run the Run program again. The page stays quick.
+**Stop.** Run this, then press **Stop**. Run the first program again. The page stays quick.
 
 ```{pyodide-python}
 #| label: exams-dry-run-stop
@@ -15,7 +15,7 @@ while True:
     pass
 ```
 
-**Long calculation.** Run this, wait a few seconds, then press **Stop**. Run the Run program again.
+**Long calculation.** Run this, wait a few seconds, then press **Stop**. Run the first program again.
 
 ```{pyodide-python}
 #| label: exams-dry-run-numpy-loop

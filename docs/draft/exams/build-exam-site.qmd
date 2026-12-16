@@ -137,7 +137,7 @@ many numbers you kept." The message points to the mistake without giving the cod
     return total / len(values)
 ```
 
-Two tests fail. One says to divide by how many numbers you kept. Now
+Three tests fail. One says to divide by how many numbers you kept, and one says that zero is not above zero. Now
 write a version that divides by the number of positive values, with a check
 for the empty case. All five tests pass.
 

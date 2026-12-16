@@ -94,8 +94,13 @@ On nginx, use `gzip off; gzip_static on; gzip_vary on;`. Add the isolation heade
 
 ```nginx
 server {
-  listen 8899;
+  listen 443 ssl;
+  server_name exam.example.org;
+  ssl_certificate     /etc/ssl/exam.crt;
+  ssl_certificate_key /etc/ssl/exam.key;
   root /srv/exam/python;
+  include mime.types;
+  types { text/javascript mjs; application/octet-stream whl; }
   gzip off; gzip_static on; gzip_vary on;
   add_header Cross-Origin-Opener-Policy same-origin always;
   add_header Cross-Origin-Embedder-Policy require-corp always;
@@ -111,7 +116,7 @@ server {
 }
 ```
 
-Add the MIME types for `.mjs` (`text/javascript`) and `.whl` (`application/octet-stream`) to nginx's `types`. On Apache, use `mod_headers`, the MIME types above and static gzip rewrites, and turn dynamic compression off.
+The `include` and `types` lines inside the block add `.mjs` and `.whl`. On Apache, use `mod_headers`, the MIME types above and static gzip rewrites, and turn dynamic compression off.
 
 Check the result with `curl -I https://exam.example.org/` and look for the
 headers. Then run the check above in a browser.
@@ -121,4 +126,4 @@ headers. Then run the check above in a browser.
 - Serve the site at **one fixed host name** for the whole exam. The browser files saved code under that address. Do not switch between a host name and an IP address.
 - Do not change the files on the server during an exam.
 - After you change the server or its settings, test again with a fresh browser profile.
-- If the server stops, open pages keep working and keep saved code. A reload may fail.
+- If the server stops, open pages keep working and the browser keeps saved code. A reload may fail.

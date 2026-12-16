@@ -8,7 +8,7 @@ Safe Exam Browser (SEB) locks a computer to the exam. This page is for exam
 IT. CTM Assessment gives you no `.seb` file. You make your own configuration
 with the settings below, then run the dry run on real exam computers.
 
-SEB runs on Windows, macOS and iOS. The exam site works on all three. Your dry run checks it. Windows
+SEB runs on Windows, macOS and iOS. The exam site is made for all three. Your dry run checks it. Windows
 SEB is built on Chromium. SEB on macOS and iOS is built on WebKit, the engine of
 Safari.
 
@@ -54,10 +54,6 @@ calculation, such as a big NumPy loop, can keep running for a while after
 and the next **Run** starts normally. Check this in the dry run on a real Mac
 or iPad.
 
-Our tests check this on WebKit: the browser must be quiet again within about
-eight seconds. They run on a test machine, not on SEB. Watch for it in the dry
-run on a real iPad or Mac.
-
 ## Dry run before the first exam
 
 Do this on **Windows, macOS and iOS** with your final SEB configuration, with
@@ -102,7 +98,7 @@ code into the editor on the exam computers.
 
 - The Run program prints `42` both times.
 - After **Stop** in the Stop program, the page stays quick. On plain HTTP, a notice says that the variables were reset.
-- The long calculation keeps the computer busy for a moment after **Stop**, most of all on WebKit. The next **Run** works.
+- The long calculation may keep the computer busy for a while after **Stop** on Mac and iPad. The page may restart Python. The next **Run** works.
 - For the Input program on HTTPS, enter a name with letters like æ or ü. Then run it again and press **Stop** while it waits. On plain HTTP, the page says that input is not available.
 - The library program prints `42`.
 
