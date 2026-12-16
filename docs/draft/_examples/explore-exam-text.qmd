@@ -1,0 +1,7 @@
+```{pyodide-python}
+#| label: explore-exam-text
+import sys
+
+print("Python", sys.version.split()[0])
+print("Ready to write Python")
+```
