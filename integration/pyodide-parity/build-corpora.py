@@ -13,8 +13,8 @@ branch (a course that follows active work); --ref NAME=COMMIT builds another
 commit. A course marked "optional" whose branch no longer exists is skipped
 with a notice. --courses pinned builds the courses with a pinned commit and
 the example sites (the blocking jobs), --courses following only the courses
-that follow a branch (graded in jobs of their own that never fail; round-2
-review N1), --courses all (default) everything. --resolve FILE writes the
+that follow a branch (graded in jobs of their own that never fail),
+--courses all (default) everything. --resolve FILE writes the
 commits to build (JSON, null for a skipped course) and stops; --refs FILE
 builds those (two builds of one job then use the same commits).
 --course-matrix prints the courses' matrix for the course comparison (branch

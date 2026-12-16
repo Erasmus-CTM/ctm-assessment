@@ -328,7 +328,7 @@ jobs:
           fi
           mkdir -p "$RUNNER_TEMP/reports"
           # How the old course's <details> end (a heading inside a raw one), from
-          # its Markdown: the rendered HTML no longer tells (review A2b S1).
+          # its Markdown: the rendered HTML no longer tells.
           libs="$RUNNER_TEMP/out/after/_extensions/ctm-libs"
           if [ "$COURSE" != examples ] && [ -f "$libs/lua/source.lua" ]; then
             python tools/migrate-course-html.py --project "$RUNNER_TEMP/out/before" --ctm-libs "$libs" --reveal-ends "$RUNNER_TEMP/out/reveal-ends.json"
@@ -424,8 +424,8 @@ jobs:
             --browser ${{ matrix.browser }} --expect tools/compare-rendered/expect/step4-migration.yml --course "$(basename "$COURSE")" \
             --shots "$RUNNER_TEMP/browser/shots" --report "$RUNNER_TEMP/browser/report.json" --summary "$RUNNER_TEMP/browser/summary.md"
       # The link loads again on a first visit as GitHub Pages serves a course:
-      # no isolation headers, coi-serviceworker registers and reloads (review
-      # A2 S5), sampled (one load per page, every tab title; review A2b S4).
+      # no isolation headers, coi-serviceworker registers and reloads),
+      # sampled (one load per page, every tab title).
       - name: First visit in ${{ matrix.browser }} (coi-serviceworker, no isolation headers)
         if: success() || failure()
         env:

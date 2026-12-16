@@ -263,7 +263,7 @@ def check_shared_files(config, sources, extensions, hashes, pinned_libs=None):
                                  'which ctm-libs provides now; remove the copy.')
 
 
-# Checker Python has one home, ctm-checkers (step-2 design §3.6): no other
+# Checker Python has one home, ctm-checkers: no other
 # packaged folder defines math-exercise's checks or the basis helper (in any
 # file: scripts, modules, JSON, also inside an escaped string) or ships a
 # wheel. Math-exercise's allowed Python files are its component adapters and

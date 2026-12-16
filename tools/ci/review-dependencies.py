@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read explicit dependency refs from a review commit; main always uses defaults.
 
-The one copy for every CTM repository (step-2 design §7): CI fetches it from
+The one copy for every CTM repository: CI fetches it from
 the umbrella at a pinned commit. A head commit's trailer
 `CTM-Review-Refs: {"ctm-libs": "<sha>", "ctm-checkers": "<sha>"}` names the
 dependency commits to build against; it is ignored on main. Writes

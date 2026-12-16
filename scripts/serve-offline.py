@@ -154,7 +154,7 @@ class OfflineHandler(SimpleHTTPRequestHandler):
         self._cache_sent = False
         # GET and HEAD carry no body here. A request that announces one would
         # leave its bytes on a kept-alive connection, read as the next request
-        # (audit of 20 Nov: a smuggled request): answer, then close.
+        # (a smuggled request): answer, then close.
         if self.headers.get("Transfer-Encoding") or self.headers.get("Expect") or \
                 self.headers.get("Content-Length", "0").strip() not in ("", "0"):
             self.close_connection = True

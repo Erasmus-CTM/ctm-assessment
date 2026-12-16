@@ -3,7 +3,7 @@
 Render with `quarto render --profile offline,exam` and copy the complete
 `_site-exam/` tree to the exam host. Keep the course at one fixed host name:
 browser answers belong to that origin. Do not mix a host name and IP address,
-clear browser data during the session, or redeploy during an exam.
+clear browser data during the session, or redeploy during an exam. Between candidates the browser data must be gone: a fresh profile per candidate, a wiped machine, or on a shared iPad SEB's clear-session setting or a device reset (`docs/exam-seb.md`).
 
 The `offline` and `exam` profiles are written by CTM Assessment's offline
 asset preparation (`docs/offline-install-preparation.md`); the offline Python

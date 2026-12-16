@@ -138,5 +138,5 @@ integration/assets-python-licences.json binds each wheel (SHA-256) to its licenc
 5. Material of the CTM team (not third-party)
 ---------------------------------------------
 
-The STACK probe questions of the October 2026 consolidation audit (no longer in this repository; they stay in its git history) and the course fixtures of integration/step4-course/ were written
+The STACK probe questions of the October 2026 consolidation (no longer in this repository; they stay in its git history) and the course fixtures of integration/step4-course/ were written
 by the CTM team for tests (the step-4 fixture's styles follow the author's course ingmat3a_ntnu, Andrey Chesnokov).

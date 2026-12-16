@@ -3,13 +3,13 @@
 // itself); every .math-exercise-cell is set up once per variant (pool task or
 // generated variant) and gets responses:
 // - cells with answer keys: the keys, perturbations of each key (for a custom
-//   checker also of all keys at once), the audit's
+//   checker also of all keys at once), the
 //   challenge answers for its label, for numeric cells with decimal places,
 //   significant figures or a tolerance boundary probes in their first two
-//   variants (half-way values, answers at the tolerance; step-2 review S7),
+//   variants (half-way values, answers at the tolerance),
 //   and the variants' fixtures;
-// - cells that decide without answer keys (custom checkers, dynamic matrices;
-//   step-2 review finding 1 and S1): the teacher answers of answers.json with
+// - cells that decide without answer keys (custom checkers, dynamic matrices):
+//   the teacher answers of answers.json with
 //   the verdict each must get, the challenge answers, a fixed probe set in
 //   the fields without a key, the responses its authored tests give the
 //   checker (as the page would send them: text per field, shape and entries

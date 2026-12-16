@@ -2,7 +2,7 @@
 // by key over _quarto.yml, profiles, _quarto.yml.local, _metadata.yml and the
 // page, so a page that sets one key of a section keeps the project's other
 // keys. Shared keys (stop-after, lang) set under ctm-assessment reach every
-// component; a component's own spelling wins at any level (design §3.2).
+// component; a component's own spelling wins at any level.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

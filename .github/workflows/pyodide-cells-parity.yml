@@ -1,7 +1,6 @@
 name: Pyodide cells, old against new
 
-# T13 (consolidation step 3, the step 3 design record, kept in the private audit repository, §18.7):
-# every Pyodide cell of a course, run in Chromium with the package of two
+# Every Pyodide cell of a course, run in Chromium with the package of two
 # ctm-assessment refs (tools/pyodide-cells.mjs): the old build twice (cells
 # whose output differs between those runs are compared for errors only), the
 # new build once; startup and autorun cells first, then every interactive

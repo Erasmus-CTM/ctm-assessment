@@ -1,5 +1,5 @@
 {
-  "$comment": "Challenge answers of the October 2026 audit (appendix A; math-audit/parity_cases.py, probe1.py, s1.json), by exercise label: each entry is one response, a value per field. Applied wherever a cell with this label and as many fields is rendered.",
+  "$comment": "Challenge answers, by exercise label: each entry is one response, a value per field. Applied wherever a cell with this label and as many fields is rendered.",
   "ex-exact-numeric": [["3/4"], ["6/8"], ["0.75"]],
   "ex-exact": [["(x+1)**2"], ["x**2+2*x+1"]],
   "ex-numeric-tol": [["3.14"], ["3.15"], ["3.13"]],

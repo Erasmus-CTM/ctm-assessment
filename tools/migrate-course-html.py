@@ -357,7 +357,7 @@ class Project:
         fenced-div depth where the <details> opened counts: Pandoc makes a
         section of a heading inside a ::: div within that div (and Quarto a
         callout's first heading its title), so it closes neither the outer
-        section nor the <details> (review A2c S1)."""
+        section nor the <details>."""
         found = {}
         for page in self.pages():
             flags, open_, sections, depth = [], [], [], 0

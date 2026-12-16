@@ -1,5 +1,5 @@
 // Step 3 (pyodide-interaktiv 1.9 on ctm-libs' worker) in Chromium, with the
-// package as built (the step 3 design record, kept in the private audit repository, §18.7, T7):
+// package as built:
 // - the COI service worker as GitHub Pages serves a site (no COOP/COEP
 //   headers): the file is written once, at the output root, under its
 //   unchanged URL and scope; the page reloads once and is cross-origin
@@ -177,8 +177,7 @@ async function status(page) {
     // 1b. WebKit: the worker cannot isolate the page and a reload reads as
     // navigation type "navigate", so coi-serviceworker.js does not see that
     // its check reload failed. The page reloads once and says input() is
-    // unavailable for 24 hours; it used to reload every two seconds (set
-    // review S10, S12).
+    // unavailable for 24 hours; it used to reload every two seconds.
     {
       const server = await serve(out, {isolate: false, weakWorker: true});
       const context = await browser.newContext({serviceWorkers: 'allow'});

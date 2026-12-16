@@ -77,7 +77,7 @@ class CompareMatrix(unittest.TestCase):
         self.assertEqual((matrix[0]['path'], matrix[0]['ref']), ('integration/step4-course', ''))
 
     def test_large_courses_run_their_browser_comparison_in_parts(self):
-        # Every part is a job per browser (compare-browser.mjs --shard), review A2b S4.
+        # Every part is a job per browser (compare-browser.mjs --shard).
         _, browsers = self.run_main(EVENT='workflow_dispatch', COURSE='aacchhee/ingmat3a_ntnu', COURSE_REF='linalg-branch', BROWSER='true')
         self.assertEqual([(e['shard'], e['part']) for e in browsers], [(f'{k}/4', f'-part{k}of4') for k in range(1, 5)])
         _, browsers = self.run_main(EVENT='workflow_dispatch', COURSE='aacchhee/ingmat3a_ntnu', COURSE_REF='main', BROWSER='true')
