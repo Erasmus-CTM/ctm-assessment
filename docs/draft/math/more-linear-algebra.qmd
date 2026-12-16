@@ -54,7 +54,7 @@ The same checker works when the vectors stand for polynomials. The constraints a
 
 {{< include ../_examples/mx-polynomial-subspace.qmd >}}
 
-**Try this.** Press **+** once to get two columns and enter two independent coefficient vectors that satisfy both conditions, for example $(-1,0,1,0)$ and $(1,-3,-3,1)$. Give only one column and the answer is not complete.
+**Try this.** Press **+** once to get two columns and enter two independent coefficient vectors that satisfy both conditions, for example $(-3,2,1,0)$ and $(2,-3,0,1)$. Give only one column and the answer is not complete.
 
 ### A Hessian of a different size than it starts with
 
