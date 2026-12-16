@@ -50,15 +50,21 @@ def collect(packaged, reader, root=ROOT):
 
 
 def problems(found):
-    """Messages for the copies that are missing or differ from the first one that can be read."""
+    """Messages for the copies that cannot be read, and for those that differ from the majority.
+
+    The copy that most of the five share is the reference (a tie goes to the first of them in the order of `found`), so the
+    message names the copies that differ and not the one that happens to be listed first."""
     messages = [f'{name}: the copy cannot be read' for name, data in found.items() if data is None]
-    readable = {name: data for name, data in found.items() if data is not None}
-    digests = {name: hashlib.sha256(data).hexdigest() for name, data in readable.items()}
+    digests = {name: hashlib.sha256(data).hexdigest() for name, data in found.items() if data is not None}
     if len(set(digests.values())) > 1:
-        reference = next(iter(digests))
+        counts = {}
+        for digest in digests.values():
+            counts[digest] = counts.get(digest, 0) + 1
+        majority = max(counts, key=lambda digest: (counts[digest], -list(digests.values()).index(digest)))
+        sharing = [name for name, digest in digests.items() if digest == majority]
         for name, digest in digests.items():
-            if digest != digests[reference]:
-                messages.append(f'{name}: options_drift.py differs from the copy in {reference} ({digest[:12]} against {digests[reference][:12]})')
+            if digest != majority:
+                messages.append(f'{name}: options_drift.py differs from the copy of {", ".join(sharing)} ({digest[:12]} against {majority[:12]})')
     return messages
 
 

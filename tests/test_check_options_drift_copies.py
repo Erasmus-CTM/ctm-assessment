@@ -25,6 +25,18 @@ class OptionsDriftCopies(unittest.TestCase):
         self.assertEqual(len(messages), 1, messages)
         self.assertTrue(messages[0].startswith('py-exercise: '), messages)
 
+    def test_the_copies_that_differ_are_the_ones_named_whichever_is_listed_first(self):
+        names = (*copies.COMPONENTS, 'ctm-assessment')
+        for odd in names:
+            found = {name: b'same\n' for name in names}
+            found[odd] = b'other\n'
+            messages = copies.problems(found)
+            self.assertEqual(len(messages), 1, messages)
+            self.assertTrue(messages[0].startswith(odd + ': '), messages)
+        found = {name: b'same\n' for name in names}
+        found['ctm-libs'], found['ctm-stack'] = b'one\n', b'two\n'
+        self.assertEqual(sorted(m.split(':')[0] for m in copies.problems(found)), ['ctm-libs', 'ctm-stack'])
+
     def test_a_copy_that_cannot_be_read_is_an_error(self):
         found = {name: b'x' for name in (*copies.COMPONENTS, 'ctm-assessment')}
         found['ctm-stack'] = None
