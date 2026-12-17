@@ -12,5 +12,5 @@ ai-feedback:
       max-words: 60
   exercises:
     math-exercise:
-      elimination:
+      multiply-powers:
         max-words: 40

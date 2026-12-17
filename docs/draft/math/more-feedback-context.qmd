@@ -4,7 +4,7 @@ description: "Math exercises with AI feedback that reads a named note, several n
 engine: markdown
 ---
 
-A hint helps more when it uses what you just taught. These examples show how a math exercise passes the lesson text to the AI feedback. Read [Lesson text](../feedback/context.qmd) and [Hints and policies](../feedback/hints-and-policies.qmd) first. **Check** tests the answer. **Feedback** prepares a message for an AI chat. Two earlier examples are already in the docs: the same exercise with two kinds of help is in [AI feedback examples](../feedback/examples.qmd#same-exercise-two-kinds-of-help), and the shared-notes example is in [Lesson text](../feedback/context.qmd#name-a-note-and-use-it-where-you-need-it).
+A hint helps more when it uses what you just taught. These examples show how a math exercise passes the lesson text to the AI feedback. Read [Lesson text](../feedback/context.qmd) and [Hints and policies](../feedback/hints-and-policies.qmd) first. **Check** tests the answer. **Feedback** prepares a message for an AI chat. Two earlier examples are already in the docs: the same exercise with two kinds of help is in [Hints and policies](../feedback/hints-and-policies.qmd#compare-two-kinds-of-help), and the shared-notes example is in [Lesson text](../feedback/context.qmd#name-a-note-and-use-it-where-you-need-it).
 
 ### Send no lesson text
 

@@ -1,0 +1,31 @@
+::: {#jsx-slope-task .ai-context}
+The line passes through the points A and B on the board.
+Find its slope.
+:::
+
+```{.jsxgraph assessment_id="jsx-slope-board" width="100" unit="%" aspect_ratio="3/2" style="max-width:480px; border:1px solid #ddd; border-radius:8px;"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {
+  boundingbox: [-1, 5, 6, -1], axis: true, keepaspectratio: true, showNavigation: false, showCopyright: false
+});
+var a = board.create('point', [1, 1], {name: 'A', fixed: true});
+var b = board.create('point', [4, 3], {name: 'B', fixed: true});
+board.create('line', [a, b], {strokeColor: '#2563eb'});
+JXG.QuartoAssessment.register({
+  board: board,
+  response: () => ({points: [a, b].map(p => ({name: p.name, x: p.X(), y: p.Y()}))}),
+  ai: {render: true, summary: 'Line through A = (1, 1) and B = (4, 3).'}
+});
+```
+
+```{.math-exercise}
+#| label: jsx-slope
+#| context: jsx-slope-task, jsxgraph:jsx-slope-board
+#| tests:
+#|   - name: rise over run
+#|     answers: [raw("2/3")]
+#|     expect: correct
+#|   - name: run over rise
+#|     answers: [raw("3/2")]
+#|     expect: wrong
+The slope of the line $AB$ is _[2/3].
+```

@@ -103,9 +103,9 @@ pyodide:
 **Try this.**
 
 - Press **Run**. You see the Python version and "Ready to write Python".
-- Replace the code with `print(6 * 7)` and press **Run**. You see `42`.
 - Reload the page. Your code is back in the editor. The page does not run it again.
-- Run `while True: pass`. While it runs, the button says **Stop**. Press it. The page works again.
+
+To try **Stop**, a long calculation, `input()` and a library, use the [five test programs](safe-exam-browser.qmd#the-five-test-programs).
 
 **Make it your own.** For practice before the exam, put the same kind of
 cell on a practice page of your course. It works the same way.
@@ -117,31 +117,22 @@ the exam. A practice page can add tests, so students see at once what is
 wrong. The exam editor has no tests.
 
 **Situation.** Programming 1, one week before the exam. Students practise a
-function with a typical trap: the average must leave out the negative numbers.
+function with a typical trap: years like 1900.
 
-**Why this way.** The second test is the trap. A student who divides by the
-length of the whole list gets "Leave out the negative number. Divide by how
-many numbers you kept." The message points to the mistake without giving the code.
+**Why this way.** The third test is the trap. A student who tests only
+divisibility by 4 gets "A year divisible by 100 is not a leap year, unless it
+is divisible by 400." The message points to the mistake without giving the code.
 
-::: {.example-file src="_examples/exams-practice-average.qmd" lang="markdown"}
-{{< include ../_examples/exams-practice-average.qmd >}}
+::: {.example-file src="_examples/exams-practice-leap-year.qmd" lang="markdown"}
+{{< include ../_examples/exams-practice-leap-year.qmd >}}
 :::
 
-**Try this.** Replace `pass` with this code and press **Check**:
+**Try this.** Replace `pass` with `return year % 4 == 0` and press **Check**.
+One test fails: the one for 1900. Change the line to
+`return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)`. All four tests
+pass.
 
-```python
-    total = 0
-    for value in values:
-        if value > 0:
-            total = total + value
-    return total / len(values)
-```
-
-Three tests fail. One says to divide by how many numbers you kept, and one says that zero is not above zero. Now
-write a version that divides by the number of positive values, with a check
-for the empty case. All five tests pass.
-
-**Make it your own.** Ask for the average of the even numbers. Change the
+**Make it your own.** Ask for the number of days in a month. Change the
 asserts to match.
 
 ## What the site does not protect

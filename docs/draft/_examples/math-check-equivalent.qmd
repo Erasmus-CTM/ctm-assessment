@@ -1,15 +1,16 @@
 ```{.math-exercise}
-#| label: circle-area
+#| label: consecutive-sum
+#| vars: n
 #| tests:
-#|   - name: the exact area
-#|     answers: [raw("9*pi")]
+#|   - name: the sum
+#|     answers: [raw("3*n+3")]
 #|     expect: correct
 #|   - name: written another way
-#|     answers: [raw("3^2*pi")]
+#|     answers: [raw("n+(n+1)+(n+2)")]
 #|     expect: correct
-#|   - name: used the diameter by mistake
-#|     answers: [raw("36*pi")]
+#|   - name: counted the smallest number three times
+#|     answers: [raw("3*n")]
 #|     expect: wrong
-Find the area of a circle with radius $3\,\mathrm{cm}$.
-$A=$ __[9*pi] cm²
+Three whole numbers follow each other. The smallest is $n$. Write their sum.
+$S=$ __[3*n+3]
 ```

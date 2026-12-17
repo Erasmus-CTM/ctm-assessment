@@ -15,10 +15,10 @@ Python runs in the student's browser. There is nothing to install and no server 
 Copy this block into your page. It is a code block with the language `{pyodide-python}`.
 On Quarto newer than 1.8, a page with `{pyodide-python}` cells needs `engine: markdown` in its page header. Quarto reads such a cell as another language otherwise.
 
-{{< include ../_examples/explore-running-total.qmd >}}
+{{< include ../_examples/explore-count-large.qmd >}}
 
-Try it above. Press **Run code**. The page prints `2`, not `10`.
-Change `total = value` to `total = total + value` and run it again.
+Try it above. Press **Run code**. The page prints `1`, not `3`.
+Change `count = 1` to `count = count + 1` and run it again.
 
 Each editor has these buttons:
 

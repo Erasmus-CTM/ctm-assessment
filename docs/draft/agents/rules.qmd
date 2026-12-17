@@ -56,23 +56,7 @@ Every exercise has the same shape:
 3. The task text in Markdown, with the answer fields in it.
 4. Tests.
 
-Here is a finished exercise with a hint and a solution:
-
-{{< include ../_examples/agents-hint-solution.qmd >}}
-
-Try it above. Type `cos(2*x)` and see what a student sees. Then open the hint.
-
-The exercise has `tests:`. The hint and the solution are plain blocks after the exercise:
-
-````markdown
-::: {.hint}
-Differentiate the outer function first. Then multiply by the derivative of what is inside.
-:::
-
-::: {.solution}
-The outer function is $\sin$, with derivative $\cos$. ...
-:::
-````
+A hint and a solution are plain blocks after the exercise, as the table above shows. A [finished exercise](index.qmd#one-finished-exercise) shows the shape, and [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd#add-a-hint-and-a-solution) has one with a hint and a solution.
 
 ### Give every exercise a label
 
@@ -108,7 +92,7 @@ Options differ per part. Copy the names from the `options.yml` file of the part.
 
 The Math, Python, STACK and AI feedback sections list the same options with a description of each. Start at the [Math exercise reference](../math/reference.qmd), [Python exercise reference](../python/reference.qmd), [STACK](../stack/index.qmd) or the [AI feedback reference](../feedback/reference.qmd).
 
-Quarto ignores a misspelled option in an exercise and says nothing. The exercise just does not do what you meant. Only the `ai-feedback:` and `ctm-assessment:` sections name an unknown key.
+A misspelled `#|` option in a math or Python exercise gives a warning that names it and the option it looks like ("did you mean `tolerance`?"). With `strict: true` the build stops. A STACK card ignores a misspelled option and says nothing. The `ai-feedback:` and `ctm-assessment:` sections name an unknown key too. A math exercise also warns that `reject` has no effect in numeric mode.
 
 ## Write your own check the same way everywhere
 

@@ -10,8 +10,8 @@ Saving sends nothing to a server.
 
 ## See it work
 
-**Situation.** Linear algebra, week 4. Students solve a small system on paper,
-then enter and check the result. Another exercise asks for a short Python
+**Situation.** Geometry and programming, week 4. Students find a midpoint on
+paper, then enter and check the result. Another exercise asks for a short Python
 function. They come back to the page the next day.
 
 **Why this way.** Saving is on by default. You do not set anything up. Every
@@ -21,10 +21,10 @@ exercise needs a unique `label`, so the page can tell the exercises apart.
 {{< include ../_examples/pages-saved-answers.qmd >}}
 :::
 
-**Try this.** Type `3` and `2` in the first exercise and press **Check**. It
-is not correct. Change the answers to `2` and `3`. In the Python exercise, write
-`return x + 2` and press **Check**: one test fails. Change the code to
-`return 2 * x`. Now reload the page. Your answers and your code are back. The
+**Try this.** Type `5` and `3` in the first exercise and press **Check**. It
+is not correct. Change the answers to `3` and `5`. In the Python exercise, write
+`return n % 2` and press **Check**: both tests fail. Change the code to
+`return n % 2 == 0`. Now reload the page. Your answers and your code are back. The
 page does not run or check anything again.
 
 Near the top of the page, a small button says "Saving in this browser", and
@@ -98,8 +98,8 @@ the page.
 {{< include ../_examples/pages-quiz.qmd >}}
 :::
 
-**Try this.** Check the first exercise with `x^2`. It is not correct, and
-tile 1 shows a cross. Change the answer to `3x^2`. The tile fills.
+**Try this.** Check the first exercise with `1`. It is not correct, and
+tile 1 shows a cross. Change the answer to `3`. The tile fills.
 
 There are three ways to start a quiz. Each quiz needs its own name:
 

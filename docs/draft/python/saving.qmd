@@ -42,7 +42,7 @@ Do this for lab computers and practice tests.
 ## Download as JSON
 
 Under the last exercise on a page, students see **Download as JSON**.
-It saves a file with the current code and the result of the last **Check**, for their own notes. After a reload the file still has the saved result, as long as the code has not changed since that check; if it has, the result is empty.
+It saves a file with the current code and the result of the last **Check**, for their own notes. After a reload the file still has the saved result, as long as the code has not changed since that check; if it has, the result is `null`.
 The browser makes the file on the student's computer. Nothing is sent anywhere.
 
 `caption` gives an exercise a name in this file. The caption does not show on the page.

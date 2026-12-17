@@ -80,7 +80,7 @@ The question has no answer test of its own, so the XML needs no edit. Save [mult
 
 {{< include ../_examples/stack-custom-multiple.qmd >}}
 
-**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check refuses it, you see "Enter a whole number." where the question has `[[feedback:checker]]`, and the page gives no mark.
+**Try this.** The card names a number, and each variant picks another. Type the number itself. It is correct. Type the number plus 1. It is not a multiple, so you see "Use a positive multiple of the given number." Type `1/2`. The check refuses it, you see "Enter a whole number." where the question has `[[feedback:checker]]`, the result box also says "Check the input and try again.", and the page gives no mark.
 
 **What the function gets.** `response` holds what the student typed and what the question knows.
 

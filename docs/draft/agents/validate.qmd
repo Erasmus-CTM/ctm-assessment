@@ -41,19 +41,16 @@ What the render checks for you:
 | Tests of math exercises | `math-exercise question tests failed` and the name of the test |
 | A key that looks like a credential | `looks like a credential. Remove it` |
 | A misspelled key under `ai-feedback:` or `ctm-assessment:` | `unknown option`, with the list of known ones |
+| A misspelled `#|` option in a math or Python exercise | `... is not an option of math-exercise` (or `py-exercise`), with "did you mean" |
 | Raw HTML that has a Markdown form | `markdown-lint:` and the line |
 
 The [recipes](recipes.qmd#fix-a-failing-build) page lists more messages and what to do about each.
 
 ## Run the tests
 
-Here is a numeric exercise with three tests. One of them is a typical mistake.
+The [numeric exercise in the recipes](recipes.qmd#ask-for-a-number-with-a-margin) has three tests. One of them is a typical mistake.
 
-{{< include ../_examples/agents-numeric.qmd >}}
-
-Try it above. Type `2.02` and press **Check**. Then type `1.43`.
-
-The render runs the tests of every math exercise. Change the last test to `expect: correct` and render again. The render stops with a message like this:
+The render runs the tests of every math exercise. In that exercise, change the last test to `expect: correct` and render again. The render stops with a message like this:
 
 ```text
 math-exercise question tests failed: Quarto: falling-stone: AssertionError: test 'left out the factor 2':

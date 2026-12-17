@@ -44,4 +44,4 @@ These examples add to [Check an answer](checking.qmd). Each one is live. Open th
 
 {{< include ../_examples/mx-initial-values.qmd >}}
 
-**Try this.** The field starts with `40`. Press **Check**: it is wrong. Change it to `42` and it is correct.
+**Try this.** The field starts with `0.45`, minutes written as if they were decimals of an hour. Press **Check**: it is wrong. Change it to `3/4` or `0.75` and it is correct.

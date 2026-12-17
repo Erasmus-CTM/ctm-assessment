@@ -11,17 +11,10 @@ Students see which tests passed and the message of each test that failed.
 
 ## Add your first exercise
 
-Copy this block into your page.
+The exercise to copy is in [Build your first page](../start/first-page.qmd#add-a-python-exercise). It completes a function that adds tax to a price.
 The text above the code is the task. Students read it.
 
-::: {.example-file src="_examples/python-with-tax.qmd" lang="markdown"}
-{{< include ../_examples/python-with-tax.qmd >}}
-:::
-
-Try it above. Press **Check** without changing anything. One test passes and one fails, and you see the message of the one that failed.
-Then change `return price` to `return price + tax` and press **Check** again. Both tests pass.
-
-Here is what each part does:
+Here is what each part of that exercise does:
 
 - `{.py-exercise}` starts the exercise. Write the dot.
 - `label` is a short name that is unique on the page. Saved code is kept under it.

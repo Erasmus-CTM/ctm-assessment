@@ -1,0 +1,7 @@
+```{pyodide-python}
+#| label: explore-input-celsius
+#| task: Ask for a temperature in degrees Celsius, then print it in degrees Fahrenheit.
+text = input("Temperature in °C: ")
+celsius = float(text)  # input() always gives text
+print("Fahrenheit:", celsius * 9 / 5 + 32)
+```
