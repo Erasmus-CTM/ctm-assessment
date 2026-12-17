@@ -5,7 +5,7 @@ engine: markdown
 ---
 
 A variant is the same exercise with other numbers.
-Students can then practise again. Each browser picks a variant at random, so two neighbours can get the same task. If you offer only one variant, everyone gets that one. **New variant** gives another one when there is one.
+Students can then practise again. Each browser picks a variant at random, so two neighbours can get the same task. If you offer only one variant, everyone gets that one. When there is a choice, **Try another version** appears below the exercise. Students who have entered an answer can cancel the switch to keep their work.
 
 There are two ways to do it:
 
@@ -15,12 +15,12 @@ There are two ways to do it:
 ## Write a task pool
 
 Put several tasks in one exercise. Add `#| pool: true` and separate the tasks with a line that contains only `---`.
-Each student gets one task at random. The page remembers it. The **New variant** button gives another.
+Each student gets one task at random. The page remembers it. The **Try another version** button gives another.
 All tasks share the same options.
 
 {{< include ../_examples/math-circle-pool.qmd >}}
 
-Press **New variant** to see another task. Type the area for the radius you see and it is correct. The tests mark the circumference, such as `6*pi` for radius 3, wrong for every task. Add more tasks, or see below for numbers that change without you writing each one.
+Press **Try another version** to see another task. Type the area for the radius you see and it is correct. The tests mark the circumference, such as `6*pi` for radius 3, wrong for every task. Add more tasks, or see below for numbers that change without you writing each one.
 
 ## Review a whole course
 

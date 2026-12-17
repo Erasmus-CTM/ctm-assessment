@@ -91,8 +91,10 @@ export function stackVariantsTransition(A,B) {
     });
     if(actual.innerHTML!==expected.innerHTML)return false;
     const toolbar=card.querySelector('.stack-toolbar'),oldToolbar=old.querySelector('.stack-toolbar');
-    if(!toolbar || !oldToolbar || toolbar.innerHTML!==
-      '<span class="stack-variant-number" aria-live="polite"></span><button type="button" class="stack-new-variant">New variant</button><span class="stack-variant-approval" role="status"></span>')return false;
+    if(!toolbar || !oldToolbar || ![
+      '<span class="stack-variant-number" aria-live="polite"></span><button type="button" class="stack-new-variant">New variant</button><span class="stack-variant-approval" role="status"></span>',
+      '<span class="stack-variant-number visually-hidden ctm-sr-only" aria-live="polite"></span><button type="button" class="stack-new-variant" disabled="">Try another version</button><span class="stack-variant-approval" role="status"></span>'
+    ].includes(toolbar.innerHTML))return false;
     const source=card.closest('.stack-question-group')?.querySelector('code.language-markdown');
     const oldSource=old.closest('.stack-question-group')?.querySelector('code.language-markdown');
     if(Boolean(source)!==Boolean(oldSource))return false;

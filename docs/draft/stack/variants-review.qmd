@@ -5,7 +5,7 @@ engine: markdown
 ---
 
 A STACK question often has random numbers. One set of numbers is a **variant**.
-Students can press **New variant** to practise again.
+When more than one version is available, students can press **Try another version** below the exercise. If they have started an answer, they can cancel the switch to keep it.
 
 By default, you decide which variants students see. You look at each one and approve it. This keeps a bad draw, such as a question with no sensible answer, away from students. The page then shows the variants you approved. You can also let an AI agent do the review, as [below](#review-by-an-agent), or skip the approval.
 
@@ -19,7 +19,7 @@ With no generated questions, with current approvals or with `approval: optional`
 
 ## Look at the variants students get
 
-Try the card in [Put a question on a page](index.qmd#put-a-question-on-a-page). Press **New variant** to see other numbers.
+Try the card in [Put a question on a page](index.qmd#put-a-question-on-a-page). Press **Try another version** to see other numbers.
 
 The question's numbers come from the question variables in the XML. `a:rand(4)+2;` picks a number from 2 to 5.
 On Maxima, the first variants use the seeds that Moodle had deployed for the question. The tool adds more seeds after them.
@@ -84,7 +84,7 @@ Set `approval` under `ctm-assessment: variants:`, for the whole project or for o
 
 ## What students see
 
-Each browser picks one variant at random, so two neighbours can get the same task. It is an approved one at `required` or `agent`, and otherwise one of the proposed ones. **New variant** gives another and avoids repeats until students have seen them all. With one variant, everyone gets that one.
+Each browser picks one variant at random, so two neighbours can get the same task. It is an approved one at `required` or `agent`, and otherwise one of the proposed ones. **Try another version** gives another and avoids repeats until students have seen them all. With one variant, everyone gets that one.
 If a student has typed an answer, the page asks before it clears it.
 
 ## Limits
