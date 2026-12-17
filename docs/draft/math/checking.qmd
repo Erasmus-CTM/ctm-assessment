@@ -10,6 +10,8 @@ Every example below is live. Open its source to copy it.
 | You want to | Use |
 |---|---|
 | Accept any answer with the right value | [the default](#accept-any-equivalent-answer) |
+| Refuse a close decimal such as `0.33333333333` for `1/3` | [`decimals: exact`](#accept-only-the-exact-value) |
+| Refuse an answer that is undefined where yours is defined | [`check-domain`](#require-the-same-domain) |
 | Refuse the question itself | [`reject`](#refuse-the-question-itself) |
 | Require a shape such as factored | [`form`](#ask-for-a-form) |
 | Accept only one exact notation | [`mode: exact`](#accept-only-one-notation) |
@@ -28,6 +30,42 @@ This is the default, `mode: equivalent`. A student's answer counts when it has t
 Type `3*n+3`, `3*(n+1)` or `n+(n+1)+(n+2)`. All are correct. Type `3*n`, which counts the smallest number three times, and it is not.
 
 Use this when only the value matters, not the notation.
+A tiny difference due to a decimal also counts as equal. The margin depends on the size of your key, not on a fixed number of digits. So the page accepts `0.33333333333` for `1/3`.
+That suits a measured answer. [Accept only the exact value](#accept-only-the-exact-value) turns it off.
+A variable may be any number, even a complex one, unless you say what kind it is. See [Say what kind of number a variable is](answers.qmd#say-what-kind-of-number-a-variable-is).
+
+## Accept only the exact value
+
+Use `#| decimals: exact` to turn off the margin for close decimals (`decimals: close` is the default).
+The page reads decimals as exact values where it can. So `0.5` is correct for `1/2`, and `0.33333333333` is not correct for `1/3`.
+When the page cannot decide algebraically whether two answers are equal, it may compare their values to much higher numerical precision instead.
+
+{{< include ../_examples/math-check-decimals-exact.qmd >}}
+
+Type `1/3` or `2/6`. Both are correct. Type `0.33333333333` and it is not.
+
+The option does not ask for a way of writing the answer. For that, use [`form`](#ask-for-a-form) or [`mode: exact`](#accept-only-one-notation).
+
+## Require the same domain
+
+Use `#| check-domain: true`. The domain is the set of real numbers where an expression has a value.
+By default, the page accepts `(x^2-1)/(x-1)` for `x+1`, because the two are equal wherever both have a value.
+That is right when the task is to simplify. With `check-domain: true`, the page also looks for real numbers where only one expression has a value. It respects the kinds of variables that you declare, such as positive or integer.
+
+{{< include ../_examples/math-check-domain.qmd >}}
+
+Type `x+1`. It is correct. The page refuses `(x^2-1)/(x-1)` because its denominator vanishes at 1. Try `x*(x+1)/x`. Its denominator vanishes at 0.
+The student sees where the domains differ, for example "Your answer is not defined at x = 1, but the correct answer is."
+
+The check looks for gaps in the domains of fractions, roots and logarithms. It cannot prove that two domains are equal.
+The check looks for holes caused by repeated powers and by factors such as `1-sin(x)`.
+It can still miss other places where an expression touches zero without changing sign, points far from zero and points in very large expressions.
+For a task about the domain, include an answer with a known missing point in your question tests.
+The checker requires a real number at every step. It treats `x^(1/3)` as undefined for negative `x`.
+In `mode: set`, the page checks the domain of each matched item, not the list as a whole; it does not name a point in the feedback for lists.
+The check is for mathematical expressions, not a matrix or a set written as one expression.
+
+`decimals`, `check-domain` and the [kinds of variables](answers.qmd#say-what-kind-of-number-a-variable-is) work with the modes `equivalent`, `exact` and `set`. In another mode the build warns that they do nothing.
 
 ## Refuse the question itself
 
@@ -37,7 +75,8 @@ except the one you name. This suits "simplify" questions: students cannot just t
 {{< include ../_examples/math-simplify.qmd >}}
 
 Type `x+1`. The page marks it correct. Type `(x^2-1)/(x-1)` and the page refuses it, however you space it. Students see "Mathematically correct, but not simplified yet."
-The page refuses only that one expression. Other unfinished forms can still pass.
+The page also refuses simple rewrites of that expression: `(x^2-1)/(x-1)+0`, `1*(x^2-1)/(x-1)` and, for the reject expression `(x+1)^2`, the answer `(1+x)*(1+x)`.
+Other unfinished forms can still pass. The page accepts your key when you write it in a different form from the expression you refuse. Do not set `reject` to the key's own written form: the page would refuse it too. The build of an exercise with `tests` stops and reports that mistake.
 When you change the fraction, change the answer and `reject` with it. When the whole task is about the form, use `form` instead.
 
 ## Ask for a form
@@ -53,26 +92,35 @@ A student with the right value in another form sees a message that says so.
 | `single_fraction` | one fraction, not a sum of fractions | `(3*x+1)/(x*(x+1))` |
 | `lowest_terms` | a fully reduced fraction | `1/4` |
 
+The page reads the form from what the student typed. So `(3)/(12)` and `2*x/(4*y)` are not reduced, although they have the same value as `1/4` and `x/(2*y)`.
+
 {{< include ../_examples/math-check-expanded.qmd >}}
 
 Type `x^3-x`. It is correct. Type `x*(x^2-1)`: the value is right, but it is not expanded.
 
 `lowest_terms` also works for plain number fractions. It accepts any notation of the reduced value, for example `1/4` or `0.25`.
+It refuses a fraction inside a fraction, such as `(3/5)/(4/5)` for `3/4` or `x/2/y` for `x/(2*y)`, and a sum such as `1+1/4` for `5/4`.
 
 {{< include ../_examples/math-check-lowest-terms.qmd >}}
 
 Type `1/4` or `0.25`. Both are correct. Type `3/12`: the value is right, but it is not reduced.
 
+`single_fraction` does not count `exp(-x)` as a hidden fraction. So `(exp(-x)+1)/x` is one fraction.
+
 ## Accept only one notation
 
-Use `#| mode: exact`. The answer must be written in the same form as yours. Terms in another order still count.
-The page refuses a fraction that is not reduced, even inside a longer expression such as `1/4+2/4`.
-The page refuses a decimal such as `0.75` when you expect `3/4`, and a fraction such as `22/7` when you expect a decimal.
+Use `#| mode: exact`. The answer must have the same value and be written the same way as yours.
+Spaces, brackets, `2x` for `2*x`, and terms or factors in another order do not matter.
+For example, `sqrt(x)`, `root(x,2)` and `x^(1/2)` count as the same notation, as do `root(x,n)` and `x^(1/n)`.
+You can write `1/x` or `x^(-1)`, and `exp(-x)`, `1/exp(x)` or `E^(-x)`.
+The page also treats `x/2` and `1/2*x` alike, and `-3/4` and `3/(-4)`.
+Keep the requested form. So `x+x` is not `2*x`, `0.50` is not `0.5`, `0.75` is not `3/4`, and `x^0.5` is not `sqrt(x)`.
 
 {{< include ../_examples/math-check-exact.qmd >}}
 
-Type `3.14`. It is correct. Type `3.1416` or `22/7` and it is not.
+Type `3.14`. It is correct. Type `3.140`, `3.1416` or `22/7` and it is not.
 
+Write your own answer the way students must type it. A key such as `6/8` stops the build of an exercise with `tests`, because exact mode would refuse it.
 Use `exact` for a single required notation. For "any equivalent form in lowest terms",
 use `form: lowest_terms` with the default mode.
 
@@ -87,7 +135,9 @@ Use `#| mode: numeric` for measurements and rounding. Add one of these options:
 | `decplaces: 2` | Round both numbers to 2 decimal places, then compare. | `decplaces: 2` |
 | `sigfigs: 3` | Round both numbers to 3 significant figures, then compare. | `sigfigs: 3` |
 
-Without one of these, the answer must match almost exactly. The answer may differ from your key by at most a hundred-millionth (10⁻⁸) of its size. For the key `0`, only `0` counts, or a sum of decimals that comes to 0 such as `0.1+0.2-0.3`; `0.000000005` does not. Add `tolerance` to accept small numbers near 0.
+Without one of these, the answer must match almost exactly. It may differ from your key by at most a hundred-millionth (10⁻⁸) of its size. Exactly that much is still correct: for the key `1`, both `0.99999999` and `1.00000001` are right. For the key `0`, only `0` counts, or a sum of decimals that comes to 0, such as `0.1+0.2-0.3`. `0.000000005` does not. Add `tolerance` to accept small numbers near 0.
+
+Use one of these options only. If you set more than one, the page uses `decplaces`, then `sigfigs`, then `tolerance`, and the build warns and names the one it uses. If your key cannot be read to the places you ask for, students see "This exercise cannot check answers at this precision. Please tell your teacher."
 
 {{< include ../_examples/math-check-decplaces.qmd >}}
 
@@ -97,7 +147,8 @@ Type `2.04`. It is correct. Type `2.05` and it is not.
 
 Type `2.69`. It is correct. Type `2.7` and it is not.
 
-Rounding follows school rules. So 5.395 becomes 5.40, and 0.125 becomes 0.13.
+Rounding follows school rules. Halves round away from zero. At two decimal places, `5.395` becomes `5.40` and `−5.395` becomes `−5.40`. Likewise, `0.125` becomes `0.13`.
+Decimal places count from the decimal point, also for large numbers: with `decplaces: 0`, the key `1e20` does not accept `100000000000000000001`.
 A tolerance should be at most half a unit in the last digit you ask for.
 With `tolerance: 0.01` in the wheel example, a wrongly rounded `2.05` would pass.
 Use `decplaces` or `sigfigs` when students calculate a value. Students can still type an expression with the right value, such as `0.65*pi`. To ask students to round a given number, use `mode: exact` with the rounded value, as in [Accept only one notation](#accept-only-one-notation). See also [Accept a measured number](examples.qmd#accept-a-measured-number).
@@ -118,7 +169,8 @@ Type `pythagoras` or `PYTHAGORAS`. Both are correct.
 ## Accept a list in any order
 
 Use `#| mode: set` when the answer is a list separated by commas. The order does not matter.
-Each item gets the check of the default mode. A missing item or an extra one makes the answer wrong.
+Each answer must match a different item of your list. The page uses the same value check as in equivalent mode, with more room for rounding noise in decimals. Use `decimals: exact` to turn off that margin.
+`tolerance`, `decplaces` and `sigfigs` do not apply to lists. A missing item or an extra one makes the answer wrong.
 Add `partial-credit: true` to give marks for the items found. See the
 [all solutions example](examples.qmd#list-all-solutions).
 
@@ -126,13 +178,16 @@ Add `partial-credit: true` to give marks for the items found. See the
 
 Add `#| partial-credit: true` to give a score between 0 and 100%. It works with every built-in mode.
 
-- With several fields, the score is the average. An empty field counts as zero.
+- With several fields, the score is the average. A blank field counts as zero. So does a field the page cannot read, such as `7+`. It keeps its message, and the other fields keep their share.
+- If the page reports that the teacher's key cannot be evaluated or checked to the requested precision, it leaves that field out of the score and asks the student to tell the teacher.
 - With `mode: set`, each extra item cancels one right item. For four expected items, `1, 2` scores 50% and `1, 2, 5` scores 25%.
 - An answer with the right value in the wrong form gets `form-credit`. The default is `0.5`. Set another value from 0 to 1,
   for example `#| form-credit: 0.25`.
-- Without `partial-credit`, every check is right or wrong.
+- Without `partial-credit`, the exercise is right only when every field is right, apart from fields with a key the page cannot check. Anything else is saved as wrong (0 %), also when a student's field is blank or cannot be read, provided at least one field was checked.
 
 Students see "Partially correct (50%)", or one mark for each field and an overall score.
+The score on the screen is the score that the page saves.
+When every field is blank, the page asks for an answer. If no field can be checked at all, the page saves no grade.
 The [vector](examples.qmd#answer-with-a-vector) and [matrix](../inputs/matrices.qmd#fill-in-a-fixed-matrix)
 examples show this.
 
@@ -176,4 +231,6 @@ That is useful for a long list of exercises. Leave `caption` out to show the exe
 
 - Checks run in the student's browser. Do not use them for marks that count.
 - In numeric mode any expression with the right value counts, also `1/3`. If the decimal form matters, use `mode: exact`.
+- Numeric mode is for real numbers. An answer with an imaginary part, such as `4+1e-10*I`, is wrong, however small the part.
+- Some numbers are too large or too close to a rounding boundary to read to the precision you ask for. When a student's value cannot be read to that precision, it is wrong. If your key cannot be read, the page reports an error instead. Test your key when you render.
 - `tests` check the logic of your exercise. They do not load the page in a browser.

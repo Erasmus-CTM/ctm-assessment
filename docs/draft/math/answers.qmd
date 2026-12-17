@@ -5,8 +5,9 @@ engine: markdown
 ---
 
 Students type answers on one line, with the keys on a normal keyboard.
-Every exercise has an **Input help** button that shows this table in the page.
+An exercise with typed answers has an **Input help** button that shows this table in the page.
 Tell your students about it. You can also copy the table into your course notes.
+An exercise with a drag-and-drop or [equivalence reasoning](../inputs/equivalence-reasoning.qmd) input has no such button. Those inputs have their own instructions.
 
 ## Try typing
 
@@ -56,6 +57,22 @@ Plain letters such as `x` and `y` work even without it.
 Names that are also function names do not. Examples are `beta`, `gamma`, `N` and `S`.
 Without `vars`, an answer that uses one of them shows an error.
 
+## Say what kind of number a variable is
+
+Write the kind after the variable: `#| vars: x real, n integer`. The kinds are `real`, `positive`, `nonnegative` and `integer`.
+Separate the variables with commas. A variable with no kind may be any number, even a complex one.
+
+The kind changes what counts as equal. For a real `x`, `sqrt(x^2)` and `Abs(x)` are the same. For any number, they are not.
+The kind applies to your answer and to the student's answer.
+
+{{< include ../_examples/math-vars-kinds.qmd >}}
+
+Type `Abs(x)`. It is correct. Type `x` and it is not, because $\sqrt{x^2}$ is $-x$ for a negative $x$. With `vars: x positive`, `x` would be correct.
+Type `sqrt(x^2)` and `reject` refuses it. The kind only decides whether two values are equal. `reject`, `mode: exact` and `form` look at what the student typed, so `sqrt(x^2)` stays an unfinished form.
+
+A kind that is misspelt, such as `x reals`, stops the build and says what to write.
+These kinds are not the same as `assume_pos=true` on the [step-by-step input](../inputs/equivalence-reasoning.qmd#tell-the-page-that-a-variable-is-positive), or Maxima's `assume(...)` in a STACK card. Each works only on the input that its page describes.
+
 ## Choose the shape of the field
 
 The marker in your question decides the field:
@@ -74,4 +91,4 @@ You can put several fields in one exercise. **Check** marks all of them together
 ## Limits
 
 - Students cannot type some symbols, for example `²`, `√` or `|x|`. Use the forms in the table.
-- A decimal exponent such as `x^0.5` is not the same as `sqrt(x)`. Ask for exact values.
+- By default, a decimal exponent counts as the root: `x^0.5` is accepted for `sqrt(x)`. With [`mode: exact`](checking.qmd#accept-only-one-notation) it is not. Ask for `x^(1/2)` or `sqrt(x)` there.

@@ -17,4 +17,5 @@ assert is_sorted([1, 2, 2, 5]) is True, "Equal neighbours are allowed"
 assert is_sorted([3, 1]) is False, "A value larger than the next one means the list is not sorted"
 assert is_sorted([7]) is True, "One value is sorted"
 assert is_sorted([]) is True, "An empty list is sorted"
+assert is_sorted([1, 4, 2, 5]) is False, "Check every neighbouring pair"
 ```

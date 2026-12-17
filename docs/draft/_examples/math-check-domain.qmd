@@ -1,0 +1,19 @@
+```{.math-exercise}
+#| label: math-domain-quotient
+#| vars: x
+#| check-domain: true
+#| tests:
+#|   - name: the quotient
+#|     answers: [raw("x+1")]
+#|     expect: correct
+#|   - name: typed the question again
+#|     answers: [raw("(x^2-1)/(x-1)")]
+#|     expect: wrong
+#|   - name: a hole at another point
+#|     answers: [raw("x*(x+1)/x")]
+#|     expect: wrong
+#|   - name: wrong quotient
+#|     answers: [raw("x-1")]
+#|     expect: wrong
+Divide $x^2-1$ by $x-1$. The quotient is a polynomial, so it is defined for every real $x$: _[x+1]
+```

@@ -88,7 +88,7 @@ ai-feedback:
     math-exercise: guiding-question
 ```
 
-The kinds are `plain-text`, `math-exercise`, `py-exercise`, `pyodide-interaktiv` and `stack`.
+The components are `plain-text`, `math-exercise`, `py-exercise`, `pyodide-interaktiv` and `stack`.
 
 ### Choose where to set it
 

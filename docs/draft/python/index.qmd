@@ -7,11 +7,11 @@ engine: markdown
 A Python exercise shows a code editor with your starter code.
 Students change the code and press **Check**.
 The page runs the code in the browser and runs your tests.
-Students see which tests passed and the message of each test that failed.
+Students see which tests passed and the message of each test that failed. Every Check starts a fresh Python interpreter. See [what carries over between activities](../help/runtime-state.qmd).
 
 ## Add your first exercise
 
-The exercise to copy is in [Build your first page](../start/first-page.qmd#add-a-python-exercise). It completes a function that adds tax to a price.
+The exercise to copy is in [Build a guided practice page](../start/first-page.qmd#add-a-python-exercise). It completes a function that adds tax to a price.
 The text above the code is the task. Students read it.
 
 Here is what each part of that exercise does:
@@ -22,7 +22,7 @@ Here is what each part of that exercise does:
 - Each statement below `## TESTS ##` that is not indented is one test. A statement that sets something up, such as an `import`, counts as a test that passes. [Stronger checks](checkers.qmd#rules-for-the-tests) has the details. Students do not see the tests. They see the message of a test that failed.
 - `assert` checks that something is true. The text after the comma is the message.
 
-Students can also press **Reset** to get the starter code back. **Shift+Enter** works as **Check**.
+Students can also press **Reset** to get the starter code back. **Shift+Enter** and **Ctrl+Enter** (**Cmd+Enter** on a Mac) work as **Check**.
 
 ## Add a hint and a solution
 

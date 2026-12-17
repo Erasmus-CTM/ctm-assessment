@@ -7,7 +7,7 @@ engine: markdown
 Install CTM Assessment, build your first page, set up a course repository, update and migrate.
 
 - [Quick start](install.qmd). Install the package and render a practice page in about ten minutes.
-- [Build your first page](first-page.qmd). A 15-minute walk-through with a math check, a Python exercise and a hint.
+- [Build a guided practice page](first-page.qmd). Write your own exercises on a new page, with tests and hints.
 - [Set up a course repository](course-repo.qmd). One shared version for everyone who edits the course, and a published site.
 - [Update the package](update.qmd). Move to a new version.
 - [Move an older project](migrate.qmd). Switch a project that uses the parts one by one.

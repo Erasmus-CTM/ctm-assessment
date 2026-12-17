@@ -11,4 +11,5 @@ assert is_palindrome("racecar") is True, "A lowercase palindrome"
 assert is_palindrome("Madam") is True, "Letter case does not matter"
 assert is_palindrome("hello") is False, "Not a palindrome"
 assert is_palindrome("") is True, "The empty text is a palindrome"
+assert is_palindrome("abca") is False, "The middle letters must also match"
 ```

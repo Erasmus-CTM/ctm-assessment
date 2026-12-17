@@ -85,7 +85,7 @@ Use a plain name instead to replace them.
 
 ## What students get
 
-- The new problem uses the same checks as the original: the same mode, form, precision and partial credit.
+- The new problem uses the same checks as the original: the same mode, form, precision, partial credit, `decimals` and `check-domain`. It keeps the kind of every variable that it still uses.
   The AI cannot choose a looser check.
 - Students can save up to ten generated problems on a page. They stay in the student's browser.
 - **More → I think the expected answer is wrong** asks for one more independent solve. The report stays on the student's device.

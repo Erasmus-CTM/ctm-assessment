@@ -1,0 +1,16 @@
+```{.math-exercise}
+#| label: math-kind-real-root
+#| vars: x real
+#| reject: sqrt(x^2)
+#| tests:
+#|   - name: the absolute value
+#|     answers: [raw("Abs(x)")]
+#|     expect: correct
+#|   - name: typed the question again
+#|     answers: [raw("sqrt(x^2)")]
+#|     expect: wrong
+#|   - name: forgot the absolute value
+#|     answers: [raw("x")]
+#|     expect: wrong
+Simplify $\sqrt{x^2}$ for a real number $x$: _[Abs(x)]
+```

@@ -8,7 +8,7 @@ The built-in checks compare a student's answer with one right answer.
 Write your own check when many answers are right, or when you want to test a property.
 Examples: "any function whose derivative is $2x$", "a basis of this plane", "a point above this line".
 
-You need only a little Python. The check can use SymPy, the same math library the page uses to read answers.
+You need only a little Python. The check can use SymPy, the same math library the page uses to read answers. Write it as a self-contained function that does not depend on changes to libraries or files made by other checks. See [Python and math state](../help/runtime-state.qmd).
 
 ## Write a check in a few lines
 
@@ -103,7 +103,7 @@ You name the matrix in the question with `mat{name=Z, ...}`. The same name goes 
 | `name` | The name from `mat{name=...}`. |
 | `space_name` | A word for the space in the feedback, such as `"plane"` or `"null space"`. |
 
-See the [full description of `assess_basis`](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/assess-basis.md).
+See the [full description of `assess_basis` in the development version](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/assess-basis.md). For the version in your course, use the matching source in [Versions and sources](../help/versions-and-sources.qmd).
 
 ## Check a diagram
 

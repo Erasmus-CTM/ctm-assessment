@@ -11,6 +11,8 @@ It accepts any answer with the same value, so `2(x+1)` and `2*x+2` both count.
 ## Add your first exercise
 
 Copy this block into your page. The text in brackets after the underscore is the right answer.
+It includes author tests, so first [install Python for author checks](../start/install.qmd#python-for-author-checks).
+For a first exercise without local Python, leave out the whole `#| tests:` block.
 
 {{< include ../_examples/math-solve-equation.qmd >}}
 
@@ -18,7 +20,7 @@ Try it above. Type `2` and press **Check**. Then type `4` to see what a wrong an
 
 Here is what each line does:
 
-- `label` is a short name that is unique on the page. Saved answers are kept under it.
+- `label` is a short name for the exercise. Choose one that no other exercise or STACK card in the project has, on any page. Saved answers are kept under it. [Variants](variants.qmd#choose-the-label-of-a-generated-exercise) says what happens when two generated exercises share one.
 - `tests` are checks that run when you render. Each one is an answer and the result you expect.
   The first test is a right answer. The second is a typical mistake.
   If a test fails, the render stops and tells you which one.

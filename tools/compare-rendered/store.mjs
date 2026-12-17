@@ -49,7 +49,8 @@ function inspect(B) {
   if (!ui || !MESSAGE_KEYS.every(k => str(m.messages[k]) && (k === 'locale' || m.messages[k] === ui[k]))) return null;
   const runtimeIds = new Set();
   for (const e of m.exercises) {
-    if (!keys(e, ['component', 'id', 'source', 'save', 'runtimeId', 'order'], ['title', 'quiz']) ||
+    if (!keys(e, ['component', 'id', 'source', 'save', 'runtimeId', 'order'], ['title', 'quiz', 'grader']) ||
+        (e.grader !== undefined && (e.component === 'pyodide-interaktiv' || !str(e.grader) || !/^[0-9a-f]{40}$/.test(e.grader))) ||
         !COMPONENTS.has(e.component) || !str(e.id) || !str(e.source) || !HASH.test(e.source) || !bool(e.save) || (e.id === '' && e.save) ||
         !/^ctm-(?:block|runtime)-[1-9]\d*(?:-\d+)?$/.test(e.runtimeId) ||
         runtimeIds.has(e.runtimeId) || !Number.isSafeInteger(e.order) || e.order < 1 ||

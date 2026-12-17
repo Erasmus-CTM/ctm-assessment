@@ -18,7 +18,7 @@ Teachers do not need these pages. The teacher guides are in the other menus: [cu
 | How is ctm-libs laid out, tested and released? How do I add a message or a language? | [Development](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/development.md) |
 | How does a part save answers or offer a variant chooser? | [Saved answers and copy API](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/store.md) and [Student variants](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/student-variants.md) |
 | How do the shared inputs work? | [Equivalence input](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/equiv-input.md) and [drag-and-drop input](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/parsons-input.md) |
-| How do exercises use the page's shared Python worker? | The development notes of [math-exercise](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/development.md) and [py-exercise](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/development.md) |
+| How do math and Python exercises run their checks? | The development notes of [math-exercise](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/development.md) and [py-exercise](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/development.md) |
 
 ## Checkers
 

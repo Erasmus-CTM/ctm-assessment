@@ -10,7 +10,7 @@ Some tasks are about the way, not only the result. With this input, students wri
 Use it to solve an equation in steps, to simplify an expression in steps, or to write a chain of equivalent statements.
 
 Students type lines such as `x^2-5*x+6=0`. They use `*` for a product and `^` for a power, like in any [math answer](../math/answers.qmd).
-Students press **Enter** for a new line. **Shift+Enter** starts a new line with a copy of the current one.
+Students press **Enter** for a new line. **Shift+Enter** starts a new line with a copy of the current one. **Ctrl+Enter** (**Cmd+Enter** on a Mac) presses **Check**.
 **Backspace** on an empty line removes it.
 
 ## Set up the Maxima files once

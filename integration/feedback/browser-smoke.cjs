@@ -28,6 +28,15 @@ const server = http.createServer((req, res) => {
     page.setDefaultTimeout(120000);
     page.on('pageerror', e => report.pageErrors.push(e.message));
     page.on('requestfailed', request => report.failedRequests.push({url: request.url(), error: request.failure()?.errorText}));
+    await page.addInitScript(() => {
+      // Include preloaded and single-use exercise workers, even before the notebook starts.
+      window.__feedbackExecutionCount = 0;
+      const post = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function (message, ...rest) {
+        if (message?.type === 'runPython') window.__feedbackExecutionCount++;
+        return post.call(this, message, ...rest);
+      };
+    });
     await page.goto('http://127.0.0.1:' + server.address().port + '/example.html', {waitUntil: 'domcontentloaded'});
     console.log('Waiting for real Pyodide and Monaco initialization…');
     await page.locator('.py-exercise-check').first().waitFor({state: 'attached'});
@@ -145,14 +154,6 @@ const server = http.createServer((req, res) => {
     const exercises = await page.evaluate(() => window.__pyExercises.filter(x => x.label.startsWith('practice-')));
     assert.equal(exercises.length, 5);
     assert.equal(await page.locator('.py-exercise-feedback').count(), 6, 'Every Python task needs a Feedback button');
-    await page.evaluate(() => {
-      const run = mainPyodide.runPythonAsync;
-      window.__feedbackExecutionCount = 0;
-      mainPyodide.runPythonAsync = function (...args) {
-        window.__feedbackExecutionCount++;
-        return run.apply(this, args);
-      };
-    });
     for (const exercise of exercises) {
       const cell = page.locator('#py-exercise-' + exercise.id);
       await cell.scrollIntoViewIfNeeded();
@@ -460,7 +461,7 @@ const server = http.createServer((req, res) => {
       assert.ok(scoped.some(c => c.integration === integration && c.selection?.name === 'practice-feedback' && c.words === 160), integration + ': named page policy must reach the actual feedback request');
     }
     report.checks.push('All four integrations apply the selected YAML page policy to real feedback requests');
-    // Learner code shares the Pyodide interpreter; a restart (Stop) replaces it.
+    // Only notebook cells share the page interpreter.
     // Mathematics and Python checks must keep grading correctly in both cases.
     await page.evaluate(() => mainPyodide.runPythonAsync('symbols = None\nSymbol = None\nsympify = None\nMatrix = None\nsqrt = None'));
     await page.getByRole('tab', {name: 'Mathematics', exact: true}).click();
@@ -473,7 +474,7 @@ const server = http.createServer((req, res) => {
     }
     await checkProduct('6*7', '.math-fb-ok');
     report.checks.push('Learner rebinding sympy names in a Pyodide cell does not affect mathematics checks');
-    await page.evaluate(() => { const proxy = mainPyodide; proxy.restart('audit restart'); });
+    await page.evaluate(() => { const proxy = mainPyodide; proxy.restart('Notebook restart'); });
     // waitForFunction does not await a returned promise; await the restart first.
     await page.evaluate(async () => { await globalThis.qpyodideInstance; return true; });
     await page.waitForFunction(() => !!globalThis.mainPyodide);

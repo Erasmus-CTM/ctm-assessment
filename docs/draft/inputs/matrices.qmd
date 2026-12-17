@@ -59,16 +59,20 @@ Write `mat{name=Z, rows=3, cols=auto}` to get a matrix with buttons for adding a
 Students choose the number of columns. The rows stay at 3.
 
 The check reads the matrix with `response["inputs"]["Z"]["matrix"]`.
-The helper `assess_basis` does the rest. It colors the columns that belong to the space, tells students if vectors depend on each other,
+The helper `assess_basis` does the rest. It names the columns that do not belong to the space, tells students if vectors depend on each other,
 and says if a vector is missing. See [Write your own check](../math/custom-checkers.qmd#check-a-basis).
 
 {{< include ../_examples/inputs-matrix-plane.qmd >}}
 
 **Try this.** Add a column with the **+** button. Enter `1`, `-1`, `0` in the first column and `0`, `1`, `-1` in the second. It is correct.
-Check with only the first column. You see "Partially correct. The green columns are valid and independent. Add more independent columns until they span the whole plane."
-Enter `1`, `1`, `1` in one column. It is not in the plane. You see "Not correct" and "Remove or replace the red columns."
+Check with only the first column. You see "Partially correct. Column 1 is valid and independent. Add more independent columns until they span the whole plane." The column gets a ✓.
+Enter `1`, `1`, `1` in one column. It is not in the plane. You see "Not correct" and "Column 1 is not in the plane. Remove or replace it." The column gets a ✗.
 
 **Make it your own.** Change the plane, or give a matrix and ask for its null space. Use `axis="rows"` to ask for vectors written as rows.
+
+After a check, each column has a mark under it, and each row has a mark beside it when the vectors are rows. The marks are ✓ for correct, ✗ for not correct, ≈ for depends on the others and ◐ for partly correct.
+The whole answer gets a mark too. A short key names the marks in use. The fields keep their colours, but colour is not the only signal. A screen reader reads each mark as text, such as "Column 2: depends on the others".
+The feedback names the columns by number, for example "Columns 1 and 3 belong to the plane, but together they are linearly dependent."
 
 These options go inside the braces. Separate them with commas.
 

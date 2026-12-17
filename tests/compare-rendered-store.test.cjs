@@ -121,6 +121,17 @@ test('only the observed store dependencies, metadata, manifest and bar are expec
   assert.ok(report.items.some(i => i.store === 'manifest'));
 });
 
+test('a grader fingerprint is separate from the question source', () => {
+  const f = fixture();
+  const page = mutate(f.after, d => {
+    const script = d.querySelector('#ctm-store-manifest');
+    const manifest = JSON.parse(script.textContent);
+    manifest.exercises.find(e => e.component === 'math-exercise').grader = 'a'.repeat(40);
+    script.textContent = JSON.stringify(manifest);
+  });
+  assert.equal(compare(page, f.before).summary.unexpected, 0);
+});
+
 test('save off still permits the exact export-only bar; no bar when both are off', () => {
   for (const exportEnabled of [true, false]) {
     const f = fixture({save: false, exportEnabled});
@@ -160,6 +171,7 @@ test('manifest schema and catalogue are checked instead of accepting an arbitrar
   const f = fixture();
   for (const change of [
     m => { m.result = {score: 1}; },
+    m => { m.exercises.find(e=>e.component==='math-exercise').grader = 'invalid'; },
     m => { m.exercises[0].source = 'broken'; },
     m => { m.exercises[0].source = 1234567890123456; },
     m => { m.exercises[0].runtimeId = m.exercises[1].runtimeId; },

@@ -12,6 +12,8 @@ Set these under `ai-feedback:` in `_quarto.yml`, a profile, `_metadata.yml` or t
 
 {{< include ../_generated/feedback-options.md >}}
 
+The settings `policy` and `generation-policy` take one policy name, or a mapping from a component to a policy name. [Use different policies for different exercises](hints-and-policies.qmd#use-different-policies-for-different-exercises) has the example.
+
 ## Policy fields
 
 Set these in a policy file. See [hints and policies](hints-and-policies.qmd).

@@ -12,8 +12,9 @@ exercises that students can check on their own.
 ## What you need
 
 - **Quarto.** Check your version with `quarto --version`. If it is older than the version above, [install a newer Quarto](https://quarto.org/docs/get-started/).
-- **A folder for your course.** A new, empty folder is fine.
-- **Python on your computer (only for some pages).** You need it when you test math checks with `#| tests:`, generate math variants, check a Python model answer with `## RIGHT ##`, or use STACK questions. Install Python 3.12, then run `python -m pip install pyyaml sympy==1.13.3`. Python exercises for students need nothing on your computer.
+- **An editor.** [VS Code](https://code.visualstudio.com/) with the Quarto extension works well. A Quarto file is a plain text file ending in `.qmd`, with your lesson text, math and code.
+- **A folder for your course.** A new, empty folder is fine. In VS Code, choose **File → Open Folder**, then **Terminal → New Terminal**. The terminal is where you type the commands on this page.
+- **Python on your computer (only for some pages).** You do not need it for this quick start. See [Python for author checks](#python-for-author-checks) when you begin testing model answers or making variants.
 
 ## Install the package
 
@@ -32,7 +33,7 @@ not edit it. Do not run `quarto add` for any of these parts on their own.
 
 ## Write a page
 
-Make a file called `practice.qmd` and paste this at the top:
+In your course folder, make a new plain text file called `practice.qmd`. Paste this at the top, including both lines of dashes:
 
 ```yaml
 ---
@@ -60,6 +61,20 @@ enough.
 
 The box under a Python exercise lets students save their code and results.
 
+## Render and open the page
+
+```sh
+quarto preview practice.qmd
+```
+
+Quarto prints an address that starts with `http://localhost`. Open that
+address in your browser. Do not double-click the HTML file: exercises need a
+web address to work.
+
+The first check on a page can take a few seconds while Python loads. Students
+need internet when they open the page. For exams without internet, see
+[Exams](../exams/index.qmd).
+
 **Try this.**
 
 - Type `42` in the math field and press **Check**. It is marked correct.
@@ -76,21 +91,7 @@ never see it.
 **Make it your own.** Change `6\cdot7` and `42` to another product. Change
 `add` to `multiply` and update the tests to match. Then write a new hint.
 
-Later you may meet a block with the class `.ai-context`. It is a note that AI feedback can read. A page without AI feedback can ignore it. See [Build your first page](first-page.qmd#give-the-ai-a-note-optional).
-
-## Render and open the page
-
-```sh
-quarto preview practice.qmd
-```
-
-Quarto prints an address that starts with `http://localhost`. Open that
-address in your browser. Do not double-click the HTML file: exercises need a
-web address to work.
-
-The first check on a page can take a few seconds while Python loads. Students
-need internet when they open the page. For exams without internet, see
-[Exams](../exams/index.qmd).
+Later you may meet a block with the class `.ai-context`. It is a note that AI feedback can read. A page without AI feedback can ignore it. See [Build a guided practice page](first-page.qmd#give-the-ai-a-note-optional).
 
 ## If something goes wrong
 
@@ -99,9 +100,26 @@ need internet when they open the page. For exams without internet, see
 - **The render stops with "duplicate question id", or warns that answers are "not saved".** Two exercises on the page have the same `#| label:`. Give every exercise its own label. See [Two exercises with the same label](../help/troubleshooting.qmd#two-exercises-with-the-same-label).
 - **The render stops and mentions an API key.** Remove the key from your page or `_quarto.yml`. Students enter their own key in the Feedback settings.
 
+## Python for author checks
+
+Install [Python 3.12](https://www.python.org/downloads/) when you add math
+`#| tests:`, generate variants, test a Python model answer with `## RIGHT ##`,
+or use STACK. On macOS and Linux, open your terminal and run:
+
+```sh
+python3 -m pip install pyyaml sympy==1.13.3
+python3 -c "import yaml, sympy; print(sympy.__version__)"
+```
+
+On Windows, use `python` in place of `python3` in both commands. The second
+command should print `1.13.3`. If your computer requires a virtual
+environment, see [Run the course on your computer](course-repo.qmd#run-the-course-on-your-computer)
+for how to create and activate one. Use that same terminal to render.
+You need no Python installation on the student's computer.
+
 ## Next steps
 
-- [Build your first page](first-page.qmd). A 15-minute walk-through with three exercises.
+- [Build a guided practice page](first-page.qmd). Make a new page about tax and learn how to write and test your own exercises.
 - [Set up a course repository](course-repo.qmd). One shared version for everyone who edits the course, and a published site.
 - [Update the package](update.qmd) when a new version is out.
 - Already use `math-exercise`, `py-exercise` or `pyodide-interaktiv` on their own? See [Move an older project](migrate.qmd).

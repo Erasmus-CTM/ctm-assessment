@@ -4,17 +4,19 @@ description: "What students can do with only a keyboard or a screen reader, and 
 engine: markdown
 ---
 
-This page says what works without a mouse and with a screen reader, and what does not.
-Use it to decide which exercises
-suit your students, and what to say in the task text.
+This page describes keyboard controls, information for screen readers, and known limitations.
+Use it to decide which exercises suit your students, and what to say in the task text.
+Browser tests cover the controls and messages. We have yet to check the announcements with a screen reader.
 
 ## What works with the keyboard
 
 | Part | Keyboard |
 |---|---|
-| Math answer fields | They are ordinary text fields. **Tab** moves from field to field. **Enter** in a field presses **Check**. |
+| Math answer fields | They are ordinary text fields. **Tab** moves from field to field. In a one-line field, **Enter** presses **Check**. In the wide field with two lines, **Enter** starts a new line. |
+| Check from any input | **Ctrl+Enter** (on a Mac **Cmd+Enter**) presses **Check** from any math input: a text field, a matrix entry, a line of an equivalence reasoning argument, an item of a drag-and-drop list. It checks once. |
 | Matrix and vector fields | One text field for each entry. **Tab** moves along them, row by row. |
-| Python exercises | The editor takes the keyboard. **Tab** indents. To leave the editor, press **Ctrl+M** (on a Mac **Ctrl+Shift+M**) and then **Tab**. Press the same keys again to indent with **Tab**. **Check** and **Reset** are buttons. |
+| Python exercises | The editor takes the keyboard. **Tab** indents. To leave the editor, press **Ctrl+M** (on a Mac **Ctrl+Shift+M**) and then **Tab**. Press the same keys again to indent with **Tab**. **Shift+Enter** or **Ctrl+Enter** (**Cmd+Enter** on a Mac) presses **Check**. **Check** and **Reset** are buttons. |
+| STACK cards | **Enter** in a one-line field presses the next button, **Validate answers** and then **Check answer**. **Ctrl+Enter** (**Cmd+Enter**) does the same from every answer input, also from a text area, a choice and an equivalence reasoning line. |
 | Hints, solutions and other closed blocks | **Enter** or **Space** on the title opens and closes the block. |
 | Drag and drop | Pick up an item with **Space** or **Enter**, move it with the arrow keys, drop it with **Space** or **Enter**. **Escape** puts it back. The keys are on [Drag and drop](../inputs/drag-and-drop.qmd#keyboard-and-touch). Open that page and try them. |
 | Links into tabs and closed blocks | The page opens the tab or the block and moves the keyboard focus to the target. See [Links into tabs](../pages/links-into-tabs.qmd). |
@@ -22,20 +24,34 @@ suit your students, and what to say in the task text.
 In a drag-and-drop input, **Tab** enters the list at one item, and the arrow keys move from item to item.
 That way a long list is one stop, not one stop for each item.
 
-## What a screen reader says
+## What the page tells a screen reader {#what-a-screen-reader-says}
 
 - **Answer fields have names.** A single field is "Answer". With several fields, they are "Answer field 1", "Answer field 2", and so on. Matrix entries are named by row and column. Use `field-labels` on a math exercise to give the fields your own names.
-- **Drag and drop speaks as you move.** Each move is announced, for example "Picked up _the text of the item_, position 2 of 4 in Available items." The keyboard instructions are attached to each item.
-- **The Python status line is announced.** The line that says "Python ready." changes as Python loads and runs.
+- **Drag and drop provides a message as you move.** For example, "Picked up _the text of the item_, position 2 of 4 in Available items." The keyboard instructions are attached to each item.
+- **Each check provides a short result message for screen readers.** After **Check**, it might be "Correct!" or "Not correct – try again." With several fields, for example, "2 of 3 correct. Overall score: 67%." The overall score is in the message only when `partial-credit` is on. A Python exercise provides "All 3 tests passed!" or "1 of 3 tests passed". The program output and list of tests are separate, so students can move to them to read more. STACK cards and the Python editor of Explore provide their output for announcement.
+- **The Python status line provides updates for screen readers.** The line that says "Python ready." changes as Python loads and runs.
+- **A basis check does not rely on colour.** A resizable matrix marks each column or row with a symbol and a description for screen readers. See [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size).
 - **Embedded pages are named by their `title`.** An `.embed` block must have a title, and the render stops without one. See [Embed an applet](../pages/embed.qmd).
 - **The language is set.** The `lang` of the page is also the language of the buttons and messages. See [Languages](languages.qmd).
 
 ## What is missing
 
-- **Math and Python exercises do not announce their result.** After **Check**, the result appears under the exercise, and a screen reader user has to move to it. Say so in the task text. STACK cards and the Python editor of Explore announce their output.
 - **Boards have no text.** A JSXGraph board shows its content in a picture. Describe the figure in the exercise text, and add `board-title` to name the frame. See [Boards in exercises](../jsxgraph/boards-in-exercises.qmd).
 - **The graph editor needs a mouse or a touch screen.** Students cannot add vertices and edges from the keyboard. See [Graphs](../inputs/graphs.qmd#limits).
 - **In the code editor, Tab indents instead of moving on.** Tell students how to leave it. The keys are in the [keyboard table](#what-works-with-the-keyboard).
 
 When a student cannot use an exercise, give the same task another way: as a text answer, or as an
 exercise of another kind. A matrix field or a drag-and-drop input can often be replaced by a few ordinary answer fields.
+
+## Before using a page in class
+
+Try the page with the keyboard and the screen reader your students use.
+
+1. Enter a wrong answer. Press **Check** and listen for the result once.
+   Return to the field and correct it without using a mouse.
+2. Start a Python check. If **Stop** appears, activate it and check the
+   answer again. Make sure you can hear which exercise finished.
+3. If loading fails, reach **Retry** or **Check** with **Tab** and press
+   **Enter**. Confirm that you can find your answer and the new result.
+4. For a diagram, try the alternative task without looking at the figure.
+   It should ask for the same mathematical reasoning.
