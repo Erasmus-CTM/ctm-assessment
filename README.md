@@ -1,5 +1,7 @@
 # ctm-assessment: Turn course notes into a place to practise
 
+New documentation (draft): [https://erasmus-ctm.github.io/ctm-assessment/docs/](https://erasmus-ctm.github.io/ctm-assessment/docs/)
+
 Bring writing, mathematics, Python and interactive diagrams together on a Quarto page. Students can try an idea, check their work and ask for help while staying close to your explanation.
 
 [Try the activities](https://erasmus-ctm.github.io/ctm-assessment/example.html) · [Authoring guide](docs/authoring.md)
