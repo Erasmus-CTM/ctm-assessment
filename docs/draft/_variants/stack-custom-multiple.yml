@@ -694,13 +694,724 @@
         "backend": "sympy",
         "seed": 7
       }
+    },
+    {
+      "record": {
+        "id": "seed=1",
+        "hash": "97e9f0d862a65f92",
+        "note": "Multiples of \\(2\\)",
+        "snapshot": {
+          "math": [
+            "2",
+            "2",
+            "4",
+            "2"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "2"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+            "checker_value": 1.0,
+            "component": "ctm-stack",
+            "backend": "sympy",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "checkerVariables": [
+              [
+                "d",
+                "2"
+              ]
+            ],
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "2",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true
+              }
+            ],
+            "prts": []
+          },
+          "variables": {
+            "d": "2"
+          },
+          "checksum": "4da52cbd7b38aec78868c0e40c9f006e5f36c5d927fb2a572f50e2ce6ab66e67"
+        },
+        "data": {
+          "backend": "sympy",
+          "plan": {
+            "seed": 1,
+            "env": {
+              "d": "2"
+            },
+            "question_html": "<p>Enter any positive whole-number multiple of \\(2\\).</p><p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"8\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"checker\"></span></p>",
+            "generalfeedback_html": "<p>Multiply \\(2\\) by any positive whole number, for example \\(4\\).</p>",
+            "specificfeedback_html": "",
+            "questionnote_html": "Multiples of \\(2\\)"
+          },
+          "teacherInputs": {
+            "ans": "2"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "the number itself",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              },
+              {
+                "testcase": "one more than a multiple",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "wrong",
+                  "score": 0.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              },
+              {
+                "testcase": "a fraction",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "invalid",
+                  "score": 0.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              }
+            ]
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1.0,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "2",
+                "feedback": ""
+              }
+            },
+            "prts": {
+              "checker": {
+                "score": 1.0,
+                "feedback": "",
+                "notes": [],
+                "note": "",
+                "path": []
+              }
+            },
+            "feedback": ""
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "checker": {
+                    "score": 0.0,
+                    "feedback": "Use a positive multiple of the given number.",
+                    "notes": [],
+                    "note": "",
+                    "path": [],
+                    "messages": [
+                      {
+                        "code": "stack_answer_feedback",
+                        "args": {
+                          "text": "Use a positive multiple of the given number."
+                        },
+                        "text": "Use a positive multiple of the given number."
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "message": {
+                          "code": "stack_answer_feedback",
+                          "args": {
+                            "text": "Use a positive multiple of the given number."
+                          },
+                          "text": "Use a positive multiple of the given number."
+                        }
+                      }
+                    ]
+                  }
+                },
+                "feedback": "Use a positive multiple of the given number."
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "checker": {
+                    "score": 0.0,
+                    "feedback": "Use a positive multiple of the given number.",
+                    "notes": [],
+                    "note": "",
+                    "path": [],
+                    "messages": [
+                      {
+                        "code": "stack_answer_feedback",
+                        "args": {
+                          "text": "Use a positive multiple of the given number."
+                        },
+                        "text": "Use a positive multiple of the given number."
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "message": {
+                          "code": "stack_answer_feedback",
+                          "args": {
+                            "text": "Use a positive multiple of the given number."
+                          },
+                          "text": "Use a positive multiple of the given number."
+                        }
+                      }
+                    ]
+                  }
+                },
+                "feedback": "Use a positive multiple of the given number."
+              },
+              "warning": false
+            }
+          ]
+        }
+      },
+      "tape": {
+        "backend": "sympy",
+        "seed": 1
+      }
+    },
+    {
+      "record": {
+        "id": "seed=5",
+        "hash": "5e629a89d6116a58",
+        "note": "Multiples of \\(4\\)",
+        "snapshot": {
+          "math": [
+            "4",
+            "4",
+            "8",
+            "4"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "4"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+            "checker_value": 1.0,
+            "component": "ctm-stack",
+            "backend": "sympy",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "checkerVariables": [
+              [
+                "d",
+                "4"
+              ]
+            ],
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "4",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true
+              }
+            ],
+            "prts": []
+          },
+          "variables": {
+            "d": "4"
+          },
+          "checksum": "3808fde19ac0cb9356ef4ab76e25cddbf1c9eeeb351d08d7d7e6c952cf207d4a"
+        },
+        "data": {
+          "backend": "sympy",
+          "plan": {
+            "seed": 5,
+            "env": {
+              "d": "4"
+            },
+            "question_html": "<p>Enter any positive whole-number multiple of \\(4\\).</p><p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"8\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"checker\"></span></p>",
+            "generalfeedback_html": "<p>Multiply \\(4\\) by any positive whole number, for example \\(8\\).</p>",
+            "specificfeedback_html": "",
+            "questionnote_html": "Multiples of \\(4\\)"
+          },
+          "teacherInputs": {
+            "ans": "4"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "the number itself",
+                "seed": 5,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              },
+              {
+                "testcase": "one more than a multiple",
+                "seed": 5,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "wrong",
+                  "score": 0.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              },
+              {
+                "testcase": "a fraction",
+                "seed": 5,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "invalid",
+                  "score": 0.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              }
+            ]
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1.0,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "4",
+                "feedback": ""
+              }
+            },
+            "prts": {
+              "checker": {
+                "score": 1.0,
+                "feedback": "",
+                "notes": [],
+                "note": "",
+                "path": []
+              }
+            },
+            "feedback": ""
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "checker": {
+                    "score": 0.0,
+                    "feedback": "Use a positive multiple of the given number.",
+                    "notes": [],
+                    "note": "",
+                    "path": [],
+                    "messages": [
+                      {
+                        "code": "stack_answer_feedback",
+                        "args": {
+                          "text": "Use a positive multiple of the given number."
+                        },
+                        "text": "Use a positive multiple of the given number."
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "message": {
+                          "code": "stack_answer_feedback",
+                          "args": {
+                            "text": "Use a positive multiple of the given number."
+                          },
+                          "text": "Use a positive multiple of the given number."
+                        }
+                      }
+                    ]
+                  }
+                },
+                "feedback": "Use a positive multiple of the given number."
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "checker": {
+                    "score": 0.0,
+                    "feedback": "Use a positive multiple of the given number.",
+                    "notes": [],
+                    "note": "",
+                    "path": [],
+                    "messages": [
+                      {
+                        "code": "stack_answer_feedback",
+                        "args": {
+                          "text": "Use a positive multiple of the given number."
+                        },
+                        "text": "Use a positive multiple of the given number."
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "message": {
+                          "code": "stack_answer_feedback",
+                          "args": {
+                            "text": "Use a positive multiple of the given number."
+                          },
+                          "text": "Use a positive multiple of the given number."
+                        }
+                      }
+                    ]
+                  }
+                },
+                "feedback": "Use a positive multiple of the given number."
+              },
+              "warning": false
+            }
+          ]
+        }
+      },
+      "tape": {
+        "backend": "sympy",
+        "seed": 5
+      }
+    },
+    {
+      "record": {
+        "id": "seed=7",
+        "hash": "ed2736a9098442cc",
+        "note": "Multiples of \\(3\\)",
+        "snapshot": {
+          "math": [
+            "3",
+            "3",
+            "6",
+            "3"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "3"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+            "checker_value": 1.0,
+            "component": "ctm-stack",
+            "backend": "sympy",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "checkerVariables": [
+              [
+                "d",
+                "3"
+              ]
+            ],
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "3",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true
+              }
+            ],
+            "prts": []
+          },
+          "variables": {
+            "d": "3"
+          },
+          "checksum": "f4b7be5b77b1c6dc257892dd69116717d22a1bbf12bfc512bb14412c5051019b"
+        },
+        "data": {
+          "backend": "sympy",
+          "plan": {
+            "seed": 7,
+            "env": {
+              "d": "3"
+            },
+            "question_html": "<p>Enter any positive whole-number multiple of \\(3\\).</p><p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"8\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"checker\"></span></p>",
+            "generalfeedback_html": "<p>Multiply \\(3\\) by any positive whole number, for example \\(6\\).</p>",
+            "specificfeedback_html": "",
+            "questionnote_html": "Multiples of \\(3\\)"
+          },
+          "teacherInputs": {
+            "ans": "3"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "the number itself",
+                "seed": 7,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              },
+              {
+                "testcase": "one more than a multiple",
+                "seed": 7,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "wrong",
+                  "score": 0.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              },
+              {
+                "testcase": "a fraction",
+                "seed": 7,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "invalid",
+                  "score": 0.0,
+                  "fields": {},
+                  "answer-note": ""
+                }
+              }
+            ]
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1.0,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "3",
+                "feedback": ""
+              }
+            },
+            "prts": {
+              "checker": {
+                "score": 1.0,
+                "feedback": "",
+                "notes": [],
+                "note": "",
+                "path": []
+              }
+            },
+            "feedback": ""
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "checker": {
+                    "score": 0.0,
+                    "feedback": "Use a positive multiple of the given number.",
+                    "notes": [],
+                    "note": "",
+                    "path": [],
+                    "messages": [
+                      {
+                        "code": "stack_answer_feedback",
+                        "args": {
+                          "text": "Use a positive multiple of the given number."
+                        },
+                        "text": "Use a positive multiple of the given number."
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "message": {
+                          "code": "stack_answer_feedback",
+                          "args": {
+                            "text": "Use a positive multiple of the given number."
+                          },
+                          "text": "Use a positive multiple of the given number."
+                        }
+                      }
+                    ]
+                  }
+                },
+                "feedback": "Use a positive multiple of the given number."
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0.0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "feedback": ""
+                  }
+                },
+                "prts": {
+                  "checker": {
+                    "score": 0.0,
+                    "feedback": "Use a positive multiple of the given number.",
+                    "notes": [],
+                    "note": "",
+                    "path": [],
+                    "messages": [
+                      {
+                        "code": "stack_answer_feedback",
+                        "args": {
+                          "text": "Use a positive multiple of the given number."
+                        },
+                        "text": "Use a positive multiple of the given number."
+                      }
+                    ],
+                    "feedbackParts": [
+                      {
+                        "message": {
+                          "code": "stack_answer_feedback",
+                          "args": {
+                            "text": "Use a positive multiple of the given number."
+                          },
+                          "text": "Use a positive multiple of the given number."
+                        }
+                      }
+                    ]
+                  }
+                },
+                "feedback": "Use a positive multiple of the given number."
+              },
+              "warning": false
+            }
+          ]
+        }
+      },
+      "tape": {
+        "backend": "sympy",
+        "seed": 7
+      }
     }
   ],
   "decisions": [
     {
       "n": 1,
       "id": "seed=1",
-      "hash": "8d9bfb65cfa0cd60",
+      "hash": "97e9f0d862a65f92",
       "status": "approved",
       "snapshot": {
         "math": [
@@ -726,6 +1437,12 @@
           "component": "ctm-stack",
           "backend": "sympy",
           "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "checkerVariables": [
+            [
+              "d",
+              "2"
+            ]
+          ],
           "inputs": [
             {
               "name": "ans",
@@ -745,18 +1462,18 @@
         "variables": {
           "d": "2"
         },
-        "checksum": "7ced3882e2ee22ff7b88e841ebff9be93437c8aa52a3b949f98ea843db82b4b1"
+        "checksum": "4da52cbd7b38aec78868c0e40c9f006e5f36c5d927fb2a572f50e2ce6ab66e67"
       },
       "note": "Multiples of \\(2\\)",
       "by": "agent",
       "date": "2026-12-17",
-      "reason": "d=2: a positive whole-number multiple of 2. d is at least 2, so d+1 is never a multiple of d and the typical mistake of the tests is wrong. The model answer 2 is valid and the feedback example 4 is a multiple of 2. The fraction 1/2 is invalid by the checker, as the test expects.",
-      "agent": "Claude Sonnet 5.5 via Claude Code"
+      "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+      "agent": "OpenAI Codex"
     },
     {
       "n": 2,
       "id": "seed=5",
-      "hash": "1423942084752ca9",
+      "hash": "5e629a89d6116a58",
       "status": "approved",
       "snapshot": {
         "math": [
@@ -782,6 +1499,12 @@
           "component": "ctm-stack",
           "backend": "sympy",
           "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "checkerVariables": [
+            [
+              "d",
+              "4"
+            ]
+          ],
           "inputs": [
             {
               "name": "ans",
@@ -801,18 +1524,18 @@
         "variables": {
           "d": "4"
         },
-        "checksum": "0eb49975272b1c93d2a4179a1a3fdf1a7654e73e766780baf267bb32ff483776"
+        "checksum": "3808fde19ac0cb9356ef4ab76e25cddbf1c9eeeb351d08d7d7e6c952cf207d4a"
       },
       "note": "Multiples of \\(4\\)",
       "by": "agent",
       "date": "2026-12-17",
-      "reason": "d=4: still inside the range 2 to 4. The model answer 4 passes the checker and d+1=5 is not a multiple of 4. The feedback example 8 is correct.",
-      "agent": "Claude Sonnet 5.5 via Claude Code"
+      "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+      "agent": "OpenAI Codex"
     },
     {
       "n": 3,
       "id": "seed=7",
-      "hash": "c5184c1d6190c76e",
+      "hash": "ed2736a9098442cc",
       "status": "approved",
       "snapshot": {
         "math": [
@@ -838,6 +1561,12 @@
           "component": "ctm-stack",
           "backend": "sympy",
           "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "checkerVariables": [
+            [
+              "d",
+              "3"
+            ]
+          ],
           "inputs": [
             {
               "name": "ans",
@@ -857,13 +1586,13 @@
         "variables": {
           "d": "3"
         },
-        "checksum": "756db0f9067c48fe088772482dd995fc4d6c2c9fd7a41521594de52b90bae1ad"
+        "checksum": "f4b7be5b77b1c6dc257892dd69116717d22a1bbf12bfc512bb14412c5051019b"
       },
       "note": "Multiples of \\(3\\)",
       "by": "agent",
       "date": "2026-12-17",
-      "reason": "d=3: inside the range. The model answer 3 passes the checker, 4 is not a multiple of 3, and the feedback example 6 is a multiple of 3.",
-      "agent": "Claude Sonnet 5.5 via Claude Code"
+      "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+      "agent": "OpenAI Codex"
     }
   ],
   "events": [
@@ -1387,6 +2116,1090 @@
           "agent": "Claude Sonnet 5.5 via Claude Code"
         }
       ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "8d9bfb65cfa0cd60",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "4",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "2"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "2",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "2"
+            },
+            "checksum": "7ced3882e2ee22ff7b88e841ebff9be93437c8aa52a3b949f98ea843db82b4b1"
+          },
+          "note": "Multiples of \\(2\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=2: a positive whole-number multiple of 2. d is at least 2, so d+1 is never a multiple of d and the typical mistake of the tests is wrong. The model answer 2 is valid and the feedback example 4 is a multiple of 2. The fraction 1/2 is invalid by the checker, as the test expects.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        },
+        {
+          "n": 2,
+          "id": "seed=5",
+          "hash": "1423942084752ca9",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "4",
+              "4",
+              "8",
+              "4"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "4"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "4",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "4"
+            },
+            "checksum": "0eb49975272b1c93d2a4179a1a3fdf1a7654e73e766780baf267bb32ff483776"
+          },
+          "note": "Multiples of \\(4\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=4: still inside the range 2 to 4. The model answer 4 passes the checker and d+1=5 is not a multiple of 4. The feedback example 8 is correct.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        },
+        {
+          "n": 3,
+          "id": "seed=7",
+          "hash": "c5184c1d6190c76e",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "3",
+              "6",
+              "3"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "3"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "3",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "3"
+            },
+            "checksum": "756db0f9067c48fe088772482dd995fc4d6c2c9fd7a41521594de52b90bae1ad"
+          },
+          "note": "Multiples of \\(3\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=3: inside the range. The model answer 3 passes the checker, 4 is not a multiple of 3, and the feedback example 6 is a multiple of 3.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "97e9f0d862a65f92",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "4",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "2"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "2"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "2",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "2"
+            },
+            "checksum": "4da52cbd7b38aec78868c0e40c9f006e5f36c5d927fb2a572f50e2ce6ab66e67"
+          },
+          "note": "Multiples of \\(2\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=5",
+          "hash": "1423942084752ca9",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "4",
+              "4",
+              "8",
+              "4"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "4"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "4",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "4"
+            },
+            "checksum": "0eb49975272b1c93d2a4179a1a3fdf1a7654e73e766780baf267bb32ff483776"
+          },
+          "note": "Multiples of \\(4\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=4: still inside the range 2 to 4. The model answer 4 passes the checker and d+1=5 is not a multiple of 4. The feedback example 8 is correct.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        },
+        {
+          "n": 3,
+          "id": "seed=7",
+          "hash": "c5184c1d6190c76e",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "3",
+              "6",
+              "3"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "3"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "3",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "3"
+            },
+            "checksum": "756db0f9067c48fe088772482dd995fc4d6c2c9fd7a41521594de52b90bae1ad"
+          },
+          "note": "Multiples of \\(3\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=3: inside the range. The model answer 3 passes the checker, 4 is not a multiple of 3, and the feedback example 6 is a multiple of 3.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "97e9f0d862a65f92",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "4",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "2"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "2"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "2",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "2"
+            },
+            "checksum": "4da52cbd7b38aec78868c0e40c9f006e5f36c5d927fb2a572f50e2ce6ab66e67"
+          },
+          "note": "Multiples of \\(2\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=5",
+          "hash": "1423942084752ca9",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "4",
+              "4",
+              "8",
+              "4"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "4"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "4",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "4"
+            },
+            "checksum": "0eb49975272b1c93d2a4179a1a3fdf1a7654e73e766780baf267bb32ff483776"
+          },
+          "note": "Multiples of \\(4\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=4: still inside the range 2 to 4. The model answer 4 passes the checker and d+1=5 is not a multiple of 4. The feedback example 8 is correct.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        },
+        {
+          "n": 3,
+          "id": "seed=7",
+          "hash": "c5184c1d6190c76e",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "3",
+              "6",
+              "3"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "3"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "3",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "3"
+            },
+            "checksum": "756db0f9067c48fe088772482dd995fc4d6c2c9fd7a41521594de52b90bae1ad"
+          },
+          "note": "Multiples of \\(3\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=3: inside the range. The model answer 3 passes the checker, 4 is not a multiple of 3, and the feedback example 6 is a multiple of 3.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "97e9f0d862a65f92",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "4",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "2"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "2"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "2",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "2"
+            },
+            "checksum": "4da52cbd7b38aec78868c0e40c9f006e5f36c5d927fb2a572f50e2ce6ab66e67"
+          },
+          "note": "Multiples of \\(2\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=5",
+          "hash": "5e629a89d6116a58",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "4",
+              "4",
+              "8",
+              "4"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "4"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "4"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "4",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "4"
+            },
+            "checksum": "3808fde19ac0cb9356ef4ab76e25cddbf1c9eeeb351d08d7d7e6c952cf207d4a"
+          },
+          "note": "Multiples of \\(4\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=7",
+          "hash": "c5184c1d6190c76e",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "3",
+              "6",
+              "3"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "3"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "3",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "3"
+            },
+            "checksum": "756db0f9067c48fe088772482dd995fc4d6c2c9fd7a41521594de52b90bae1ad"
+          },
+          "note": "Multiples of \\(3\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=3: inside the range. The model answer 3 passes the checker, 4 is not a multiple of 3, and the feedback example 6 is a multiple of 3.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "97e9f0d862a65f92",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "4",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "2"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "2"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "2",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "2"
+            },
+            "checksum": "4da52cbd7b38aec78868c0e40c9f006e5f36c5d927fb2a572f50e2ce6ab66e67"
+          },
+          "note": "Multiples of \\(2\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=5",
+          "hash": "5e629a89d6116a58",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "4",
+              "4",
+              "8",
+              "4"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "4"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "4"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "4",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "4"
+            },
+            "checksum": "3808fde19ac0cb9356ef4ab76e25cddbf1c9eeeb351d08d7d7e6c952cf207d4a"
+          },
+          "note": "Multiples of \\(4\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=7",
+          "hash": "c5184c1d6190c76e",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "3",
+              "6",
+              "3"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "3"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "3",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "3"
+            },
+            "checksum": "756db0f9067c48fe088772482dd995fc4d6c2c9fd7a41521594de52b90bae1ad"
+          },
+          "note": "Multiples of \\(3\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "d=3: inside the range. The model answer 3 passes the checker, 4 is not a multiple of 3, and the feedback example 6 is a multiple of 3.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "97e9f0d862a65f92",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "2",
+              "4",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "2"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "2"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "2",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "2"
+            },
+            "checksum": "4da52cbd7b38aec78868c0e40c9f006e5f36c5d927fb2a572f50e2ce6ab66e67"
+          },
+          "note": "Multiples of \\(2\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=5",
+          "hash": "5e629a89d6116a58",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "4",
+              "4",
+              "8",
+              "4"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "4"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "4"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "4",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "4"
+            },
+            "checksum": "3808fde19ac0cb9356ef4ab76e25cddbf1c9eeeb351d08d7d7e6c952cf207d4a"
+          },
+          "note": "Multiples of \\(4\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=7",
+          "hash": "ed2736a9098442cc",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "3",
+              "6",
+              "3"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "3"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "checker": "def check(response, symbols):\n    answer = response[\"answers\"][\"ans\"]\n    divisor = response[\"variables\"][\"d\"]\n    if answer.is_Integer is not True:\n        return {\"valid\": False, \"feedback\": \"Enter a whole number.\"}\n    correct = answer > 0 and answer % divisor == 0\n    return {\"correct\": bool(correct),\n            \"feedback\": \"\" if correct else \"Use a positive multiple of the given number.\"}",
+              "checker_value": 1.0,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "checkerVariables": [
+                [
+                  "d",
+                  "3"
+                ]
+              ],
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "3",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true
+                }
+              ],
+              "prts": []
+            },
+            "variables": {
+              "d": "3"
+            },
+            "checksum": "f4b7be5b77b1c6dc257892dd69116717d22a1bbf12bfc512bb14412c5051019b"
+          },
+          "note": "Multiples of \\(3\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ]
     }
-  ]
+  ],
+  "owner": {
+    "file": "_examples/stack-custom-multiple.qmd",
+    "component": "ctm-stack"
+  }
 }
