@@ -13,6 +13,7 @@
    (the first 16 hex digits of the SHA-256 of its package.json). The name goes into a generated profile, _quarto-runtime.yml.
 4. Stops with an error on any warning of the CTM filters, except the ones that
    _tools/allowed-warnings.yml names (page and text).
+5. Writes llms.txt, llms-full.txt and a plain Markdown copy of every page into the site (_tools/llms.py).
 """
 import argparse
 import hashlib
@@ -27,6 +28,8 @@ import yaml
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 ROOT = PROJECT.parent.parent
+sys.path.insert(0, str(HERE))
+import llms  # noqa: E402
 SITE_PATH = '/ctm-assessment/'  # where the site is served (the project site of the repository)
 RUNTIME_PROFILE = PROJECT / '_quarto-runtime.yml'  # written by this script, never committed
 ANSI = re.compile(r'\x1b\[[0-9;]*[A-Za-z]')
@@ -177,6 +180,12 @@ def main():
     if bad:
         print('%d warning(s) from the CTM filters. Fix them, or (for a page whose job is to show one) name it in _tools/allowed-warnings.yml.' % len(bad), file=sys.stderr)
         return 1
+    try:
+        names = llms.write(PROJECT, PROJECT / '_site')
+    except llms.LlmsError as error:
+        print('::error::llms.txt: %s' % error, file=sys.stderr)
+        return 1
+    print('Wrote llms.txt, llms-full.txt and %d Markdown pages into docs/draft/_site.' % len(names))
     print('Built docs/draft/_site with no unexpected warnings.')
     return 0
 

@@ -14,14 +14,19 @@ Give it this address and ask it to read these pages first:
 https://erasmus-ctm.github.io/ctm-assessment/docs/agents/
 ```
 
-Put the same address in an `AGENTS.md` file at the top of your course. Most assistants read that file on their own.
+Two plain-text files hold the same guide for programs that do not browse. Both are at the top of this site:
+
+- [llms.txt](https://erasmus-ctm.github.io/ctm-assessment/docs/llms.txt) lists every page and links to its Markdown text.
+- [llms-full.txt](https://erasmus-ctm.github.io/ctm-assessment/docs/llms-full.txt) holds this section, the quick starts and the reference pages in one file.
+
+The package also carries the rules for its own version. The file is `_extensions/ctm-assessment/AGENTS.md` in your project. It changes when you [update the package](../start/update.qmd), so it always matches the version the course uses. A short `AGENTS.md` at the top of the course points to it. [Set up a course repository](../start/course-repo.qmd#agents-md) has the file to copy.
 
 ## The rules in one minute
 
 1. Write only Markdown. Never write raw HTML.
 2. List `filters: [ctm-assessment]` once in `_quarto.yml`. Do not list other CTM filters on pages.
 3. Give every exercise its own `#| label:`.
-4. Add `#| tests:` with one right answer and one typical mistake.
+4. Test every exercise with one right answer and one typical mistake: `#| tests:` for math and STACK, `## RIGHT ##` and `## WRONG ##` for Python.
 5. Copy option names from the `options.yml` file of the part, in `_extensions/` in your project. A math or Python exercise warns about a misspelled option; a STACK card says nothing.
 6. Never put an API key or a password in any file.
 7. Turn on `ctm-assessment: strict: true` and render until there is no warning.
@@ -44,7 +49,7 @@ The tests are the important part. The first two say what must count. The last tw
 1. Read the [rules](rules.qmd).
 2. Pick a [recipe](recipes.qmd) and write the page.
 3. [Check the work](validate.qmd): render with `strict`, run the tests and look at the page in a browser.
-4. Tell the teacher what you changed and what they must review. Variants and AI feedback wording always need a human look.
+4. Tell the teacher what you changed and what they must review. The wording of AI feedback always needs a human look, and so do variants, unless the teacher chose a level where you approve them.
 
 ## The pages
 
@@ -52,6 +57,10 @@ The tests are the important part. The first two say what must count. The last tw
 |---|---|
 | [Rules](rules.qmd) | What to write, what to avoid and why |
 | [Check your work](validate.qmd) | The commands to run and what a failure looks like |
-| [Recipes](recipes.qmd) | Short patterns for the tasks agents get most often, and a table of build messages |
+| [Recipes](recipes.qmd) | Short patterns for the tasks agents get most often, and the common mistakes with what the build says about each |
 
-{{< include ../_generated/package-version.md >}}
+## Pinned versions
+
+This section describes the package that this site was built from. A course shows its own versions in `resolved-repos.json`, and its `AGENTS.md` describes them.
+
+{{< include ../_generated/agents-pinned-versions.md >}}

@@ -65,6 +65,33 @@ class Generated(unittest.TestCase):
         for title in ('Hinweis', 'Løsningsforslag', 'Detaljar', 'Gå i djupna'):
             self.assertIn(title, text)
 
+    def test_the_pinned_versions_box_has_what_the_package_pins(self):
+        text = (GEN / 'agents-pinned-versions.md').read_text(encoding='utf-8')
+        meta = yaml.safe_load((EXTENSIONS / 'ctm-assessment' / '_extension.yml').read_text(encoding='utf-8'))
+        runtime = json.loads((EXTENSIONS / 'ctm-libs' / 'runtime' / 'pyodide-sympy.json').read_text(encoding='utf-8'))
+        release = json.loads((EXTENSIONS / 'ctm-stack' / 'native' / 'release.json').read_text(encoding='utf-8'))
+        checkers = json.loads((EXTENSIONS / 'ctm-checkers' / 'checkers.json').read_text(encoding='utf-8'))
+        record = json.loads((PROJECT / '.private-extensions' / 'resolved-repos.json').read_text(encoding='utf-8'))
+        for value in (str(meta['version']), runtime['pyodide'], runtime['sympy'], release['tag'], checkers['version']):
+            self.assertIn('`%s`' % value, text)
+        for name, info in record['repositories'].items():
+            if name != 'ctm-assessment':
+                self.assertIn('%s `%s`' % (name, info['commit'][:7]), text)
+        self.assertRegex(text, r'\| JSXGraph \| `\d+\.\d+\.\d+` \|')
+        self.assertIn('resolved-repos.json', text)
+
+    def test_the_option_files_table_names_every_file_the_package_carries_and_links_the_pinned_source(self):
+        text = (GEN / 'agents-option-files.md').read_text(encoding='utf-8')
+        installed = sorted(p.parent.name for p in EXTENSIONS.glob('*/options.yml'))
+        for name in installed:
+            self.assertIn('`_extensions/%s/options.yml`' % name, text)
+        record = json.loads((PROJECT / '.private-extensions' / 'resolved-repos.json').read_text(encoding='utf-8'))
+        for name in installed:
+            info = record['repositories'][name]
+            self.assertIn('https://github.com/%s/blob/%s/_extensions/%s/options.yml' % (info['repository'], info['commit'], name), text)
+        for _, _, link in generate.OPTION_FILES:
+            self.assertTrue((PROJECT / 'agents' / link).resolve().is_file(), link)
+
     def test_the_settings_overview_lists_every_settings_key_of_every_section(self):
         text = (GEN / 'settings-overview.md').read_text(encoding='utf-8')
         sections = set()

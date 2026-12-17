@@ -12,7 +12,7 @@ changes and the list does not, tests/test_*.py fail.
 Writes: package-version.md, package-components.md, migrate-exit-codes.md,
 math-options.md, python-options.md, stack-options.md, explore-options.md,
 feedback-options.md, feedback-policy-fields.md, settings-options.md, settings-overview.md,
-languages.md, reveal-titles.md, versions-and-sources.md, build-messages.md.
+languages.md, reveal-titles.md, versions-and-sources.md, build-messages.md, agents-pinned-versions.md, agents-option-files.md.
 """
 import argparse
 import ast
@@ -282,6 +282,58 @@ def policy_fields():
         return '| Field | Value | What it does |\n|---|---|---|\n' + '\n'.join('| %s | %s | %s |' % (code(i['field']), cell(i['type']), cell(i['description'])) for i in items) + '\n'
     return NOTE + '### Fields of a policy\n\n' + rows(data['policy']) + '\n### Fields of one step\n\nEach step is a list item under `steps`.\n\n' + rows(data['step'])
 
+# Where the generated reference of each part lives, as a link from agents/rules.qmd. Settings of the course (`ctm-assessment:`
+# and `ai-feedback:`) come from ctm-libs' options.yml.
+OPTION_FILES = [
+    ('math-exercise', 'Math exercises', '../math/reference.qmd'),
+    ('py-exercise', 'Python exercises', '../python/reference.qmd'),
+    ('ctm-stack', 'STACK questions', '../stack/reference.qmd'),
+    ('ctm-libs', 'Course settings and AI feedback', '../feedback/reference.qmd'),
+]
+
+
+def option_files(project):
+    """The table of options.yml files: where they are in a course, the generated reference and the source at the pinned commit."""
+    record = json.loads((project / '.private-extensions' / 'resolved-repos.json').read_text(encoding='utf-8'))
+    lines = ['| Part | The file in your project | Generated reference | The file at the pinned commit |', '|---|---|---|---|']
+    for name, title, link in OPTION_FILES:
+        info = record['repositories'][name]
+        if not (project / '_extensions' / name / 'options.yml').is_file():
+            raise SystemExit('%s has no options.yml in the installed package' % name)
+        url = 'https://github.com/%s/blob/%s/_extensions/%s/options.yml' % (info['repository'], info['commit'], name)
+        lines.append('| %s | `_extensions/%s/options.yml` | [%s](%s) | [`options.yml` of %s `%s`](%s) |' % (title, name, 'Options', link, name, info['commit'][:7], url))
+    lines.append('| Python editor (`pyodide-python`) | none | [Options](../explore/reference.qmd) | – |')
+    return NOTE + '\n'.join(lines) + '\n'
+
+
+def pinned_versions(project):
+    """A short box with what the package pins: the package, its parts, Pyodide, SymPy, the Maxima runtime and JSXGraph."""
+    record = json.loads((project / '.private-extensions' / 'resolved-repos.json').read_text(encoding='utf-8'))
+    libs = project / '_extensions' / 'ctm-libs'
+    rows = [('CTM Assessment', code(record['version'])), ('Quarto', '%s or newer' % (record.get('quarto_required') or record.get('quarto')))]
+    parts = ', '.join('%s %s' % (name, code(info['commit'][:7])) for name, info in record['repositories'].items()
+                      if name != 'ctm-assessment' and info.get('commit'))
+    rows.append(('Parts (commit)', parts))
+    sympy_file = libs / 'runtime' / 'pyodide-sympy.json'
+    if sympy_file.is_file():
+        data = json.loads(sympy_file.read_text(encoding='utf-8'))
+        rows.append(('Python in the browser (Pyodide)', code(data.get('pyodide', ''))))
+        rows.append(('SymPy in the browser, and for build-time tests', code(data.get('sympy', ''))))
+    checkers = project / '_extensions' / 'ctm-checkers' / 'checkers.json'
+    if checkers.is_file():
+        rows.append(('Python checker library (ctm-checkers), as pinned', code(json.loads(checkers.read_text(encoding='utf-8'))['version'])))
+    release = project / '_extensions' / 'ctm-stack' / 'native' / 'release.json'
+    if release.is_file():
+        rows.append(('Maxima runtime', code(json.loads(release.read_text(encoding='utf-8')).get('tag', ''))))
+    pins = yaml.safe_load((project / '_extensions' / 'ctm-assessment' / 'jsxgraph-pins.yml').read_text(encoding='utf-8')) or {}
+    found = re.search(r'jsxgraph@([0-9][0-9.]*)', str((pins.get('jsxgraph') or {}).get('src_jxg', '')))
+    if found:
+        rows.append(('JSXGraph', code(found.group(1))))
+    out = NOTE + '::: {.callout-note title="Pinned versions" icon=false}\n\n| What | Version |\n|---|---|\n'
+    out += '\n'.join('| %s | %s |' % (cell(a), b) for a, b in rows)
+    out += '\n\nThe exact commits of a course are in `_extensions/ctm-assessment/resolved-repos.json`.\n\n:::\n'
+    return out
+
 
 def migrate_exit_codes():
     return NOTE + '| Exit code | Meaning |\n|---|---|\n' + '\n'.join('| %d | %s |' % (c, cell(m)) for c, m in MIGRATE_EXIT_CODES) + '\n'
@@ -307,6 +359,8 @@ def generate(project):
         'languages.md': languages(project),
         'reveal-titles.md': reveal_titles(project),
         'versions-and-sources.md': versions(project),
+        'agents-pinned-versions.md': pinned_versions(project),
+        'agents-option-files.md': option_files(project),
         'settings-overview.md': settings_overview(components),
         'build-messages.md': build_messages(project),
     }
