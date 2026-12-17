@@ -22,6 +22,12 @@ All tasks share the same options.
 
 Press **New variant** to see another task. Type the area for the radius you see and it is correct. The tests mark the circumference, such as `6*pi` for radius 3, wrong for every task. Add more tasks, or see below for numbers that change without you writing each one.
 
+## Review a whole course
+
+You can [set up a review on GitHub](https://github.com/Erasmus-CTM/ctm-assessment/tree/main/templates/variant-pages) from your browser. Edit a lesson on `main` as usual. If a generated question needs your approval, GitHub opens one pull request. Check the proposed questions and answers, approve them if they are all suitable, then merge the saved decisions. Until then, students keep the previous site.
+
+With no generated questions, with current approvals or with `approval: optional`, the usual build goes straight to publication. On your computer, the same guide gives a single command to review and render the course.
+
 ## Generate variants from a template
 
 Write one template with a `variables` block. The page picks values and works out the answer.
