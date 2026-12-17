@@ -47,11 +47,29 @@ class Warnings(unittest.TestCase):
     def test_the_allow_list_has_narrow_entries_with_a_reason(self):
         data = yaml.safe_load((TOOLS / 'allowed-warnings.yml').read_text(encoding='utf-8'))['allowed']
         self.assertEqual(data[0]['page'], 'feedback/without-ai-demo.qmd')
-        # The STACK pages publish live cards without approval (approval: optional), and the filter warns once per card.
+        # The STACK pages publish live cards that an agent approved (approval: agent), and the filter says so once per card.
+        # Nothing else about variants is allowed: a card with no approved variant, or a stale one, must still stop the build.
         for entry in data[1:]:
             self.assertTrue(entry['page'].startswith('stack/'), entry)
-            self.assertIn(entry['contains'], ['current approved variants', 'unapproved variants are visible'])
+            self.assertEqual(entry['contains'], 'published variants were approved by an agent only')
         self.assertTrue(all(e['reason'] and e['contains'] for e in data))
+
+    def test_a_card_without_an_approved_variant_still_fails(self):
+        allowed = build.load_allowed()
+        for text in ['ctm-stack: stack-x: required variants publishing needs at least one current approved variant',
+                     'ctm-stack: stack-x: 0 current approved variants; unapproved variants are visible',
+                     'ctm-stack: stack-x: 2 variants are stale and need a new decision']:
+            self.assertEqual(len(build.unallowed([('stack/index.qmd', 'WARN: ' + text)], allowed)), 1, text)
+
+    def test_the_agent_message_is_allowed_only_on_the_stack_pages(self):
+        allowed = build.load_allowed()
+        text = 'ctm-stack: stack-x: 3 of 3 published variants were approved by an agent only'
+        self.assertEqual(build.unallowed([('stack/index.qmd', text)], allowed), [])
+        self.assertEqual(len(build.unallowed([('math/variants.qmd', text)], allowed)), 1)
+
+    def test_the_docs_site_uses_agent_approval(self):
+        config = yaml.safe_load((TOOLS.parent / '_quarto.yml').read_text(encoding='utf-8'))
+        self.assertEqual(config['ctm-assessment']['variants']['approval'], 'agent')
 
 
 class SharedRuntime(unittest.TestCase):

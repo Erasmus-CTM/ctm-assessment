@@ -1,0 +1,1774 @@
+{
+  "version": 1,
+  "question": "stack-measurement",
+  "proposals": [
+    {
+      "record": {
+        "id": "seed=1",
+        "hash": "1ac22388905936e2",
+        "note": "Numerical checks: perimeter 24, area 17.5, two-place area 17.50",
+        "snapshot": {
+          "math": [
+            "7",
+            "5",
+            "7",
+            "5",
+            "24",
+            "7",
+            "5",
+            "35/2"
+          ],
+          "teacher": [
+            [
+              "perimeter",
+              "24"
+            ],
+            [
+              "area",
+              "35/2"
+            ],
+            [
+              "reported",
+              "35/2"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "options": {
+              "multiplicationsign": "none"
+            },
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+            "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+            "inputs": [
+              {
+                "name": "perimeter",
+                "type": "numerical",
+                "teacher": "24",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": false,
+                "mustverify": true,
+                "forbiddenWords": []
+              },
+              {
+                "name": "area",
+                "type": "numerical",
+                "teacher": "35/2",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": false,
+                "mustverify": true,
+                "forbiddenWords": []
+              },
+              {
+                "name": "reported",
+                "type": "numerical",
+                "teacher": "35/2",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": false,
+                "mustverify": true,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 0.3,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "NumAbsolute",
+                    "student": "perimeter",
+                    "teacher": "24",
+                    "options": "0.25",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-0-F"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "prt2",
+                "value": 0.4,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "NumRelative",
+                    "student": "area",
+                    "teacher": "35/2",
+                    "options": "0.02",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt2-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt2-0-F"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "prt3",
+                "value": 0.3,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "NumDecPlaces",
+                    "student": "reported",
+                    "teacher": "35/2",
+                    "options": "2",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt3-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt3-0-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "p": "7",
+            "q": "5",
+            "ta_perimeter": "24",
+            "ta_area": "35/2"
+          },
+          "checksum": "8a9f55e8501d1fd26647eac9ccc0e8b5f032b0bb0589207bda842eec7fa80542"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "fbdb701e5b0721d4880499bad8753a5208f15cc3dee764a1f202436edb2aa63e",
+            "seed": 1,
+            "env": {
+              "p": "7",
+              "q": "5",
+              "ta_perimeter": "24",
+              "ta_area": "35/2"
+            },
+            "teachers": {
+              "perimeter": {
+                "source": "24",
+                "type": "scalar",
+                "shape": []
+              },
+              "area": {
+                "source": "35/2",
+                "type": "scalar",
+                "shape": []
+              },
+              "reported": {
+                "source": "35/2",
+                "type": "scalar",
+                "shape": []
+              }
+            },
+            "testInputs": [
+              {
+                "perimeter": "24",
+                "area": "17.5",
+                "reported": "17.50"
+              },
+              {
+                "perimeter": "25",
+                "area": "20",
+                "reported": "17.5"
+              },
+              {
+                "perimeter": "24.1",
+                "area": "17.65",
+                "reported": "17.50"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "perimeter": "24",
+                "area": "35/2",
+                "reported": "17.50"
+              },
+              {
+                "perimeter": "24",
+                "area": "35/2",
+                "reported": "17.5"
+              },
+              {
+                "perimeter": "24",
+                "area": "35/2+1",
+                "reported": "17.50"
+              }
+            ],
+            "approval": {
+              "math": [
+                "7",
+                "5",
+                "7",
+                "5",
+                "24",
+                "7",
+                "5",
+                "35/2"
+              ],
+              "grading": {
+                "prt1": {
+                  "0": {
+                    "student": "perimeter",
+                    "teacher": "24",
+                    "options": "0.25"
+                  }
+                },
+                "prt2": {
+                  "0": {
+                    "student": "area",
+                    "teacher": "35/2",
+                    "options": "0.02"
+                  }
+                },
+                "prt3": {
+                  "0": {
+                    "student": "reported",
+                    "teacher": "35/2",
+                    "options": "2"
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "perimeter": "24",
+                "area": "17.5",
+                "reported": "17.50"
+              },
+              {
+                "perimeter": "25",
+                "area": "20",
+                "reported": "17.5"
+              },
+              {
+                "perimeter": "24.1",
+                "area": "17.65",
+                "reported": "17.50"
+              }
+            ],
+            "question_html": "<p>A rectangle is \\({7}\\) cm long and \\({5}\\) cm wide. A right triangle has those same perpendicular side lengths.</p><ol><li>Find the rectangle perimeter in cm, within \\(0.25\\) cm. <input class=\"stack-answer\" data-name=\"perimeter\" aria-label=\"Answer perimeter\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"perimeter\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></li><li>Find the triangle area in cm², within \\(2\\%\\) of the exact value. <input class=\"stack-answer\" data-name=\"area\" aria-label=\"Answer area\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"area\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt2\"></span></li><li>Write the triangle area to <strong>exactly two decimal places</strong> (include the final zero). <input class=\"stack-answer\" data-name=\"reported\" aria-label=\"Answer reported\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"reported\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt3\"></span></li></ol>",
+            "question_places": [
+              {
+                "start": 182,
+                "end": 291,
+                "kind": "input",
+                "name": "perimeter"
+              },
+              {
+                "start": 292,
+                "end": 371,
+                "kind": "validation",
+                "name": "perimeter"
+              },
+              {
+                "start": 372,
+                "end": 425,
+                "kind": "feedback",
+                "name": "prt1"
+              },
+              {
+                "start": 500,
+                "end": 599,
+                "kind": "input",
+                "name": "area"
+              },
+              {
+                "start": 600,
+                "end": 674,
+                "kind": "validation",
+                "name": "area"
+              },
+              {
+                "start": 675,
+                "end": 728,
+                "kind": "feedback",
+                "name": "prt2"
+              },
+              {
+                "start": 834,
+                "end": 941,
+                "kind": "input",
+                "name": "reported"
+              },
+              {
+                "start": 942,
+                "end": 1020,
+                "kind": "validation",
+                "name": "reported"
+              },
+              {
+                "start": 1021,
+                "end": 1074,
+                "kind": "feedback",
+                "name": "prt3"
+              }
+            ],
+            "generalfeedback_html": "<p>Perimeter: \\(2({7}+{5})={24}\\) cm. Triangle area: \\({7}\\cdot{5}/2={{{35}\\over{2}}}\\) cm². To two decimal places, write <strong>17.50</strong>; the final zero records the requested precision.</p>",
+            "specificfeedback_html": "<p><span class=\"stack-feedback\" data-name=\"prt1\"></span> <span class=\"stack-feedback\" data-name=\"prt2\"></span> <span class=\"stack-feedback\" data-name=\"prt3\"></span></p>",
+            "questionnote_html": "Numerical checks: perimeter 24, area 17.5, two-place area 17.50",
+            "n": null,
+            "id": "seed=1",
+            "hash": "1ac22388905936e2"
+          },
+          "teacherInputs": {
+            "perimeter": "24",
+            "area": "17.5",
+            "reported": "17.50"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "prt2",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "prt3",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "perimeter": {
+                      "float": "false",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "24",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    },
+                    "area": {
+                      "float": "true",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "17.5",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    },
+                    "reported": {
+                      "float": "true",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "17.5",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>Perimeter is within 0.25 cm.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "prt2": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>Triangle area is within 2%.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt2-0-T"
+                      ],
+                      "answerNotes": [
+                        "prt2-0-T"
+                      ],
+                      "note": "prt2-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "prt3": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>The value and two-decimal-place formatting are both correct.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt3-0-T"
+                      ],
+                      "answerNotes": [
+                        "ATNumDecPlaces_Correct. ATNumDecPlaces_Equiv.",
+                        "prt3-0-T"
+                      ],
+                      "note": "prt3-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "ATNumDecPlaces_Correct. ATNumDecPlaces_Equiv. ",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Perimeter is within 0.25 cm.</p>  <p>Triangle area is within 2%.</p>  <p>The value and two-decimal-place formatting are both correct.</p>"
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "prt2",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "prt3",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0,
+                  "inputs": {
+                    "perimeter": {
+                      "float": "false",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "25",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    },
+                    "area": {
+                      "float": "false",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "20",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    },
+                    "reported": {
+                      "float": "true",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "17.5",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " <p>Use twice the sum of the side lengths.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-F"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-F"
+                      ],
+                      "note": "prt1-0-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "prt2": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " <p>Use half the product of the perpendicular sides.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt2-0-F"
+                      ],
+                      "answerNotes": [
+                        "prt2-0-F"
+                      ],
+                      "note": "prt2-0-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "prt3": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": "<span class=\"stack-native-feedback\">Your answer has been given to the wrong number of decimal places.</span> <p>Check the value and type two digits after the decimal point, including a trailing zero.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt3-0-F"
+                      ],
+                      "answerNotes": [
+                        "ATNumDecPlaces_Wrong_DPs. ATNumDecPlaces_Equiv.",
+                        "prt3-0-F"
+                      ],
+                      "note": "prt3-0-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "ATNumDecPlaces_Wrong_DPs. ATNumDecPlaces_Equiv. ",
+                          "stack_trans('ATNumDecPlaces_Wrong_DPs'); !NEWLINE!"
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Use twice the sum of the side lengths.</p>  <p>Use half the product of the perpendicular sides.</p> <span class=\"stack-native-feedback\">Your answer has been given to the wrong number of decimal places.</span> <p>Check the value and type two digits after the decimal point, including a trailing zero.</p>"
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "prt2",
+                    "passed": true,
+                    "reasons": []
+                  },
+                  {
+                    "prt": "prt3",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "perimeter": {
+                      "float": "true",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "24.1",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    },
+                    "area": {
+                      "float": "true",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "17.65",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    },
+                    "reported": {
+                      "float": "true",
+                      "rational": "false",
+                      "real": "true",
+                      "valid": true,
+                      "latex": "17.5",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>Perimeter is within 0.25 cm.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "prt2": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>Triangle area is within 2%.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt2-0-T"
+                      ],
+                      "answerNotes": [
+                        "prt2-0-T"
+                      ],
+                      "note": "prt2-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    },
+                    "prt3": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>The value and two-decimal-place formatting are both correct.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt3-0-T"
+                      ],
+                      "answerNotes": [
+                        "ATNumDecPlaces_Correct. ATNumDecPlaces_Equiv.",
+                        "prt3-0-T"
+                      ],
+                      "note": "prt3-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "ATNumDecPlaces_Correct. ATNumDecPlaces_Equiv. ",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Perimeter is within 0.25 cm.</p>  <p>Triangle area is within 2%.</p>  <p>The value and two-decimal-place formatting are both correct.</p>"
+                }
+              },
+              {
+                "name": "all three right",
+                "actual": {
+                  "name": "all three right",
+                  "declaration": {
+                    "name": "all three right",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area",
+                      "reported": "raw(\"17.50\")"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "perimeter": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "area": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "reported": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt2-0-T | prt3-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "1ac22388905936e2"
+                },
+                "declaration": {
+                  "name": "all three right",
+                  "answers": {
+                    "perimeter": "ta_perimeter",
+                    "area": "ta_area",
+                    "reported": "raw(\"17.50\")"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: all three right",
+                "seed": 1
+              },
+              {
+                "name": "area written as 17.5",
+                "actual": {
+                  "name": "area written as 17.5",
+                  "declaration": {
+                    "name": "area written as 17.5",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area",
+                      "reported": "raw(\"17.5\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.7
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "status": "partial",
+                  "score": 0.7,
+                  "fields": {
+                    "perimeter": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "area": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "reported": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt2-0-T | prt3-0-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "1ac22388905936e2"
+                },
+                "declaration": {
+                  "name": "area written as 17.5",
+                  "answers": {
+                    "perimeter": "ta_perimeter",
+                    "area": "ta_area",
+                    "reported": "raw(\"17.5\")"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.7
+                  }
+                },
+                "testcase": "authored: area written as 17.5",
+                "seed": 1
+              },
+              {
+                "name": "area too far off",
+                "actual": {
+                  "name": "area too far off",
+                  "declaration": {
+                    "name": "area too far off",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area+1",
+                      "reported": "raw(\"17.50\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.6
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "status": "partial",
+                  "score": 0.6,
+                  "fields": {
+                    "perimeter": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "area": {
+                      "score": 0,
+                      "status": "wrong"
+                    },
+                    "reported": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt2-0-F | prt3-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "1ac22388905936e2"
+                },
+                "declaration": {
+                  "name": "area too far off",
+                  "answers": {
+                    "perimeter": "ta_perimeter",
+                    "area": "ta_area+1",
+                    "reported": "raw(\"17.50\")"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.6
+                  }
+                },
+                "testcase": "authored: area too far off",
+                "seed": 1
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=1",
+                "hash": "1ac22388905936e2"
+              },
+              "results": [
+                {
+                  "name": "all three right",
+                  "actual": {
+                    "name": "all three right",
+                    "declaration": {
+                      "name": "all three right",
+                      "answers": {
+                        "perimeter": "ta_perimeter",
+                        "area": "ta_area",
+                        "reported": "raw(\"17.50\")"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "1ac22388905936e2"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "perimeter": {
+                        "score": 1,
+                        "status": "correct"
+                      },
+                      "area": {
+                        "score": 1,
+                        "status": "correct"
+                      },
+                      "reported": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-0-T | prt2-0-T | prt3-0-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "declaration": {
+                    "name": "all three right",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area",
+                      "reported": "raw(\"17.50\")"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "area written as 17.5",
+                  "actual": {
+                    "name": "area written as 17.5",
+                    "declaration": {
+                      "name": "area written as 17.5",
+                      "answers": {
+                        "perimeter": "ta_perimeter",
+                        "area": "ta_area",
+                        "reported": "raw(\"17.5\")"
+                      },
+                      "expect": {
+                        "status": "partial",
+                        "score": 0.7
+                      }
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "1ac22388905936e2"
+                    },
+                    "status": "partial",
+                    "score": 0.7,
+                    "fields": {
+                      "perimeter": {
+                        "score": 1,
+                        "status": "correct"
+                      },
+                      "area": {
+                        "score": 1,
+                        "status": "correct"
+                      },
+                      "reported": {
+                        "score": 0,
+                        "status": "wrong"
+                      }
+                    },
+                    "answer-note": "prt1-0-T | prt2-0-T | prt3-0-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "declaration": {
+                    "name": "area written as 17.5",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area",
+                      "reported": "raw(\"17.5\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.7
+                    }
+                  }
+                },
+                {
+                  "name": "area too far off",
+                  "actual": {
+                    "name": "area too far off",
+                    "declaration": {
+                      "name": "area too far off",
+                      "answers": {
+                        "perimeter": "ta_perimeter",
+                        "area": "ta_area+1",
+                        "reported": "raw(\"17.50\")"
+                      },
+                      "expect": {
+                        "status": "partial",
+                        "score": 0.6
+                      }
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "1ac22388905936e2"
+                    },
+                    "status": "partial",
+                    "score": 0.6,
+                    "fields": {
+                      "perimeter": {
+                        "score": 1,
+                        "status": "correct"
+                      },
+                      "area": {
+                        "score": 0,
+                        "status": "wrong"
+                      },
+                      "reported": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-0-T | prt2-0-F | prt3-0-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "declaration": {
+                    "name": "area too far off",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area+1",
+                      "reported": "raw(\"17.50\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.6
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "perimeter": {
+                "float": "false",
+                "rational": "false",
+                "real": "true",
+                "valid": true,
+                "latex": "24",
+                "lvars": "",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              },
+              "area": {
+                "float": "true",
+                "rational": "false",
+                "real": "true",
+                "valid": true,
+                "latex": "17.5",
+                "lvars": "",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              },
+              "reported": {
+                "float": "true",
+                "rational": "false",
+                "real": "true",
+                "valid": true,
+                "latex": "17.5",
+                "lvars": "",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>Perimeter is within 0.25 cm.</p>",
+                "feedback_places": [],
+                "notes": [
+                  "prt1-0-T"
+                ],
+                "answerNotes": [
+                  "prt1-0-T"
+                ],
+                "note": "prt1-0-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              },
+              "prt2": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>Triangle area is within 2%.</p>",
+                "feedback_places": [],
+                "notes": [
+                  "prt2-0-T"
+                ],
+                "answerNotes": [
+                  "prt2-0-T"
+                ],
+                "note": "prt2-0-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              },
+              "prt3": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>The value and two-decimal-place formatting are both correct.</p>",
+                "feedback_places": [],
+                "notes": [
+                  "prt3-0-T"
+                ],
+                "answerNotes": [
+                  "ATNumDecPlaces_Correct. ATNumDecPlaces_Equiv.",
+                  "prt3-0-T"
+                ],
+                "note": "prt3-0-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "ATNumDecPlaces_Correct. ATNumDecPlaces_Equiv. ",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": " <p>Perimeter is within 0.25 cm.</p>  <p>Triangle area is within 2%.</p>  <p>The value and two-decimal-place formatting are both correct.</p>"
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 3,
+            "belowFull": 1
+          },
+          "wrongProbes": [],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 1
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=1",
+              "hash": "1ac22388905936e2"
+            },
+            "results": [
+              {
+                "name": "all three right",
+                "actual": {
+                  "name": "all three right",
+                  "declaration": {
+                    "name": "all three right",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area",
+                      "reported": "raw(\"17.50\")"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "perimeter": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "area": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "reported": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt2-0-T | prt3-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "1ac22388905936e2"
+                },
+                "declaration": {
+                  "name": "all three right",
+                  "answers": {
+                    "perimeter": "ta_perimeter",
+                    "area": "ta_area",
+                    "reported": "raw(\"17.50\")"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "area written as 17.5",
+                "actual": {
+                  "name": "area written as 17.5",
+                  "declaration": {
+                    "name": "area written as 17.5",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area",
+                      "reported": "raw(\"17.5\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.7
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "status": "partial",
+                  "score": 0.7,
+                  "fields": {
+                    "perimeter": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "area": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "reported": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt2-0-T | prt3-0-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "1ac22388905936e2"
+                },
+                "declaration": {
+                  "name": "area written as 17.5",
+                  "answers": {
+                    "perimeter": "ta_perimeter",
+                    "area": "ta_area",
+                    "reported": "raw(\"17.5\")"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.7
+                  }
+                }
+              },
+              {
+                "name": "area too far off",
+                "actual": {
+                  "name": "area too far off",
+                  "declaration": {
+                    "name": "area too far off",
+                    "answers": {
+                      "perimeter": "ta_perimeter",
+                      "area": "ta_area+1",
+                      "reported": "raw(\"17.50\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.6
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "1ac22388905936e2"
+                  },
+                  "status": "partial",
+                  "score": 0.6,
+                  "fields": {
+                    "perimeter": {
+                      "score": 1,
+                      "status": "correct"
+                    },
+                    "area": {
+                      "score": 0,
+                      "status": "wrong"
+                    },
+                    "reported": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt2-0-F | prt3-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "1ac22388905936e2"
+                },
+                "declaration": {
+                  "name": "area too far off",
+                  "answers": {
+                    "perimeter": "ta_perimeter",
+                    "area": "ta_area+1",
+                    "reported": "raw(\"17.50\")"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.6
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "n": 1,
+      "id": "seed=1",
+      "hash": "1ac22388905936e2",
+      "status": "approved",
+      "snapshot": {
+        "math": [
+          "7",
+          "5",
+          "7",
+          "5",
+          "24",
+          "7",
+          "5",
+          "35/2"
+        ],
+        "teacher": [
+          [
+            "perimeter",
+            "24"
+          ],
+          [
+            "area",
+            "35/2"
+          ],
+          [
+            "reported",
+            "35/2"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "options": {
+            "multiplicationsign": "none"
+          },
+          "component": "ctm-stack",
+          "backend": "maxima",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+          "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+          "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+          "inputs": [
+            {
+              "name": "perimeter",
+              "type": "numerical",
+              "teacher": "24",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": false,
+              "requirelowestterms": false,
+              "checkanswertype": false,
+              "mustverify": true,
+              "forbiddenWords": []
+            },
+            {
+              "name": "area",
+              "type": "numerical",
+              "teacher": "35/2",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": false,
+              "requirelowestterms": false,
+              "checkanswertype": false,
+              "mustverify": true,
+              "forbiddenWords": []
+            },
+            {
+              "name": "reported",
+              "type": "numerical",
+              "teacher": "35/2",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": false,
+              "requirelowestterms": false,
+              "checkanswertype": false,
+              "mustverify": true,
+              "forbiddenWords": []
+            }
+          ],
+          "prts": [
+            {
+              "name": "prt1",
+              "value": 0.3,
+              "autosimplify": false,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "NumAbsolute",
+                  "student": "perimeter",
+                  "teacher": "24",
+                  "options": "0.25",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt1-0-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-0-F"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "prt2",
+              "value": 0.4,
+              "autosimplify": false,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "NumRelative",
+                  "student": "area",
+                  "teacher": "35/2",
+                  "options": "0.02",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt2-0-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt2-0-F"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "prt3",
+              "value": 0.3,
+              "autosimplify": false,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "NumDecPlaces",
+                  "student": "reported",
+                  "teacher": "35/2",
+                  "options": "2",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt3-0-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt3-0-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "p": "7",
+          "q": "5",
+          "ta_perimeter": "24",
+          "ta_area": "35/2"
+        },
+        "checksum": "8a9f55e8501d1fd26647eac9ccc0e8b5f032b0bb0589207bda842eec7fa80542"
+      },
+      "note": "Numerical checks: perimeter 24, area 17.5, two-place area 17.50",
+      "by": "agent",
+      "date": "2026-12-17",
+      "reason": "One variant with fixed numbers: sides 7 and 5, perimeter 24, area 35/2 = 17.50. The sides are different, so rectangle and triangle are not degenerate. The tests mark the area written as 17.5 as partial (a typical precision mistake) and the area off by 1 as partial, so neither equals the model answer. The text, the model answers and the feedback agree.",
+      "agent": "Claude Sonnet 5.5 via Claude Code"
+    }
+  ],
+  "events": [
+    {
+      "before": [],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "1ac22388905936e2",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "7",
+              "5",
+              "7",
+              "5",
+              "24",
+              "7",
+              "5",
+              "35/2"
+            ],
+            "teacher": [
+              [
+                "perimeter",
+                "24"
+              ],
+              [
+                "area",
+                "35/2"
+              ],
+              [
+                "reported",
+                "35/2"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "perimeter",
+                  "type": "numerical",
+                  "teacher": "24",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": false,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                },
+                {
+                  "name": "area",
+                  "type": "numerical",
+                  "teacher": "35/2",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": false,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                },
+                {
+                  "name": "reported",
+                  "type": "numerical",
+                  "teacher": "35/2",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": false,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 0.3,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "NumAbsolute",
+                      "student": "perimeter",
+                      "teacher": "24",
+                      "options": "0.25",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-0-F"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "prt2",
+                  "value": 0.4,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "NumRelative",
+                      "student": "area",
+                      "teacher": "35/2",
+                      "options": "0.02",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt2-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt2-0-F"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "prt3",
+                  "value": 0.3,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "NumDecPlaces",
+                      "student": "reported",
+                      "teacher": "35/2",
+                      "options": "2",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt3-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt3-0-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "p": "7",
+              "q": "5",
+              "ta_perimeter": "24",
+              "ta_area": "35/2"
+            },
+            "checksum": "8a9f55e8501d1fd26647eac9ccc0e8b5f032b0bb0589207bda842eec7fa80542"
+          },
+          "note": "Numerical checks: perimeter 24, area 17.5, two-place area 17.50",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "One variant with fixed numbers: sides 7 and 5, perimeter 24, area 35/2 = 17.50. The sides are different, so rectangle and triangle are not degenerate. The tests mark the area written as 17.5 as partial (a typical precision mistake) and the area off by 1 as partial, so neither equals the model answer. The text, the model answers and the feedback agree.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ]
+    }
+  ]
+}

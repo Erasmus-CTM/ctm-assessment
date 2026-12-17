@@ -76,4 +76,4 @@ format:
 ctm-assessment:
   tab-links: true
   variants:
-    approval: optional
+    approval: agent
