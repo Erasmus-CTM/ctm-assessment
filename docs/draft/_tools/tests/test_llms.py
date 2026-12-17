@@ -120,6 +120,13 @@ class Stops(unittest.TestCase):
         with self.assertRaises(llms.LlmsError):
             llms.write(root, root / '_site')
 
+    def test_a_try_it_paragraph_keeps_all_its_lines(self):
+        root = self.make('---\ntitle: A\n---\n\nTry it above. Press run.\nChange `a = 1` to `a = 2`.\nThe page prints `1`.\n\nNext.\n')
+        llms.write(root, root / '_site', 'https://example.org/docs/')
+        text = (root / '_site' / 'md' / 'a' / 'index.md').read_text(encoding='utf-8')
+        self.assertIn('On the site: Press run.\nChange `a = 1` to `a = 2`.\nThe page prints `1`.\n\nNext.', text)
+        self.assertNotIn('Try it above', text)
+
     def test_a_link_inside_a_code_block_is_not_rewritten(self):
         root = self.make('---\ntitle: A\n---\n\n[a](index.qmd)\n\n```markdown\n[a](index.qmd)\n```\n')
         llms.write(root, root / '_site', 'https://example.org/docs/')

@@ -28,7 +28,7 @@ HEADER = re.compile(r'\A---\n(.*?)\n---\n', re.S)
 INCLUDE = re.compile(r'^\{\{<\s*include\s+(\S+?)\s*>\}\}[ \t]*$', re.M)
 PANEL = re.compile(r'^::: \{\.example-file src="([^"]+)"(?: lang="([^"]+)")?\}(?:\n(.*?))?\n:::[ \t]*$', re.S | re.M)
 LINK = re.compile(r'(\]\()([^)\s]+)(\))')
-TRY_IT = re.compile(r'^Try it above\..*\n\n?', re.M)
+TRY_IT = re.compile(r'^Try it above\. ', re.M)
 COMMENT = re.compile(r'<!--.*?-->\n*', re.S)
 
 INTRO = ('CTM Assessment adds exercises, STACK questions, Python editors and AI feedback to Quarto pages. '
@@ -171,7 +171,7 @@ def render_page(relative, header, source, project, known, base):
     body = expand(split(source)[1], source, project)
     body = rewrite_links(body, source, project, known, base)
     body = body.replace('{{{<', '{{<').replace('>}}}', '>}}')  # Quarto's escaped shortcode, as the page shows it
-    body = TRY_IT.sub('', body)  # the examples run on the site, not in a text file
+    body = TRY_IT.sub('On the site: ', body)  # the examples run on the site, not in a text file
     lines = ['# %s' % title, '']
     if header.get('description'):
         lines += ['> %s' % header['description'], '']
