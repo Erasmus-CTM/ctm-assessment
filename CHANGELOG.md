@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 22113)
-Total output lines: 823
-
 # Changes
 
 ## Unreleased
@@ -52,7 +49,335 @@ Total output lines: 823
   from their `options.yml`, languages, reveal titles, policy fields, migrate exit codes, versions and sources), renders with `ctm-assessment: strict: true`-style behaviour (any CTM filter warning fails the build,
   except the one page and message in `docs/draft/_tools/allowed-warnings.yml`), and a filter (`docs/draft/_filters/example-source.lua`) shows the source of every live example under it. New `docs-draft.yml`
   (main -> `/docs/`, published with the examples site; nightly browser smoke test and pull requests labelled `docs-smoke`; Vale and an offline link check). The shared Maxima runtime is one folder,
- …7113 tokens truncated…ires it.
+  `/runtime/maxima-<hash>/`, named by the hash of the staged `package.json`; `build.py` writes that name into the pages. An activity that a page shows with its source lives in `docs/draft/_examples/NAME.qmd`: the page includes it and shows the file. The draft says "Draft documentation" and is not indexed
+  (`noindex`). Needs `ctm-assessment: strict:` of ctm-libs, `options.yml` files of the components and `stack: runtime-url:` of ctm-stack. `ctm-assessment.lua` reports its nested-JSXGraph warning to strict builds, and `tab-ids.lua` its two tab-id warnings.
+  `tests/test_public_text.py` now also checks the pages of `docs/draft`. Tests: `docs/draft/_tools/tests/`.
+- **Review, consolidation and release records moved out of the public repository** (documentation only, no behaviour change). The earlier review, consolidation and release records (`docs/consolidation/`, `docs/release-1.0/` and the review folders) are no longer in the working tree; they stay in this repository's git history. Wrong or outdated statements in the guides are fixed: JSXGraph is pinned at the upstream `main` commit (upstream merged pull request #2), `ctm-assessment: exam` is listed, Maxima is the default for STACK questions now, and the notes that refer to the 1.0 release or to earlier package steps are removed.
+- **Cached component sources are checked against the commit's own file list.** `scripts/setup-feedback-integration.py` reuses a cached snapshot only if its files match the file list
+  that GitHub gives for the pinned commit (`git/trees/<sha>?recursive=1`, compared by Git blob id); the marker records only the repository and the commit. A cache that differs is fetched
+  again, a fresh download that differs from the list is refused, and if the list cannot be had (offline, rate limit, truncated tree) the script says so and fetches again instead of trusting
+  the cache. The cached copy is replaced only when the new one is complete. Tests: `tests/test_sources.py` (`SnapshotCache`).
+- **Exam site: script paths are checked.** `verify_deployment` (`scripts/p13_assets.py`) also fails, naming the path, on any `.js`, `.mjs`, `.cjs`, `.wasm`, `.py`, `.pyc`, `.whl`, `.zip` or `.so` file of the
+  rendered site (and a gzip copy without its script) that is not a locked application file, not under `_ctm-assets/` at the site root and not on the reviewed list `SITE_SCRIPTS`. A gzip copy of any file must
+  unpack to the bytes of the file it sits next to, and a component has one version folder. Paths are checked, not contents: the listed scripts are not hashed and inline `<script>` code in pages is not
+  checked. The lock and its receipt are unchanged. `docs/exam-site-zip.md` says exactly what is checked. Tests: `tests/test_p13_assets.py` (`UnlistedScripts`).
+- **CI checks that Stop stops Python in WebKit.** `tools/p13-webkit-stop.mjs` runs in the WebKit job of `exam-site-zip.yml` on the plain-LAN exam page: eight Stops across a numpy loop,
+  a loop that catches `KeyboardInterrupt` and `while True: pass`; the browser's CPU (`tools/p13-cpu.mjs`) must read busy while each program runs and idle after each Stop, and the next Run
+  must work. A control run against a copy of the site with the self-stop probe patched out did not show a leak on the macOS runner, so the check shows that Stop works on the shipped build but is not known to catch the leak. See `docs/exam-seb.md`.
+- **`.github/CODEOWNERS`** names AC as owner of the exam lock and receipt files, the asset lock inputs, the scripts that check, build and serve the exam site, `integration/offline-ide/`,
+  `integration/p13-worker/`, `integration/feedback/repos.json`, `.github/workflows/` and the file itself. It takes effect when branch protection for `main` requires review from Code Owners.
+- **The heads of the components are checked at release only** (no behaviour change of the package).
+  `examples-pages.yml` no longer runs `tools/ci/check-component-pins.py --require-heads` before it publishes the examples site: the site may lag behind the component
+  heads between releases. `release.yml` keeps the check (and everything else the gate does) as its first command. `tools/ci/check-component-pins.py` no longer reports a component whose
+  pin file names `main` (or any ref that is not a 40-digit commit) or that has none, as the components stop pinning each other; a component that still pins a commit is
+  compared as before. Tests: `tests/ci-policy.test.cjs`, `tests/test_check_component_pins.py`; docs: `docs/development/ci-policy.md`, `docs/development.md`.
+- **The authoring guide names the runtime that ships, and the pins follow ctm-stack and math-exercise** (no behaviour change). `docs/authoring.md` ("Where the browser's Maxima
+  comes from") said `runtime-v3`, Maxima 5.49 and ECL 26.3.27. It now says `runtime-v4`: Maxima `5.50.0_88_g81ab11aba` (`81ab11abad30`), ECL `26.5.5` (`b32625bd`), Emscripten 4.0.10,
+  and the ECL overlay in `src/c/alloc_2.d` (the fix for issue 860 of the ECL project). The docstring of `stage_stack_native` and the help of `--stack-native` in
+  `scripts/setup-feedback-integration.py` no longer name a runtime tag: they say the release that ctm-stack's `native/release.json` names. `tests/test_public_text.py` fails when the guide
+  names another runtime than `tests/fixtures/ctm-stack-runtime.json`, and when ctm-stack is re-pinned without that file following (the release record is not in this repository; the fixture
+  holds what ctm-stack's `native/release.json` and the release record name at the pinned commit). `integration/feedback/repos.json` pins ctm-stack `77d4221` and math-exercise `5cb399f`
+  (`--update-pins --only ctm-stack,math-exercise`), both merged mains. The P13 lock pins only ctm-libs and pyodide-interaktiv and is unchanged.
+- **`NOTICE`** (no behaviour change) lists what the package and the offline exam site carry from other projects: the licence texts of
+  `integration/assets-licences/` with upstream file, copyright line and Git blob (the MIT text and copyright line of
+  gzuidhof/coi-serviceworker among them), the components with the notices they hold (ports of STACK's proof libraries in ctm-checkers; the
+  upstream AGPL-3.0-or-later notice of coatless-quarto/pyodide in pyodide-interaktiv), and the npm and Python archives. `tests/notices.test.cjs` keeps it in step.
+
+- **The package carries its notices inside `_extensions/`** (`quarto add` installs nothing else). The builder
+  (`ship_licence_notices` in `scripts/setup-feedback-integration.py`) adds this repository's `NOTICE` as
+  `_extensions/ctm-assessment/licenses/ctm-assessment-NOTICE.txt`, the `NOTICE` of each component whose extension folder holds none, and, while the
+  pinned ctm-libs lacks it, the MIT text of coi-serviceworker.js (Guido Zuidhof) from `integration/assets-licences/`; the record
+  (`resolved-repos.json`) hashes them like the other files. `scripts/test-package.py` checks them in the installed course, and
+  `tests/test_licence_notices.py` the builder step. The licence texts that the components keep inside their own extension folders
+  (ctm-libs, ctm-checkers, pyodide-interaktiv: their open PRs) arrive with the next pin of each.
+  Review fix: the SDK bundle `feedback/anthropic-sdk.js` of ctm-libs holds the SDK's own copy of `qs` (BSD-3-Clause, "Copyright (c) 2014, Nathan
+  LaFreniere and other contributors") and the SDK has a `LICENSE-MIT`; `NOTICE` lists them, `integration/assets-licences/` keeps both texts
+  (`anthropic-sdk-qs-BSD-3-Clause.txt`, `anthropic-sdk-MIT.txt`) and the builder adds them to the package while the pinned ctm-libs lacks them,
+  as it does for the coi-serviceworker text (`EXTRA_LICENCE_TEXTS`; `scripts/test-package.py` checks them in the installed course). Once
+  `repos.json` pins a ctm-libs that holds them in its `LICENSES/` (and the extension folders of the other components hold their `LICENSE`),
+  the `EXTRA_LICENCE_TEXTS` entries of the builder and the two SDK texts in `integration/assets-licences/` can be dropped (the coi-serviceworker
+  text stays there: the offline exam site ships it from that file, see `scripts/p13_assets.py`).
+  The SDK bundle also holds the SDK's vendored partial-json-parser (MIT, "Copyright (c) 2017 indgov"; its package.json says ISC) and code modified from
+  host-environment (MIT, "Copyright (c) 2015 James Messinger"): both are listed, kept in `integration/assets-licences/` and added by the builder like the
+  others (five `EXTRA_LICENCE_TEXTS` entries in all, and four SDK texts that can be dropped with them). The builder and `scripts/test-package.py` count a
+  licence text only from `LICENSE*`, `COPYING*`, `*.LICENSE` files and `LICENSES/` folders, not from a file that merely quotes the copyright line
+  (`tests/test_licence_notices.py`).
+  Final re-pin (run `p13-lock-review.yml` 49351760356 on this branch): `repos.json` pins every component at its merged `main` (ctm-libs `3611c3c`, ctm-checkers `afb3248`,
+  ctm-stack `d9afed2`, math-exercise `b0576ae`, py-exercise `aa14f16`) and pyodide-interaktiv `a91a793` (head of `feature/shared-feedback-integration`); the P13 complete
+  lock is regenerated for ctm-libs `3611c3c` and pyodide-interaktiv `a91a793` (3,230 files, `e7dcee77…`; 19 added commit-named paths, only `manifest.json` and
+  `THIRD-PARTY-NOTICES.md` changed, nothing removed, zero network calls during carry).
+  With ctm-libs `3611c3c` (which ships the SDK bundle's four texts in its `LICENSES/`) the four SDK entries of `EXTRA_LICENCE_TEXTS` and the four copies in
+  `integration/assets-licences/` are dropped (the coi-serviceworker entry and text stay: `scripts/p13_assets.py` ships it); the licence scan ignores the
+  `*-NOTICE.txt` copies in `licenses/`; NOTICE names the SDK's borrowed line decoder and ReadableStream polyfill (as ctm-libs' NOTICE does).
+
+Towards **1.0.0**:
+
+- **Exam docs say what is not tamper-proof:** `docs/exam-site-zip.md` and `docs/exam-seb.md`
+  state that math-exercise and py-exercise are practice tools, that learner code shares their interpreter, and that
+  their verdicts, shown or exported, are not exam evidence; the exam IDE is pyodide-interaktiv. The wording of the
+  export (`CTMStore.exportItems`) is unchanged.
+  The page also says that pyodide-interaktiv windows are not guarded (their cells share state and are not reset
+  between cells, and that state can reach later checks on the page) and that the guard around a py-exercise run
+  protects against accidents only. The AI-feedback key is kept in the tab by default; a key that an earlier version
+  saved on the device stays until the learner saves the settings dialog with "This tab" (`docs/reference.md`).
+
+- **The package ships the reviewed components:** the
+  published package pinned ctm-stack `5a38834`, which is 140 commits behind
+  `main` and lacks the TeX and HTML defences (`UNSAFE_TEX`, `neutraliseTeX`,
+  `guardTree`). `integration/feedback/repos.json` now pins ctm-stack `192b078`,
+  ctm-checkers `4090d65`, ctm-libs `075658f`, math-exercise `94883be`,
+  py-exercise `f8619ce` (all `main` heads) and pyodide-interaktiv `966d5c6`
+  (head of `feature/shared-feedback-integration`). The P13 complete lock of
+  the exam site (`integration/p13-complete-assets.json`) is regenerated for
+  ctm-libs `075658f` and pyodide-interaktiv `966d5c6` with
+  `p13-lock-review.yml` (3,230 files, `d95d51b2…`; same shape as the
+  6 December lock: only the commit-named paths, `manifest.json` and
+  `THIRD-PARTY-NOTICES.md` change). The exam site has no release yet, so on
+  AC's instruction the lock is re-pinned with the package until AC confirms a
+  release.
+
+- **Moving a project to the package:** `python3
+  _extensions/ctm-assessment/migrate-project.py` (`py ...` on Windows; shipped
+  with the package; Python 3.9 or later, standard library only) moves the
+  separately added copies of the components (`_extensions/<owner>/ctm-libs`,
+  `ai-feedback`, `math-exercise`, `py-exercise`, `pyodide-interaktiv`,
+  `ctm-stack`, `ctm-checkers`, an old `_extensions/ai-feedback`, a leftover
+  `_extensions/jsxgraph/jsxgraph`) into `.ctm-migration-backup/<UTC
+  time>/files/`. It deletes nothing, moves a folder only when it is a CTM
+  component, and leaves symbolic links, paths outside the project, components
+  the package does not ship (`stack-sympy`) and other extensions where they are.
+  Without `--filters` it repairs only the `filters:` entries that the move would
+  break or that rest on Quarto's find-by-name: `ai-feedback` and
+  `<owner>/ai-feedback` become `ctm-libs` (dropped when the list names it
+  already), `<owner>/<component>` becomes `<component>`. `--filters` replaces
+  every CTM name by one `ctm-assessment`. Only the filter lines are edited, as
+  text. `--undo [UTC time]` moves everything back and restores the rewritten
+  files, never overwriting. Front matter that does not start the page, extra
+  YAML blocks, `metadata-files:` entries, explicit `.lua` paths and nested
+  `**/_extensions/<owner>/<component>` folders are reported, not changed.
+  `--dry-run` reports only; `--check` exits 1 while anything is left (for CI).
+  `<owner>/<component>` entries are rewritten only when that folder moves or is
+  absent and no file (a folder does not count) of that name sits next to the
+  page or in the project. When something is left for hand edits the script exits with status 3
+  after the safe work; an interrupted or failed `--undo` resumes where it
+  stopped, and `--undo` works without the package.
+  New projects load CTM Assessment (`filters: [ctm-assessment]`); installing and
+  loading pyodide-interaktiv, math-exercise or py-exercise directly is kept only
+  for existing (legacy) projects.
+  See [Moving a project](docs/installation.md#moving-a-project-to-ctm-assessment).
+- **JSXGraph from upstream:** the package pins jsxgraph/jsxgraph-quarto
+  5cd0d1e (`main`), upstream's merge of the fixes proposed from the fork
+  (upstream #2). Its tree equals the fork pin 49a1c7d, so no shipped byte
+  changes (D8, M14). An upstream release tag on it is still needed for 1.0.0.
+- **Offline exam website:** a third page, **Exercises** (a math-exercise and a
+  py-exercise on the shared worker), graded in CI with every external request
+  refused and served by the ZIP's own `serve.py`
+  (`tools/offline-ide-exercises.mjs`). The ZIP ships `serve.py` and
+  `README-IT.txt`; `SHA256SUMS` is published beside it; a release tag attaches
+  the accepted ZIP to the GitHub release. New [SEB guide](docs/exam-seb.md)
+  for exam IT with AC's manual check form.
+- **Offline server** (`scripts/serve-offline.py`, shipped as `serve.py`):
+  HTTP/1.1 keep-alive with an idle timeout, one digest per file version (M17),
+  and asset headers at any path prefix (R-03).
+- **Release chain:** `release-check.py` requires the version's CHANGELOG
+  section to name every pin (M6); `--remote` requires a release tag on every
+  pinned commit and agreeing component CI pins (H3) and writes the release
+  manifest, attached to the release. `install-project.py --release` binds a Git
+  checkout to the clean tag (R-04). Cached component sources are reused only
+  while they match the inventory recorded at extraction (R-01).
+- **Removed:** the review-ref and option alias `ai-feedback` for ctm-libs
+  (accepted until 0.13), `--refresh` and the one-off workflow
+  `current-closure-store-d2.yml` (L8, M24).
+- **Components for review** (branches `claude/nice-dirac-uz5r4x`, named by
+  this branch's `CTM-Review-Refs` trailer; the package re-pins them when they
+  merge):
+  - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic
+    (GR-1); learner answers admitted by token, no Python evaluation (A-01/M3).
+  - ctm-libs: bounded AI feedback streams with an explicit end (P01, P02);
+    `ctm-assessment: exam: true` (M18), set by the generated exam profile; a
+    local build stops at STACK questions (X-2); one installation per page by
+    code identity (B1).
+  - math-exercise: a restored practice key is computed again (GR-4); every
+    answer field has an accessible name (UX-1).
+  - ctm-stack: native Maxima is the online default (D4), after a SymPy/Maxima
+    parity check over the example questions; runtime-v3 staging ships in the
+    extension; the package tests stage it and render a default-CAS card. Native
+    Maxima offers a question's Moodle deployed seeds first. A "Native STACK"
+    section (ctm-stack#43, stacked on #42) runs simple native questions, STACK
+    XML with a sandboxed JSXGraph subset and the corpus on runtime-v3, plus a
+    page of custom Python checkers marked as diverging development.
+    The sandboxed STACK board frame carries STACK's pinned JSXGraph 1.12.2 in
+    `_extensions/ctm-stack/stack-board/`, separate from the jsxgraph component's
+    build; the two never share a page context.
+  - py-exercise, pyodide-interaktiv (shipped ctm-libs synced), ctm-demo: CI
+    pins, docs and retired October workflows.
+- **Review pins:** while the branches are under review, `integration/feedback/repos.json`
+  pins the component review heads (ctm-libs 3916076, pyodide-interaktiv 239036f,
+  math-exercise e8ba6ba, py-exercise ced7577, ctm-checkers 8ece8a1, ctm-stack 5a38834,
+  the head of ctm-stack#43, which contains #42's 49c4522). The release re-pins once, to the tags.
+- **P13 lock:** the receipt records AC's approved complete lock
+  5d1df03465f946ecdd15f4453fa931559ecd5ea661fd2f12336f86b850d650cc for ctm-libs 3916076 and
+  pyodide-interaktiv 239036f (lock-review run 47638678186); the eight application
+  files are byte-identical to the 2 December lock, only the commit-named paths move.
+- **Docs:** the documentation index separates guides from project records;
+  the authoring guide has a STACK activity; the README mentions STACK and the
+  exam website.
+
+- Pins ctm-libs 66caad6: AI feedback works with Claude. A base URL on
+  api.anthropic.com (the new "Claude (Anthropic)" entry under paid services)
+  uses Anthropic's Messages API through the official Anthropic SDK, loaded only
+  then, instead of chat/completions, which the browser blocked ("NetworkError
+  when attempting to fetch resource"). The P13 receipt records AC's approved
+  complete lock 76b80cae374f6f39cb4e879dd30b2e78041627c46daaa90b1767c11f1893233e for ctm-libs
+  66caad6 and pyodide-interaktiv db12915 (lock-review run 46899377803); its
+  Pyodide worker now carries 67925e2's quiet package loading.
+- Pins ctm-libs 5761529 and pyodide-interaktiv db12915: a page shows one
+  settings gear (in the Pyodide status row when there is one); the dialog lists
+  AI feedback first; the API base URL and model fields offer suggestions through
+  a ▾ (free providers, local servers, fetched models with type-to-filter) and an
+  ⓘ explains how to get a key. The P13 lock is unchanged.
+- Pins ctm-libs 67925e2: Python cells, py-exercise and math-exercise no
+  longer show Pyodide's package loading messages ("Loading mpmath, sympy",
+  "No new packages to load") in their output. Pyodide 0.27.7 and later print
+  them to the cell's stdout; the worker now silences them. The P13 lock
+  (ctm-libs 972cae3) is unchanged.
+- `quarto add` now works on Windows: the package is also published as
+  `ctm-assessment.zip` (same files as the `.tar.gz`; Quarto on Windows unpacks
+  every downloaded archive as a ZIP, so the `.tar.gz` failed there with
+  `InvalidDataException`). Use
+  `quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip`.
+  The build installs both archives and checks that the files are identical; the
+  release workflow attaches the `.zip`. The `.tar.gz` stays. Installation guide,
+  development guide and README name the `.zip`. The install hints in error
+  messages of the components still show the `.tar.gz` URL (still valid on
+  macOS and Linux).
+- Code editors (pyodide-interaktiv, py-exercise) and large math-exercise text
+  areas get a size switch with arrow buttons at the bottom right: normal, larger
+  (60% of the window) and full screen. A click beside the field or Escape makes
+  it smaller again. The switch comes from the package itself
+  (`ctm-resize.js`, `ctm-resize.css`) and works with the pinned components as
+  they are.
+- Pins ctm-libs 972cae3 (ctm-libs#64): image feedback activities can opt into
+  one correction exchange with `corrections="true"` (with `image-upload="true"`).
+  After direct API feedback on an uploaded response image, a student can point
+  out a misreading; the clarification is checked against the original image and
+  preceding feedback, the corrected feedback restarts at hint 1, and later hints
+  keep the clarification without reopening the exchange. Changed work needs a
+  new upload. Typed answers survive uploads; changed policy, language or
+  provider settings ask for fresh feedback instead of sending. Off by default.
+  The P13 receipt records AC's approved complete lock
+  c169a36d35c17c5fc59c0e46c0262dbc1e2733cd97629148f7fd0c7f51ff17fc for
+  ctm-libs 972cae3 and pyodide-interaktiv 793a872 (lock-review run
+  41188933116); the P13 application bytes are unchanged.
+- Pins ctm-checkers 4cff6aa (ctm-checkers#46) and math-exercise 39df17e
+  (math-exercise#45): similar problems accept model output that means the
+  same. Givens may use `ln` and `e` (Euler's number); a custom-checked field
+  keeps its authored checker and variables when the model leaves them out or
+  writes them differently; an answer such as `y = x - 1` is its right-hand
+  side, and the independent solve may answer with JSON numbers. A Python error
+  is reported by its last line. The P13 lock (ctm-libs, pyodide-interaktiv) is
+  unchanged.
+- Pins ctm-libs b1e7ec8 (ctm-libs#62, #63): calls that may run longer than
+  60 s (similar-problem generation, the independent solve) stream the reply,
+  so a proxy in front of the provider no longer closes the silent connection
+  of a reasoning model and the browser no longer reports it as "Could not
+  contact the provider"; a provider that rejects streaming is asked again
+  without it. That message now names the seconds elapsed and the browser's
+  reason. A corrective retry keeps one system message at the beginning
+  (Qwen3 rejected a second one with "System message must be at the
+  beginning"). The P13 receipt records AC's approved complete lock
+  8af1796043a4bc22d57121b089f593bbd9e95dddfde10ae08fc98451407e32d9 for
+  ctm-libs b1e7ec8 and pyodide-interaktiv 793a872 (lock-review run
+  40889517603); the P13 application bytes are unchanged.
+- Pins ctm-checkers fde317a (ctm-checkers#45) and math-exercise 17f1ace
+  (math-exercise#44): similar problems can change the givens of a
+  custom-checked exercise. `#| givens:` gives a custom checker exact data
+  without variants, `#| similar-data:` names the givens a generated problem
+  may replace; ctm-checkers' `bind_data` admits the model's text through the
+  restricted grammar and returns LaTeX (`\ln`). Numeric recipe keys are
+  compared under the field's tolerance; nested powers and `gamma` in generated
+  mathematics are bounded. The P13 lock (ctm-libs, pyodide-interaktiv) is
+  unchanged.
+- Pins ctm-libs 141cf51 (ctm-libs#61, on top of #60): a worker that WebKit
+  does not end on Stop now stops itself, also inside long C calls. The page
+  revokes a blob URL before it terminates the worker; once a command has run
+  for a second, the worker checks that URL at most every 250 ms, raises one
+  KeyboardInterrupt and, if the program goes on, waits in a JavaScript loop
+  where WebKit ends it (WebKit only; Chromium and Firefox end terminated
+  workers themselves). With #60 alone, `while True: sum(range(10**6))` still left a thread
+  per Stop (Safari: restarts 10-27 s, 299% CPU after 8 Stops). The P13
+  receipt records AC's approved complete lock
+  2c52f5f04349db887d848967e07e2ddf604b99a1282ae9947d37f5baf63bc4c4 for
+  ctm-libs 141cf51 and pyodide-interaktiv 793a872 (lock-review run
+  40689723819).
+- Pins ctm-libs 244d249 (ctm-libs#60): Stop on a runaway program no longer
+  leaves a busy thread behind in Safari and SEB. WebKit does not end a worker
+  that runs a WebAssembly loop when the page terminates it, so on plain LAN
+  HTTP every Stop of a pure-Python loop kept one core busy until the tab's
+  process ended; later restarts slowed from about 4 s to 20-150 s on the
+  3-core macOS runner, which starved the P13 WebKit acceptance into its
+  intermittent 30 s control timeouts. The P13 receipt records AC's approved
+  complete lock
+  09a18eb922c28355cffbf4b3a02af2f1f60fb000990386ddcf89cd346eb0be92 for
+  ctm-libs 244d249 and pyodide-interaktiv 793a872 (lock-review run
+  40647101655).
+- Pins py-exercise 5682787, ctm-checkers 57823df (shared STACK expression
+  admission, ctm-checkers#41), ctm-stack e8437f1 (README and authoring guide;
+  CI pins and browser tests for the current ctm-libs) and pyodide-interaktiv
+  793a872 (standalone install names the integration branch; ships ctm-libs
+  33fd5a5, the commit the package pins). ctm-libs 33fd5a5, math-exercise
+  bf29269 and the JSXGraph fork are unchanged. The P13 receipt records AC's
+  approved complete lock
+  252f271a5639163534eb2146b3e5bcb6c00cf38facf0db65cb9b9c4587fe5387 for ctm-libs
+  33fd5a5 and pyodide-interaktiv 793a872 (deployed bytes identical to d9a539f;
+  only the commit-named paths change).
+- Pins ctm-libs 33fd5a5 and math-exercise bf29269. Similar-problem generation
+  gets 300 seconds per provider request, and a corrective retry gets a fresh
+  budget instead of the rest of the first call (ctm-libs#58). Generated and
+  authored math that spans several lines, or a bare `\begin{pmatrix}` without
+  `$`, is typeset instead of shown as raw TeX, and the independent solve may
+  take 180 seconds (math-exercise#43).
+- `scripts/serve-offline.py --cert/--key` does the TLS handshake in each
+  request's thread, with a 30 s limit: before, one client that connected and
+  sent nothing stalled every other client of the exam dry run.
+- Docs: the installation guide and reference name ctm-stack, its build-time
+  SymPy, the exact browser-library versions, the JSXGraph fork, the branch for
+  standalone pyodide-interaktiv, the `ctm-assessment:` saving, export, progress,
+  storage, asset and variant keys, the languages per component, and what a
+  build without AI feedback needs; no release is claimed before one is tagged.
+- Complete consolidation U3c: ctm-libs no longer ships the ai-feedback
+  extension alias. Keep pyodide-interaktiv's standalone forwarder outside
+  the package, and retain the stale-version check with migration advice.
+  Tests use `CTM_LIBS_EXTENSION` for shared feedback files.
+- `scripts/serve-offline.py` refuses a symlink loop with 403 on Python 3.13
+  too (3.13 no longer raises on a loop in non-strict path resolution).
+- CI: a fast tier on every pull request (all unit tests, no render), the
+  component tests on re-pin pull requests, and a nightly warning-only run
+  against component branch tips with a report of component CI pins that
+  differ from `repos.json` (`docs/development/ci-policy.md`). Parity
+  expected-difference entries accept a changed verdict only when they name
+  the case or carry a witness.
+
+- **Publication stops on a stale pin:**
+  `tools/ci/check-component-pins.py --require-heads` fails when a component of
+  `integration/feedback/repos.json` owned by Erasmus-CTM is not the head of its
+  branch, or when a head cannot be read. The publish job of `examples-pages.yml`
+  runs it on `main` before it builds the package; pull requests and branches
+  are not stopped. `release.yml` runs it as its first command. `--heads` only
+  reports. An entry of `repos.json` may carry
+  `"lags-head": {"head": "<sha>", "reason": "..."}` (a recorded decision to stay
+  behind): it holds only while the live branch head is that recorded commit, so
+  a later commit fails the check again, and the reason is reported on every run.
+  The check compares the owner without regard to case and requires `main` (for
+  pyodide-interaktiv its integration branch) whatever the checked file names. The P13 complete lock is re-pinned with the package
+  until AC confirms a release of the exam site. The
+  release rule is in
+  `docs/development/ci-policy.md` and the runbook.
+- **The nightly "Track component branches" run works again:** it failed every
+  night since 6 December at "Install Chromium", because `ubuntu-latest` moved to
+  a release that Playwright 1.55 does not support. The jobs that install
+  Chromium (`track-components`, `weekly`, `offline-browser`, `measure-loading`,
+  `release`) now run on `ubuntu-24.04`, and a policy test requires it.
 - **Moving a project: temporary file:** `migrate-project.py`
   writes a rewritten page through a temporary file that is created new in the
   page's folder (`tempfile.mkstemp`), so a link or a file that is already named
