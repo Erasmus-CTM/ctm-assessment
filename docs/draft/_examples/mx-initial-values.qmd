@@ -1,12 +1,15 @@
 ```{.math-exercise}
 #| label: mx-initial-value
-#| initial-values: ["40"]
+#| initial-values: ["0.45"]
 #| tests:
-#|   - name: the right answer
-#|     answers: [raw("42")]
+#|   - name: as a fraction
+#|     answers: [raw("3/4")]
+#|     expect: correct
+#|   - name: as a decimal
+#|     answers: [raw("0.75")]
 #|     expect: correct
 #|   - name: the draft left as it is
-#|     answers: [raw("40")]
+#|     answers: [raw("0.45")]
 #|     expect: wrong
-What is $6\cdot7$? _[42]
+How many hours are 45 minutes? _[3/4]
 ```

@@ -5,11 +5,11 @@
 #| partial-credit: true
 #| tests:
 #|   - name: both roots, any order
-#|     answers: ['raw("-2, 2")']
+#|     answers: ['raw("2, 0")']
 #|     expect: correct
-#|   - name: only one root
+#|   - name: divided by x and lost the root 0
 #|     answers: [raw("2")]
 #|     expect: partial
 #|     score: 0.5
-Solve $x^2=4$. List all solutions, separated by commas: __[2, -2]
+Solve $x^2=2x$. List all solutions, separated by commas: __[0, 2]
 ```

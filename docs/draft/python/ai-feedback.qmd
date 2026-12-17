@@ -31,10 +31,10 @@ Two more lines help the AI to pitch its advice: `#| learner-level: first program
 
 ## See what the AI gets
 
-*Programming, week 3. Students practise a running total.*
+*Programming, week 3. Students practise a loop that finds the largest value.*
 
-The starter keeps only the last value. Students press **Check**, see that some tests fail, and ask for help.
-The message holds the task, the student's code, and the rules (here: do not use `sum`).
+The starter keeps the last value, not the larger one. Students press **Check**, see that some tests fail, and ask for help.
+The message holds the task, the student's code, and the rules (here: do not use `max`).
 After a **Check** of the same code it also says how many tests passed and what the code printed.
 `context: none` keeps the text of this page out of the message. Leave it out in your course, so the AI can read your lesson text.
 This page has `feedback: true` in its header. If you copy the example, add that line to your page too.

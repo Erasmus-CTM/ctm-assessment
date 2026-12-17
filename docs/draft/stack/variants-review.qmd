@@ -13,9 +13,7 @@ The page saves your decisions in a file, `_variants/<label>.yml`. Keep it in you
 
 ## Look at the variants students get
 
-Try the card. Press **New variant** to see other numbers.
-
-{{< include ../_examples/stack-expand-product.qmd >}}
+Try the card in [Put a question on a page](index.qmd#put-a-question-on-a-page). Press **New variant** to see other numbers.
 
 The question's numbers come from the question variables in the XML. `a:rand(4)+2;` picks a number from 2 to 5.
 On Maxima, the first variants use the seeds that Moodle had deployed for the question. The tool adds more seeds after them.

@@ -11,7 +11,7 @@ These pages hold more math exercises to copy, grouped by topic. Each example sho
 | [More ways to check an answer](more-checks.qmd) | Field widths, a collapsible exercise, one fraction and a draft answer in the field. |
 | [Algebra and calculus drills](more-algebra.qmd) | Radicals, a logarithm derivative, a trigonometric value and complex numbers. |
 | [Answers that can be right in many ways](more-open-ended.qmd) | A relation between fields, a field that holds an expression, and a process. |
-| [Linear algebra with matrices of any size](more-linear-algebra.qmd) | Bases of subspaces and of a space of polynomials, a Hessian, an adjacency matrix and a list of points. |
+| [Linear algebra with matrices of any size](more-linear-algebra.qmd) | Bases of a row space and of a space of polynomials, a Hessian, an adjacency matrix and a list of points. |
 | [Answers on a graph or a diagram](more-graphical.qmd) | Points, curves, sliders and 3D regions on a board. |
 | [Variants and similar problems](more-variants.qmd) | Generated variants from a template and practice problems that an AI makes. |
 | [Feedback that uses the lesson](more-feedback-context.qmd) | AI feedback that reads a named note, or no note at all. |

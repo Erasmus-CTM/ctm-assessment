@@ -17,7 +17,7 @@ This one accepts any antiderivative of $2x$.
 
 {{< include ../_examples/math-antiderivative.qmd >}}
 
-Type `x^2+7`. It is correct. Type `2` and you see the message from the check.
+Type `x^2+7`. It is correct. Type `2` and you see the message from the check. Change `2*x` in the check to ask for the antiderivative of another function.
 
 Here is what the pieces are:
 
@@ -67,7 +67,7 @@ Add NetworkX or any other package that your check imports. To choose which Pytho
 
 For answers that are not typed expressions, such as a matrix or a diagram, write the tests in Python.
 Define `test(check, symbols)` and call `check` with a response. Use ordinary `assert` lines.
-The next two sections show this.
+The basis example in [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size) shows this.
 
 For longer tests, put them in a file and name it: `#| tests: exercises/tests/basis.py`.
 The path starts at your project folder. The file defines `test(check, symbols)`.
@@ -80,8 +80,9 @@ The tests cover each outcome.
 
 {{< include ../_examples/math-logarithm.qmd >}}
 
-Type `2`, then `(a-2)/(1/2*a-1)`, then `1/2`. You see three different messages.
-In a test, `expect: partial` with `score: 0.5` checks the half marks.
+Type `2`, then `(a-2)/(1/2*a-1)`, then `1/2`. You see three different messages. The last one is what you get by reading $\ln\sqrt{b}$ as $2\ln b$.
+In a test, `expect: partial` with `score: 0.5` checks the half marks. Tests like these catch a check that is too strict or too loose before students meet it.
+This example is a shorter version of an exercise in [freehand_ai_assessment](https://github.com/aacchhee/freehand_ai_assessment).
 
 ## Check a basis
 
@@ -89,16 +90,13 @@ For "find a basis" questions, `assess_basis` does the work. It checks that the v
 that they are independent and that there are enough of them. It marks each column or row and tells the student what is missing.
 You only say what the space is.
 
-{{< include ../_examples/math-basis.qmd >}}
+The example with a live matrix is in [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size). It asks for a basis of the plane $x+y+z=0$. If you know the dimension, write it as a number: `target_dimension=2`. For this plane, `belongs` is `lambda v: simplify(v[0] + v[1] + v[2]) == 0`.
 
-Use the **+** next to the column count to add a column.
-Try one vector first. You see which columns are fine and that you need more.
-
-You name the matrix in the question with `mat{name=B, ...}`. The same name goes into `assess_basis`. These are the arguments:
+You name the matrix in the question with `mat{name=Z, ...}`. The same name goes into `assess_basis`. These are the arguments:
 
 | Argument | Meaning |
 |---|---|
-| the matrix | The student's matrix, here `response["inputs"]["B"]["matrix"]`. |
+| the matrix | The student's matrix, here `response["inputs"]["Z"]["matrix"]`. |
 | `axis` | `"columns"` or `"rows"`: where the student writes the vectors. |
 | `target_dimension` | How many vectors a basis of the space has. |
 | `belongs` | A function that says whether one vector is in the space. It is never called for a zero vector. |
@@ -113,11 +111,7 @@ The student's answer can be a drawing. Give the board an `assessment_id`, and re
 In the exercise, name the board with `response: jsxgraph:<assessment_id>`.
 The check then receives that data as `response`.
 
-::: {.example-file src="_examples/math-point-on-board.qmd" lang="markdown"}
-{{< include ../_examples/math-point-on-board.qmd >}}
-:::
-
-Check with the point where it starts: it is below the line. Drag $P$ above the line and check again.
+[Boards in exercises](../jsxgraph/boards-in-exercises.qmd#let-the-answer-be-a-point) has an example: students move a point, and the check reads where it is.
 
 `embed-response: true` puts the board inside the exercise. Without it, the board stays where you put it on the page.
 The response can be any JSON: numbers, lists and text.

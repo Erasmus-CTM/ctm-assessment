@@ -2,9 +2,9 @@
 #| label: explore-worked-example
 #| read-only: true
 #| autorun: true
-values = [3, 5, 2]
-total = 0
-for value in values:
-    total = total + value
-    print("added", value, "-> total is", total)
+a = 0
+b = 1
+for step in range(1, 9):
+    print("number", step, "is", a)
+    a, b = b, a + b
 ```

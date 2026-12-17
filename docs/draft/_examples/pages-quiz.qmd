@@ -1,16 +1,16 @@
 ::: {.quiz #week3-quiz}
 :::
 
-Differentiate $x^3$.
+Compute $\displaystyle\lim_{x\to 0}\frac{\sin 3x}{x}$.
 
 ```{.math-exercise}
-#| label: quiz-derivative
-#| vars: x
+#| label: quiz-limit
+#| mode: numeric
 #| tests:
-#|   - {name: power rule, answers: [raw("3x^2")], expect: correct}
-#|   - {name: exponent only, answers: [raw("x^2")], expect: wrong}
+#|   - {name: right answer, answers: [raw("3")], expect: correct}
+#|   - {name: forgot the factor 3, answers: [raw("1")], expect: wrong}
 
-$\dfrac{d}{dx}x^3=$ _[3x^2]
+$\displaystyle\lim_{x\to 0}\frac{\sin 3x}{x}=$ _[3]
 ```
 
 Compute $\displaystyle\int_0^1 2x\,dx$.

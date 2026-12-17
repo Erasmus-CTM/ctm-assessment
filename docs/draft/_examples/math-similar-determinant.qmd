@@ -1,0 +1,15 @@
+```{.math-exercise}
+#| label: determinant-practice
+#| similar: true
+#| harder: Use a 3 by 3 matrix with small integer entries.
+#| simpler: Use a diagonal matrix.
+#| same: Change the entries. The formula ad - bc must be enough.
+#| tests:
+#|   - name: the determinant
+#|     answers: [raw("5")]
+#|     expect: correct
+#|   - name: added the products instead of subtracting
+#|     answers: [raw("7")]
+#|     expect: wrong
+For $A=\begin{pmatrix}2&1\\1&3\end{pmatrix}$, find $\det A=$ _[5]
+```

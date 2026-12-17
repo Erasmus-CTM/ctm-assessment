@@ -1,29 +1,29 @@
 ::::: {.panel-tabset}
-### Theory {#fall-theory}
+### Theory {#ohm-theory}
 
-A stone dropped from rest falls $s=\tfrac12 g t^2$ in time $t$.
-Ready? [Go to the exercise](#fall-exercise).
+Ohm's law: the voltage across a resistor is $U=R\cdot I$.
+Ready? [Go to the exercise](#ohm-exercise).
 
-### Exercise {#fall-exercise}
+### Exercise {#ohm-exercise}
 
-How far does a stone fall in $2.0\,\mathrm{s}$? Use $g=9.8\,\mathrm{m/s^2}$.
+A current of $0.5\,\mathrm{A}$ flows through a resistor of $12\,\Omega$. What is the voltage?
 
 ```{.math-exercise}
-#| label: fall-distance
+#| label: ohm-voltage
 #| mode: numeric
-#| tolerance: 0.1
+#| tolerance: 0.01
 #| tests:
-#|   - {name: right answer, answers: [raw("19.6")], expect: correct}
-#|   - {name: forgot the one half, answers: [raw("39.2")], expect: wrong}
+#|   - {name: right answer, answers: [raw("6")], expect: correct}
+#|   - {name: divided instead of multiplied, answers: [raw("24")], expect: wrong}
 
-Distance: _[19.6] m
+Voltage: _[6] V
 ```
 
-::: {.hint #fall-hint title="Hint"}
-Do not forget the factor $\tfrac12$.
+::: {.hint #ohm-hint title="Hint"}
+Multiply the resistance by the current.
 :::
 
-### Summary {#fall-summary}
+### Summary {#ohm-summary}
 
-Stuck on the exercise? [Open the hint](#fall-hint).
+Stuck on the exercise? [Open the hint](#ohm-hint).
 :::::

@@ -22,9 +22,7 @@ Add `_ctm-stack-native/` to your `.gitignore`. Quarto does not publish the folde
 
 If a render says "Stage the owned runtime-v4 package", the folder is missing. Run the command above, or choose [SymPy](choose-backend.qmd).
 
-To test the files, open a page with a card, press **Check answer** twice and see the mark.
-
-{{< include ../_examples/stack-expand-product.qmd >}}
+To test the files, open the card in [Put a question on a page](index.qmd#put-a-question-on-a-page) and press **Check answer** twice.
 
 ## Use the files in GitHub Actions
 

@@ -1,15 +1,15 @@
 ```{.math-exercise}
-#| label: exact-fraction
+#| label: exact-rounded
 #| mode: exact
 #| tests:
-#|   - name: reduced
-#|     answers: [raw("3/4")]
+#|   - name: rounded to two decimals
+#|     answers: [raw("3.14")]
 #|     expect: correct
-#|   - name: not reduced
-#|     answers: [raw("6/8")]
+#|   - name: more decimals
+#|     answers: [raw("3.1416")]
 #|     expect: wrong
-#|   - name: decimal instead of a fraction
-#|     answers: [raw("0.75")]
+#|   - name: a fraction instead of a decimal
+#|     answers: [raw("22/7")]
 #|     expect: wrong
-Write $\frac{6}{8}$ as a fraction in lowest terms: _[3/4]
+Round $\pi$ to two decimal places: _[3.14]
 ```

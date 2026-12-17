@@ -14,13 +14,13 @@ In **copy mode** students paste that message into an AI chat they already use. T
 2. Paste the activity below into your page.
 3. Render the page, open it and press **Feedback**.
 
-{{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
+{{< include ../_examples/feedback-german-morning-intro.qmd >}}
 
-::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
-{{< include ../_examples/feedback-spanish-morning.qmd >}}
+::: {.example-file src="_examples/feedback-german-morning.qmd" lang="markdown"}
+{{< include ../_examples/feedback-german-morning.qmd >}}
 :::
 
-{{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
+{{< include ../_examples/feedback-german-morning-outro.qmd >}}
 
 ## What the parts do
 
@@ -32,7 +32,7 @@ In **copy mode** students paste that message into an AI chat they already use. T
 | `profile` | The kind of help: `review` (the default), `language-quality`, `translation`, `python` or `mathematics`. |
 | `response-language` | The language students write in. |
 | `feedback-language` | The language of the advice. |
-| `learner-level` | A few words about the course level, for example "Spanish course 1". |
+| `learner-level` | A few words about the course level, for example "German course 1". |
 | `context="none"` | Leaves out the text around the activity. See [lesson text](context.qmd). |
 
 Do not put model answers or private notes in the criteria. Anyone can read them in the copied message or in the page source.

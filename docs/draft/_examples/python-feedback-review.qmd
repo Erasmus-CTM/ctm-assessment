@@ -1,20 +1,20 @@
-Here `total_positive(values)` works. Press **Feedback** to review how easy it is to read.
+Here `is_sorted(values)` works. Press **Feedback** to review how easy it is to read.
 
 ```{.py-exercise}
 #| label: py-feedback-review
-#| task: Review total_positive(values), which returns the sum of the values that are greater than zero. Keep its behaviour. Help the student write clearer code.
+#| task: Review is_sorted(values), which returns True when every value is at most the next one. Keep its behaviour. Help the student write clearer code.
 #| feedback-policy: python-readability-review
 #| context: none
-def total_positive(values):
-    s = 0
-    for i in range(len(values)):
-        if values[i] > 0:
-            s = s + values[i]
-    return s
+def is_sorted(values):
+    ok = True
+    for i in range(len(values) - 1):
+        if values[i] > values[i + 1]:
+            ok = False
+    return ok
 
 ## TESTS ##
-assert total_positive([4, -7, 2]) == 6, "Add only the positive values"
-assert total_positive([-3, -1]) == 0, "If all values are negative, the total is 0"
-assert total_positive([0, 5]) == 5, "Zero adds nothing"
-assert total_positive([]) == 0, "An empty list has the total 0"
+assert is_sorted([1, 2, 2, 5]) is True, "Equal neighbours are allowed"
+assert is_sorted([3, 1]) is False, "A value larger than the next one means the list is not sorted"
+assert is_sorted([7]) is True, "One value is sorted"
+assert is_sorted([]) is True, "An empty list is sorted"
 ```

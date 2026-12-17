@@ -25,7 +25,7 @@ This is the default, `mode: equivalent`. A student's answer counts when it has t
 
 {{< include ../_examples/math-check-equivalent.qmd >}}
 
-Type `9*pi`, `pi*9` or `3^2*pi`. All are correct. Type `36*pi` and it is not.
+Type `3*n+3`, `3*(n+1)` or `n+(n+1)+(n+2)`. All are correct. Type `3*n`, which counts the smallest number three times, and it is not.
 
 Use this when only the value matters, not the notation.
 
@@ -36,9 +36,9 @@ except the one you name. This suits "simplify" questions: students cannot just t
 
 {{< include ../_examples/math-simplify.qmd >}}
 
-Type `x+1`. The page marks it correct. Type `(x^2-1)/(x-1)` and the page refuses it, however you space it.
+Type `x+1`. The page marks it correct. Type `(x^2-1)/(x-1)` and the page refuses it, however you space it. Students see "Mathematically correct, but not simplified yet."
 The page refuses only that one expression. Other unfinished forms can still pass.
-When the whole task is about the form, use `form` instead.
+When you change the fraction, change the answer and `reject` with it. When the whole task is about the form, use `form` instead.
 
 ## Ask for a form
 
@@ -51,27 +51,27 @@ A student with the right value in another form sees a message that says so.
 | `factored` | a product of factors | `(x+1)*(x+2)` |
 | `expanded` | written out term by term | `x^2+3*x+2` |
 | `single_fraction` | one fraction, not a sum of fractions | `(3*x+1)/(x*(x+1))` |
-| `lowest_terms` | a fully reduced fraction | `3/4` |
+| `lowest_terms` | a fully reduced fraction | `1/4` |
 
 {{< include ../_examples/math-check-expanded.qmd >}}
 
-Type `x^2+2x+1`. It is correct. Type `(x+1)^2`: the value is right, but it is not expanded.
+Type `x^3-x`. It is correct. Type `x*(x^2-1)`: the value is right, but it is not expanded.
 
-`lowest_terms` also works for plain number fractions. It accepts any notation of the reduced value, for example `3/4` or `0.75`.
+`lowest_terms` also works for plain number fractions. It accepts any notation of the reduced value, for example `1/4` or `0.25`.
 
 {{< include ../_examples/math-check-lowest-terms.qmd >}}
 
-Type `3/4`. It is correct. Type `6/8`: the value is right, but it is not reduced.
+Type `1/4` or `0.25`. Both are correct. Type `3/12`: the value is right, but it is not reduced.
 
 ## Accept only one notation
 
 Use `#| mode: exact`. The answer must be written in the same form as yours. Terms in another order still count.
 The page refuses a fraction that is not reduced, even inside a longer expression such as `1/4+2/4`.
-The page refuses a decimal such as `0.75` when you expect `3/4`.
+The page refuses a decimal such as `0.75` when you expect `3/4`, and a fraction such as `22/7` when you expect a decimal.
 
 {{< include ../_examples/math-check-exact.qmd >}}
 
-Type `3/4`. It is correct. Type `6/8` or `0.75` and it is not.
+Type `3.14`. It is correct. Type `3.1416` or `22/7` and it is not.
 
 Use `exact` for a single required notation. For "any equivalent form in lowest terms",
 use `form: lowest_terms` with the default mode.
@@ -100,7 +100,7 @@ Type `2.69`. It is correct. Type `2.7` and it is not.
 Rounding follows school rules. So 5.395 becomes 5.40, and 0.125 becomes 0.13.
 A tolerance should be at most half a unit in the last digit you ask for.
 With `tolerance: 0.01` in the wheel example, a wrongly rounded `2.05` would pass.
-Use `decplaces` or `sigfigs` when students calculate a value. Students can still type an expression with the right value, such as `0.65*pi`. To ask students to round a given number, use `mode: exact` with the rounded value, for example `_[3.14]`. See also [Accept a measured number](examples.qmd#accept-a-measured-number).
+Use `decplaces` or `sigfigs` when students calculate a value. Students can still type an expression with the right value, such as `0.65*pi`. To ask students to round a given number, use `mode: exact` with the rounded value, as in [Accept only one notation](#accept-only-one-notation). See also [Accept a measured number](examples.qmd#accept-a-measured-number).
 
 ## Check words
 
@@ -133,7 +133,7 @@ Add `#| partial-credit: true` to give a score between 0 and 100%. It works with 
 - Without `partial-credit`, every check is right or wrong.
 
 Students see "Partially correct (50%)", or one mark for each field and an overall score.
-The [vector](examples.qmd#answer-with-a-vector) and [matrix](examples.qmd#answer-with-a-matrix)
+The [vector](examples.qmd#answer-with-a-vector) and [matrix](../inputs/matrices.qmd#fill-in-a-fixed-matrix)
 examples show this.
 
 ## Ask for several values

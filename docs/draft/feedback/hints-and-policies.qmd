@@ -75,7 +75,7 @@ A policy can start from another one and change only what you name. Write `extend
 
 ### Give one exercise its own settings
 
-Use the `exercises:` section. Name the type of exercise, then the id of the activity or the `#| label:` of the exercise. In the example, the math exercise `elimination` gets a limit of 40 words.
+Use the `exercises:` section. Name the type of exercise, then the id of the activity or the `#| label:` of the exercise. In the example, the math exercise `multiply-powers` gets a limit of 40 words.
 
 ### Use different policies for different exercises
 

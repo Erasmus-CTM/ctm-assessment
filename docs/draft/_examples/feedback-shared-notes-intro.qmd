@@ -1,7 +1,7 @@
 ### One note, used by three kinds of exercise
 
 ::: {.ai-feedback-ignore}
-**Situation.** Week 5. The same rule, adding tax, comes back in a writing task, a math exercise and a Python exercise.
+**Situation.** Week 5. The same rule, average speed, comes back in a writing task, a math exercise and a Python exercise.
 
 **Why this way.** You write the rule once and give it a name. The note is a block with the class `.ai-context`. Students can read it, and the AI feedback reads it for the exercises that point to it (see [Lesson text](context.qmd#name-a-note-and-use-it-where-you-need-it)). Each exercise points to it with `context`. If you change the rule, all three follow.
 

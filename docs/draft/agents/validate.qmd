@@ -47,13 +47,9 @@ The [recipes](recipes.qmd#fix-a-failing-build) page lists more messages and what
 
 ## Run the tests
 
-Here is a numeric exercise with three tests. One of them is a typical mistake.
+The [numeric exercise in the recipes](recipes.qmd#ask-for-a-number-with-a-margin) has three tests. One of them is a typical mistake.
 
-{{< include ../_examples/agents-numeric.qmd >}}
-
-Try it above. Type `2.02` and press **Check**. Then type `1.43`.
-
-The render runs the tests of every math exercise. Change the last test to `expect: correct` and render again. The render stops with a message like this:
+The render runs the tests of every math exercise. In that exercise, change the last test to `expect: correct` and render again. The render stops with a message like this:
 
 ```text
 math-exercise question tests failed: Quarto: falling-stone: AssertionError: test 'left out the factor 2':

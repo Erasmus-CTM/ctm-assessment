@@ -31,12 +31,7 @@ Students do not see the right answer on the page. It is in the page source, so u
 
 Hints and solutions are plain Markdown blocks after the exercise.
 They stay closed until a student opens them.
-
-::: {.example-file src="_examples/math-hint-solution.qmd" lang="markdown"}
-{{< include ../_examples/math-hint-solution.qmd >}}
-:::
-
-Try an answer first, then open the hint.
+[Hints, solutions and reading modes](../pages/reveals-and-modes.qmd#add-a-hint-and-a-solution) has an exercise to copy.
 
 ## Help students who are stuck
 

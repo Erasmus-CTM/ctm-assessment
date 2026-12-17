@@ -10,13 +10,13 @@
 #|   - name: conclusion before the sum
 #|     answers: {proof: [a, b, d, c]}
 #|     expect: wrong
-Prove that the sum of two even numbers is even. The two assumptions can come in either order.
+Prove that if $k$ divides $m$ and $k$ divides $n$, then $k$ divides $m+n$. The two assumptions can come in either order.
 
 ::: {.parsons #proof}
-- a: Let $m$ be even, so $m=2j$.
-- b: Let $n$ be even, so $n=2k$.
-- c: Then $m+n=2j+2k=2(j+k)$.
-- d: Hence $m+n$ is even.
+- a: $k$ divides $m$, so $m=kp$ for an integer $p$.
+- b: $k$ divides $n$, so $n=kq$ for an integer $q$.
+- c: Then $m+n=kp+kq=k(p+q)$, and $p+q$ is an integer.
+- d: Hence $k$ divides $m+n$.
 :::
 #| answer: [c(a, b), c, d]
 ```

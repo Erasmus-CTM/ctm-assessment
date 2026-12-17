@@ -33,7 +33,7 @@ Both cards give the same marks and the same hint.
 
 **Why.** The question has one answer test, `AlgEquiv`, which accepts any equal expression. Both engines run it. A question like this has no reason to prefer SymPy except that it needs no Node.
 
-**Make it your own.** Take a question from your Moodle course and put it on a page with each engine. Compare the marks on your own wrong answers.
+**Make it your own.** Take a question from your Moodle course and put it on a page with each engine. Compare the marks on your own wrong answers. Add a second hint for another typical mistake, such as cancelling terms instead of factors.
 
 ## Choose the engine
 

@@ -10,24 +10,11 @@ Each example needs its XML file. Save the file under `questions/`, as the line a
 The `tests` lines run when you render. Each has a right answer and a typical mistake. Change the tests when you change the question.
 By default, a person [approves the variants](variants-review.qmd) of a card before it shows. The cards here run without approval. [Variants and review](variants-review.qmd) shows how to choose.
 
-[Equal fractions](#accept-any-equal-fraction) ·
+[Equal fractions](choose-backend.qmd#same-question-both-engines) ·
 [Written precision](#mark-written-precision) ·
 [Rank and pivots](#mark-two-parts-separately) ·
 [Drag a point](#let-students-drag-a-point) ·
 [More examples](#more-examples)
-
-## Accept any equal fraction
-
-**Situation.** Week 4, rational expressions. Students simplify a fraction on a stated domain. Some write the simplified form, some leave a factor in. Both are right.
-
-The question uses `AlgEquiv`, which accepts any equal expression. A second check recognises the typical mistake of turning the fraction upside down, and gives a hint.
-Save [rational-equivalence.xml](questions/rational-equivalence.xml) as `questions/rational-equivalence.xml`.
-
-{{< include ../_examples/stack-rational.qmd >}}
-
-**Try this.** Say the card shows $\frac{(x+2)(x+3)}{(x+2)^2}$. Type `(x+3)/(x+2)`. It is correct. Type `(x+2)*(x+3)/(x+2)^2`. It is correct too. Type `(x+2)/(x+3)`. It is wrong, with the hint "You inverted the fraction."
-
-**Make it your own.** Change the fraction in Moodle. Add a second hint for another typical mistake, such as cancelling terms instead of factors.
 
 ## Mark written precision
 

@@ -48,8 +48,8 @@ ids, so the student never has to find the right tab.
 
 **Try this.** Open the **Theory** tab and follow "Go to the exercise". The
 **Exercise** tab opens. Now open **Summary** and follow "Open the hint". The
-tab and the hint both open. Type `39.2` in the exercise and press **Check** to
-see what a forgotten $\tfrac12$ gives: "Not correct – try again."
+tab and the hint both open. Type `24` in the exercise and press **Check** to
+see what dividing instead of multiplying gives: "Not correct – try again."
 
 **Make it your own.** Give each tab title an id, like `{#week3-vectors}`. Link
 to it from your course overview.

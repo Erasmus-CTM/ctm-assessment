@@ -4,19 +4,13 @@ subtitle: "Feedback on text, translations, handwriting and pictures"
 engine: markdown
 ---
 
-An `.ai-feedback` activity works for any task where students write or show something. This page has four ready examples. Copy the one that is closest to your lesson.
+An `.ai-feedback` activity works for any task where students write or show something. This page has three ready examples, and links to a fourth. Copy the one that is closest to your lesson.
 
 ## Ask for a short text
 
 Students write in a box. You can fill the box with a draft to improve, or leave it empty.
 
-{{< include ../_examples/feedback-spanish-morning-intro.qmd >}}
-
-::: {.example-file src="_examples/feedback-spanish-morning.qmd" lang="markdown"}
-{{< include ../_examples/feedback-spanish-morning.qmd >}}
-:::
-
-{{< include ../_examples/feedback-spanish-morning-outro.qmd >}}
+The first activity, in [Copy mode in 5 minutes](index.qmd#copy-mode-in-5-minutes), is a short German text with a draft in the box. Press **Feedback** there to read the message for the AI.
 
 ## Choose the languages
 

@@ -34,12 +34,8 @@ Also set `ctm-assessment: exam: true` for a real exam. It turns off AI feedback 
 
 ## See what students see
 
-Try the editors. They are the same as in the exam site. The first one prints text.
+Try the editors. They are the same as in the exam site. An editor that prints text is on [Get the exam site](../exams/build-exam-site.qmd#see-the-exam-editor).
 These editors use the page header above. To try them in your project, add those lines to your page header, and `engine: markdown` on Quarto newer than 1.8.
-
-{{< include ../_examples/explore-exam-text.qmd >}}
-
-**Try this.** Press **Run code**. You see two lines of text.
 
 A plot is a normal picture. There is no toolbar for zooming. With `preload-packages: false`, the first plot run waits while matplotlib loads.
 

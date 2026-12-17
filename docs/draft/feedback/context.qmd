@@ -48,16 +48,16 @@ Put the text in a block with the class `.ai-context` and an id. Then point to th
 |---|---|
 | Nothing, or `context: auto` | The text before the exercise, back to the last heading |
 | `context: none` | No lesson text |
-| `context: tax-notes` | The block `tax-notes`, then the text of the exercise's own section |
-| `context: tax-notes,formula` | Those blocks in that order, then the text of the section |
+| `context: speed-notes` | The block `speed-notes`, then the text of the exercise's own section |
+| `context: speed-notes,formula` | Those blocks in that order, then the text of the section |
 
-In a writing activity, write `context="tax-notes"` as an attribute. In a code cell, write `#| context: tax-notes`.
+In a writing activity, write `context="speed-notes"` as an attribute. In a code cell, write `#| context: speed-notes`.
 
 A note can be used by any exercise on the same page, also in another tab. Notes can hold up to about 6,000 characters in total. Feedback skips a note that is missing, empty or too long. If the AI does not seem to see a note, check the note's id and length.
 
 ## Python editor cells
 
-In a `pyodide-python` cell, `context` already means something else: how the cell runs. Write `#| feedback-context: tax-notes` there. `feedback-context` also works in the other code cells and wins over `context`.
+In a `pyodide-python` cell, `context` already means something else: how the cell runs. Write `#| feedback-context: speed-notes` there. `feedback-context` also works in the other code cells and wins over `context`.
 
 ## Keep notes short
 

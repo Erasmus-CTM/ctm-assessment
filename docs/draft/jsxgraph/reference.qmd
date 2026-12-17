@@ -56,7 +56,7 @@ The answer can be up to 1 MB.
 |---|---|---|
 | `response` | Reads the answer from a board. | `response: jsxgraph:vertex-board` |
 | `embed-response` | Moves the board into the exercise. | `embed-response: true` |
-| `context` | A board in the list gives feedback the board's data and its picture. The board needs `ai: {render: true}`. | `context: task-text, jsxgraph:triangle-board` |
+| `context` | A board in the list gives feedback the board's data and its picture. The board needs `ai: {render: true}`. | `context: task-text, jsxgraph:line-board` |
 | `boards` | The names of boards that show the numbers of a generated variant. | `boards: tangent-board` |
 | `board-title` | A short description of the figure for those boards. | `board-title: Tangent to a parabola` |
 | `solution-target` | The id of an element where the page puts the solution of a generated variant. | `solution-target: worked-answer` |
