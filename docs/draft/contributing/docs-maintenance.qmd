@@ -25,7 +25,7 @@ The first command installs the package from this commit into `docs/draft`. The s
 
 Run `build.py` without `--skip-install` to do the install in the same call. `--review-refs` builds against other part commits, and `--workspace` shortens the build folder on Windows. Leave out `--profile draft` on your computer. That profile is for the published site, which loads one shared Maxima runtime from a fixed address.
 
-A warning stops the build because a warning means that a filter did not do what the page asked. Two kinds of page may have one: a page whose job is to show a message, and a page whose STACK cards publish variants that an agent approved. `docs/draft/_tools/allowed-warnings.yml` names each page and the text, with a reason. A card with no approved variant, or with a stale one, is not covered and still stops the build.
+A warning stops the build because a warning means that a filter did not do what the page asked. Only a page whose job is to show a message may have one. `docs/draft/_tools/allowed-warnings.yml` names each page and the text, with a reason. The note that some variants have only an agent's approval is ordinary output, not a warning, so the STACK pages need no entry. A card with no approved variant, or with a stale one, still stops the build.
 
 ## Test the site
 
