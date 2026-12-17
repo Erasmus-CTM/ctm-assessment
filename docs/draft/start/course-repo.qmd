@@ -18,6 +18,14 @@ For two real courses that work this way, open the
 [CTM demo](https://github.com/aacchhee/ctm-demo) and the
 [Freehand AI assessment](https://github.com/aacchhee/freehand_ai_assessment).
 
+## Review a whole course
+
+You can [set up a review on GitHub](https://github.com/Erasmus-CTM/ctm-assessment/tree/main/templates/variant-pages) from your browser. Edit a lesson on `main` as usual. If a generated question needs your approval, GitHub opens one pull request. Check the proposed questions and answers, approve them if they are all suitable, then merge the saved decisions. Until then, students keep the previous site.
+
+With no generated questions, with current approvals or with `approval: optional`, the usual build goes straight to publication. On your computer, the same guide gives a single command to review and render the course.
+
+Choose that workflow in place of the publishing workflow below. Use **GitHub Actions** as the Pages source for the review workflow.
+
 ## What you need
 
 - A GitHub account and [Git](https://git-scm.com/).
