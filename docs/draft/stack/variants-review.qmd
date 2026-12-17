@@ -5,7 +5,7 @@ engine: markdown
 ---
 
 A STACK question often has random numbers. One set of numbers is a **variant**.
-Students can press **New variant** to practise again, and they may get different tasks.
+Students can press **New variant** to practise again.
 
 By default, you decide which variants students see. You look at each one and approve it. This keeps a bad draw, such as a question with no sensible answer, away from students. The page then shows the variants you approved. You can also let an AI agent do the review, as [below](#review-by-an-agent), or skip the approval.
 

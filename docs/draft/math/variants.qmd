@@ -112,16 +112,18 @@ Use `optional` while you write, or for pages where you accept unchecked variants
 
 ### What the build says {#what-the-build-says}
 
-The build compares the approvals with your target, the number of variants you asked for with `variants`. The table shows what happens when the target is 2. Each cell names a message, listed below the table. "Silent" means the render passes with no message. An error (E1 or E2) always stops the render. A build with `strict: true` also stops on every warning (W1, W2 and W3). A note never stops it.
+The build compares the approvals with your target, the number of variants you asked for with `variants`. The table shows what happens when the target is 2. Each cell names a message, listed below the table. "Silent" means no message. An error (E1 or E2) always stops the render. A build with `strict: true` also stops on every warning (W1, W2 and W3). A note never stops it.
+
+The default target is 25. With it, W1 appears until 25 variants are approved, and a strict build stops on it. Set `variants` to the number you will approve.
 
 | Situation | `required` | `agent` | `optional` |
 |---|---|---|---|
-| Both approved by a person | silent | silent | silent |
-| Both approved by an agent only | stops with E1 | note N1 | silent |
-| One approved by a person, one by an agent only | W1 and W3 | note N1 | silent |
-| One approved by a person, one undecided | W1 | W1 | W1 and W2 |
-| One approved by a person, one rejected | W1 | W1 | W1 |
-| No decisions yet | stops with E1 | stops with E2 | W1 and W2 |
+| Both approved by a person | passes, silent | passes, silent | passes, silent |
+| Both approved by an agent only | stops with E1 | passes, note N1 | passes, silent |
+| One approved by a person, one by an agent only | warns: W1 and W3 | passes, note N1 | passes, silent |
+| One approved by a person, one undecided | warns: W1 | warns: W1 | warns: W1 and W2 |
+| One approved by a person, one rejected | warns: W1 | warns: W1 | warns: W1 |
+| No decisions yet | stops with E1 | stops with E2 | warns: W1 and W2 |
 
 A rejected variant is never published. The messages start with the page and the label of the exercise. For a STACK card they start with `ctm-stack:` and the label.
 
@@ -130,7 +132,7 @@ A rejected variant is never published. The messages start with the page and the 
 - **W1:** `1 current approved variants; target 2`. Fewer variants are approved than you asked for.
 - **W2:** `unapproved variants are visible in explicit optional/review mode`. Students can see a variant that nobody approved. A STACK card marks each of these with **Not approved**. A variant that someone approved has no label.
 - **W3:** `1 current variants approved by an agent only are not published at approval: required`.
-- **N1:** `2 of 2 published variants were approved by an agent only`. This is a note, not a warning. It tells you which approvals only an agent gave.
+- **N1:** `2 of 2 published variants were approved by an agent only`. This is a note, not a warning. It says how many of the published variants only an agent approved.
 
 ### Review by an agent {#review-by-an-agent}
 
