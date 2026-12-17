@@ -1,0 +1,99 @@
+---
+title: "Local setup and tests"
+description: "Build the package on your computer, run the tests, and work on one part with the rest at their pins."
+engine: markdown
+---
+
+## What you need
+
+- Python 3.12 or later, with `PyYAML`, `sympy` and `networkx`.
+- Node 22 or later, with npm.
+- Git.
+- Quarto 1.8.27 or later. CI builds with 1.8.27. A nightly job builds the documentation with the newest release too.
+
+```sh
+python -m pip install 'sympy==1.13.3' 'networkx>=3.4' 'PyYAML>=6'
+npm ci --ignore-scripts
+```
+
+SymPy must be 1.13.3, the version that Pyodide 0.28.3 runs in the browser. A STACK card with a Python check does not build with another version.
+
+## Build the package and run every test
+
+```sh
+python scripts/setup-feedback-integration.py --test
+```
+
+The script builds the package from the commits in `integration/feedback/repos.json` into `.feedback-workspace/`. [Architecture](architecture.qmd#how-the-package-is-assembled) says what it does. With `--test` it then runs, in this order:
+
+1. The Python unit tests of `tests/`, and `scripts/test-package.py`, which installs the built archive into fresh courses.
+2. The checks that belong to ctm-libs and ctm-checkers: `sync-feedback-defaults.py --check`, `check-locales.py`, and `tools/build.py --check`, which confirms that the packaged ctm-checkers folder is the one its sources build.
+3. `npm test`, the Node tests of this repository.
+4. The tests of ctm-libs, math-exercise, py-exercise and pyodide-interaktiv, each in its own checkout at the pinned commit.
+5. `npm run test:integration`, which tests the rendered example page, the settings across parts, delivery of scripts, and a build without AI feedback.
+
+A full run takes about 15 minutes. Browser tests come on top:
+
+```sh
+npx playwright install chromium
+python scripts/setup-feedback-integration.py --browser
+python -m http.server 8000 --directory .feedback-workspace/site/_site
+```
+
+Open `http://localhost:8000/example.html`. Serve the site over HTTP. Monaco and Pyodide workers do not work from `file://`.
+
+In VS Code, **Terminal → Run Task…** has "Run tests" (a quick subset) and "Build the package and run all tests".
+
+## Run the fast tests only
+
+These tests need no Quarto, no browser and no download. CI runs them on every pull request in about two minutes.
+
+```sh
+npm test
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
+To run one file, give its name: `node --test tests/ci-policy.test.cjs`, or `python -m unittest discover -s tests -p test_public_text.py`.
+
+## Work on one part
+
+Point the script at your own checkout. The rest of the package stays at its pins.
+
+```sh
+python scripts/setup-feedback-integration.py --test --source ctm-libs=../ctm-libs
+```
+
+The record in `resolved-repos.json` shows the commit of your checkout and lists its uncommitted files. Two more options select commits without editing `repos.json`:
+
+- `--ref NAME=BRANCH` builds one part from a branch.
+- `--review-refs '{"ctm-libs": "<40-digit commit>"}'` builds parts from exact commits. A commit message trailer `CTM-Review-Refs: {...}` does the same in CI, and `main` ignores it. `tools/ci/review-dependencies.py` reads it.
+
+`--follow-branches` builds every part from its branch tip instead of its pin. The nightly run uses it.
+
+Inside a part's own checkout, the part needs the package or `CTM_COMPONENT_DEV=1`. The part's README and docs say how to install the other parts next to it. These commands are the usual ones:
+
+| Part | Tests |
+|---|---|
+| ctm-libs | `npm ci`, then `npm test`. Also `python scripts/sync-feedback-defaults.py --check`, `python scripts/check-locales.py` and `python scripts/sync-pyodide-sympy.py --check`. Its ctm-checkers tests read a ctm-checkers checkout from `_ctm-checkers-source`, or from `CTM_CHECKERS_SOURCE`. |
+| ctm-checkers | `pip install -r ci/requirements.txt`, then `pytest tests`. Run `python tools/build.py` after you change `src/`: it regenerates `_extensions/ctm-checkers/`. |
+| math-exercise | `npm ci`, then `npm test`. Browser tests: `npm run test:browser`. |
+| py-exercise | `npm ci`, then `npm test` and `python -m unittest discover -s tests`. |
+| pyodide-interaktiv | `npm ci`, then `npm test`. |
+| ctm-stack | `CTM_COMPONENT_DEV=1 python -m pytest -q tests`. |
+
+ctm-assessment's `--test` sets the variables that link the parts: `CTM_LIBS_EXTENSION` (the ctm-libs extension folder), `CTM_CHECKERS_EXTENSION` (the packaged ctm-checkers folder) and `CTM_CHECKERS_SOURCE` (the ctm-checkers checkout). Set the same names when you run a part's tests by hand.
+
+## Large checks
+
+Four tools compare two builds or two runtimes. They run on demand in GitHub Actions. They are too slow for every pull request.
+
+| Tool | What it checks | Workflow |
+|---|---|---|
+| `integration/pyodide-parity/run.cjs` | Grades every exercise of the example sites and the pinned courses, under two Pyodide versions or in two builds. Any change of status or score fails. `--capture` writes the golden rows that ctm-checkers uses. | `pyodide-parity.yml` |
+| `tools/compare-rendered.mjs --before DIR --after DIR --expect FILE` | Compares two renders page by page: the files a page loads, its configuration, its scripts and its body. Every difference must fit a category in `tools/compare-rendered/expect/`. | `compare-courses.yml` |
+| `tools/compare-browser.mjs --old DIR --new DIR --browser chromium` | Compares two sites in a browser: reveals, the lecture and reading switch, the keyboard, links into tabs, print, screenshots and console errors. | `compare-courses.yml` |
+| `tools/pyodide-cells.mjs run --site DIR --out FILE`, then `compare --old --new` | Runs every Pyodide cell of a site and compares the output of two runs. | `pyodide-cells-parity.yml` |
+
+When a change alters an answer on purpose, the build comparison of the parity run accepts the difference if its `expected` input names a file that lists it with a reason. The files live in `integration/pyodide-parity/expected/`.
+
+[CI and code owners](ci.qmd) says who can start these runs.

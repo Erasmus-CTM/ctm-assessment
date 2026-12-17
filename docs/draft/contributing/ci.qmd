@@ -1,0 +1,74 @@
+---
+title: "CI and code owners"
+description: "What the checks in GitHub Actions do, when they run, who may publish, and who owns which files."
+engine: markdown
+---
+
+Small changes get small, fast checks. Broad campaigns run only when the owner asks for one. The rules below are in `.github/workflows/`, and `tests/ci-policy.test.cjs` fails when a workflow breaks them.
+
+## What runs when
+
+| Workflow | When it starts | What it does |
+|---|---|---|
+| `examples-pages.yml` | Every pull request, and every push to `main` and `feature/**` | The fast tier (below). On `main` it also renders the examples site, builds the documentation and publishes both. |
+| `docs-draft.yml` | Every pull request that is open, and every night at 03:17 UTC | Builds and tests the documentation. [Documentation maintenance](docs-maintenance.qmd) lists the checks. |
+| `exam-site-zip.yml` | A pull request that touches the exam site, the pins or the asset lock | Builds the offline exam site and tests the extracted ZIP with every outside request refused. |
+| `track-components.yml` | Every night at 02:30 UTC | Builds and tests the package against the tip of each part's branch. Its `heads` job fails when a pin is behind its branch. |
+| `weekly.yml` | Sundays at 03:30 UTC | Builds the package at its pins with every test, and renders the demo course with the pinned package and with `main`. |
+| `release.yml` | A tag `vMAJOR.MINOR.PATCH` | [Checks and publishes a release](repins-and-releases.qmd#release). |
+
+The nightly and weekly runs never deploy and block no pull request. A red `heads` job means that a pin is behind its branch, and the failed run is how the owner hears of it. A red `follow-branches` job means that the pins cannot move to the branch tips yet. A red weekly run means that a test fails at the pins, or that `main` would change or break the demo site.
+
+## The fast tier
+
+The `source` job of `examples-pages.yml` runs `npm test` and the Python unit tests. It needs no Quarto, no browser and no download, and takes about two minutes. A pull request that changes `repos.json`, `setup-feedback-integration.py` or `test-package.py` also builds the package and runs the tests of every part (`--test`, about 15 minutes). The browser tests stay manual.
+
+The asset contract checks (`assets*.yml`) run on every pull request. The offline server, the JSXGraph renderer calibration and `similar-problems.yml` run on the pull requests that touch their files.
+
+## Publishing
+
+- **One place publishes.** Only the `deploy` job of `examples-pages.yml` publishes, in the environment `github-pages`, and only on `main`. One Pages artifact holds the examples site, the install files, the documentation at `/docs/` and the shared Maxima runtime that its pages load. `tools/ci/assemble-pages.py` puts them together and stops when an install file is missing.
+- **Pull requests publish nothing.** They build and test the documentation and show no preview.
+- **A failed documentation build does not block the site.** On `main`, the examples site and the install files still deploy. The deploy leaves out `/docs/`, and the run is marked failed. Re-run the failed docs job ("Re-run failed jobs"); the deploy then publishes the documentation too. A real failure needs a fix on `main`. Until then the live `/docs/` is gone, because a deploy without it removes it.
+- **Re-runs do not clash.** The Pages artifact name carries the run attempt, so a re-run never leaves two artifacts with one name.
+
+## Permissions
+
+A test checks every workflow.
+
+- Every workflow declares `permissions` at the top, and no workflow asks for a write scope there.
+- Only three jobs may write: the Pages `deploy` job, the release creation in `release.yml`, and the ZIP upload in `exam-site-zip-release.yml`. Each is a small job that uses only the files that a read-only build job uploaded. A job that can write runs no local action and no local workflow.
+- The only triggers are `push`, `pull_request`, `schedule`, `workflow_dispatch` and `workflow_call`. Never use `pull_request_target`, `workflow_run` or `issue_comment`.
+- No workflow uses `secrets: inherit`.
+- The release workflows start only on a version tag. Whoever can push a tag runs that tag's workflow with write access. The owner should restrict tags that match `v*` in a ruleset (Settings, Rules, Rulesets). A workflow cannot do that. The owner should also set Settings, Actions, General, Workflow permissions to "Read repository contents", so that a new workflow starts read-only.
+- Jobs that install Chromium with Playwright run on `ubuntu-24.04`. A floating label such as `ubuntu-latest` fails the policy test: it moved to a release that Playwright 1.55 does not support.
+
+## Pins, parts and courses
+
+- **Pins move by hand.** No workflow opens a pull request or moves a pin. [Pins, re-pins and releases](repins-and-releases.qmd) has the steps.
+- **Heads are checked at release.** `release.yml` runs `check-component-pins.py --require-heads` before it builds anything. The everyday publication does not run it, so the examples site may lag behind the heads of the parts between releases.
+- **Parts do not pin each other, with one exception.** ctm-libs, ctm-stack, math-exercise and py-exercise test against the current `main` of the other parts and log the commits they used. pyodide-interaktiv still records the ctm-libs it bundles in `.github/ctm-libs-source.json`. `check-component-pins.py` reports when that differs from the package, and a release stops on it. A pull request that needs an unmerged branch of another part names it in a `CTM-Review-Refs` trailer or a workflow input. Third-party pins stay pinned: JSXGraph, Pyodide, npm, the Maxima runtime release, the STACK commit and the asset lock.
+- **Courses.** A course that serves live students changes on a branch first. Ask the owner before you touch its `main`.
+
+## Broad campaigns
+
+The heavy workflows have no trigger on a pull request or a push. They start with `workflow_dispatch`, and an input named `confirmation` must be exactly `broad testing campaign`. Any other value fails a cheap job before the broad jobs start. A skipped campaign is never evidence that a change works.
+
+The nightly and weekly workflows also run on their schedule without a confirmation. Only a run that you start by hand needs it.
+
+Before you merge a large change, run the full campaign once on the final commits. If you change something after that run, run the checks that cover the change again.
+
+## Code owners
+
+`.github/CODEOWNERS` names the repository owner for the files that decide what the package ships and who approved it:
+
+- the scripts that build, install and check the package (`scripts/`, `tools/ci/`), and the exam tools;
+- `integration/`: the pins, the asset lock receipt, the approved digests and the offline IDE;
+- `_extensions/ctm-assessment/`, `NOTICE`, `LICENSE`, `package.json`, `package-lock.json` and `CHANGELOG.md`;
+- `docs/draft/_tools/` (what publishes the documentation), `docs/draft/exams/` (the exam guides) and `docs/exam-*.md` (the text that becomes the IT instructions in the exam ZIP);
+- the tests that gate the exam site, the package, releases and these rules;
+- `.github/workflows/` and CODEOWNERS itself.
+
+Folder lines cover files that you add later. `tests/codeowners.test.cjs` checks, among other things, that every owner line names an existing path and that no earlier folder line makes a line redundant. It also checks that every workflow has an owner. So does every script that the exam, release, pin and publishing workflows run.
+
+The file takes effect only when branch protection for `main` has "Require review from Code Owners" turned on. With one owner who also opens the pull requests, that setting means an admin bypass for the owner's own pull requests.
