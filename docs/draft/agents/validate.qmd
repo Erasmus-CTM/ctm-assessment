@@ -37,7 +37,7 @@ What the render checks for you:
 | It checks | What you see when it fails |
 |---|---|
 | A missing label | A warning that answers are not saved |
-| Two exercises with one label | `math-exercise: duplicate question id` |
+| Two exercises with one label | `math-exercise: duplicate question id`, `duplicate STACK label`, or for other kinds the warning `Saved answers: not saved … (duplicate label)` |
 | Tests of math exercises | `math-exercise question tests failed` and the name of the test |
 | A key that looks like a credential | `looks like a credential. Remove it` |
 | A misspelled key under `ai-feedback:` or `ctm-assessment:` | `unknown option`, with the list of known ones |

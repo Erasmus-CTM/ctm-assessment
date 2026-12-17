@@ -117,6 +117,6 @@ It raises `ValueError` for anything else.
 
 ## Versions
 
-The package uses tested versions of JSXGraph and MathJax. Look for the lines that start with `JSXGraph` in the list below.
+The package uses tested versions of JSXGraph and MathJax. The rows that end in "(boards)" in the table below are the versions that boards use.
 
 {{< include ../_generated/versions-and-sources.md >}}

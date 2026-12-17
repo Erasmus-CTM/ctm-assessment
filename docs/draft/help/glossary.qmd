@@ -1,0 +1,57 @@
+---
+title: "Glossary"
+description: "The words of this documentation, in plain language."
+engine: markdown
+---
+
+**AI feedback.** A **Feedback** button that builds a message from the task, the student's answer and your instructions. See [AI feedback](../feedback/index.qmd).
+
+**Approval.** A decision that a generated variant may be shown to students. It comes from a person, or at the level `agent` also from an AI agent. See [Who approves](../math/variants.qmd#who-approves).
+
+**Check.** The button that marks an answer. The check runs in the student's browser.
+
+**Copy mode.** The way of AI feedback where students paste a ready message into an AI chat of their own. It needs no key. See [Providers and privacy](../feedback/providers-and-privacy.qmd).
+
+**Exam build.** A version of the site that loads nothing from the internet and has no AI feedback. See [Exams](../exams/index.qmd).
+
+**Exercise.** A block that a student answers and that the page checks: a math exercise or a Python exercise. A STACK question is a card.
+
+**Filter.** A small program that Quarto runs on your page. `filters: [ctm-assessment]` switches CTM Assessment on.
+
+**JSXGraph board.** A drawing area for graphs and figures that students can move things in. See [JSXGraph](../jsxgraph/index.qmd).
+
+**Label.** The unique name of an exercise, written `#| label: name`. The page uses it to save answers.
+
+**Lesson text.** The words around an exercise that AI feedback may read, for example a note marked `.ai-context`. See [Lesson text](../feedback/context.qmd).
+
+**Maxima.** The computer algebra system behind STACK. It runs in the student's browser from files that you download once. See [Maxima files](../stack/maxima-runtime.qmd).
+
+**Page header.** The lines between two rows of `---` at the top of a page. Settings for that page go there.
+
+**Policy.** A named set of instructions that tells AI feedback how to help. See [Hints and policies](../feedback/hints-and-policies.qmd).
+
+**Preview.** `quarto preview` shows a page in your browser and updates it when you save.
+
+**Profile.** A settings file such as `_quarto-exam.yml` that you switch on with `--profile`. See [A site without AI feedback](../feedback/without-ai.qmd).
+
+**Pyodide.** Python that runs inside the browser. Python exercises and math checks use it. See [Versions and sources](versions-and-sources.qmd).
+
+**Reading step.** A closed block of explanation that the lecture and reading switch opens or closes. See [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd).
+
+**Render.** Making the web page from your `.qmd` file. It is what `quarto render` does.
+
+**Reveal.** A block that stays closed until a student opens it: a hint, a solution, a details block or a reading step.
+
+**Settings.** Options that you write in `_quarto.yml`, in a page header or in a `#|` line. See [Settings](settings.qmd).
+
+**STACK.** A well-known system of math questions with random numbers and detailed feedback. A STACK question on a page is a **card**. See [STACK questions](../stack/index.qmd).
+
+**Strict build.** A render with `strict: true`, in which every warning is an error.
+
+**SymPy.** A Python library for algebra. It is the smaller of the two engines for STACK cards. See [Maxima or SymPy](../stack/choose-backend.qmd).
+
+**Task pool.** Several tasks that you write in one exercise. Each student gets one. See [Variants](../math/variants.qmd).
+
+**Test.** A `#| tests:` entry. At render time, the page marks your right answer and your typical mistake, and stops if the first is wrong or the second is right. Students do not see it.
+
+**Variant.** The same exercise with other numbers. A template produces a generated variant, and it needs an approval.

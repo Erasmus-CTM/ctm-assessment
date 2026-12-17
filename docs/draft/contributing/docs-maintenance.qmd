@@ -55,6 +55,8 @@ Tables of options, languages, titles and versions come from the installed packag
 | Options of math exercises, Python exercises, STACK cards and AI feedback | The `options.yml` of math-exercise, py-exercise, ctm-stack and ctm-libs |
 | Options of Python cells (`explore-options`) | `docs/draft/_tools/options/pyodide-interaktiv.yml` |
 | The page-wide settings table | The `options.yml` of ctm-libs |
+| The overview of every setting (`settings-overview`) | The `options.yml` files and the cell options of each part |
+| The index of build messages in Help | `docs/draft/_tools/data/build-messages.yml`. Each entry names a piece of the message as the code writes it, and the generator stops when the code no longer has it |
 | Feedback policy fields | `docs/draft/_tools/data/policy-fields.yml`, checked against the keys that `feedback-core.js` accepts |
 | Languages and the titles of reveals | The message catalogues of ctm-libs |
 | Package version, components and the versions-and-sources table | `.private-extensions/resolved-repos.json` and the pin files of the installed package |

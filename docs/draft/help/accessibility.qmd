@@ -1,0 +1,41 @@
+---
+title: "Accessibility"
+description: "What students can do with only a keyboard or a screen reader, and what they cannot."
+engine: markdown
+---
+
+This page says what works without a mouse and with a screen reader, and what does not.
+Use it to decide which exercises
+suit your students, and what to say in the task text.
+
+## What works with the keyboard
+
+| Part | Keyboard |
+|---|---|
+| Math answer fields | They are ordinary text fields. **Tab** moves from field to field. **Enter** in a field presses **Check**. |
+| Matrix and vector fields | One text field for each entry. **Tab** moves along them, row by row. |
+| Python exercises | The editor takes the keyboard. **Tab** indents. To leave the editor, press **Ctrl+M** (on a Mac **Ctrl+Shift+M**) and then **Tab**. Press the same keys again to indent with **Tab**. **Check** and **Reset** are buttons. |
+| Hints, solutions and other closed blocks | **Enter** or **Space** on the title opens and closes the block. |
+| Drag and drop | Pick up an item with **Space** or **Enter**, move it with the arrow keys, drop it with **Space** or **Enter**. **Escape** puts it back. The keys are on [Drag and drop](../inputs/drag-and-drop.qmd#keyboard-and-touch). Open that page and try them. |
+| Links into tabs and closed blocks | The page opens the tab or the block and moves the keyboard focus to the target. See [Links into tabs](../pages/links-into-tabs.qmd). |
+
+In a drag-and-drop input, **Tab** enters the list at one item, and the arrow keys move from item to item.
+That way a long list is one stop, not one stop for each item.
+
+## What a screen reader says
+
+- **Answer fields have names.** A single field is "Answer". With several fields, they are "Answer field 1", "Answer field 2", and so on. Matrix entries are named by row and column. Use `field-labels` on a math exercise to give the fields your own names.
+- **Drag and drop speaks as you move.** Each move is announced, for example "Picked up _the text of the item_, position 2 of 4 in Available items." The keyboard instructions are attached to each item.
+- **The Python status line is announced.** The line that says "Python ready." changes as Python loads and runs.
+- **Embedded pages are named by their `title`.** An `.embed` block must have a title, and the render stops without one. See [Embed an applet](../pages/embed.qmd).
+- **The language is set.** The `lang` of the page is also the language of the buttons and messages. See [Languages](languages.qmd).
+
+## What is missing
+
+- **Math and Python exercises do not announce their result.** After **Check**, the result appears under the exercise, and a screen reader user has to move to it. Say so in the task text. STACK cards and the Python editor of Explore announce their output.
+- **Boards have no text.** A JSXGraph board shows its content in a picture. Describe the figure in the exercise text, and add `board-title` to name the frame. See [Boards in exercises](../jsxgraph/boards-in-exercises.qmd).
+- **The graph editor needs a mouse or a touch screen.** Students cannot add vertices and edges from the keyboard. See [Graphs](../inputs/graphs.qmd#limits).
+- **In the code editor, Tab indents instead of moving on.** Tell students about **Ctrl+M** (**Ctrl+Shift+M** on a Mac).
+
+When a student cannot use an exercise, give the same task another way: as a text answer, or as an
+exercise of another kind. A matrix field or a drag-and-drop input can often be replaced by a few ordinary answer fields.

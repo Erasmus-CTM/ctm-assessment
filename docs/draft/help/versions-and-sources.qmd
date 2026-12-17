@@ -1,0 +1,36 @@
+---
+title: "Versions and sources"
+description: "The versions of Python, Maxima, JSXGraph and the other libraries that the pages load, and where they come from."
+engine: markdown
+---
+
+A page does not use whatever version is newest. CTM Assessment names one tested
+version of every library it loads.
+The tables below come from the installed package, so they match the package this documentation uses.
+
+{{< include ../_generated/package-version.md >}}
+
+## The tables
+
+CTM Assessment is one download made of several parts. The first table lists them, each with the exact commit it was built from.
+To see the same list for your course, open `_extensions/ctm-assessment/resolved-repos.json`.
+The second table lists the versions of what the pages load.
+
+{{< include ../_generated/versions-and-sources.md >}}
+
+## Where the pages load them from
+
+By default, a page loads these libraries from the internet when a student opens it,
+from the jsDelivr network. Students need a connection for that.
+
+With `assets: local` in the [settings](settings.qmd) the libraries come from your own site.
+An [exam site](../exams/index.qmd) always works this way.
+The Maxima files of STACK cards are a separate download: see [Maxima files](../stack/maxima-runtime.qmd).
+
+## Change a version
+
+You do not choose these versions page by page. A new version of the package brings new versions of the libraries.
+Read the [list of changes](https://github.com/Erasmus-CTM/ctm-assessment/blob/main/CHANGELOG.md) and
+[update the package](../start/update.qmd).
+
+The licence of each library is in [Licences and credits](licences-and-credits.qmd).
