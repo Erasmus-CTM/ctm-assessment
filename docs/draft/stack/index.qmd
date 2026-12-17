@@ -58,7 +58,7 @@ This site uses `agent`: an AI agent approved the variants of its cards, with a r
 - Say the card shows $(x+3)(x+4)$. Type `x^2+7*x+12` and press **Check answer**. On Maxima, the first press shows how the page read your answer. Press it again to get the mark. You get full marks.
 - Now type the product as it stands, `(x+3)*(x+4)`. It has the right value, but it is not expanded. You get half marks and a hint.
 - Type `x^2+8*x+12`. The middle term is wrong. You get no marks.
-- Press **New variant** to get other numbers, and do the same with them.
+- Press **Try another version** to get other numbers, and do the same with them.
 
 **Why.** The question has two checks in a row. The first asks for the expanded form. If that fails, the second accepts any equal expression for half marks.
 This gives students feedback on form, not only on value. The `tests` lines run when you render, so you know the question still marks as you meant.

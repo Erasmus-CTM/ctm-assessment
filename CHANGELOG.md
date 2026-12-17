@@ -2,9 +2,11 @@
 
 ## Unreleased
 
+- When there is more than one version, students can choose **Try another version** below the exercise. The number is hidden. On narrow screens, answer fields fit the question.
+
 - Six Python examples now catch common mistakes such as floor division and comparing only the ends of a list. The guide covers saved answers, keyboard recovery and the limits of domain checking. STACK checks use the grading variables when deciding whether an approval still applies.
 
-- **Re-pin the teaching components.** The package now pins ctm-libs `da07a153`, py-exercise `655d289e`, math-exercise `705366da`, ctm-checkers `7e0f70e5` and ctm-stack `543a4628`. Pyodide-interaktiv and JSXGraph remain at their previous pins. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
+- **Re-pin the teaching components.** The package now pins ctm-libs `eae64028`, py-exercise `655d289e`, math-exercise `2c444e7c`, ctm-checkers `7e0f70e5` and ctm-stack `543a4628`. Pyodide-interaktiv and JSXGraph remain at their previous pins. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
 
 - **Teacher guides and runtime context.** The home page helps teachers choose an activity or jump to the references. Installation and the guided practice page explain Quarto files and local Python prerequisites before the first tested example. The Help section explains which activities share Python state. The mixed-worker acceptance fixture checks notebook and Python exercise independence in both directions and records Check times; the offline guide no longer describes Python exercises as using the notebook worker.
 
