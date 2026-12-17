@@ -3,6 +3,8 @@ on:
   push:
     branches: [p13/exam-integration]
     paths: [scripts/review-p13-assets.py, .github/workflows/p13-lock-review.yml, integration/feedback/repos.json, integration/p13-assets-reviewed-digests.json]
+  pull_request:
+    paths: [scripts/review-p13-assets.py, .github/workflows/p13-lock-review.yml, integration/feedback/repos.json, integration/p13-assets-reviewed-digests.json]
   workflow_dispatch:
 permissions:
   contents: read
