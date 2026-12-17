@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Re-pin the teaching components.** The package now pins ctm-libs `e82f7c74`, py-exercise `5ac6838e`, math-exercise `bfcf7f26`, ctm-checkers `8363534a` and ctm-stack `c489c733`. Pyodide-interaktiv and JSXGraph remain at their previous pins. Renew the complete exam asset receipt and the changed STACK card approvals before publishing.
+- **Re-pin the teaching components.** The package now pins ctm-libs `596b3d07`, py-exercise `5ac6838e`, math-exercise `bfcf7f26`, ctm-checkers `8363534a` and ctm-stack `6cd6fc7a`. Pyodide-interaktiv and JSXGraph remain at their previous pins. Renew the complete exam asset receipt and the changed STACK card approvals before publishing.
 
 - **Teacher guides and runtime context.** The home page helps teachers choose an activity or jump to the references. Installation and the guided practice page explain Quarto files and local Python prerequisites before the first tested example. The Help section explains which activities share Python state. The mixed-worker acceptance fixture checks notebook and Python exercise independence in both directions and records Check times; the offline guide no longer describes Python exercises as using the notebook worker.
 
