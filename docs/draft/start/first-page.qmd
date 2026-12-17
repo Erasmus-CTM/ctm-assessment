@@ -1,5 +1,5 @@
 ---
-title: "Build your first page"
+title: "Build a guided practice page"
 description: "Make a practice page with a math check, a Python exercise and a hint, in about 15 minutes."
 engine: markdown
 ---
@@ -9,11 +9,14 @@ formula, then write the same calculation as a small program, and then get help
 they can open.
 
 You need CTM Assessment installed. If you have not done that yet, follow the
-[Quick start](install.qmd) first. It takes about ten minutes.
+[Quick start](install.qmd) first. In this lesson you will make a new file,
+not replace the quick-start page. The math example includes author tests:
+[install Python for author checks](install.qmd#python-for-author-checks)
+before copying it, or leave out the whole block of `#| tests:` lines.
 
 ## Start the page
 
-Make a file called `practice.qmd`. Start it with this header and a sentence
+Make a file called `tax-practice.qmd`. Start it with this header and a sentence
 that says what students will do:
 
 ````markdown
@@ -25,7 +28,7 @@ filters: [ctm-assessment]
 Work out a price with tax, first as a formula and then as a program.
 ````
 
-Open a terminal in the same folder and run `quarto preview practice.qmd`.
+Open a terminal in the same folder and run `quarto preview tax-practice.qmd`.
 Quarto shows the page in your browser and updates it each time you save.
 
 Start with one learning goal that students can reach in a few minutes. Here it
@@ -49,9 +52,9 @@ written. Choose a stricter check only when the form is the learning goal.
 
 **Try this.**
 
-- Type `1.25*p` and press **Check**. The field turns green.
+- Type `1.25*p` and press **Check**. The field is marked correct.
 - Type `5*p/4`. It is also correct.
-- Type `p+0.25`. The field turns red and says "Not correct – try again." This is the typical mistake: adding the rate itself instead of 25% of the price.
+- Type `p+0.25`. The field is marked incorrect and says "Not correct – try again." This is the typical mistake: adding the rate itself instead of 25% of the price.
 
 **Make it your own.** Change `25%` and `1.25*p` to another rate, for example
 `8%` and `1.08*p`, and change the tests to match. To ask for a number instead of a formula, give a price,
@@ -62,8 +65,7 @@ and `answers: [raw("80.25")]` for the typical mistake.
 The `#| tests:` lines are for you, not for students. When you render the page,
 Quarto checks that your model answer is right and your typical mistake is
 wrong. If you change the answer and forget to update the tests, the render
-stops and names the test that failed. This needs Python on your computer, see the [Quick start](install.qmd#what-you-need).
-Leave out `#| tests:` if you do not want this check.
+stops and names the test that failed. The tests use Python on your computer, as described at the start of this lesson.
 
 ## Add a Python exercise
 

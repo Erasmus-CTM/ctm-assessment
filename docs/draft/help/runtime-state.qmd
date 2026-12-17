@@ -1,0 +1,31 @@
+---
+title: "What carries over between activities?"
+description: "Which Python and math activities keep their variables and files, and what Reset and Stop do."
+engine: markdown
+---
+
+You can put several kinds of activity on one page. They do not all keep
+the same working state.
+
+| Activity | What happens on the next Run or Check |
+|---|---|
+| [Python notebook editors](../explore/index.qmd) | The editors on one page share names, files and imported modules. Running a cell again uses the objects earlier cells left behind. Some settings, such as the current decimal precision in Python, are local to an execution. |
+| [Graded Python exercises](../python/index.qmd) | Every Check runs the student's code and the teacher's tests in a fresh interpreter. It does not inherit notebook variables, files or library settings, or those of an earlier Check. |
+| [Math exercises](../math/index.qmd) | Each check has its own answer and variables. The math library can share the page's Python interpreter with notebook cells. Do not rely on earlier cells or change shared library settings to set up a custom check. |
+| [STACK questions](../stack/index.qmd) | STACK uses a separate math runtime. On Maxima, the active question and variant keep a runtime whose initial state is restored after a calculation; another question or variant uses a new one. It also releases the runtime after two idle minutes by default. SymPy STACK checks have a separate Python interpreter from the notebook. |
+| [JSXGraph boards](../jsxgraph/index.qmd) | Each board has its own state. An exercise can read a named board when the teacher connects them. |
+
+For example, a notebook cell can set `n = 6`, and the next cell can run
+`print(n * 7)` to print 42. A graded exercise on the same page must define
+its own `n`. It works no matter when the student runs the notebook.
+
+**Reset** puts the original code back in its editor. In a notebook it does
+not clear the names or files in Python. **Stop** on a notebook can restart
+its shared session and run the setup cells again. See
+[Stop and input](../explore/exam-mode.qmd#before-the-exam).
+**Stop** on a graded Python exercise ends only that Check. It does not
+restart the notebook or cancel the other exercises' checks.
+
+Saved student code and results are stored separately from Python's working
+state. A page reload starts a fresh notebook session. See
+[Saved answers and progress](../pages/saving-and-progress.qmd).

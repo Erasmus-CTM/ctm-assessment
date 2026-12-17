@@ -92,7 +92,7 @@ The question has no answer test of its own, so the XML needs no edit. Save [mult
 | `response["teacher"]` | The model answers. |
 
 The function returns `True` or `False`, a number from 0 to 1, or a dictionary. A dictionary can have `correct` or `score`, a text for `feedback`, and `"valid": False` to refuse the answer without a mark. The `feedback` of a refused answer shows where the question text has `[[feedback:checker]]`, or in the result box when the question has no such place.
-The check runs in the browser, in a fresh namespace each time. An error in your function counts as a fault in the question, not as a wrong answer.
+The check runs in the browser. Its named values are fresh each time, but it can use an already loaded Python interpreter. Write a self-contained function; see [Python and math state](../help/runtime-state.qmd). An error in your function counts as a fault in the question, not as a wrong answer.
 
 The card also takes `#| checker-value:`. It is the weight of your check next to the question's own checks. It is 1 unless you set it.
 

@@ -4,9 +4,9 @@ description: "What students can do with only a keyboard or a screen reader, and 
 engine: markdown
 ---
 
-This page says what works without a mouse and with a screen reader, and what does not.
-Use it to decide which exercises
-suit your students, and what to say in the task text.
+This page describes keyboard controls, information for screen readers, and known limitations.
+Use it to decide which exercises suit your students, and what to say in the task text.
+There are browser tests for the controls and messages, but the announcements have not been tested with a screen reader itself.
 
 ## What works with the keyboard
 
@@ -24,13 +24,13 @@ suit your students, and what to say in the task text.
 In a drag-and-drop input, **Tab** enters the list at one item, and the arrow keys move from item to item.
 That way a long list is one stop, not one stop for each item.
 
-## What a screen reader says
+## What the page tells a screen reader {#what-a-screen-reader-says}
 
 - **Answer fields have names.** A single field is "Answer". With several fields, they are "Answer field 1", "Answer field 2", and so on. Matrix entries are named by row and column. Use `field-labels` on a math exercise to give the fields your own names.
-- **Drag and drop speaks as you move.** Each move is announced, for example "Picked up _the text of the item_, position 2 of 4 in Available items." The keyboard instructions are attached to each item.
-- **Each check says its result once.** After **Check**, a screen reader reads one short text, such as "Correct!" or "Not correct – try again." With several fields it reads, for example, "2 of 3 correct. Overall score: 67%." The score is in it only when `partial-credit` is on. A Python exercise reads "All 3 tests passed!" or "1 of 3 tests passed". The program output and the list of tests are not read out. Students move to them. STACK cards and the Python editor of Explore announce their output.
-- **The Python status line is announced.** The line that says "Python ready." changes as Python loads and runs.
-- **A basis check does not rely on colour.** A resizable matrix marks each column or row with a symbol and a text that a screen reader reads. See [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size).
+- **Drag and drop provides a message as you move.** For example, "Picked up _the text of the item_, position 2 of 4 in Available items." The keyboard instructions are attached to each item.
+- **Each check provides a short result message for screen readers.** After **Check**, it might be "Correct!" or "Not correct – try again." With several fields, for example, "2 of 3 correct. Overall score: 67%." The overall score is in the message only when `partial-credit` is on. A Python exercise provides "All 3 tests passed!" or "1 of 3 tests passed". The program output and list of tests are separate, so students can move to them to read more. STACK cards and the Python editor of Explore provide their output for announcement.
+- **The Python status line provides updates for screen readers.** The line that says "Python ready." changes as Python loads and runs.
+- **A basis check does not rely on colour.** A resizable matrix marks each column or row with a symbol and a description for screen readers. See [Matrix answers](../inputs/matrices.qmd#let-students-choose-the-size).
 - **Embedded pages are named by their `title`.** An `.embed` block must have a title, and the render stops without one. See [Embed an applet](../pages/embed.qmd).
 - **The language is set.** The `lang` of the page is also the language of the buttons and messages. See [Languages](languages.qmd).
 

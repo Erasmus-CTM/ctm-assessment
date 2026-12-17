@@ -17,15 +17,16 @@ There is no Moodle and no server.
 **Set up once.**
 
 1. [Install the package](../start/install.qmd).
-2. Install [Node](https://nodejs.org/), version 22 or 24. It prepares the question when you render.
-3. Download the Maxima files into your course folder. This takes a minute. The folder is about 45 MB:
+2. [Install Python for author checks](../start/install.qmd#python-for-author-checks).
+3. Install [Node](https://nodejs.org/), version 22 or 24. It prepares the question when you render.
+4. Download the Maxima files into your course folder. This takes a minute. The folder is about 45 MB:
 
    ```sh
-   python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
+   python3 _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
    ```
 
-   Add `_ctm-stack-native/` to your `.gitignore`. Do not commit it.
-4. Add this to `_quarto.yml`:
+   On Windows, use `python` instead of `python3`. Add `_ctm-stack-native/` to your `.gitignore`. Do not commit it.
+5. Add this to `_quarto.yml`:
 
    ```yaml
    stack:

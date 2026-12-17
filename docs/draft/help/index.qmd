@@ -4,22 +4,14 @@ description: "Settings, languages, versions, troubleshooting, accessibility, lic
 engine: markdown
 ---
 
-Look things up here: every setting, the languages, the versions in use, and what to do when something goes wrong.
-
-- [Settings](settings.qmd). Where to write a setting, which one wins, and every setting with its default.
-- [Languages](languages.qmd). Which parts speak which language, and how a page picks one.
-- [Versions and sources](versions-and-sources.qmd). The versions of Python, Maxima, JSXGraph and the other libraries.
-- [Troubleshooting](troubleshooting.qmd). A page does nothing, the render stops, or a message appears. Ends with an index of build messages.
-- [Questions and answers](faq.qmd). Short answers to common questions.
-- [Accessibility](accessibility.qmd). What works with a keyboard and a screen reader, and what does not.
-- [Licences and credits](licences-and-credits.qmd). What you may copy, and the licences of the included parts.
-- [Glossary](glossary.qmd). The words of this documentation.
-
-## Where to start
-
-| You want to | Go to |
+| You want to | Read |
 |---|---|
-| Turn something on or off for a course, a page or an exercise | [Settings](settings.qmd) |
-| Show a page in Norwegian or German | [Languages](languages.qmd) |
-| Fix a problem | [Troubleshooting](troubleshooting.qmd) |
-| Find out whether an exercise works with a keyboard | [Accessibility](accessibility.qmd) |
+| Turn something on or off for a course, page or exercise | [Settings](settings.qmd) |
+| Show pages in another language | [Languages](languages.qmd) |
+| Find a version or source of a library | [Versions and sources](versions-and-sources.qmd) |
+| Know what carries over between exercises | [Python and math state](runtime-state.qmd) |
+| Fix a problem with a render or a check | [Troubleshooting](troubleshooting.qmd) |
+| Find an answer to a common question | [Questions and answers](faq.qmd) |
+| Use a keyboard or screen reader | [Accessibility](accessibility.qmd) |
+| Know what you may copy and how to give credit | [Licences and credits](licences-and-credits.qmd) |
+| Understand a word used in the guides | [Glossary](glossary.qmd) |

@@ -33,14 +33,13 @@ The first line of the block starts the options. Each option is one line that sta
 `task` tells the AI feedback what students should do. Students never see it.
 Write the task for students as normal text above the editor.
 
-The editors on one page share one Python. A name that one editor defines is there in the next one.
-Students can run them in any order, so a page reads best from top to bottom.
+The editors on one page share a Python session, like the cells of a notebook. Students can run them in any order, so a page reads best from top to bottom. See [what carries over between activities](../help/runtime-state.qmd).
 
 ## What this is, and what it is not
 
 An editor has no checks. Students see what the code prints, and you can ask them to explain it.
 To mark an answer right or wrong, use a [Python exercise](../python/index.qmd).
-Both work on the same page, in the same Python.
+Both can be on the same page. A Python exercise runs in a separate, fresh interpreter, while the notebook editors share their session.
 
 ## Pages in this section
 

@@ -8,7 +8,7 @@ A course repository is a Quarto website in a Git repository. It gives you three
 things:
 
 - Everyone who edits the course uses the **same version** of CTM Assessment.
-- A new person can start with three commands.
+- A new person can follow the same setup steps.
 - GitHub **builds and publishes** the site each time you save a change to the main branch.
 
 This page gives you the files to start from. Copy them into a new repository.
@@ -27,8 +27,22 @@ For two real courses that work this way, open the
 
 ## The files
 
-Make a new repository on GitHub and clone it. Then add these files. The folder
-looks like this when you are done:
+On GitHub, create a new repository with a README, then choose **Code** and copy
+its HTTPS address. Open a terminal in the folder where you keep your courses.
+For example, with a repository called `my-course`:
+
+```sh
+git clone https://github.com/YOUR-NAME/my-course.git
+cd my-course
+```
+
+Replace `YOUR-NAME` and the repository name with your own. Open this folder in
+your editor, then create the files below. A repository is a folder whose
+changes Git records; cloning downloads a working copy. See the
+[GitHub beginner guide](https://docs.github.com/en/get-started/start-your-journey/hello-world)
+if this is your first repository.
+
+The folder looks like this when you are done:
 
 ```text
 my-course/
@@ -251,22 +265,29 @@ This is a Quarto course site that uses CTM Assessment.
 In the repository folder:
 
 ```sh
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/setup.py
 quarto preview
 ```
 
-On Windows PowerShell, activate the environment with
-`.venv\Scripts\Activate.ps1` instead of the `source` line.
+On Windows PowerShell, use `python -m venv .venv` for the first line and `.venv\Scripts\Activate.ps1` in place of the second. After activation, the `python` command uses the Python in that environment on either system.
 
 Open the `http://localhost` address that Quarto prints. Do not open the HTML
 files by double-clicking them: exercises need a web address.
 
 ## Publish with GitHub Pages
 
-1. Commit all files and push them to `main`. GitHub builds the site and creates the `gh-pages` branch. Watch the **Actions** tab.
+1. Save the files in your editor. In the repository folder, run:
+
+   ```sh
+   git add _quarto.yml index.qmd quarto-extensions.yml requirements.txt AGENTS.md .gitignore scripts/setup.py .github/workflows/build.yml
+   git commit -m "Set up the course website"
+   git push origin main
+   ```
+
+   Git records the saved version and sends it to GitHub. If Git asks you to sign in or set your name, follow its instructions. GitHub builds the site and creates the `gh-pages` branch. Watch the **Actions** tab.
 2. Open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `gh-pages` and `/ (root)`. Save. You do this once.
 3. Your site is at `https://<your-name>.github.io/<repository>/`.
 
@@ -291,4 +312,4 @@ To add a page, create a new `.qmd` file. Give it the header from the
 ## Next steps
 
 - [Update CTM Assessment](update.qmd) when a new version is out.
-- [Build your first page](first-page.qmd) if you have not done it yet.
+- [Build a guided practice page](first-page.qmd) if you have not done it yet.

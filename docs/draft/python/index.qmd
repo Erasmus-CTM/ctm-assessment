@@ -7,11 +7,11 @@ engine: markdown
 A Python exercise shows a code editor with your starter code.
 Students change the code and press **Check**.
 The page runs the code in the browser and runs your tests.
-Students see which tests passed and the message of each test that failed.
+Students see which tests passed and the message of each test that failed. Every Check starts a fresh Python interpreter. See [what carries over between activities](../help/runtime-state.qmd).
 
 ## Add your first exercise
 
-The exercise to copy is in [Build your first page](../start/first-page.qmd#add-a-python-exercise). It completes a function that adds tax to a price.
+The exercise to copy is in [Build a guided practice page](../start/first-page.qmd#add-a-python-exercise). It completes a function that adds tax to a price.
 The text above the code is the task. Students read it.
 
 Here is what each part of that exercise does:

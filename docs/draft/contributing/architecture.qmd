@@ -13,7 +13,7 @@ CTM Assessment is one Quarto package that bundles several parts. Each part lives
 | [ctm-libs](https://github.com/Erasmus-CTM/ctm-libs) | Code that every part shares: the settings reader, languages, the page's Python runtime and worker, AI feedback, and the page's interface (reveals, tabs, links). | `ctm-libs` |
 | [ctm-checkers](https://github.com/Erasmus-CTM/ctm-checkers) | The Python grading library. It holds the math checks, matrix and graph checks, and the STACK engine for the SymPy backend. It ships as two wheels, each with a page script, and runs in the browser and at build time. | `ctm-checkers` |
 | [math-exercise](https://github.com/Erasmus-CTM/math-exercise) | The `.math-exercise` block: the Lua filter, the browser code and the build-time variants. It grades with ctm-checkers. | `math-exercise` |
-| [py-exercise](https://github.com/Erasmus-CTM/py-exercise) | The `.py-exercise` block: a Python exercise with tests that run in the page's worker. | `py-exercise` |
+| [py-exercise](https://github.com/Erasmus-CTM/py-exercise) | The `.py-exercise` block: a Python exercise with tests that run in a fresh private worker on each Check. | `py-exercise` |
 | [pyodide-interaktiv](https://github.com/Erasmus-CTM/pyodide-interaktiv) | Python cells with an editor, plots and `input()`, and the output used in exam mode. | `pyodide-interaktiv` |
 | [ctm-stack](https://github.com/Erasmus-CTM/ctm-stack) | STACK questions on a page. Maxima is the default backend and SymPy the other. It also holds the native authoring tools for STACK. | `ctm-stack` |
 | [stack-wasm-maxima](https://github.com/Erasmus-CTM/stack-wasm-maxima) | Builds the Maxima WebAssembly runtime and publishes it as a GitHub release. It is not part of the package. | none |
@@ -44,7 +44,7 @@ The setup script stops the build when any of these fail:
 
 ## How an answer is graded
 
-math-exercise builds the page. In the browser, the page's Python runtime (Pyodide, from ctm-libs) loads the ctm-checkers wheel and sends it one request for each check. ctm-libs' `MathExerciseRuntime.callCheckers` makes that call. ctm-stack questions on the Maxima backend run in a Maxima worker that holds one question and one variant. They load Python only for a Python check. The SymPy backend uses the STACK engine of ctm-checkers.
+math-exercise builds the page. In the browser, the page's Python runtime (Pyodide, from ctm-libs) loads the ctm-checkers wheel and sends it one request for each check. ctm-libs' `MathExerciseRuntime.callCheckers` makes that call. ctm-stack questions on the Maxima backend run in a Maxima worker that holds one question and one variant. They load Python only for a Python check. The SymPy backend uses the STACK engine of ctm-checkers in a separate Python worker. The Python exercise runner consumes a new unpublished CTMWorker for each check; the interactive notebook keeps its own page worker.
 
 ## The asset lock
 

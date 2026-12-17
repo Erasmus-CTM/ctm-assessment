@@ -11,6 +11,8 @@ It accepts any answer with the same value, so `2(x+1)` and `2*x+2` both count.
 ## Add your first exercise
 
 Copy this block into your page. The text in brackets after the underscore is the right answer.
+It includes author tests, so first [install Python for author checks](../start/install.qmd#python-for-author-checks).
+For a first exercise without local Python, leave out the whole `#| tests:` block.
 
 {{< include ../_examples/math-solve-equation.qmd >}}
 

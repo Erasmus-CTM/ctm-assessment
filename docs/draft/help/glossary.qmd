@@ -18,11 +18,15 @@ engine: markdown
 
 **Filter.** A small program that Quarto runs on your page. `filters: [ctm-assessment]` switches CTM Assessment on.
 
+**Git.** A tool that records changes to files. GitHub holds a shared copy of a Git project. See [Set up a course repository](../start/course-repo.qmd).
+
 **JSXGraph board.** A drawing area for graphs and figures that students can move things in. See [JSXGraph](../jsxgraph/index.qmd).
 
 **Label.** The unique name of an exercise, written `#| label: name`. The page uses it to save answers.
 
 **Lesson text.** The words around an exercise that AI feedback may read, for example a note marked `.ai-context`. See [Lesson text](../feedback/context.qmd).
+
+**Markdown.** A way to write headings, lists and links in plain text. Quarto uses it for your lesson text.
 
 **Maxima.** The computer algebra system behind STACK. It runs in the student's browser from files that you download once. See [Maxima files](../stack/maxima-runtime.qmd).
 
@@ -35,6 +39,8 @@ engine: markdown
 **Profile.** A settings file such as `_quarto-exam.yml` that you switch on with `--profile`. See [A site without AI feedback](../feedback/without-ai.qmd).
 
 **Pyodide.** Python that runs inside the browser. Python exercises and math checks use it. See [Versions and sources](versions-and-sources.qmd).
+
+**Quarto.** The tool that turns a `.qmd` file into a web page, PDF or other document. See [Quick start](../start/install.qmd).
 
 **Reading step.** A closed block of explanation that the lecture and reading switch opens or closes. See [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd).
 
@@ -52,6 +58,10 @@ engine: markdown
 
 **Task pool.** Several tasks that you write in one exercise. Each student gets one. See [Variants](../math/variants.qmd).
 
+**Terminal.** A window where you type commands such as `quarto preview`.
+
 **Test.** A `#| tests:` entry. At render time, the page marks your right answer and your typical mistake, and stops if the first is wrong or the second is right. Students do not see it.
 
 **Variant.** The same exercise with other numbers. A template produces a generated variant. By default a person approves it before students see it. See [Who approves](../math/variants.qmd#who-approves).
+
+**YAML.** A way to write settings with names, values and indentation, such as the page header.

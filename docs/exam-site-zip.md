@@ -2,7 +2,7 @@
 
 This website contains two Python IDE pages using the existing
 pyodide-interaktiv windows and the shared page worker, and an **Exercises**
-page with two math-exercises and a py-exercise, graded on the same worker (a
+page with math-exercises and a py-exercise, which uses a fresh worker for each Check (a
 technical check that the checkers run offline; its verdicts are not exam
 evidence, see [What is and is not tamper-proof](#what-is-and-is-not-tamper-proof), at the end of this page). P13
 adapts those windows; editing, saved answers, copy and export remain
@@ -107,26 +107,12 @@ The exam IDE is pyodide-interaktiv: the learner writes and runs code, and the ha
 the learner copies into the exam's answer field. What the examiner reads is that text, which the examiner
 grades; no checker's verdict is part of the evidence.
 
-**math-exercise and py-exercise are practice tools, not exam tools.** Their grading runs in the learner's own
-browser, in the one Python interpreter of the page, the interpreter that also runs the learner's code
-(pyodide-interaktiv's windows and py-exercise). The page, the tests and the checkers are readable and
-changeable by the learner:
-
-- Learner code can patch the checkers on purpose, including the guard that undoes the accidents of normal work
-  (below). A program typed into a py-exercise editor or a pyodide-interaktiv window of the page and run can make later
-  checks on the page (a math-exercise answer, a drag-and-drop arrangement, other py-exercises) report "Correct", and
-  the saved result and the line "Last checked …: Correct (100 %)" of **Export my answers** show it. Safe Exam Browser
-  does not prevent this: no developer tools are needed.
-- The tests of a py-exercise run next to the learner's code, so the learner can always make their own tests pass.
-- A py-exercise run goes through a guard that puts back what ordinary work changes (a changed builtin, a file, a
-  patched `math.pi`, a seeded random generator), so that normal work in one exercise does not disturb another. That
-  protects against accidents, never against a learner who tries.
-- **pyodide-interaktiv windows are not guarded.** Their cells share state with one another (notebook semantics:
-  names, imports, patched modules, a changed recursion limit) and are not reset between cells. What a cell changes
-  stays, and it can reach later checks on the same page: a py-exercise or a math-exercise check that runs after it
-  sees it. Stop (restarts Python) and a page reload give a fresh interpreter.
-- Saved answers, results and settings live in the browser's storage of the learner's machine, and the learner
-  can change them there.
+**math-exercise and py-exercise are practice tools, not exam tools.** Their grading
+runs in the learner's browser. A fresh Python exercise worker prevents ordinary
+changes to files, names and library settings from affecting another Check.
+The notebook cells share their page interpreter; math exercises can also use
+that interpreter. Saved answers and results live in the browser. These
+working-state boundaries do not make a browser-side verdict evidence of learning.
 
 So: **do not use a verdict of math-exercise or py-exercise, shown on the page or exported, as exam evidence.**
 Grade the hand-in text. The **Exercises** page of this website is a check that the checkers run offline
