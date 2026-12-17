@@ -1,0 +1,60 @@
+---
+title: "Questions and answers"
+description: "Short answers to the questions teachers ask most, with links to the pages that explain more."
+engine: markdown
+---
+
+## Do my students need an account?
+
+No. Students open the page and answer. Their answers stay in their own browser and
+nothing is sent to a server. See [Saved answers and progress](../pages/saving-and-progress.qmd).
+
+## Do my students need internet?
+
+Yes, when they open a page. The first check on a page can take a few seconds while
+Python loads. For exams without internet, see [Exams](../exams/index.qmd).
+
+## Do I need Python on my own computer?
+
+Only for some things: testing math checks with `#| tests:`, generating math variants,
+and STACK questions. Python exercises for students need nothing on your computer.
+See [Quick start](../start/install.qmd#what-you-need).
+
+## Can students see the right answer in the page?
+
+Yes, if they look at the page source. The checks run in the student's browser. Use the
+exercises for practice. For an exam, grade the text that students hand in. See [Exams](../exams/index.qmd#two-rules-for-every-exam).
+
+## Do I have to use AI feedback?
+
+No. The page works without it, and you can build a site that has none of it. See
+[A site without AI feedback](../feedback/without-ai.qmd).
+
+## Which Quarto do I need?
+
+The Quarto version in the [quick start](../start/install.qmd) or newer. Check yours with `quarto --version`.
+
+## Can I change the files in `_extensions`?
+
+Do not edit them. Update the package instead, and change what you need with
+[settings](settings.qmd). See [Update CTM Assessment](../start/update.qmd).
+
+## Can I install one part, such as `math-exercise`, on its own?
+
+Install the whole package. The parts work together, and a page that uses the
+package and a separately installed part stops with a message. See
+[Move an older project](../start/migrate.qmd).
+
+## Can I use an exercise from this documentation in my course?
+
+Yes. The text of the documentation is CC BY 4.0 and the code in the examples is CC0.
+See [Licences and credits](licences-and-credits.qmd).
+
+## Where do I report a problem or ask for something?
+
+On the [issues page](https://github.com/Erasmus-CTM/ctm-assessment/issues) of the project on GitHub.
+Say which version you use, and paste the message the render printed.
+
+## What are the words in this documentation?
+
+See the [glossary](glossary.qmd).

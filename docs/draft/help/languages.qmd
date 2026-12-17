@@ -1,0 +1,55 @@
+---
+title: "Languages"
+description: "Which languages the buttons and messages come in, and how a page picks one."
+engine: markdown
+---
+
+Buttons, hints and result messages come in more than one language. Your own text
+stays as you write it: the question, the test messages and the hints are in the
+language you wrote them.
+
+## Choose the language of a page
+
+Add `lang` to the page header, or to `_quarto.yml` for the whole course:
+
+```yaml
+lang: nb
+```
+
+Quarto uses the same line to set the language of the page for browsers and
+screen readers. CTM Assessment reads it too, so you write the language once.
+For a page in Norwegian, see [Vektorer og matriser](../math/more-norwegian.qmd).
+
+To set the language of the buttons without changing the language of the page, write `lang` under `ctm-assessment:` instead.
+See [Settings](settings.qmd).
+
+## How a part picks its language
+
+Each part looks for a language in this order and takes the first it finds:
+
+1. The part's own setting: `math-exercise: lang`, `py-exercise: lang`, `stack: lang`, `pyodide: lang` (the Python editor) or `ai-feedback: ui-language`.
+2. `ctm-assessment: lang`.
+3. The page language, `lang`.
+4. English.
+
+The language code is read in a forgiving way:
+
+- Capital letters and a region do not matter. `nb-NO` and `de-CH` count as `nb` and `de`.
+- `no` counts as `nb`, Norwegian Bokmål.
+- `nn`, Norwegian Nynorsk, uses Nynorsk where a part has it and Bokmål where it does not.
+- A language that a part does not have shows English.
+
+## Which part has which language
+
+{{< include ../_generated/languages.md >}}
+
+If a part has a language but lacks one message in it, that message shows in
+English, and the render prints a warning that names the message.
+
+The titles that hints, solutions and other blocks show without a `title=` are in
+[Hints, solutions and reading modes](../pages/reveals-and-modes.qmd#titles-in-your-students-language).
+
+## The language of AI feedback
+
+The advice that the AI writes follows the page language. To change it, use
+`feedback-language`, for one activity or for the whole site. See [Choose the languages](../feedback/writing-and-images.qmd#choose-the-languages).

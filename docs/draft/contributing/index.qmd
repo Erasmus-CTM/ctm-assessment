@@ -12,6 +12,7 @@ How the pages are made, in short:
 
 - Every live example is a real block on the page. A filter shows its source right under it, so what you read is what runs.
 - Tables of options, languages, titles and versions are generated from the installed package into `docs/draft/_generated/`. Edit the `options.yml` of the part, never the table.
+- The index of build messages in Help comes from `_tools/data/build-messages.yml`. Each entry names a piece of the message as the code writes it, and the generator stops when the code no longer has it.
 - The build fails on any warning of the CTM filters. One page that shows a message on purpose is named in `_tools/allowed-warnings.yml`.
 - Build it yourself with `python docs/draft/_tools/build.py`. A pull request builds and tests the documentation but publishes nothing; the documentation is published with the examples site when a change reaches main.
 

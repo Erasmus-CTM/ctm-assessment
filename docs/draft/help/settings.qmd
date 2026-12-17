@@ -1,0 +1,86 @@
+---
+title: "Settings"
+description: "Where to write a setting, which one wins, and every setting of CTM Assessment with its default."
+engine: markdown
+---
+
+A setting changes how CTM Assessment behaves for a whole course, a folder, one
+page or one exercise. You write it where it should apply. The nearest place wins.
+
+## Where a setting can be written
+
+| Level | Where you write it | Applies to |
+|---|---|---|
+| Project | `_quarto.yml`. A profile file such as `_quarto-exam.yml` and `_quarto.yml.local` count as project level too. | Every page |
+| Folder | `_metadata.yml` in a folder of your course | Every page in that folder and below |
+| Page | The header at the top of the page | That page |
+| Exercise | A `#| key: value` line at the top of the exercise | That exercise |
+
+The nearest level wins, one key at a time. A page that sets one key keeps all the
+other keys of the project. So a page can turn one thing off and leave the rest.
+
+Settings sit under a section name, such as `ctm-assessment:`. The exercise level has
+no section: a `#|` line is the key itself.
+
+This is a course that does not save answers, except on one practice page, and
+except for one exercise on that page:
+
+````markdown
+# _quarto.yml
+ctm-assessment:
+  save: none
+````
+
+````markdown
+---
+title: "Practice page"
+ctm-assessment:
+  save: answers
+---
+
+```{.math-exercise}
+#| label: practice-exam-question
+#| save: false
+...
+```
+````
+
+The page keeps its answers. The exercise with `#| save: false` does not.
+Every other page of the course saves nothing. See [Saved answers and progress](../pages/saving-and-progress.qmd#turn-saving-off).
+
+## Three settings that parts can override
+
+`stop-after`, `lang` and `save` can be written under `ctm-assessment:` for all
+parts at once, or under the section of one part: `math-exercise:`,
+`py-exercise:`, `stack:` or `pyodide:`. The part's own spelling wins, at any
+level. For example, `math-exercise: lang: de` in `_quarto.yml` keeps the math
+exercises German even on a page that says `ctm-assessment: lang: en`.
+
+Use the part's own spelling only when one part needs a different value.
+
+## Every setting
+
+All the settings of every section, with the default and the places where each can
+be written. "Folder" means a `_metadata.yml`. "Exercise" means that the exercise has a `#|`
+option of the same name. Settings with another meaning on an exercise, such as
+`variants`, are not marked.
+
+{{< include ../_generated/settings-overview.md >}}
+
+The table comes from the code. A key that is not in it is not a setting. For the
+exercise options (the `#|` lines), see the reference of each part:
+[math](../math/reference.qmd), [Python](../python/reference.qmd),
+[STACK](../stack/reference.qmd), [Explore](../explore/reference.qmd) and
+[AI feedback](../feedback/reference.qmd).
+
+## Settings for the whole package
+
+These are the keys under `ctm-assessment:`, with what each does.
+
+{{< include ../_generated/settings-options.md >}}
+
+## Mistakes in settings
+
+- **A misspelled key.** CTM Assessment prints a warning that names the key and lists the valid ones, and then ignores it. A `#|` option that does not exist gets a similar warning. With `strict: true` every warning stops the render. See [Troubleshooting](troubleshooting.qmd#a-warning-about-an-unknown-option).
+- **A wrong value.** A key that takes `true` or `false`, or a fixed list of words, stops the render when it gets something else. The message names the value and the file.
+- **A key that looks like a password.** A key named `api-key`, `token` or `password` stops the render. See [Troubleshooting](troubleshooting.qmd#an-api-key-in-the-metadata).

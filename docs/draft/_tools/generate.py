@@ -3,16 +3,16 @@
 
 Everything here comes from the installed package (`_extensions/` and
 `.private-extensions/resolved-repos.json`, put there by scripts/install-project.py)
-or from two small files of this folder (_tools/options/pyodide-interaktiv.yml and
-_tools/data/policy-fields.yml). Nothing is typed by hand twice: when the code
+or from three small files of this folder (_tools/options/pyodide-interaktiv.yml,
+_tools/data/policy-fields.yml and _tools/data/build-messages.yml). Nothing is typed by hand twice: when the code
 changes and the list does not, tests/test_*.py fail.
 
     python docs/draft/_tools/generate.py [--project docs/draft]
 
 Writes: package-version.md, package-components.md, migrate-exit-codes.md,
 math-options.md, python-options.md, stack-options.md, explore-options.md,
-feedback-options.md, feedback-policy-fields.md, settings-options.md,
-languages.md, reveal-titles.md, versions-and-sources.md.
+feedback-options.md, feedback-policy-fields.md, settings-options.md, settings-overview.md,
+languages.md, reveal-titles.md, versions-and-sources.md, build-messages.md.
 """
 import argparse
 import ast
@@ -160,33 +160,52 @@ def reveal_titles(project):
     return NOTE + '\n'.join(lines) + '\n'
 
 
+# What the version table calls each browser library of ctm-libs' assets.json.
+ASSET_NAMES = {
+    'monaco-editor': 'Monaco (the code editor)',
+    'katex': 'KaTeX (formula display)',
+    'mathjax3': 'MathJax 3 (formulas on the page)',
+    'font-awesome': 'Font Awesome (icons)',
+    'source-sans-pro': 'Source Sans Pro (the page font)',
+}
+
+
+def url_version(url):
+    """The version in a CDN address such as .../jsxgraph@1.14.2/distrib/..., or ''."""
+    found = re.search(r'@(\d+(?:\.\d+)+)', url or '')
+    return found.group(1) if found else ''
+
+
 def versions(project):
     record = json.loads((project / '.private-extensions' / 'resolved-repos.json').read_text(encoding='utf-8'))
     out = NOTE + '### What the package contains\n\n' + components_table(record) + '\n'
     rows = []
     libs = project / '_extensions' / 'ctm-libs'
     assets = json.loads((libs / 'assets.json').read_text(encoding='utf-8')) if (libs / 'assets.json').is_file() else {}
-    pins = yaml.safe_load((project / '_extensions' / 'ctm-assessment' / 'jsxgraph-pins.yml').read_text(encoding='utf-8')) or {}
-    for key, value in sorted((pins.get('jsxgraph') or {}).items()):
-        rows.append(('JSXGraph setting ' + key, str(value), 'jsxgraph-pins.yml'))
+    pins = (yaml.safe_load((project / '_extensions' / 'ctm-assessment' / 'jsxgraph-pins.yml').read_text(encoding='utf-8')) or {}).get('jsxgraph') or {}
+    for label, key in (('JSXGraph (boards)', 'src_jxg'), ('MathJax 4 (formulas on boards)', 'src_mjx'), ('MathJax fonts (boards)', 'mjx_fonts')):
+        if url_version(pins.get(key)):
+            rows.append((label, url_version(pins[key])))
     release = project / '_extensions' / 'ctm-stack' / 'native' / 'release.json'
     if release.is_file():
-        data = json.loads(release.read_text(encoding='utf-8'))
-        rows.append(('Maxima runtime', data.get('tag', ''), 'ctm-stack native/release.json'))
+        rows.append(('Maxima runtime (STACK cards)', json.loads(release.read_text(encoding='utf-8')).get('tag', '')))
     stack_pin = project / '_extensions' / 'ctm-stack' / 'native' / 'stack-pin.json'
     if stack_pin.is_file():
         data = json.loads(stack_pin.read_text(encoding='utf-8'))
-        rows.append(('STACK library (Maxima code)', str(data.get('commit') or data.get('revision') or data.get('sha') or ''), 'ctm-stack native/stack-pin.json'))
+        rows.append(('STACK library (Maxima code), commit', str(data.get('commit') or data.get('revision') or data.get('sha') or '')[:7]))
     sympy_file = libs / 'runtime' / 'pyodide-sympy.json'
     if sympy_file.is_file():
         data = json.loads(sympy_file.read_text(encoding='utf-8'))
-        rows.append(('Pyodide (Python in the browser)', str(data.get('pyodide', '')), 'ctm-libs runtime/pyodide-sympy.json'))
-        rows.append(('SymPy in the browser', str(data.get('sympy', '')), 'ctm-libs runtime/pyodide-sympy.json'))
-    for key, entry in sorted((assets.get('assets') or {}).items()):
+        rows.append(('Pyodide (Python in the browser)', str(data.get('pyodide', ''))))
+        rows.append(('SymPy in the browser', str(data.get('sympy', ''))))
+    unnamed = [key for key, entry in (assets.get('assets') or {}).items() if isinstance(entry, dict) and entry.get('version') and key not in ASSET_NAMES]
+    if unnamed:
+        raise SystemExit('generate.py: name these browser libraries in ASSET_NAMES: ' + ', '.join(unnamed))
+    for key, entry in (assets.get('assets') or {}).items():
         if isinstance(entry, dict) and entry.get('version'):
-            rows.append((key, str(entry['version']), 'ctm-libs assets.json'))
-    out += '### Versions of what the pages load\n\n| What | Version | Where it is recorded |\n|---|---|---|\n'
-    out += '\n'.join('| %s | %s | %s |' % (cell(a), code(b) if b else '–', cell(c)) for a, b, c in rows) + '\n'
+            rows.append((ASSET_NAMES[key], str(entry['version'])))
+    out += '### Versions of what the pages load\n\n| What | Version |\n|---|---|\n'
+    out += '\n'.join('| %s | %s |' % (cell(a), code(b) if b else '–') for a, b in rows) + '\n'
     return out
 
 
@@ -196,6 +215,62 @@ def components_table(record):
         commit = info.get('commit') or ''
         lines.append('| %s | %s | %s |' % (name, info.get('repository', ''), code(commit[:7]) if commit else '–'))
     return '\n'.join(lines) + '\n'
+
+
+SECTION_PARTS = {  # the part of the package whose `#|` options an exercise of this section can set
+    'ctm-assessment': ('math-exercise', 'py-exercise', 'ctm-stack'),
+    'math-exercise': ('math-exercise',),
+    'py-exercise': ('py-exercise',),
+    'stack': ('ctm-stack',),
+    'pyodide': ('pyodide-interaktiv',),
+    'ai-feedback': ('math-exercise', 'py-exercise', 'ctm-stack'),
+}
+# A key that an exercise also has, but with another meaning there.
+OTHER_MEANING = {('ctm-assessment', 'variants'), ('ai-feedback', 'mode')}
+SECTION_ORDER = ['ctm-assessment', 'math-exercise', 'py-exercise', 'stack', 'pyodide', 'ai-feedback']
+REFERENCE_PAGES = {'ctm-assessment': 'this page, below', 'math-exercise': '../math/reference.qmd', 'py-exercise': '../python/reference.qmd',
+                   'stack': '../stack/reference.qmd', 'pyodide': '../explore/reference.qmd', 'ai-feedback': '../feedback/reference.qmd'}
+
+
+def settings_overview(components):
+    """Every key that can be written under a settings section, in one table, with where it can also be written."""
+    cells = {name: {o['key'] for o in data['options'] if o['where'] == 'cell'} for name, data in components.items()}
+    rows = []
+    for section in SECTION_ORDER:
+        for data in components.values():
+            for option in data['options']:
+                if option['where'] != 'settings' or option.get('section') != section:
+                    continue
+                places = ['project', 'folder', 'page']
+                if (section, option['key']) not in OTHER_MEANING and any(option['key'] in cells.get(part, ()) for part in SECTION_PARTS[section]):
+                    places.append('exercise')
+                if option.get('also-in'):
+                    places.append('also under ' + ', '.join(code(s + ':') for s in option['also-in']))
+                rows.append((section, option, ', '.join(places)))
+    lines = ['| Section | Key | Default | Where you can write it |', '|---|---|---|---|']
+    for section, option, places in rows:
+        lines.append('| %s | %s | %s | %s |' % (code(section + ':'), code(option['key']), cell(show(option.get('default'))), cell(places)))
+    return NOTE + '\n'.join(lines) + '\n'
+
+
+MESSAGE_SOURCES = ('.lua', '.ts', '.py', '.mjs', '.js')
+
+
+def build_messages(project):
+    """The index of build messages. Each entry names a piece of the message; it must still be in the package's code."""
+    data = yaml.safe_load((HERE / 'data' / 'build-messages.yml').read_text(encoding='utf-8'))
+    sources = [p for p in sorted((project / '_extensions').rglob('*')) if p.suffix in MESSAGE_SOURCES and p.is_file() and p.stat().st_size < 3_000_000]
+    haystack = '\n'.join(p.read_text(encoding='utf-8', errors='replace') for p in sources)
+    missing = [e['find'] for group in data['groups'] for e in group['messages'] if e['find'] not in haystack]
+    if missing:
+        raise SystemExit('generate.py: build-messages.yml names text that the package no longer contains: ' + '; '.join(missing))
+    out = NOTE
+    for group in data['groups']:
+        out += '### %s\n\n%s\n\n| The message says | What it means and what to do |\n|---|---|\n' % (group['title'], group['intro'])
+        for entry in group['messages']:
+            out += '| %s | %s |\n' % (cell(code(entry['shown'])), cell(entry['fix']))
+        out += '\n'
+    return out
 
 
 def policy_fields():
@@ -230,6 +305,8 @@ def generate(project):
         'languages.md': languages(project),
         'reveal-titles.md': reveal_titles(project),
         'versions-and-sources.md': versions(project),
+        'settings-overview.md': settings_overview(components),
+        'build-messages.md': build_messages(project),
     }
     out = project / '_generated'
     out.mkdir(exist_ok=True)

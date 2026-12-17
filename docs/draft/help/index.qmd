@@ -1,13 +1,25 @@
 ---
 title: "Help"
-description: "Settings, languages, versions, troubleshooting, licences and a glossary."
+description: "Settings, languages, versions, troubleshooting, accessibility, licences and a glossary."
 engine: markdown
 ---
 
-Settings, languages, versions, troubleshooting, licences and a glossary.
+Look things up here: every setting, the languages, the versions in use, and what to do when something goes wrong.
 
-::: {.callout-note}
-## This section is being written
+- [Settings](settings.qmd). Where to write a setting, which one wins, and every setting with its default.
+- [Languages](languages.qmd). Which parts speak which language, and how a page picks one.
+- [Versions and sources](versions-and-sources.qmd). The versions of Python, Maxima, JSXGraph and the other libraries.
+- [Troubleshooting](troubleshooting.qmd). A page does nothing, the render stops, or a message appears. Ends with an index of build messages.
+- [Questions and answers](faq.qmd). Short answers to common questions.
+- [Accessibility](accessibility.qmd). What works with a keyboard and a screen reader, and what does not.
+- [Licences and credits](licences-and-credits.qmd). What you may copy, and the licences of the included parts.
+- [Glossary](glossary.qmd). The words of this documentation.
 
-The pages for "Help" are not ready yet. Until they are, the README of each part on GitHub still describes it.
-:::
+## Where to start
+
+| You want to | Go to |
+|---|---|
+| Turn something on or off for a course, a page or an exercise | [Settings](settings.qmd) |
+| Show a page in Norwegian or German | [Languages](languages.qmd) |
+| Fix a problem | [Troubleshooting](troubleshooting.qmd) |
+| Find out whether an exercise works with a keyboard | [Accessibility](accessibility.qmd) |
