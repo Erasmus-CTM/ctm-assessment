@@ -5,12 +5,12 @@ engine: markdown
 ---
 
 A variant is the same exercise with other numbers.
-Students can then practise again, and neighbours do not get the same task.
+Students can then practise again. Each browser picks a variant at random, so two neighbours can get the same task. If you offer only one variant, everyone gets that one. **New variant** gives another one when there is one.
 
 There are two ways to do it:
 
 - A **task pool** is a list of tasks that you write yourself. It is simple and works everywhere.
-- **Generated variants** are made from a template. A person, or an AI agent that you choose, reviews and approves them before students see them.
+- **Generated variants** are made from a template. You choose who must approve them before students see them. [Who approves](#who-approves) lists the choices.
 
 ## Write a task pool
 
@@ -62,12 +62,12 @@ Pythagoras gives $AC=\sqrt{{@ab@}^2+{@bc@}^2}$, so $BC/AC={@ratio@}$.
 - The line `#| solution` starts the worked solution.
 - `tests` can use the variable names. Every variant is run through them.
 
-This page shows the source only. A generated exercise cannot appear until someone approves a variant.
+This page shows the source only. Students see a generated exercise once a variant is approved, or at once with `approval: optional`. See [Who approves](#who-approves).
 
 ## Review and approve
 
-A normal render stops until a person has approved at least one variant of each template. At `approval: agent`, an agent's approval counts too ([Who approves](#who-approves)).
-You decide which ones students may see. The page saves your decisions in a file, `_variants/<label>.yml`. Keep it with your course.
+By default, a render stops until a person has approved at least one variant of each template. [Who approves](#who-approves) lists the other choices.
+Your approvals decide which variants students see. The page saves your decisions in a file, `_variants/<label>.yml`. Keep it with your course.
 
 1. Make candidates. This adds up to 25 tested variants:
 
@@ -84,7 +84,8 @@ You decide which ones students may see. The page saves your decisions in a file,
    ```
 
 3. In the review page, approve the variants you want, or reject them with a reason.
-4. Render again. Students now get one approved variant at random. They can ask for another.
+4. Stop the review tool with Ctrl-C in its terminal. Or leave it running and use a second terminal for the next step.
+5. Render again. Students now get one of the published variants at random. They can ask for another.
 
 A changed question may need a new review.
 The build needs Python with SymPy and PyYAML.
@@ -107,18 +108,37 @@ ctm-assessment:
 
 At every level a rejection keeps a variant out, and a change to the mathematics or the marking makes every earlier decision stale. At `required`, the tool records an approval by an agent but publishes nothing.
 
-Use `optional` while you write, or for pages where you accept unchecked variants, such as extra practice. The render then shows variants that no one has checked, and prints two warnings for each template, for example "variant-triangle: 0 current approved variants; target 25".
+Use `optional` while you write, or for pages where you accept unchecked variants, such as extra practice. The render then shows variants that no one has checked, and says so, as the next section shows.
+
+### What the build says {#what-the-build-says}
+
+The build compares the approvals with your target, the number of variants you asked for with `variants`. The table shows what happens when the target is 2. Each cell names a message, listed below the table. "Silent" means no message. An error (E1 or E2) always stops the render. A build with `strict: true` also stops on every warning (W1, W2 and W3). A note never stops it.
+
+The default target is 25. With it, W1 appears until 25 variants are approved, and a strict build stops on it. Set `variants` to the number you will approve.
+
+| Situation | `required` | `agent` | `optional` |
+|---|---|---|---|
+| Both approved by a person | passes, silent | passes, silent | passes, silent |
+| Both approved by an agent only | stops with E1 | passes, note N1 | passes, silent |
+| One approved by a person, one by an agent only | warns: W1 and W3 | passes, note N1 | passes, silent |
+| One approved by a person, one undecided | warns: W1 | warns: W1 | warns: W1 and W2 |
+| One approved by a person, one rejected | warns: W1 | warns: W1 | warns: W1 |
+| No decisions yet | stops with E1 | stops with E2 | warns: W1 and W2 |
+
+A rejected variant is never published. The messages start with the page and the label of the exercise. For a STACK card they start with `ctm-stack:` and the label.
+
+- **E1:** `required variants publishing needs at least one current approved variant`. When an agent has approved variants, it adds `(a person's approval; 2 current variants have only an agent's approval, which counts at approval: agent)`.
+- **E2:** `agent variants publishing needs at least one current approved variant (by a person or an agent)`.
+- **W1:** `1 current approved variants; target 2`. Fewer variants are approved than you asked for.
+- **W2:** `unapproved variants are visible in explicit optional/review mode`. Students can see a variant that nobody approved. A STACK card marks each of these with **Not approved**. A variant that someone approved has no label.
+- **W3:** `1 current variants approved by an agent only are not published at approval: required`.
+- **N1:** `2 of 2 published variants were approved by an agent only`. This is a note, not a warning. It says how many of the published variants only an agent approved.
 
 ### Review by an agent {#review-by-an-agent}
 
-At `approval: agent`, an AI agent such as Claude Code reads every proposal and decides. It needs no API key. After the candidates exist (made with the first command above), it runs these steps with the same `--project`, `--file` and `--label`:
+At `approval: agent`, an AI agent such as Claude Code reads every proposal and decides. It needs no API key. It compares each variant with your template and looks for exceptional cases, such as a division by zero or an answer that a typical mistake also gives. The export gives each proposal an identifier, and the agent must record a reason for every decision, approvals too.
 
-1. **Export.** `python _extensions/math-exercise/variants-review.py --project . --file lesson.qmd --label variant-triangle --agent-export proposals.json` writes each variant with its numbers, model answer, worked solution, feedback and test results, and the template as you wrote it.
-2. **Judge.** The agent compares each variant with the template. Does it keep the sizes and ranges of the numbers, nice numbers and the same difficulty? Does it hit an exceptional case: a division by zero, a degenerate matrix, `a = b`, a zero or repeated root, an answer that is also what a typical mistake gives, a model answer the checks would not accept, or a solution that no longer matches the values?
-3. **Decide with reasons.** The agent writes `decisions.json`: the `baseHash` of the export and, for each variant, its `id` and `hash`, a `status` of `approved` or `rejected`, and a reason. The reason is required for approvals too. It records them with `--agent "Claude Sonnet 5.5 via Claude Code" --decisions decisions.json`. If one decision is wrong, none is recorded.
-4. **Render.** Render the page as usual.
-
-The agent never edits the files in `_variants/` by hand, and never records a decision as a person. The commands that do that refuse to run in an agent session. That is a guard, not a lock.
+The agent never edits the files in `_variants/` by hand, and never records a decision as a person. The commands that do that refuse to run in an agent session. That is a guard, not a lock. The commands, and the format of the decisions, are in [Review variants as an agent](../agents/recipes.qmd#review-variants-as-an-agent).
 
 The review page marks each agent decision as "Decided by agent", with its name, the date and the reason. You can approve or reject any variant there, and your decision replaces the agent's. A person's decision always wins; an agent cannot change a person's current decision, or any variant that a person rejected. The [math-exercise documentation](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/build-time-variants.md#who-approves-a-variant) has the full command reference, including `--approve-again` for after an update that changed no answer.
 

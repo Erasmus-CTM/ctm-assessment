@@ -95,14 +95,18 @@ To make these warnings stop the render, add `strict: true` under `ctm-assessment
 
 ## A page with variants will not render
 
-The render stops with "required variants publishing needs at least one current approved variant".
+The render stops with one of two messages. Which one depends on `approval`:
+
+- At `required` (the default): "required variants publishing needs at least one current approved variant". The message may add that some variants have only an agent's approval, which does not count at this level.
+- At `agent`: "agent variants publishing needs at least one current approved variant (by a person or an agent)".
+
 The page has generated variants, and nobody has approved one at the level your course asks for.
 Variants of a task pool need no approval.
 
 - Review and approve the variants. See [Variants](../math/variants.qmd#review-and-approve) for math exercises and [Variants and review](../stack/variants-review.qmd) for STACK cards.
 - Or choose who must approve. `approval: agent` also accepts an AI agent's approval, and `approval: optional` needs none. See [Who approves](../math/variants.qmd#who-approves).
 
-At `optional`, a page that shows unapproved variants prints a warning, so a build with `strict: true` stops. At `agent`, the render prints a line of output for variants that only an agent approved. It is not a warning, so `strict: true` does not stop.
+A build with `strict: true` also stops on the warnings that approvals can cause, for example when fewer variants are approved than you asked for. Notes do not stop it. [What the build says](../math/variants.qmd#what-the-build-says) lists every message and when it appears.
 
 A change to the mathematics or the marking makes earlier approvals stale, so a page that rendered yesterday can stop today.
 

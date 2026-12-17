@@ -13,6 +13,7 @@ By default, a person [approves the variants](variants-review.qmd) of a card befo
 [Equal fractions](choose-backend.qmd#same-question-both-engines) ·
 [Written precision](#mark-written-precision) ·
 [Rank and pivots](#mark-two-parts-separately) ·
+[Lowest terms](#require-the-value-and-the-form) ·
 [Drag a point](#let-students-drag-a-point) ·
 [More examples](#more-examples)
 
@@ -48,6 +49,21 @@ Swap them to `2` and `1`. The rank part still counts, so you get half marks.
 
 **Make it your own.** Give the parts different weights, or pick another matrix.
 
+## Require the value and the form
+
+**Situation.** Week 1, fractions. Students reduce $\frac{12}{18}$. The fraction must have the right value and be in lowest terms.
+
+The question has two checks in a row. `AlgEquiv` asks whether the value is $\frac{2}{3}$. Only then does `LowestTerms` ask whether the fraction is fully reduced. A value that is right but not reduced gets half marks.
+Save [reduced-fraction.xml](questions/reduced-fraction.xml) as `questions/reduced-fraction.xml`.
+
+{{< include ../_examples/stack-reduced-fraction.qmd >}}
+
+**Try this.** Type `2/3`. You get full marks. Type `6/9`. It has the right value but can be reduced, so you get half marks and a hint. Type `3/4`. It is reduced, but it is the wrong number, so you get no marks.
+
+**Why.** `LowestTerms` looks only at how the answer is written. It does not compare it with the correct answer. That is how STACK's own test works. A question that used `LowestTerms` alone would give full marks to `3/4`. Put `AlgEquiv` first whenever the value matters too.
+
+**Make it your own.** Ask for another fraction, or add a third check that tells students which common factor they missed.
+
 ## Let students drag a point
 
 **Situation.** Week 2, coordinates. Students place a point on a grid instead of typing numbers.
@@ -81,4 +97,4 @@ The text of these pages is CC BY 4.0. The question files in `stack/questions/` h
 |---|---|---|
 | `polynomial-expansion.xml`, `rational-equivalence.xml`, `finite-collections.xml`, `numerical-measurement.xml`, `symmetric-positive-definite.xml` | CC BY-SA 4.0 | Adapted from the CTM project, `examples/stack` folder of [ctm-checkers](https://github.com/Erasmus-CTM/ctm-checkers). `finite-collections.xml` and `numerical-measurement.xml` are unchanged. |
 | `rank-and-pivots.xml`, `nullspace-basis.xml` | CC BY-SA 4.0 | Andrey Chesnokov, [ingmat3a_ntnu](https://github.com/aacchhee/ingmat3a_ntnu), section 3.8. |
-| `integer-matrix-det-two.xml`, `multiple-of.xml`, `point-on-grid.xml` | CC0 | Written for these pages. |
+| `integer-matrix-det-two.xml`, `multiple-of.xml`, `point-on-grid.xml`, `reduced-fraction.xml` | CC0 | Written for these pages. |

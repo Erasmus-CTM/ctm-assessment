@@ -76,7 +76,56 @@ Then do these things, in this order:
 python _extensions/ctm-stack/question-variants.py --project . --file pages/week-3.qmd --label expand-product generate25more
 ```
 
-Until someone whose approval counts has approved a variant, the render stops with `required variants publishing needs at least one current approved variant`. That is the right result. See [STACK questions](../stack/index.qmd).
+At `required` and `agent`, the render stops until someone whose approval counts has approved a variant. That is the right result. The two messages, one for each level, are in [Fix a failing build](#fix-a-failing-build). See [STACK questions](../stack/index.qmd).
+
+## Review variants as an agent {#review-variants-as-an-agent}
+
+Do this only when the teacher chose `approval: agent`. [The rules](rules.qmd#approve-variants-only-as-the-level-allows) say what to judge. Use the same `--project`, `--file` and `--label` in every command.
+
+**Math exercise.**
+
+1. Make proposals:
+
+   ```sh
+   python _extensions/math-exercise/question-variants.py --project . --file lesson.qmd --label variant-triangle generate25more
+   ```
+
+2. Export them:
+
+   ```sh
+   python _extensions/math-exercise/variants-review.py --project . --file lesson.qmd --label variant-triangle --agent-export proposals.json
+   ```
+
+3. Write `decisions.json`. Copy `baseHash` from the export. Copy each variant's `id` and `hash`. A `status` is `approved` or `rejected`. Every decision needs a `reason`, approvals too:
+
+   ```json
+   {
+     "version": 1,
+     "baseHash": "(from proposals.json)",
+     "decisions": [
+       {"id": "seed=1", "hash": "(from proposals.json)", "status": "approved",
+        "reason": "Sides 3 and 4 give nice numbers and no exceptional case."}
+     ]
+   }
+   ```
+
+4. Record them, naming your model and tool:
+
+   ```sh
+   python _extensions/math-exercise/variants-review.py --project . --file lesson.qmd --label variant-triangle --agent "Claude Sonnet 5.5 via Claude Code" --decisions decisions.json
+   ```
+
+   If one decision is wrong, the tool records none and lists every problem.
+5. Render the page.
+
+**STACK card.** The decision file has the same fields. A proposal whose tests failed cannot be approved. Make proposals as in [the STACK recipe](#add-a-stack-question), then:
+
+```sh
+python _extensions/ctm-stack/question-variants.py agent-export --project . --file practice.qmd --label expand-product --output proposals.json
+python _extensions/ctm-stack/question-variants.py agent-decide --project . --file practice.qmd --label expand-product --agent "Claude Sonnet 5.5 via Claude Code" --decisions decisions.json
+```
+
+After an update that made approvals stale without changing any answer, `agent-approve-again --agent NAME` approves the changed variants again. It does not read the changed text, so use it only to renew approvals.
 
 ## Build a page without AI feedback
 

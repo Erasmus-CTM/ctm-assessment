@@ -61,5 +61,5 @@ Try the other engine. The [Python checks](python-checkers.qmd) page uses SymPy f
 ## Limits
 
 - Neither engine works in an [exam build](../exams/index.qmd).
-- Both engines load Python in the browser when a student starts to answer. Students need internet for that.
+- The SymPy engine runs Python in the browser when a student starts to answer. The Maxima engine loads Python only for a question that has a [Python check](python-checkers.qmd). Students need internet the first time the page downloads these files. Test a page before you rely on it offline.
 - The first **Check answer** on a page can take a few seconds on either engine.

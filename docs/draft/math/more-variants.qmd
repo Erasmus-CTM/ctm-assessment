@@ -4,7 +4,7 @@ description: "Generated variants from a template, and practice problems that an 
 engine: markdown
 ---
 
-Two ways to give students more than one version of a problem. A **variant template** writes many versions of one exercise. You review and approve them before students see them. **Similar problems** are practice problems that an AI service makes on request. Read [Variants](variants.qmd) and [Similar problems](similar-problems.qmd) first. The variant templates need approvals before a page can be published, so this page gives them as source only.
+Two ways to give students more than one version of a problem. A **variant template** writes many versions of one exercise. Whose approval they need before students see them is your choice. **Similar problems** are practice problems that an AI service makes on request. Read [Variants](variants.qmd) and [Similar problems](similar-problems.qmd) first. The examples with a variant template show their source only. To see one live, copy it into your own page. Set `approval: optional` to preview it at once, or approve a variant as in [Variants](variants.qmd#review-and-approve). [Who approves](variants.qmd#who-approves) says whose approval students need.
 
 ### A vector perpendicular to a given one
 
@@ -15,9 +15,7 @@ The checker accepts any non-zero real vector with a dot product of zero. The tes
 ::: {.example-file src="_examples/mx-var-perpendicular.qmd" lang="markdown"}
 :::
 
-This example is source only. A generated exercise can appear on a page only after someone approves a variant.
-
-**Try this.** After approval, type `-b` and `a` for the vector $(a,b)$. It is correct. Type `0` and `0` and it is wrong.
+**Try this.** In your copy, type `-b` and `a` for the vector $(a,b)$. It is correct. Type `0` and `0` and it is wrong.
 
 ### A matrix whose square is a multiple of the identity
 
@@ -28,9 +26,7 @@ Four labelled fields hold the four entries. The checker builds the matrix and te
 ::: {.example-file src="_examples/mx-var-matrix.qmd" lang="markdown"}
 :::
 
-This example is source only. A generated exercise can appear on a page only after someone approves a variant.
-
-**Try this.** After approval, type `a`, `0`, `0`, `-a`. It is correct. Type the zero matrix and it is wrong.
+**Try this.** In your copy, type `a`, `0`, `0`, `-a`. It is correct. Type the zero matrix and it is wrong.
 
 ### Two numbers with a given sum
 
@@ -41,9 +37,7 @@ The checker looks at both fields together.
 ::: {.example-file src="_examples/mx-var-coupled.qmd" lang="markdown"}
 :::
 
-This example is source only. A generated exercise can appear on a page only after someone approves a variant.
-
-**Try this.** After approval, type `1` and `total-1`. It is correct. Type `0` and `total`: zero is not positive.
+**Try this.** In your copy, type `1` and `total-1`. It is correct. Type `0` and `total`: zero is not positive.
 
 ### A point on a circle
 
@@ -54,20 +48,16 @@ The board is only a picture. The exercise grades the typed coordinates, with a m
 ::: {.example-file src="_examples/mx-var-geometry.qmd" lang="markdown"}
 :::
 
-This example is source only. A generated exercise can appear on a page only after someone approves a variant.
-
-**Try this.** After approval, type the radius and `0`. It is correct. Type `0` and `0` and it is wrong.
+**Try this.** In your copy, type the radius and `0`. It is correct. Type `0` and `0` and it is wrong.
 
 ### Similar problems for linear independence
 
 *Linear algebra. Students decide whether the columns of a matrix are independent.*
 
-The matrix comes from a `variables` block, so this exercise needs approved variants. A trusted checker tests the answer. This page gives it as source only.
+The matrix comes from a `variables` block, so this exercise is a variant template. A trusted checker tests the answer.
 
 ::: {.example-file src="_examples/mx-sim-independence.qmd" lang="markdown"}
 :::
-
-This example is source only. A generated exercise can appear on a page only after someone approves a variant.
 
 **Try this.** Copy the source into a page and approve a variant as in [Variants](variants.qmd#review-and-approve).
 

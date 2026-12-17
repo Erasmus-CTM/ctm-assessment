@@ -46,7 +46,7 @@ engine: markdown
 
 **STACK.** A well-known system of math questions with random numbers and detailed feedback. A STACK question on a page is a **card**. See [STACK questions](../stack/index.qmd).
 
-**Strict build.** A render with `strict: true`, in which every warning is an error.
+**Strict build.** A render with `strict: true`, in which every warning from a CTM filter is an error.
 
 **SymPy.** A Python library for algebra. It is the smaller of the two engines for STACK cards. See [Maxima or SymPy](../stack/choose-backend.qmd).
 
@@ -54,4 +54,4 @@ engine: markdown
 
 **Test.** A `#| tests:` entry. At render time, the page marks your right answer and your typical mistake, and stops if the first is wrong or the second is right. Students do not see it.
 
-**Variant.** The same exercise with other numbers. A template produces a generated variant, and it needs an approval.
+**Variant.** The same exercise with other numbers. A template produces a generated variant. By default a person approves it before students see it. See [Who approves](../math/variants.qmd#who-approves).

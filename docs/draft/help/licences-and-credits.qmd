@@ -14,14 +14,19 @@ engine: markdown
   Among them:
 
   - Python (PSF-2.0), Pyodide (MPL-2.0) and the Python packages of the exam site (mostly BSD-3-Clause, MIT or PSF-2.0).
+  - SymPy (BSD-3-Clause), the Python library that checks answers in the browser, and mpmath (BSD-3-Clause), which it uses.
   - Sortable.js, KaTeX, Monaco Editor and the service worker that isolates pages (MIT), MathJax and its fonts (Apache-2.0, GUST Font License).
   - Font Awesome (the icons CC BY 4.0, the fonts OFL-1.1, the code MIT) and Source Sans Pro (OFL-1.1).
   - The bundle of the Anthropic SDK for the AI feedback (MIT, with the licences of the packages it bundles: Apache-2.0, MIT, Unlicense and BSD-3-Clause).
   - pyodide-interaktiv, our fork of quarto-pyodide, which runs the Python cells (AGPL-3.0-or-later with a Quarto Rendered Output Exception).
   - JSXGraph (MIT or LGPL-3.0-or-later).
-  - Files that come from STACK and Maxima keep the licence of those projects, the GNU General Public License.
+  - STACK, whose Maxima library, grammar and messages the STACK cards use: GNU General Public License version 3 (its `COPYING`). Some of its files say "or later", and its Maxima library files say version 2.
+  - Maxima, which runs STACK cards in the browser: GNU General Public License version 2. Its own files carry other notices in places.
+  - ECL (Embeddable Common Lisp), the Lisp system that Maxima runs on: LGPL-2.1-or-later. A few of its files have other terms. It comes with GMP (LGPL-2.1-or-later) and the Boehm garbage collector.
 
   The [NOTICE file](https://github.com/Erasmus-CTM/ctm-assessment/blob/main/NOTICE) names each part with its upstream file, copyright line, licence and version. The installed package carries a copy in `licenses/`.
+
+  The notices for the Maxima and ECL files of STACK cards list each file with its version, licence and source. Read [Licences and sources](https://github.com/Erasmus-CTM/stack-wasm-maxima/blob/main/site/licenses.qmd) and [THIRD-PARTY-NOTICES](https://github.com/Erasmus-CTM/stack-wasm-maxima/blob/main/THIRD-PARTY-NOTICES.md) of the runtime, and the [notice of the STACK cards](https://github.com/Erasmus-CTM/ctm-stack/blob/main/_extensions/ctm-stack/native/NOTICE). This page points to the notices. It is not legal advice.
 
 An example block that comes from course material says so under the example.
 
