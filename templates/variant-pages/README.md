@@ -13,7 +13,7 @@ Every publication still has to pass the course's normal build. A failed question
 
 ## Set up once in your browser
 
-Start with a Quarto website that builds from the repository root on `main` and writes to `_site`. Use a repository in which the people who can push to `main` are trusted course authors. The review shows the answers and feedback. Anyone who can read your repository can read them, including through the commit history. Use a private repository if that matters.
+Start with a Quarto website that builds from the repository root on `main` and writes to `_site`. Use a repository in which the people who can push to `main` are trusted course authors. The review shows the answers and feedback. Anyone who can read your repository can read them, including through the commit history. Restrict repository access if only teachers should see these answers.
 
 1. Open **Settings → Actions → General**. Select **Allow GitHub Actions to create and approve pull requests**. If your organisation prevents this, use the local command below.
 2. Open **Settings → Pages**. Choose **GitHub Actions** as the source. Disable the previous publishing workflow so it cannot publish ahead of review.
