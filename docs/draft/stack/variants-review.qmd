@@ -58,7 +58,7 @@ Write the note so that it shows the numbers that change. Then each draw is its o
 
 - Fixing the wording of the question keeps your approvals.
 - Changing the mathematics or the marking needs a new review. The page tells you which cards are affected.
-- After you update the package, open the review page for each Maxima card and approve its variants again. If the answers did not change, you can approve them all at once, or let the agent do it with `agent-approve-again`.
+- After you update the package, open the review page for each Maxima card and approve its variants again. If the answers did not change, you can approve them all at once. At `approval: agent`, the agent can renew them instead with `agent-approve-again`. At `required`, an agent's renewal does not publish, so approve them yourself.
 - A student's saved answer is kept only for the same variant. If you change a variant, the old answer stays readable but does not count for the new one.
 
 ## Review by an AI agent {#review-by-an-agent}
@@ -93,7 +93,7 @@ The agent approves a variant that fits and hits no exceptional case. Otherwise i
 
 The agent never edits `_variants/` by hand and never records a decision as a person. The commands that record a person's decision refuse to run in an agent session. That is a guard, not a lock. After an update that made approvals stale without changing any answer, `agent-approve-again --agent NAME` approves the changed variants again as the agent. It does not read the changed text, so use it only to renew approvals.
 
-The review page marks every agent decision as "Decided by agent", with the agent's name, the date and the reason. You can approve or reject any variant there. Your decision replaces the agent's, and a person's decision always wins: an agent cannot change a variant that a person has decided. The [ctm-stack authoring guide](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/authoring.qmd) describes the commands.
+The review page marks every agent decision as "Decided by agent", with the agent's name, the date and the reason. You can approve or reject any variant there. Your decision replaces the agent's, and a person's decision always wins: an agent cannot change a person's current decision, or any variant that a person rejected. The [ctm-stack authoring guide](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/authoring.qmd) describes the commands.
 
 ## Choose who approves
 
@@ -111,7 +111,7 @@ ctm-assessment:
 
 At `required`, the tool records an approval by an agent but publishes nothing. A person has to approve those variants.
 
-**This documentation site uses `approval: agent`.** An AI agent (Claude Sonnet 5.5 via Claude Code) approved the variants of its STACK cards, with a reason for each, and no person has read each variant. The decisions are in the repository under `docs/draft/_variants/`. The cards show no "Not approved" label.
+**This documentation site uses `approval: agent`.** An AI agent (Claude Sonnet 5.5 via Claude Code) approved the variants of its STACK cards, with a reason for each, and no person has checked them. The decisions are in the repository under `docs/draft/_variants/`. The cards show no "Not approved" label.
 
 ## What students see
 

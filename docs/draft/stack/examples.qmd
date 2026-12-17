@@ -8,7 +8,7 @@ Every card is live. Try it, then copy its source under it into your page.
 
 Each example needs its XML file. Save the file under `questions/`, as the line above the example says.
 The `tests` lines run when you render. Each has a right answer and a typical mistake. Change the tests when you change the question.
-By default, a person [approves the variants](variants-review.qmd) of a card before it shows. The cards here use `approval: agent`: an AI agent approved their variants and gave a reason for each, and no person has read each one. [Variants and review](variants-review.qmd) shows how to choose.
+By default, a person [approves the variants](variants-review.qmd) of a card before it shows. The cards here use `approval: agent`: an AI agent approved their variants and gave a reason for each, and no person has checked them. [Variants and review](variants-review.qmd) shows how to choose.
 
 [Equal fractions](choose-backend.qmd#same-question-both-engines) ·
 [Written precision](#mark-written-precision) ·

@@ -119,7 +119,7 @@ Generated variants (`variables:` in a math exercise, or a STACK card) go on the 
 | `agent` | a person or an AI agent approved it |
 | `optional` | it passed its tests; nobody has to approve it |
 
-At every level a rejection keeps a variant out, and a change to the question makes every earlier decision stale. A person's decision always wins over an agent's for the same variant.
+At every level a rejection keeps a variant out, and a change to the mathematics or the marking makes every earlier decision stale. A person's current decision always wins over an agent's for the same variant, and an agent cannot change a variant that a person rejected.
 
 - Generate proposals as often as you like.
 - Change the level only when the teacher has chosen it. `optional` is a normal choice for practice pages.

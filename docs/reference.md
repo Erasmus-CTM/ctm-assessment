@@ -33,7 +33,7 @@ ctm-assessment:
   storage-key: my-course  # the course's name in browser storage (default: the site's root path)
   assets: cdn       # browser libraries from jsDelivr (cdn, default) or the site (local)
   variants:
-    approval: required  # publish only approved question variants (default required; or optional)
+    approval: required  # publish only approved question variants (default required; or agent, or optional)
   tab-links: true   # links into tabs and reveals (default true)
   modes: true       # the lecture/reading switch on pages with reading steps (default true)
   markdown-lint: false  # warn about raw HTML that has a Markdown form (default false)

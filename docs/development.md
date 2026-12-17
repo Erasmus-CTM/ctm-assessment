@@ -441,6 +441,25 @@ umbrella pull request's CI is the combined run. AC merges the set in one sitting
 with merge commits. Afterwards `python scripts/setup-feedback-integration.py
 --check-pins` checks that every pin of `repos.json` is a commit of its branch.
 
+### Renewing the approvals of the documentation's STACK cards
+
+The documentation site uses `approval: agent`, and its eleven live STACK cards have their decisions in
+`docs/draft/_variants/`. A pin move of ctm-stack, ctm-checkers or the Maxima runtime makes the Maxima approvals stale, and the
+strict docs build then stops until they are renewed. The tool reads a card from one page, but the cards are included by
+the pages of `docs/draft/stack/`, so `docs/draft/_tools/cards.py` copies a card to a temporary
+`stack/_src-<label>.qmd`, runs the agent command and removes that copy again (only the file it made, by exact path):
+
+```sh
+python docs/draft/_tools/build.py --install-only          # the package, then stage the Maxima runtime
+python docs/draft/_tools/cards.py approve-again --agent "NAME"   # the agent renews stale approvals whose answers did not change
+python docs/draft/_tools/cards.py export --out proposals          # one export per card, to read
+python docs/draft/_tools/cards.py decide LABEL --agent "NAME" --decisions decisions.json
+```
+
+`generate` makes new proposals. The decisions are made by an agent, with a reason for each, and recorded by the tool: never edit
+`_variants/` by hand, and never record a decision as a person. `approve-again` does not read changed text, so use `export`
+and `decide` when a card changed.
+
 ### Releases
 
 A release is a tag `vMAJOR.MINOR.PATCH` that the owner pushes. The release

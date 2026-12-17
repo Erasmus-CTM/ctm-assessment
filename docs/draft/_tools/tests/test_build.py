@@ -56,9 +56,9 @@ class Warnings(unittest.TestCase):
 
     def test_a_card_without_an_approved_variant_still_fails(self):
         allowed = build.load_allowed()
-        for text in ['ctm-stack: stack-x: required variants publishing needs at least one current approved variant',
-                     'ctm-stack: stack-x: 0 current approved variants; unapproved variants are visible',
-                     'ctm-stack: stack-x: 2 variants are stale and need a new decision']:
+        for text in ['ctm-stack: stack-x: agent variants publishing needs at least one current approved variant (by a person or an agent)',
+                     'ctm-stack: stack-x: 3 current approved variants; target 4',
+                     'ctm-stack: stack-x: 2 current variants approved by an agent only are not published at approval: required']:
             self.assertEqual(len(build.unallowed([('stack/index.qmd', 'WARN: ' + text)], allowed)), 1, text)
 
     def test_the_agent_message_is_allowed_only_on_the_stack_pages(self):

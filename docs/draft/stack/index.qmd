@@ -54,7 +54,7 @@ ctm-assessment:
     approval: agent
 ```
 
-This site uses `agent`: an AI agent approved the variants of its cards, with a reason for each. No person has read each variant. Use `optional` to try the card in your own project before you review anything.
+This site uses `agent`: an AI agent approved the variants of its cards, with a reason for each, and no person has checked them. Use `optional` to try the card in your own project before you review anything.
 
 **Try this.**
 

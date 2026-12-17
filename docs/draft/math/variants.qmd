@@ -105,7 +105,7 @@ ctm-assessment:
     approval: agent
 ```
 
-At every level a rejection keeps a variant out, and a change to the question makes every earlier decision stale. At `required`, the tool records an approval by an agent but publishes nothing.
+At every level a rejection keeps a variant out, and a change to the mathematics or the marking makes every earlier decision stale. At `required`, the tool records an approval by an agent but publishes nothing.
 
 Use `optional` while you write, or for pages where you accept unchecked variants, such as extra practice. The render then shows variants that no one has checked, and prints two warnings for each template, for example "variant-triangle: 0 current approved variants; target 25".
 
@@ -120,7 +120,7 @@ At `approval: agent`, an AI agent such as Claude Code reads every proposal and d
 
 The agent never edits the files in `_variants/` by hand, and never records a decision as a person. The commands that do that refuse to run in an agent session. That is a guard, not a lock.
 
-The review page marks each agent decision as "Decided by agent", with its name, the date and the reason. You can approve or reject any variant there, and your decision replaces the agent's. A person's decision always wins; an agent cannot change a variant that a person decided. The [math-exercise documentation](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/build-time-variants.md#who-approves-a-variant) has the full command reference, including `--approve-again` for after an update that changed no answer.
+The review page marks each agent decision as "Decided by agent", with its name, the date and the reason. You can approve or reject any variant there, and your decision replaces the agent's. A person's decision always wins; an agent cannot change a person's current decision, or any variant that a person rejected. The [math-exercise documentation](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/build-time-variants.md#who-approves-a-variant) has the full command reference, including `--approve-again` for after an update that changed no answer.
 
 ## Limits
 
