@@ -20,15 +20,17 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.CH
 try{
  for(const isolated of [false,true]){
   const server=await serve(isolated),base=`http://${isolated?'127.0.0.1':lan}:${server.address().port}`;
+  const downloads=[];
+  server.on('request',req=>{if(/pyodide|python_stdlib|[.]whl/i.test(req.url))downloads.push(req.url);});
   const context=await browser.newContext({serviceWorkers:'block'}),errors=[],external=[];
   await context.route('**/*',r=>{if(new URL(r.request().url()).origin!==base){external.push(r.request().url());return r.abort();}return r.continue();});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(()=>{globalThis.__p13Workers=[];const NativeWorker=Worker;globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);__p13Workers.push(String(url));}};globalThis.__p13Results=[];document.addEventListener('ctm:result',e=>__p13Results.push(e.detail));});
+  await page.addInitScript(()=>{globalThis.__p13Workers=[];const NativeWorker=Worker;globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);__p13Workers.push(options?.name||String(url));}};globalThis.__p13Results=[];document.addEventListener('ctm:result',e=>__p13Results.push(e.detail));});
   try{
     await page.goto(base+'/index.html');
     await page.waitForFunction(()=>qpyodideCellsReady&&document.querySelector('.py-exercise-check')&&!document.querySelector('.py-exercise-check').disabled,null,{timeout:180000});
     const python=page.locator('.py-exercise-cell').nth(0),state=page.locator('.py-exercise-cell').nth(1);
-    const workerCount=()=>page.evaluate(()=>__p13Workers.filter(x=>x.includes('pyodide-worker-core.js')).length);
+    const workerCount=()=>page.evaluate(()=>__p13Workers.filter(x=>x==='ctm-grading'||x.includes('pyodide-worker-core.js')).length);
     await page.evaluate(()=>{window.initialNotebook=mainPyodide;});
     const timings=[];
     async function check(cell,id){
@@ -49,8 +51,13 @@ try{
     await math.locator('.math-input').fill('4');await math.locator('.math-check-btn').click();
     await math.locator('.math-fb-ok').waitFor({timeout:180000});
     await check(python,'python-proof');
+    assert.ok(downloads.some(url=>url.includes('pyodide.asm.wasm')));
+    const runtimeFiles=downloads.filter(url=>/pyodide[.](asm[.](wasm|js)|mjs)|python_stdlib|pyodide-lock|[.](whl|zip|tar)$/.test(url));
+    assert.deepEqual(runtimeFiles,[...new Set(runtimeFiles)],'notebook and graders share each runtime download');
+    const firstDownloads=downloads.length;
     await check(state,'python-state');
     await check(python,'python-proof');
+    assert.deepEqual(downloads.slice(firstDownloads),[],'repeat Python checks must reuse downloaded files');
     assert.ok(!(await page.locator('body').innerText()).includes('PRIVATE_AUTHORED_SENTINEL'));
     assert.equal(await page.evaluate(()=>mainPyodide===initialNotebook),true);
     assert.equal(await workerCount(),6,'one notebook, one ordinary maths worker and four Python checks');
@@ -79,6 +86,7 @@ try{
     assert.equal(await workerCount(),8,'only the custom and Python checks needed new workers');
     assert.ok(!(await page.evaluate(()=>CTMExport.open().markdown)).includes('PRIVATE_AUTHORED_SENTINEL'));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+    assert.deepEqual(downloads.slice(firstDownloads),[],'custom and ordinary maths must reuse downloaded files');
     const completedWorkers=await workerCount();
     // Simulate an unavailable worker script on a new visit. Retry the two
     // exercises in the opposite order before touching the notebook's Retry.
@@ -86,7 +94,7 @@ try{
       const Native=Worker;
       window.Worker=class extends Native {
         constructor(url,options){
-          if(!window.workersAvailable && String(url).includes('pyodide-worker-core.js'))throw Error('Python temporarily unavailable');
+          if(!window.workersAvailable && (options?.name==='ctm-grading'||String(url).includes('pyodide-worker-core.js')))throw Error('Python temporarily unavailable');
           super(url,options);
         }
       };
