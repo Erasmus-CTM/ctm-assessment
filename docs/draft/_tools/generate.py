@@ -223,13 +223,11 @@ SECTION_PARTS = {  # the part of the package whose `#|` options an exercise of t
     'py-exercise': ('py-exercise',),
     'stack': ('ctm-stack',),
     'pyodide': ('pyodide-interaktiv',),
-    'ai-feedback': ('math-exercise', 'py-exercise', 'ctm-stack'),
+    'ai-feedback': (),
 }
 # A key that an exercise also has, but with another meaning there.
 OTHER_MEANING = {('ctm-assessment', 'variants'), ('ai-feedback', 'mode')}
 SECTION_ORDER = ['ctm-assessment', 'math-exercise', 'py-exercise', 'stack', 'pyodide', 'ai-feedback']
-REFERENCE_PAGES = {'ctm-assessment': 'this page, below', 'math-exercise': '../math/reference.qmd', 'py-exercise': '../python/reference.qmd',
-                   'stack': '../stack/reference.qmd', 'pyodide': '../explore/reference.qmd', 'ai-feedback': '../feedback/reference.qmd'}
 
 
 def settings_overview(components):
@@ -244,6 +242,10 @@ def settings_overview(components):
                 places = ['project', 'folder', 'page']
                 if (section, option['key']) not in OTHER_MEANING and any(option['key'] in cells.get(part, ()) for part in SECTION_PARTS[section]):
                     places.append('exercise')
+                if section == 'ai-feedback' and option['key'] in ('similar', 'feedback-language', 'generation-policy'):
+                    places.append('some exercises')
+                if option.get('deprecated'):
+                    places.append('old name')
                 if option.get('also-in'):
                     places.append('also under ' + ', '.join(code(s + ':') for s in option['also-in']))
                 rows.append((section, option, ', '.join(places)))

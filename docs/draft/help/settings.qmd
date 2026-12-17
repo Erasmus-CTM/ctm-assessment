@@ -19,6 +19,8 @@ page or one exercise. You write it where it should apply. The nearest place wins
 The nearest level wins, one key at a time. A page that sets one key keeps all the
 other keys of the project. So a page can turn one thing off and leave the rest.
 
+Four settings do not work this way. `exam: true` at any level makes the whole build an exam build; a page cannot turn it off. `ai-feedback: enabled: false` at any level turns AI feedback off; a page cannot turn it on again. `ai-feedback: policy-files` adds up: a page's files come on top of the project's. On a Python exercise, `#| forbidden-imports` and `#| forbidden-keywords` add to the page's list.
+
 Settings sit under a section name, such as `ctm-assessment:`. The exercise level has
 no section: a `#|` line is the key itself.
 
@@ -54,7 +56,7 @@ Every other page of the course saves nothing. See [Saved answers and progress](.
 parts at once, or under the section of one part: `math-exercise:`,
 `py-exercise:`, `stack:` or `pyodide:`. The part's own spelling wins, at any
 level. For example, `math-exercise: lang: de` in `_quarto.yml` keeps the math
-exercises German even on a page that says `ctm-assessment: lang: en`.
+exercises German even on a page that says `ctm-assessment: lang: en`. To change it on one page, write `math-exercise: lang: en` on that page.
 
 Use the part's own spelling only when one part needs a different value.
 
@@ -62,7 +64,7 @@ Use the part's own spelling only when one part needs a different value.
 
 All the settings of every section, with the default and the places where each can
 be written. "Folder" means a `_metadata.yml`. "Exercise" means that the exercise has a `#|`
-option of the same name. Settings with another meaning on an exercise, such as
+option of the same name, and "some exercises" that only some kinds of exercise have it. Settings with another meaning on an exercise, such as
 `variants`, are not marked.
 
 {{< include ../_generated/settings-overview.md >}}
@@ -81,6 +83,6 @@ These are the keys under `ctm-assessment:`, with what each does.
 
 ## Mistakes in settings
 
-- **A misspelled key.** CTM Assessment prints a warning that names the key and lists the valid ones, and then ignores it. A `#|` option that does not exist gets a similar warning. With `strict: true` every warning stops the render. See [Troubleshooting](troubleshooting.qmd#a-warning-about-an-unknown-option).
-- **A wrong value.** A key that takes `true` or `false`, or a fixed list of words, stops the render when it gets something else. The message names the value and the file.
-- **A key that looks like a password.** A key named `api-key`, `token` or `password` stops the render. See [Troubleshooting](troubleshooting.qmd#an-api-key-in-the-metadata).
+- **A misspelled key.** Under `ctm-assessment:` or `ai-feedback:`, CTM Assessment warns, names the key, lists the valid ones and ignores it. A misspelled `#|` line in a math or Python exercise gets a similar warning. Under `math-exercise:`, `py-exercise:`, `stack:` or `pyodide:`, and on a STACK card, a misspelled key is ignored without a message, so compare it with the table above. With `strict: true` every warning stops the render. See [Troubleshooting](troubleshooting.qmd#a-warning-about-an-unknown-option).
+- **A wrong value.** Most keys that take `true` or `false`, or a fixed list of words, stop the render on another value, and the message names the value and the file. A few warn and use the default instead: `py-exercise: submission`, `py-exercise: show-test-hints` and `ai-feedback: mode`.
+- **A key that looks like a password.** A key named `api-key`, `key`, `token`, `secret`, `password` or `authorization` stops the render. See [Troubleshooting](troubleshooting.qmd#an-api-key-in-the-page-header-or-_quarto.yml).

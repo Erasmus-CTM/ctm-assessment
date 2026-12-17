@@ -60,7 +60,7 @@ A hint and a solution are plain blocks after the exercise, as the table above sh
 
 ### Give every exercise a label
 
-Saved answers and AI feedback are kept under the label. Without a label the render warns that answers are not saved. Two exercises with one label stop the render. A STACK card needs a label that starts with a letter or digit and holds only letters, digits, `_`, `.` or `-`.
+Saved answers and AI feedback are kept under the label. Without a label the render warns that answers are not saved. Two math exercises, or two STACK cards, with one label stop the render; any other pair with one label only warns that answers are not saved. A STACK card needs a label that starts with a letter or digit and holds only letters, digits, `_`, `.` or `-`.
 
 Never change a label after students have used the page. They lose their saved answers.
 
@@ -149,8 +149,6 @@ These go under `ctm-assessment:` in `_quarto.yml`. Agents most often need `stric
 ## Versions
 
 These tables show the parts and versions of the package that this page describes.
-
-{{< include ../_generated/package-components.md >}}
 
 {{< include ../_generated/versions-and-sources.md >}}
 

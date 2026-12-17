@@ -151,8 +151,7 @@ Press **Check** on every exercise with a right answer and with the typical
 mistake. Ask yourself two questions. Does the message help a student decide
 what to do next? Does a correct answer feel finished?
 
-Every `#| label:` on a page must be different. Quarto stops the render when
-two math exercises share a label.
+Give every exercise on a page its own `#| label:`. Two math exercises or two STACK cards with the same label stop the render. For other exercises, such as Python, the render goes on but warns that their answers are "not saved".
 
 ## What to do next
 
