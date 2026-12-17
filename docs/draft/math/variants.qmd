@@ -105,13 +105,13 @@ ctm-assessment:
     approval: agent
 ```
 
-At every level a rejection keeps a variant out, and a change to the question makes every earlier decision stale. At `required`, an approval by an agent is recorded but publishes nothing.
+At every level a rejection keeps a variant out, and a change to the question makes every earlier decision stale. At `required`, the tool records an approval by an agent but publishes nothing.
 
 Use `optional` while you write, or for pages where you accept unchecked variants, such as extra practice. The render then shows variants that no one has checked, and prints two warnings for each template, for example "variant-triangle: 0 current approved variants; target 25".
 
 ### Review by an agent {#review-by-an-agent}
 
-At `approval: agent`, an AI agent such as Claude Code reads every proposal and decides. It needs no API key. After the candidates exist (step 1 above), it runs these steps with the same `--project`, `--file` and `--label`:
+At `approval: agent`, an AI agent such as Claude Code reads every proposal and decides. It needs no API key. After the candidates exist (made with the first command above), it runs these steps with the same `--project`, `--file` and `--label`:
 
 1. **Export.** `python _extensions/math-exercise/variants-review.py --project . --file lesson.qmd --label variant-triangle --agent-export proposals.json` writes each variant with its numbers, model answer, worked solution, feedback and test results, and the template as you wrote it.
 2. **Judge.** The agent compares each variant with the template. Does it keep the sizes and ranges of the numbers, nice numbers and the same difficulty? Does it hit an exceptional case: a division by zero, a degenerate matrix, `a = b`, a zero or repeated root, an answer that is also what a typical mistake gives, a model answer the checks would not accept, or a solution that no longer matches the values?

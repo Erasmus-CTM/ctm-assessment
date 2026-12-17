@@ -81,14 +81,19 @@ An AI agent, such as Claude Code, can do the review when you choose `approval: a
      --agent "Claude Sonnet 5.5 via Claude Code" --decisions decisions.json
    ```
 
-   If one decision is wrong, none is recorded and every problem is listed.
+   If one decision is wrong, the tool records none and lists every problem.
 4. Render the page.
 
-For each variant the agent asks two questions. Does it fit the question as you wrote it: numbers of the same size, nice numbers, the same difficulty? Does it hit an exceptional case: a division by zero, a degenerate matrix, `a = b`, a zero or repeated root, an answer that is also what a typical mistake gives, a model answer that the checks would not accept, or feedback that no longer matches? It approves when the answer to the second question is no, and rejects with the case named otherwise.
+For each variant the agent asks two questions.
+
+- Does it fit the question as you wrote it? Look for numbers of the same size, nice numbers and the same difficulty.
+- Does it hit an exceptional case? Look for a division by zero, a degenerate matrix, `a = b`, a zero or repeated root, an answer that is also what a typical mistake gives, a model answer that the checks would not accept, or feedback that no longer matches.
+
+The agent approves a variant that fits and hits no exceptional case. Otherwise it rejects the variant and names the case.
 
 The agent never edits `_variants/` by hand and never records a decision as a person. The commands that record a person's decision refuse to run in an agent session. That is a guard, not a lock. After an update that made approvals stale without changing any answer, `agent-approve-again --agent NAME` approves the changed variants again as the agent. It does not read the changed text, so use it only to renew approvals.
 
-The review page marks every agent decision as "Decided by agent", with the agent's name, the date and the reason. You can approve or reject any variant there. Your decision replaces the agent's, and a person's decision always wins: an agent cannot change a variant that a person has decided. The commands are described in the [ctm-stack authoring guide](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/authoring.qmd).
+The review page marks every agent decision as "Decided by agent", with the agent's name, the date and the reason. You can approve or reject any variant there. Your decision replaces the agent's, and a person's decision always wins: an agent cannot change a variant that a person has decided. The [ctm-stack authoring guide](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/authoring.qmd) describes the commands.
 
 ## Choose who approves
 
@@ -104,7 +109,7 @@ ctm-assessment:
     approval: agent
 ```
 
-At `required`, an approval by an agent is recorded but publishes nothing. A person has to approve those variants.
+At `required`, the tool records an approval by an agent but publishes nothing. A person has to approve those variants.
 
 **This documentation site uses `approval: agent`.** An AI agent (Claude Sonnet 5.5 via Claude Code) approved the variants of its STACK cards, with a reason for each, and no person has read each variant. The decisions are in the repository under `docs/draft/_variants/`. The cards show no "Not approved" label.
 
