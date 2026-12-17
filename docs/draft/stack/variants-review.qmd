@@ -5,9 +5,9 @@ engine: markdown
 ---
 
 A STACK question often has random numbers. One set of numbers is a **variant**.
-Students can press **New variant** to practise again, and neighbours do not get the same task.
+Students can press **New variant** to practise again, and they may get different tasks.
 
-By default, you decide which variants students see. You look at each one and approve it. The page then shows only approved variants. You can also let an AI agent do the review, as [below](#review-by-an-agent). This keeps a bad draw, such as a question with no sensible answer, away from students.
+By default, you decide which variants students see. You look at each one and approve it. The page then shows the variants you approved. You can also let an AI agent do the review, as [below](#review-by-an-agent), or skip the approval ([Who approves](../math/variants.qmd#who-approves)). This keeps a bad draw, such as a question with no sensible answer, away from students.
 
 The page saves your decisions in a file, `_variants/<label>.yml`. Keep it in your course repository.
 
@@ -39,7 +39,8 @@ On Maxima, the first variants use the seeds that Moodle had deployed for the que
    The page opens in your browser. The address belongs to your own computer and only you can use it. It shows each variant as students see it, with the results of the question's tests.
 
 3. Approve the variants you want. Reject the others, with a reason.
-4. Stop the tool with Ctrl-C and render the page. Students now get approved variants only.
+4. Stop the review tool with Ctrl-C in its terminal. Or leave it running and use a second terminal for the next step.
+5. Render the page. Students now get one of the published variants.
 
 Do this again for each card. A page with a card but no approved variant stops the render with "required variants publishing needs at least one current approved variant".
 
@@ -96,6 +97,8 @@ The agent never edits `_variants/` by hand and never records a decision as a per
 The review page marks every agent decision as "Decided by agent", with the agent's name, the date and the reason. You can approve or reject any variant there. Your decision replaces the agent's, and a person's decision always wins: an agent cannot change a person's current decision, or any variant that a person rejected. The [ctm-stack authoring guide](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/authoring.qmd) describes the commands.
 
 ## Choose who approves
+
+The same three levels apply to math exercises. [Who approves](../math/variants.qmd#who-approves) explains them.
 
 You can set this for the whole project or for one page, with `approval` under `ctm-assessment: variants:`.
 

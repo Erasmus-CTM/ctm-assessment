@@ -94,6 +94,6 @@ With many pages, keep one copy of the Maxima files on your site. That page shows
 
 ## Good to know
 
-- The page keeps no marks. Moodle features such as attempts, penalties between tries and the gradebook do not exist here.
+- There is no gradebook and no submitted mark. The page can remember a student's answers and last score in their own browser. See [Saved answers and progress](../pages/saving-and-progress.qmd). Moodle features such as attempts and penalties between tries do not exist here.
 - The answers are in the page source. Use STACK cards for practice, not for marks that count.
 - STACK cards do not work in [exam builds](../exams/index.qmd). Leave them out of exam pages.

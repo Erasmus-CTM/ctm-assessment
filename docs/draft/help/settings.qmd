@@ -83,6 +83,29 @@ These are the keys under `ctm-assessment:`, with what each does.
 
 ## Mistakes in settings
 
-- **A misspelled key.** Under `ctm-assessment:` or `ai-feedback:`, CTM Assessment warns, names the key, lists the valid ones and ignores it. A misspelled `#|` line in a math or Python exercise gets a similar warning. Under `math-exercise:`, `py-exercise:`, `stack:` or `pyodide:`, and on a STACK card, a misspelled key is ignored without a message, so compare it with the table above. With `strict: true` every warning stops the render. See [Troubleshooting](troubleshooting.qmd#a-warning-about-an-unknown-option).
-- **A wrong value.** Most keys that take `true` or `false`, or a fixed list of words, stop the render on another value, and the message names the value and the file. A few warn and use the default instead: `py-exercise: submission`, `py-exercise: show-test-hints` and `ai-feedback: mode`.
-- **A key that looks like a password.** A key named `api-key`, `key`, `token`, `secret`, `password` or `authorization` stops the render. See [Troubleshooting](troubleshooting.qmd#an-api-key-in-the-page-header-or-_quarto.yml).
+### A misspelled key
+
+A misspelled key does nothing, and what you see depends on where you wrote it.
+
+| Where you wrote it | What happens | What to do |
+|---|---|---|
+| Under `ctm-assessment:` or `ai-feedback:` | A warning names the key and lists the valid ones. The key is ignored. | Use a name from the table above. |
+| In a `#|` line of a math or Python exercise | A warning names the line and the closest valid option. The option is ignored. | Use the name it suggests. |
+| Under `math-exercise:`, `py-exercise:`, `stack:` or `pyodide:`, or in a `#|` line of a STACK card | Nothing. The key is ignored without a message. | Compare the spelling with the table above or with the reference of that part. |
+
+For example, this header has a typo:
+
+````markdown
+ctm-assessment:
+  stop-aftr: 30
+````
+
+The render prints a warning like "ctm-assessment: unknown option stop-aftr ... is ignored", and students keep the default time. Write `stop-after` to fix it. To make these warnings stop the render, add `strict: true` under `ctm-assessment:`. It stops the render on any warning from a CTM filter. It does not stop on warnings that Quarto or another filter prints. See [Troubleshooting](troubleshooting.qmd#a-warning-about-an-unknown-option).
+
+### A wrong value
+
+Most keys that take `true` or `false`, or a fixed list of words, stop the render on another value. The message names the value and the file. A few warn and use the default instead: `py-exercise: submission`, `py-exercise: show-test-hints` and `ai-feedback: mode`.
+
+### A key that looks like a password
+
+A key named `api-key`, `key`, `token`, `secret`, `password` or `authorization` stops the render. See [Troubleshooting](troubleshooting.qmd#an-api-key-in-the-page-header-or-_quarto.yml).

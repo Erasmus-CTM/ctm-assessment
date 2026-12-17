@@ -51,7 +51,7 @@ A board goes in the question text. [Examples](examples.qmd#let-students-drag-a-p
 | `EqualComAss` | The answer is written in the same form. Terms may come in another order. |
 | `FacForm` | The answer is factored. |
 | `SingleFrac` | The answer is one fraction. |
-| `LowestTerms` | A fraction is fully reduced. |
+| `LowestTerms` | A fraction is fully reduced. It does not compare the answer with the correct answer, so `3/4` passes when the key is `2/3`. Put `AlgEquiv` before it when the value matters. [Example](examples.qmd#require-the-value-and-the-form) |
 | `NumAbsolute`, `NumRelative` | A number is within a margin: an amount (`NumAbsolute`) or a share of the value (`NumRelative`, where `0.02` means 2 percent). |
 | `NumDecPlaces` | A number is written with the right number of decimal places. `17.50` is not `17.5`. |
 | `Sets` | A set is right. The message names the missing and extra members. |
@@ -72,7 +72,7 @@ A question can use several tests in a row, each with its own marks and feedback.
 
 On both engines:
 
-- Moodle's quiz functions do not exist on the page: attempts, penalties between tries, the gradebook and question behaviours. The page keeps no marks. Students' answers stay in their own browser.
+- Moodle's quiz functions do not exist on the page: attempts, penalties between tries, the gradebook and question behaviours. The page sends no marks to a course or gradebook. Students' answers and last mark stay in their own browser, unless you turn [saving off](../pages/saving-and-progress.qmd#turn-saving-off).
 - Exam builds do not take STACK cards. The render stops and says so.
 - Question text can use ordinary HTML such as paragraphs, lists and tables. Scripts and styles are not allowed.
 
@@ -104,4 +104,4 @@ Compare a few answers in Moodle too, when the marks matter.
 
 - The page is for practice. The answers are in the page source.
 - Students must type `*` for a product, as in `2*x`, unless the question also accepts `2x`. The card shows how it read their answer.
-- A long calculation stops after 30 seconds with a message, and the student can try again.
+- A long calculation shows a **Stop** button after 20 seconds. You can change the time with `stop-after` in the [settings](../help/settings.qmd). If students do not press it, a check on the Maxima engine gives up after about 30 seconds, and on the SymPy engine after about two minutes. Students then see a message and can try again.

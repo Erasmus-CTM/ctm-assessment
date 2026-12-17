@@ -35,7 +35,7 @@ That way a long list is one stop, not one stop for each item.
 - **Math and Python exercises do not announce their result.** After **Check**, the result appears under the exercise, and a screen reader user has to move to it. Say so in the task text. STACK cards and the Python editor of Explore announce their output.
 - **Boards have no text.** A JSXGraph board shows its content in a picture. Describe the figure in the exercise text, and add `board-title` to name the frame. See [Boards in exercises](../jsxgraph/boards-in-exercises.qmd).
 - **The graph editor needs a mouse or a touch screen.** Students cannot add vertices and edges from the keyboard. See [Graphs](../inputs/graphs.qmd#limits).
-- **In the code editor, Tab indents instead of moving on.** Tell students about **Ctrl+M** (**Ctrl+Shift+M** on a Mac).
+- **In the code editor, Tab indents instead of moving on.** Tell students how to leave it. The keys are in the [keyboard table](#what-works-with-the-keyboard).
 
 When a student cannot use an exercise, give the same task another way: as a text answer, or as an
 exercise of another kind. A matrix field or a drag-and-drop input can often be replaced by a few ordinary answer fields.

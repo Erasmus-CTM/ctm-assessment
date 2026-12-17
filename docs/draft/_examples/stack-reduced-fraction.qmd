@@ -1,0 +1,16 @@
+```{.stack-question}
+#| label: stack-reduced-fraction
+#| file: questions/reduced-fraction.xml
+#| question: Reduce a fraction (value and form)
+#| variants: 1
+#| tests:
+#|   - name: reduced
+#|     answers: {ans: ta}
+#|     expect: correct
+#|   - name: right value, not reduced
+#|     answers: {ans: 'raw("6/9")'}
+#|     expect: {status: partial, score: 0.5}
+#|   - name: reduced, wrong value
+#|     answers: {ans: 'raw("3/4")'}
+#|     expect: wrong
+```

@@ -5,12 +5,12 @@ engine: markdown
 ---
 
 A variant is the same exercise with other numbers.
-Students can then practise again, and neighbours do not get the same task.
+Students can then practise again, and they may get different tasks.
 
 There are two ways to do it:
 
 - A **task pool** is a list of tasks that you write yourself. It is simple and works everywhere.
-- **Generated variants** are made from a template. A person, or an AI agent that you choose, reviews and approves them before students see them.
+- **Generated variants** are made from a template. You choose who must approve them before students see them. [Who approves](#who-approves) lists the choices.
 
 ## Write a task pool
 
@@ -62,12 +62,12 @@ Pythagoras gives $AC=\sqrt{{@ab@}^2+{@bc@}^2}$, so $BC/AC={@ratio@}$.
 - The line `#| solution` starts the worked solution.
 - `tests` can use the variable names. Every variant is run through them.
 
-This page shows the source only. A generated exercise cannot appear until someone approves a variant.
+This page shows the source only. When a generated exercise appears for students depends on who must approve it. See [Who approves](#who-approves).
 
 ## Review and approve
 
-A normal render stops until a person has approved at least one variant of each template. At `approval: agent`, an agent's approval counts too ([Who approves](#who-approves)).
-You decide which ones students may see. The page saves your decisions in a file, `_variants/<label>.yml`. Keep it with your course.
+By default, a render stops until a person has approved at least one variant of each template. [Who approves](#who-approves) lists the other choices.
+Your approvals decide which variants students see. The page saves your decisions in a file, `_variants/<label>.yml`. Keep it with your course.
 
 1. Make candidates. This adds up to 25 tested variants:
 
@@ -84,7 +84,8 @@ You decide which ones students may see. The page saves your decisions in a file,
    ```
 
 3. In the review page, approve the variants you want, or reject them with a reason.
-4. Render again. Students now get one approved variant at random. They can ask for another.
+4. Stop the review tool with Ctrl-C in its terminal. Or leave it running and use a second terminal for the next step.
+5. Render again. Students now get one of the published variants at random. They can ask for another.
 
 A changed question may need a new review.
 The build needs Python with SymPy and PyYAML.
