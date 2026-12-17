@@ -47,6 +47,18 @@ website:
         menu:
           - text: "Overview"
             href: contributing/index.qmd
+          - text: "Architecture"
+            href: contributing/architecture.qmd
+          - text: "Local setup and tests"
+            href: contributing/local-setup.qmd
+          - text: "CI and code owners"
+            href: contributing/ci.qmd
+          - text: "Pins, re-pins and releases"
+            href: contributing/repins-and-releases.qmd
+          - text: "APIs"
+            href: contributing/apis.qmd
+          - text: "Documentation maintenance"
+            href: contributing/docs-maintenance.qmd
           - text: "Writing style"
             href: contributing/writing.qmd
   page-footer:

@@ -1,0 +1,52 @@
+---
+title: "APIs"
+description: "Where the code interfaces of the parts are documented, and which file answers which question."
+engine: markdown
+---
+
+Each part documents its interface next to its code. This page does not copy those files. It tells you which one answers your question. The links point to `main` of each repository. When you work on a pinned version, open the same file at the commit that `repos.json` names.
+
+Teachers do not need these pages. The teacher guides are in the other menus: [custom checks](../math/custom-checkers.qmd), [STACK Python checks](../stack/python-checkers.qmd) and [variants](../math/variants.qmd).
+
+## Shared library
+
+| Question | Read |
+|---|---|
+| How does a part load ctm-libs, and what is the interface level? | [API: loading ctm-libs from a component](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/api.md#loading-ctm-libs-from-a-component) |
+| What do `ctm.settings`, `ctm.locale`, `ctm.feedback`, `ctm.runtime`, `ctm.checkers`, `ctm.deps`, `ctm.ui`, `ctm.sections` and `ctm.source` offer? | [API](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/api.md) |
+| Which browser globals exist (`CTMLocales`, `MathExerciseRuntime`, `CTMNav`, `CTMReveal`, `AIFeedback`)? | [API: browser](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/api.md#browser-dependencies-and-globals) |
+| How is ctm-libs laid out, tested and released? How do I add a message or a language? | [Development](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/development.md) |
+| How does a part save answers or offer a variant chooser? | [Saved answers and copy API](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/store.md) and [Student variants](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/student-variants.md) |
+| How do the shared inputs work? | [Equivalence input](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/equiv-input.md) and [drag-and-drop input](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/parsons-input.md) |
+| How do exercises use the page's shared Python worker? | The development notes of [math-exercise](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/development.md) and [py-exercise](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/development.md) |
+
+## Checkers
+
+| Question | Read |
+|---|---|
+| How does the page call a check, and what do the request and the answer look like? | [ctm-checkers API](https://github.com/Erasmus-CTM/ctm-checkers/blob/main/docs/api.md): the page script, `browser.call`, the Python API, build-time use and packaging |
+| Which names can a `#| checker:` use, and what must it return? | [The checker namespace](https://github.com/Erasmus-CTM/ctm-checkers/blob/main/docs/api.md#the-checker-namespace), [`assess_basis`](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/assess-basis.md) and, for STACK, the [Python checker API](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/python-checker-api.qmd) |
+| How do authored `#| tests:` run? | [Authored question tests](https://github.com/Erasmus-CTM/ctm-checkers/blob/main/docs/question-tests.md) |
+| What pins a verdict, and what must I do when a change alters one? | [Golden verdict tables](https://github.com/Erasmus-CTM/ctm-checkers/blob/main/docs/goldens.md). A change shows up as a diff of `tests/golden/`. A pull request that changes golden rows names its grading change and lists it in the CHANGELOG. |
+
+## Variants and agent approval
+
+| Question | Read |
+|---|---|
+| What are `approval: required`, `agent` and `optional`, and what does an agent's decision record? | [Agent approval of generated variants](https://github.com/Erasmus-CTM/ctm-checkers/blob/main/docs/agent-approval.md) |
+| How do the math-exercise and ctm-stack tools call the shared native authoring code? | The shared code is `authoring/ctm_variants/` in ctm-checkers, built by `tools/build_authoring.py` into `_extensions/ctm-checkers/native-authoring`. math-exercise describes its [adapter](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/native-variants-authoring.md) and [commands](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/native-variants-cli.md). ctm-stack has the [native authoring guide](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/native-authoring.qmd). |
+| How do variants work for the SymPy backend? | [STACK variants](https://github.com/Erasmus-CTM/ctm-checkers/blob/main/docs/stack-variants.md) |
+
+For how a teacher reviews variants and what an agent may and may not do, see [Variants and review](../stack/variants-review.qmd) and [Rules for AI agents](../agents/rules.qmd).
+
+## STACK backends
+
+| Question | Read |
+|---|---|
+| What must a backend provide, and what does the page ask of it? | [STACK backend contract](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/backend-contract.qmd): the backend descriptor, `start`, `prepareRequest`, `request`, `stop` and `restart`, the question data, and the deadlines |
+| How do I stage the Maxima runtime and build a native question? | [Native authoring guide](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/native-authoring.qmd) |
+| How does the Maxima runtime come about? | The [stack-wasm-maxima README](https://github.com/Erasmus-CTM/stack-wasm-maxima/blob/main/README.md) names the sources and the build. |
+
+## Options
+
+ctm-libs, math-exercise, py-exercise and ctm-stack declare their options in the `options.yml` next to their extension. [Documentation maintenance](docs-maintenance.qmd#generated-tables) says how the reference tables follow from those files.

@@ -7,14 +7,14 @@
 --     shown with the same id, classes and attributes (Pandoc keeps no order between them: the class comes first, then the other
 --     classes, the id and the key="value" pairs)
 --   * a ::: {.example-file src="_examples/policy.yml" lang="yaml"} div, which becomes the file's text
---     (policy YAML, .py files and whole activities that an example needs; src is a path from the project root).
+--     (policy YAML, .py files and whole activities that an example needs; src is a path from the project root; an include is a path from the page).
 --     An example with more than one block (an exercise with its hint and solution, a note, tabs) is written
 --       ::: {.example-file src="_examples/NAME.qmd" lang="markdown"}
---       {{< include _examples/NAME.qmd >}}
+--       {{< include ../_examples/NAME.qmd >}}
 --       :::
 --     The page shows the example, then the whole file under it. Nothing inside the div gets a panel of its own.
 -- An activity (::: {.ai-feedback}) is not shown from the page: the page keeps it in _examples/NAME.qmd, runs it with
---   {{< include _examples/NAME.qmd >}}
+--   {{< include ../_examples/NAME.qmd >}}
 -- and shows it with an example-file div (lang="markdown") that names the same file. The text shown is then the file itself, byte
 -- for byte, and not Pandoc's re-writing of it. The filter adds no source of its own inside an activity.
 -- The source is a plain code block, so Quarto gives it a copy button. HTML output only.
