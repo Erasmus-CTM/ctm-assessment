@@ -126,7 +126,7 @@ The math exercise accepts any answer with the same value. Other checks (a number
 
 ## Approving generated variants
 
-Variants made from `variables:` (math) or from a STACK card publish only after approval. `ctm-assessment: variants: approval:` says whose approval counts:
+Variants made from `variables:` (math) or from a STACK card publish by default only after a person approves them. `ctm-assessment: variants: approval:` says whose approval counts:
 
 | Level | A variant publishes when |
 |---|---|

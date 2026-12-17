@@ -76,7 +76,41 @@ Then do these things, in this order:
 python _extensions/ctm-stack/question-variants.py --project . --file pages/week-3.qmd --label expand-product generate25more
 ```
 
-Until someone whose approval counts has approved a variant, the render stops with `required variants publishing needs at least one current approved variant`. That is the right result. See [STACK questions](../stack/index.qmd).
+At `required` and `agent`, the render stops until someone whose approval counts has approved a variant. That is the right result. The message is in [Troubleshooting](../help/troubleshooting.qmd#a-page-with-variants-will-not-render). See [STACK questions](../stack/index.qmd).
+
+## Review variants as an agent {#review-variants-as-an-agent}
+
+Do this only when the teacher chose `approval: agent`. [The rules](rules.qmd#approve-variants-only-as-the-level-allows) say what to judge. For a math exercise, with the same `--project`, `--file` and `--label` each time:
+
+1. Export the proposals:
+
+   ```sh
+   python _extensions/math-exercise/variants-review.py --project . --file lesson.qmd --label variant-triangle --agent-export proposals.json
+   ```
+
+2. Write `decisions.json`. Copy `baseHash` from the export. Copy each variant's `id` and `hash`. A `status` is `approved` or `rejected`. Every decision needs a `reason`, approvals too:
+
+   ```json
+   {
+     "version": 1,
+     "baseHash": "(from proposals.json)",
+     "decisions": [
+       {"id": "seed=1", "hash": "(from proposals.json)", "status": "approved",
+        "reason": "Sides 3 and 4 give nice numbers and no exceptional case."}
+     ]
+   }
+   ```
+
+3. Record them, naming your model and tool:
+
+   ```sh
+   python _extensions/math-exercise/variants-review.py --project . --file lesson.qmd --label variant-triangle --agent "Claude Sonnet 5.5 via Claude Code" --decisions decisions.json
+   ```
+
+   If one decision is wrong, the tool records none and lists every problem.
+4. Render the page.
+
+For a STACK card, use `question-variants.py agent-export` and `agent-decide`, as [Variants and review](../stack/variants-review.qmd#review-by-an-agent) shows.
 
 ## Build a page without AI feedback
 

@@ -106,7 +106,7 @@ Students type their own key in the Feedback settings. The default mode needs no 
 
 ## Approve variants only as the level allows
 
-Generated variants (`variables:` in a math exercise, or a STACK card) go on the page only after someone approves them. The setting `ctm-assessment: variants: approval:` says whose approval counts:
+By default, generated variants (`variables:` in a math exercise, or a STACK card) go on the page only after a person approves them. The setting `ctm-assessment: variants: approval:` says whose approval counts:
 
 | Level | A variant publishes when |
 |---|---|
@@ -124,7 +124,7 @@ At every level a rejection keeps a variant out, and a change to the mathematics 
 - Never edit the files in `_variants/` by hand. The tools write them.
 - Never record a decision as a person. Do not apply a download of the review page, send a decide request or tick a checklist. Inside an agent session the commands that record a person's decision refuse to run. That is a guard, not a lock. If a command refuses, stop and tell the teacher; do not look for a way round it.
 
-The steps and commands are on [Variants](../math/variants.qmd#review-by-an-agent) for math exercises and on [Variants and review](../stack/variants-review.qmd#review-by-an-agent) for STACK cards.
+The steps and commands are in [Review variants as an agent](recipes.qmd#review-variants-as-an-agent) for math exercises and on [Variants and review](../stack/variants-review.qmd#review-by-an-agent) for STACK cards.
 
 To look at proposals without deciding, render with the environment variable `CTM_VARIANTS=review`. The page then marks unapproved proposals.
 

@@ -112,14 +112,9 @@ Use `optional` while you write, or for pages where you accept unchecked variants
 
 ### Review by an agent {#review-by-an-agent}
 
-At `approval: agent`, an AI agent such as Claude Code reads every proposal and decides. It needs no API key. After the candidates exist (made with the first command above), it runs these steps with the same `--project`, `--file` and `--label`:
+At `approval: agent`, an AI agent such as Claude Code reads every proposal and decides. It needs no API key. It compares each variant with your template and looks for exceptional cases, such as a division by zero or an answer that a typical mistake also gives. The export gives each proposal an identifier, and the agent must record a reason for every decision, approvals too.
 
-1. **Export.** `python _extensions/math-exercise/variants-review.py --project . --file lesson.qmd --label variant-triangle --agent-export proposals.json` writes each variant with its numbers, model answer, worked solution, feedback and test results, and the template as you wrote it.
-2. **Judge.** The agent compares each variant with the template. Does it keep the sizes and ranges of the numbers, nice numbers and the same difficulty? Does it hit an exceptional case: a division by zero, a degenerate matrix, `a = b`, a zero or repeated root, an answer that is also what a typical mistake gives, a model answer the checks would not accept, or a solution that no longer matches the values?
-3. **Decide with reasons.** The agent writes `decisions.json`: the `baseHash` of the export and, for each variant, its `id` and `hash`, a `status` of `approved` or `rejected`, and a reason. The reason is required for approvals too. It records them with `--agent "Claude Sonnet 5.5 via Claude Code" --decisions decisions.json`. If one decision is wrong, none is recorded.
-4. **Render.** Render the page as usual.
-
-The agent never edits the files in `_variants/` by hand, and never records a decision as a person. The commands that do that refuse to run in an agent session. That is a guard, not a lock.
+The agent never edits the files in `_variants/` by hand, and never records a decision as a person. The commands that do that refuse to run in an agent session. That is a guard, not a lock. The commands, and the format of the decisions, are in [Review variants as an agent](../agents/recipes.qmd#review-variants-as-an-agent).
 
 The review page marks each agent decision as "Decided by agent", with its name, the date and the reason. You can approve or reject any variant there, and your decision replaces the agent's. A person's decision always wins; an agent cannot change a person's current decision, or any variant that a person rejected. The [math-exercise documentation](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/build-time-variants.md#who-approves-a-variant) has the full command reference, including `--approve-again` for after an update that changed no answer.
 
