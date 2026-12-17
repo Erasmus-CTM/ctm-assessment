@@ -42,9 +42,10 @@ What the render checks for you:
 | A key that looks like a credential | `looks like a credential. Remove it` |
 | A misspelled key under `ai-feedback:` or `ctm-assessment:` | `unknown option`, with the list of known ones |
 | A misspelled `#|` option in a math or Python exercise | `... is not an option of math-exercise` (or `py-exercise`), with "did you mean" |
+| A Python exercise whose model answer or typical mistake behaves wrongly | `py-exercise: the exercise does not agree with its model answer and typical mistakes` |
 | Raw HTML that has a Markdown form | `markdown-lint:` and the line |
 
-The [recipes](recipes.qmd#fix-a-failing-build) page lists more messages and what to do about each.
+The [common mistakes](recipes.qmd#fix-a-failing-build) in the recipes list more messages and what to do about each.
 
 ## Run the tests
 
@@ -53,21 +54,27 @@ The [numeric exercise in the recipes](recipes.qmd#ask-for-a-number-with-a-margin
 The render runs the tests of every math exercise. In that exercise, change the last test to `expect: correct` and render again. The render stops with a message like this:
 
 ```text
-math-exercise question tests failed: Quarto: falling-stone: AssertionError: test 'left out the factor 2':
-expected correct, got {'status': 'wrong', 'score': 0, ...}
+math-exercise question tests failed: Quarto: falling-stone: AssertionError: test 'left out the factor 2': test 'left out the factor 2': expected correct, got {'status': 'wrong', 'score': 0, ...}
+math-exercise: author tests failed for falling-stone
 ```
 
 Change it back. A test that cannot fail proves nothing, so try this once for any new kind of exercise.
 
 ### Python exercises
 
-The tests of a Python exercise run in the browser when a student presses **Check**. The render does not run them. Check them yourself in plain Python before you hand the page back:
+Add a `## RIGHT ##` section (the model answer) and one `## WRONG ##` section for each typical mistake, after the tests. The render runs each of them with the exercise's rules and tests, in Python on your machine. It stops when the model answer fails a test or a mistake passes all tests:
 
-1. Copy the model solution and the lines under `## TESTS ##` into a scratch file, for example `check_total.py`.
-2. Run `python check_total.py`. It must print nothing and stop without an error.
-3. Do the same with the starting code from the page. It must fail on at least one assert. If it passes, the exercise is already solved.
+```text
+py-exercise: the exercise does not agree with its model answer and typical mistakes:
+  - agents-mean: typical mistake 1 (## WRONG ##) passes all tests, so the tests accept a wrong answer.
+Fix the exercise (its tests, rules, or the answers after `## TESTS ##`).
+```
 
-Keep the scratch file outside the course folder, and delete it afterwards.
+The recipe for [a Python exercise](recipes.qmd#add-a-python-exercise) shows the sections. Three limits to know:
+
+- Without the sections the render does not run the tests. Check them yourself in plain Python: copy a model solution and the lines under `## TESTS ##` into a scratch file, run it and see that it stops with no error. Do the same with the starting code. It must fail on at least one assert. Keep the scratch file outside the course folder and delete it afterwards.
+- An exercise whose answers import a package that the build's Python lacks, such as numpy, is not run. The render prints a note that names the package. Install it to have the exercise checked.
+- The page's source shows the sections when `code-tools` is on. Do not use `code-tools` on a page with model answers that students should not see.
 
 ### STACK questions
 

@@ -1,0 +1,21 @@
+Complete `mean(values)` so that it returns the average of a list of numbers. The list is never empty.
+
+```{.py-exercise}
+#| label: agents-mean
+def mean(values):
+    return sum(values)  # TODO: divide by how many values there are
+
+## TESTS ##
+assert mean([2, 4, 6]) == 4, "The mean of 2, 4 and 6 is 4"
+assert mean([1, 2]) == 1.5, "The mean of 1 and 2 is 1.5: do not cut off the decimals"
+assert mean([5]) == 5, "One value is its own mean"
+## RIGHT ##
+def mean(values):
+    return sum(values) / len(values)
+## WRONG ##
+def mean(values):
+    return sum(values)
+## WRONG ##
+def mean(values):
+    return sum(values) // len(values)
+```

@@ -15,7 +15,7 @@ filters:
   - ctm-assessment
 ```
 
-- Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order.
+- Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order. One line may stand before `ctm-assessment`: the `tab-ids.lua` filter that [links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) need. Add it only when the teacher wants links to tab titles.
 - In a project, list `filters:` in `_quarto.yml`, not on each page.
 - Do not run `quarto add` for a single part, such as JSXGraph. A separate copy lands inside the package and the render warns that it is not used.
 - Do not edit `_extensions/`, unless a build message tells you to remove a folder there. The course's setup script puts the package there. See [Set up a course repository](../start/course-repo.qmd).
@@ -77,20 +77,15 @@ Write at least two tests. One has a right answer. One has the mistake students r
   #|       - raw("(1, 2)")
   ```
 - The Python form `def test(check, symbols)` needs `mode: custom`.
-- A Python exercise keeps its tests under `## TESTS ##`. They run in the browser, not when you render. See [check your work](validate.qmd#python-exercises).
+- A Python exercise keeps its tests under `## TESTS ##`. After them, write a `## RIGHT ##` section with the model answer and one `## WRONG ##` section for each typical mistake. The render runs them with the tests and stops when the model answer fails or a mistake passes. Students never see these sections, unless the page shows its source with `code-tools`. The [Python exercise reference](../python/reference.qmd#check-your-own-model-answer) has the details.
 
 ### Copy option names
 
-Options differ per part. Copy the names from the `options.yml` file of the part. It is in your project, in the package you installed:
+Every part lists its options in one file, `options.yml`. The file is in your project, in the package you installed. Tests compare the code and the documentation with it. Copy option names from it. Never guess one.
 
-| Part | The list of options |
-|---|---|
-| Math exercises | `_extensions/math-exercise/options.yml` |
-| Python exercises | `_extensions/py-exercise/options.yml` |
-| STACK questions | `_extensions/ctm-stack/options.yml` |
-| AI feedback and course settings | `_extensions/ctm-libs/options.yml` |
+{{< include ../_generated/agents-option-files.md >}}
 
-The Math, Python, STACK and AI feedback sections list the same options with a description of each. Start at the [Math exercise reference](../math/reference.qmd), [Python exercise reference](../python/reference.qmd), [STACK](../stack/index.qmd) or the [AI feedback reference](../feedback/reference.qmd).
+The generated reference pages give the same options with a description, a default and an example for each. The settings under `ctm-assessment:` follow [below](#settings-for-the-whole-course). A feedback policy is a YAML file. Its fields are in [All policy fields](../feedback/hints-and-policies.qmd#all-policy-fields).
 
 A misspelled `#|` option in a math or Python exercise gives a warning that names it and the option it looks like ("did you mean `tolerance`?"). With `strict: true` the build stops. A STACK card ignores a misspelled option and says nothing. The `ai-feedback:` and `ctm-assessment:` sections name an unknown key too. A math exercise also warns that `reject` has no effect in numeric mode.
 
@@ -101,7 +96,7 @@ Your own Python check looks the same in math exercises and in STACK cards:
 - `#| checker:` holds a function `check(response, symbols)`.
 - `#| tests:` holds the cases to run against it: the answers and the result you expect for each.
 
-For a math exercise, read "Write your own check" in [Write your own check](../math/custom-checkers.qmd). Use a custom check only when the built-in checks cannot say what you need.
+For a math exercise, read [Write your own check](../math/custom-checkers.qmd). For a STACK card, read [Python checks](../stack/python-checkers.qmd). Use a custom check only when the built-in checks cannot say what you need.
 
 ## Keep secrets out
 
@@ -146,16 +141,8 @@ These go under `ctm-assessment:` in `_quarto.yml`. Agents most often need `stric
 
 {{< include ../_generated/settings-options.md >}}
 
-## Versions
-
-These tables show the parts and versions of the package that this page describes.
-
-{{< include ../_generated/package-components.md >}}
-
-{{< include ../_generated/versions-and-sources.md >}}
-
 ## Limits
 
 - Checks run in the student's browser. A determined student can change them. Use exercises for practice, not for marks that count.
 - You cannot see how a page looks from the build alone. [Look at it in a browser](validate.qmd#look-at-the-page).
-- Python exercise tests are not part of the render.
+- A Python exercise is checked at render time only through its `## RIGHT ##` and `## WRONG ##` sections. Without them, its tests first run when a student presses **Check**.

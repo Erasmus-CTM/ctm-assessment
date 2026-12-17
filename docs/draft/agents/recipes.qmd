@@ -36,13 +36,17 @@ Make it your own: add a `{.reading-step title="Go deeper"}` block for a longer e
 
 ## Add a Python exercise
 
-*"Give students a loop to finish. They may not use `sum`."*
+*"Give students a function to finish. The tests must catch the usual mistakes."*
 
-Give the starting code, then `## TESTS ##`, then one `assert` for each case. Add a message to each assert. Students see the message when it fails. Cover the empty list, and add a case with several values that fails when the loop keeps only the last one. Use `forbidden-keywords: sum` to keep the shortcut away. The [running total example](../python/examples.qmd#keep-a-running-total) is the model to copy.
+Give the starting code, then `## TESTS ##`, then one `assert` for each case. Add a message to each assert. Students see the message when it fails. Then add a `## RIGHT ##` section with the model answer, and a `## WRONG ##` section for each typical mistake.
 
-The render does not run these tests. [Check them in plain Python](validate.qmd#python-exercises) before you hand the page back.
+{{< include ../_examples/agents-python-checked.qmd >}}
 
-Make it your own: use `forbidden-imports: os, sys` to keep a module away from students.
+Try it above. Press **Check** at once: two of the three tests fail. Change `return sum(values)` to `return sum(values) / len(values)` and all three pass.
+
+The render runs the sections. It stops if the model answer fails a test or a mistake passes all tests. Students never see them. [Check your work](validate.qmd#python-exercises) has the limits. For more tests that help, see [Write tests that help](../python/tests.qmd).
+
+Make it your own: change the function and the mistakes. Add `forbidden-imports: os, sys` to keep a module away from students. The render holds the model answer to the same rules, so it must obey them. See [Limit what students may use](../python/rules.qmd).
 
 ## Add a STACK question
 
@@ -87,28 +91,36 @@ ai-feedback:
 
 No page can switch it back on. Exercises that only AI feedback can assess need a decision from the teacher. Set `without-ai:` to `text`, `self-check` or `drop`, or the build stops. See [A site without AI feedback](../feedback/without-ai.qmd) for what a build without AI does. For exams, read [exams](../exams/index.qmd) instead.
 
-## Fix a failing build
+## Fix a failing build {#fix-a-failing-build}
 
-Find the message, then do what the right column says.
+These are the mistakes agents make most often. Find the message, then do what the right column says.
 
 | Message starts with | What to do |
 |---|---|
 | `Saved answers: not saved on ... (unlabelled)` | Add a unique `#| label:` to the exercise. |
 | `math-exercise: duplicate question id` | Two exercises on the page share a label. Rename one. |
 | `ctm-stack: duplicate STACK label` | Two STACK cards share a label. Rename one. |
+| `ctm-stack: #| file: is required` (or `#| question: is required`) | Name the XML file and the exact question in the card. |
+| `ctm-stack: seed: was removed` | Delete `#| seed:`. Generate and review variants instead. |
+| `ctm-stack: python-checkers: was removed` | Use `#| checker:` with `check(response, symbols)`. |
 | `math-exercise question tests failed` | A test gave another result than you wrote. Fix the test or the right answer. |
+| `py-exercise: the exercise does not agree with its model answer and typical mistakes` | The `## RIGHT ##` answer fails a test, or a `## WRONG ##` answer passes. The lines under it say which. Fix the tests or the answers. |
 | `... looks like a credential. Remove it` | Delete the key from the file. Use no key at all. |
 | `... is not an option of math-exercise` (or `py-exercise`) | A `#|` option is misspelled. The message says which option it looks like. A STACK card gives no such warning. |
 | `ctm-assessment: unknown option ...` | A key is misspelled. The message lists the known keys. |
 | `ai-feedback: unknown option ...` | Same, for the `ai-feedback:` section. |
 | `markdown-lint: raw HTML ...` | Replace the HTML with the Markdown block the message names. |
 | `markdown-lint: .details without a title` | Add `title="..."` to the `.details` block. |
+| `markdown-lint: ... has tabsets, but Quarto drops the ids of ...` | Add the `tab-ids.lua` filter before `ctm-assessment`, as [Links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) shows, or do not link to tab titles. |
 | `ctm-assessment: a separately added JSXGraph extension ...` | Delete the folder `_extensions/jsxgraph/jsxgraph`. |
 | `This page combines filters that use different ai-feedback versions` | Remove `ai-feedback` from `filters:` and delete the old `_extensions/ai-feedback` folder. |
-| `A block is either .hint or .details, not both` | A block has two reveal classes. Keep one. |
-| `An .embed block needs src=` or `title=` | Add the missing attribute. |
+| `A block is either ... or ..., not both` | A block has two reveal classes, such as `.hint` and `.details`. Keep one. |
+| `An .embed block needs src=` (or `title=`) | Add the missing attribute. |
 | `Stage the owned runtime-v4 package for cas: maxima` | Download the Maxima files, as the STACK recipe shows, or choose `sympy`. |
-| `required variants publishing needs at least one current approved variant` | Ask the teacher to review the variants, or, at `approval: agent`, export and decide them with the agent commands. |
+| `ctm-assessment: local assets do not support STACK questions` | A page with STACK cards cannot be built with `ctm-assessment: assets: local`. Use the default, `cdn`, or remove the cards. |
+| `... needs ctm-checkers, ... installed in this project` | The package is not installed in this project. Install it again with the course's setup script. |
+| `required variants publishing needs at least one current approved variant` | Ask the teacher to review the variants. |
+| `agent variants publishing needs at least one current approved variant (by a person or an agent)` | At `approval: agent`, export and decide the variants with the agent commands, as the [rules](rules.qmd#approve-variants-only-as-the-level-allows) say. |
 | `STACK variants require a unique safe #| label:` | Use a label that starts with a letter or digit, then letters, digits, `_`, `.` or `-`. |
 | `only #| key: value options are allowed` | A STACK card has other text in it. Keep only `#|` lines. |
 | `ctm-assessment: strict: true stops the render` | Read the warnings under it. Fix each one. |

@@ -342,6 +342,11 @@ assert answer() == 2
     assert migrate.is_file(), 'the package must install migrate-project.py'
     assert record['extension_sha256']['ctm-assessment']['migrate-project.py'] == hashlib.sha256(migrate.read_bytes()).hexdigest(), \
         'resolved-repos.json must record the installed migrate-project.py'
+    # The rules for AI agents ship with the package, so an agent in a course reads those of the installed version.
+    agents = extensions / 'ctm-assessment' / 'AGENTS.md'
+    assert agents.is_file(), 'the package must install AGENTS.md'
+    assert record['extension_sha256']['ctm-assessment']['AGENTS.md'] == hashlib.sha256(agents.read_bytes()).hexdigest(), \
+        'resolved-repos.json must record the installed AGENTS.md'
     def migrate_project(*flags):
         return subprocess.run([sys.executable, str(migrate), '--project', str(course), *flags], capture_output=True, text=True)
     old_filters = 'project:\n  type: default\n  render: [mixed.qmd]\nfilters: [Erasmus-CTM/math-exercise, Erasmus-CTM/ai-feedback, Erasmus-CTM/py-exercise]\n'

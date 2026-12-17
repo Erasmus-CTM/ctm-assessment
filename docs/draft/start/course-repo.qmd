@@ -227,24 +227,23 @@ jobs:
           publish_branch: gh-pages
 ```
 
-### A note for AI assistants: `AGENTS.md`
+### A note for AI assistants: `AGENTS.md` {#agents-md}
 
-If you let an AI assistant edit your course, this file tells it the basic
-rules. Most assistants read it on their own.
+If you let an AI assistant edit your course, this short file sends it to the
+full rules. Most assistants read it on their own. The rules are in
+`_extensions/ctm-assessment/AGENTS.md`, a file of the package, so they always
+match the version your course uses.
 
 ```{.markdown filename="AGENTS.md"}
 # Notes for AI assistants
 
 This is a Quarto course site that uses CTM Assessment.
-Read the agent guide before you write exercises:
-https://erasmus-ctm.github.io/ctm-assessment/docs/agents/
 
-- List only `filters: [ctm-assessment]`. Do not add other CTM filters.
-- Write Markdown. Do not write raw HTML.
-- Give every exercise its own `#| label:`.
-- Do not edit `_extensions/` or `.private-extensions/`. Run `python scripts/setup.py` instead.
-- Never put API keys in any file.
-- Run `quarto render` and fix every warning before you finish.
+1. Read `_extensions/ctm-assessment/AGENTS.md` before you write or change a page.
+   It holds the rules for the version this course uses.
+   If the folder is missing, run `python scripts/setup.py` first.
+2. The same guide on the web: https://erasmus-ctm.github.io/ctm-assessment/docs/llms.txt
+3. Run `quarto render` and fix every warning before you finish.
 ```
 
 ## Run the course on your computer
