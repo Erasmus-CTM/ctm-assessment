@@ -1,0 +1,145 @@
+name: Publish the course
+
+on:
+  push:
+    branches: [main]
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+concurrency:
+  group: course-pages-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+env:
+  CTM_VARIANTS: ${{ vars.CTM_VARIANTS }}
+
+jobs:
+  build:
+    # A protected branch may ask for another review of the final histories.
+    # Only the first commit is linked as the preview in the bot's description.
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.review.state == 'approved' &&
+       github.event.pull_request.user.login == 'github-actions[bot]' &&
+       github.event.pull_request.base.ref == 'main' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.event.pull_request.head.ref, 'ctm-variants/') &&
+       contains(github.event.pull_request.body, format('/blob/{0}/.github/ctm/review.md', github.event.pull_request.head.sha)))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      result: ${{ steps.course.outputs.result }}
+      attempt: ${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Read the exact page the teacher approved
+        if: github.event_name == 'pull_request_review'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -I .github/ctm/github_review.py fetch "$RUNNER_TEMP/approved.md"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b
+        with:
+          version: '1.8.27'
+      - name: Install the course dependencies
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          fi
+          python -m pip install sympy==1.13.3 PyYAML networkx numpy
+          if [ -f quarto-extensions.yml ] && [ -f scripts/setup.py ]; then
+            python scripts/setup.py
+          elif [ ! -f _extensions/ctm-assessment/_extension.yml ]; then
+            quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip --no-prompt
+          fi
+          # STACK cards and maths exercises with an equivalence input can need Maxima.
+          if git grep -qE 'stack-question|[.]equiv([[:space:]}]|$)' -- '*.qmd' '*.md' '*.ipynb' ':(exclude)AGENTS.md' ':(exclude)_extensions/**' ':(exclude).github/**'; then
+            python _extensions/ctm-stack/stage-native.py --download --output "$RUNNER_TEMP/maxima"
+          elif [ "$?" -ne 1 ]; then
+            echo "Could not read the course sources." >&2
+            exit 1
+          fi
+      - name: Check the questions and render the course
+        id: course
+        env:
+          CTM_STACK_NATIVE_PACKAGE: ${{ runner.temp }}/maxima
+          REVIEWER: ${{ github.event.review.user.login }}
+        run: |
+          output="$RUNNER_TEMP/course-result"
+          if [ "$GITHUB_EVENT_NAME" = pull_request_review ]; then
+            python .github/ctm/course_review.py record "$RUNNER_TEMP/approved.md" "$REVIEWER" "$output"
+            echo result=approved >> "$GITHUB_OUTPUT"
+          else
+            python .github/ctm/course_review.py scan "$output"
+            if [ -f "$output/review.md" ]; then
+              echo result=pending >> "$GITHUB_OUTPUT"
+            else
+              quarto render
+              echo result=publish >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.course.outputs.result != 'publish'
+        with:
+          name: course-review-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/course-result
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        if: github.event_name == 'push' && steps.course.outputs.result == 'publish'
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: _site
+
+  review:
+    needs: build
+    if: >-
+      (github.event_name == 'push' && needs.build.outputs.result == 'pending') ||
+      (github.event_name == 'pull_request_review' && needs.build.outputs.result == 'approved')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Check out only the REST adapter from main. Never run a course build here.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/ctm/github_review.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: course-review-${{ needs.build.outputs.attempt }}
+          path: ${{ runner.temp }}/data
+      - name: Open the review or save the approved variants
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -I .github/ctm/github_review.py write "$RUNNER_TEMP/data"
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.result == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deployment
+        with:
+          artifact_name: github-pages-${{ needs.build.outputs.attempt }}

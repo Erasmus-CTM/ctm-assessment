@@ -11,6 +11,12 @@ By default, you decide which variants students see. You look at each one and app
 
 The page saves your decisions in a file, `_variants/<label>.yml`. Keep it in your course repository.
 
+## Review a whole course
+
+You can [set up a review on GitHub](https://github.com/Erasmus-CTM/ctm-assessment/tree/main/templates/variant-pages) from your browser. Edit a lesson on `main` as usual. If a generated question needs your approval, GitHub opens one pull request. Check the proposed questions and answers, approve them if they are all suitable, then merge the saved decisions. Until then, students keep the previous site.
+
+With no generated questions, with current approvals or with `approval: optional`, the usual build goes straight to publication. On your computer, the same guide gives a single command to review and render the course.
+
 ## Look at the variants students get
 
 Try the card in [Put a question on a page](index.qmd#put-a-question-on-a-page). Press **Try another version** to see other numbers.
