@@ -57,6 +57,24 @@ function openPage(file, url, mainPyodide) {
   w.document.addEventListener = () => {};   // no automatic cell set-up or preload
   w.console.warn = () => {};
   scripts.run(w, file, scripts.MATH);
+  if (mainPyodide) {
+    // The parity harness records grading calls in one real Node Pyodide
+    // interpreter. Supply its recording facade to both the legacy page
+    // runtime and the new private-worker entry point. Termination is a no-op
+    // here: isolation and cancellation are tested in the browser suites,
+    // while parity compares the requests, verdicts and feedback.
+    const grader = new Proxy(mainPyodide, {
+      get(target, property) {
+        if (property === 'terminate') return () => {};
+        return Reflect.get(target, property, target);
+      }
+    });
+    w.CTMWorker = {start: async options => {
+      if (options.publish !== false || options.page !== false)
+        throw new Error('The maths grading worker must not publish the notebook runtime');
+      return grader;
+    }};
+  }
   if (!w.__mathExerciseTestApi) throw new Error(file + ': math-exercise.js did not load');
   return {w, api: w.__mathExerciseTestApi};
 }
