@@ -15,6 +15,11 @@ the same working state.
 | [STACK questions](../stack/index.qmd) | STACK uses a separate math runtime. On Maxima, the active question and variant keep a runtime whose initial state is restored after a calculation; another question or variant uses a new one. It also releases the runtime after two idle minutes by default. SymPy STACK checks have a separate Python interpreter from the notebook. |
 | [JSXGraph boards](../jsxgraph/index.qmd) | Each board has its own state. An exercise can read a named board when the teacher connects them. |
 
+The page keeps a copy of the Python files it downloads for exercises.
+Checking the same answer again can take time to start Python, even when
+there is nothing to download. An exercise that uses another package may
+need to download that package the first time.
+
 For example, a notebook cell can set `n = 6`, and the next cell can run
 `print(n * 7)` to print 42. A graded exercise on the same page must define
 its own `n`. It works no matter when the student runs the notebook.
