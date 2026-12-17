@@ -29,6 +29,7 @@ try{
     await page.waitForFunction(()=>qpyodideCellsReady&&document.querySelector('.py-exercise-check')&&!document.querySelector('.py-exercise-check').disabled,null,{timeout:180000});
     const python=page.locator('.py-exercise-cell').nth(0),state=page.locator('.py-exercise-cell').nth(1);
     const workerCount=()=>page.evaluate(()=>__p13Workers.filter(x=>x.includes('pyodide-worker-core.js')).length);
+    await page.evaluate(()=>{window.initialNotebook=mainPyodide;});
     const timings=[];
     async function check(cell,id){
       const before=await page.evaluate(name=>__p13Results.filter(x=>x.id===name).length,id);
@@ -41,7 +42,7 @@ try{
     // Run a graded exercise before any notebook cell and then run the
     // notebook's own first lesson. They must not share names, files or settings.
     await check(state,'python-state');
-    assert.equal(await workerCount(),2,'notebook plus the first isolated exercise worker');
+    assert.equal(await workerCount(),3,'notebook, ordinary maths and the first Python check');
     await page.locator('.qpyodide-button-run').first().click();
     await page.waitForFunction(()=>document.querySelector('.qpyodide-output-code-area')?.textContent.includes('IDE_VISIBLE 42'),null,{timeout:180000});
     const math=page.locator('.math-exercise-cell[data-label="math-proof"]'),loop=page.locator('.math-exercise-cell[data-label="loop-proof"]');
@@ -51,28 +52,69 @@ try{
     await check(state,'python-state');
     await check(python,'python-proof');
     assert.ok(!(await page.locator('body').innerText()).includes('PRIVATE_AUTHORED_SENTINEL'));
-    assert.equal(await page.evaluate(async()=>await MathExerciseRuntime.ensurePyodide()===mainPyodide),true);
-    assert.equal(await workerCount(),5,'one notebook and four separate checks');
+    assert.equal(await page.evaluate(()=>mainPyodide===initialNotebook),true);
+    assert.equal(await workerCount(),6,'one notebook, one ordinary maths worker and four Python checks');
     await page.evaluate(()=>qpyodideCellContainer.cells[0].primaryUnit.editor.setValue('print(lesson_value, csv.field_size_limit(), lesson_context.prec, Path("lesson.csv").read_text(), Path("practice.csv").exists())'));
     await page.locator('.qpyodide-button-run').first().click();
     await page.waitForFunction(()=>document.querySelector('.qpyodide-output-code-area')?.textContent.includes('42 9 4 name False'),null,{timeout:180000});
     const count=await page.evaluate(()=>__p13Results.length);
     await loop.locator('.math-input').fill('1');await loop.locator('.math-check-btn').click();
     await loop.locator('.math-stop-btn').waitFor({timeout:180000});
-    // A check in its own worker can finish while the notebook/math worker
+    // A check in its own worker can finish while a custom maths worker
     // is busy. Stopping the math operation cannot cancel or grade it again.
     await check(python,'python-proof');
     assert.equal(await page.evaluate(()=>__p13Results.length),count+1,'only the independent Python check publishes a result');
     await loop.locator('.math-stop-btn').click();
     await loop.locator('.math-fb-err').waitFor();
     assert.equal(await page.evaluate(()=>__p13Results.length),count+1,'Stop cannot grade the stopped operation or replay Python work');
+    const afterStop=await page.evaluate(()=>__p13Results.length);
     await page.waitForFunction(()=>qpyodideCellsReady,null,{timeout:180000});
-    await page.evaluate(()=>qpyodideCellContainer.cells[0].primaryUnit.editor.setValue('print("IDE_AFTER_SHARED_STOP")'));
+    await page.evaluate(()=>qpyodideCellContainer.cells[0].primaryUnit.editor.setValue('print("IDE_AFTER_STOP", lesson_value, Path("lesson.csv").read_text())'));
     await page.locator('.qpyodide-button-run').first().click();
-    await page.waitForFunction(()=>document.querySelector('.qpyodide-output-code-area')?.textContent.includes('IDE_AFTER_SHARED_STOP'),null,{timeout:180000});
+    await page.waitForFunction(()=>document.querySelector('.qpyodide-output-code-area')?.textContent.includes('IDE_AFTER_STOP 42 name'),null,{timeout:180000});
+    assert.equal(await page.evaluate(()=>mainPyodide===initialNotebook),true);
+    await math.locator('.math-input').fill('5');
+    await math.locator('.math-check-btn').click();
+    await math.locator('.math-fb-wrong').waitFor({timeout:180000});
+    assert.equal(await workerCount(),8,'only the custom and Python checks needed new workers');
     assert.ok(!(await page.evaluate(()=>CTMExport.open().markdown)).includes('PRIVATE_AUTHORED_SENTINEL'));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    report.push({isolated,workerCount:await workerCount(),verdictsBeforeStop:count+1,verdictsAfterStop:await page.evaluate(()=>__p13Results.length),checkTimings:timings,ok:true});
+    const completedWorkers=await workerCount();
+    // Simulate an unavailable worker script on a new visit. Retry the two
+    // exercises in the opposite order before touching the notebook's Retry.
+    await page.addInitScript(()=>{
+      const Native=Worker;
+      window.Worker=class extends Native {
+        constructor(url,options){
+          if(!window.workersAvailable && String(url).includes('pyodide-worker-core.js'))throw Error('Python temporarily unavailable');
+          super(url,options);
+        }
+      };
+    });
+    await page.reload();
+    const retry=page.locator('.ctm-python-status').getByRole('button',{name:'Retry',exact:true});
+    await retry.waitFor({timeout:120000});
+    await math.locator('.math-input').fill('4');
+    await math.locator('.math-check-btn').click();
+    await math.locator('.math-fb-err').waitFor();
+    await python.locator('.py-exercise-check').click();
+    await python.locator('.py-exercise-error').waitFor();
+    await page.evaluate(()=>{window.workersAvailable=true;});
+    await math.locator('.math-check-btn').click();
+    await math.locator('.math-fb-ok').waitFor({timeout:180000});
+    assert.ok(await retry.isVisible());
+    assert.ok(await python.locator('.py-exercise-error').isVisible());
+    await check(python,'python-proof');
+    assert.ok(await retry.isVisible());
+    assert.equal(await page.evaluate(()=>!!globalThis.mainPyodide),false);
+    const beforeRetry=await page.evaluate(()=>__p13Results.length);
+    await retry.click();
+    await page.waitForFunction(()=>globalThis.qpyodideCellsReady===true,null,{timeout:180000});
+    assert.equal(await page.evaluate(()=>__p13Results.length),beforeRetry,'notebook Retry never replays a grade');
+    assert.ok(await math.locator('.math-fb-ok').isVisible());
+    assert.ok(await python.locator('.py-exercise-all-passed').isVisible());
+    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+    report.push({isolated,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,checkTimings:timings,ok:true});
   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
  }
 }finally{fs.writeFileSync(process.env.P13_MIXED_REPORT||'/tmp/p13-shared-worker.json',JSON.stringify({browser:browser.version(),results:report},null,2)+'\n');await browser.close();}

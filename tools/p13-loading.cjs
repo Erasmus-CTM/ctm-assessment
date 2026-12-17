@@ -22,26 +22,25 @@ module.exports=async function measureP13(browser,base,site,firstGradeable,record
             // Current standalone components already request the interpreter
             // during UI startup. Hold that request only in experiment modes,
             // otherwise a supposed on-Check measurement would still preload.
-            let runtime, release;
+            let workers;
+            let release;
             const gate=new Promise(resolve=>{release=resolve;});
             globalThis.__p13Release=()=>{state.preloadRequestedMs??=performance.now();release();};
-            Object.defineProperty(globalThis,'MathExerciseRuntime',{configurable:true,get:()=>runtime,set:value=>{
-              runtime=value;const original=value.ensurePyodide;
-              value.ensurePyodide=async function(...args){
+            // Gate the component's own start, including an unused Python preload.
+            // Asking the page broker for Python would create an extra interpreter.
+            Object.defineProperty(globalThis,'CTMWorker',{configurable:true,get:()=>workers,set:value=>{
+              workers=value;
+              const start=value.start;
+              value.start=async function(...args){
                 if(mode!=='existing')await gate;
-                const py=await original.apply(this,args);
-                state.pythonReadyMs??=performance.now();return py;
+                state.preloadRequestedMs??=performance.now();
+                const py=await start.apply(this,args);
+                if(args[0]?.publish===false && py.isWorkerProxy)state.pythonReadyMs??=performance.now();
+                return py;
               };
             }});
             if(state.longTasksSupported)new PerformanceObserver(list=>{for(const e of list.getEntries())state.longTasks.push({start:e.startTime,duration:e.duration});}).observe({type:'longtask',buffered:true});
-            const preload=async()=>{
-              globalThis.__p13Release();
-              try {await MathExerciseRuntime.ensurePyodide();state.pythonReadyMs=performance.now();}
-              catch(error){state.error=String(error);}
-            };
-            const ready=setInterval(()=>{
-              if(globalThis.mainPyodide?.isWorkerProxy){state.pythonReadyMs??=performance.now();clearInterval(ready);}
-            },10);
+            const preload=globalThis.__p13Release;
             addEventListener('DOMContentLoaded',()=>{
               if(mode==='idle')(globalThis.requestIdleCallback||((f)=>setTimeout(f,0)))(preload);
               if(mode==='interaction')addEventListener('pointerdown',preload,{once:true});
@@ -54,7 +53,7 @@ module.exports=async function measureP13(browser,base,site,firstGradeable,record
           const checkStart=Date.now();
           if(mode==='check')await page.evaluate(()=>__p13Release());
           const grade=await firstGradeable(page,kind);
-          const metrics=await page.evaluate(()=>({...__p13Loading,domReadyMs:performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd,ready:mainPyodide?.isWorkerProxy===true}));
+          const metrics=await page.evaluate(()=>({...__p13Loading,domReadyMs:performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd,ready:__p13Loading.pythonReadyMs!==null && !globalThis.mainPyodide}));
           const item={name:'P16 '+kind,mode,cache,profile:'local assets',browser:browser.version(),source_refs,...metrics,
             checkLatencyMs:grade.graded-checkStart,totalMs:Date.now()-start,status:grade.status,external,errors};
           record(item);await page.close();

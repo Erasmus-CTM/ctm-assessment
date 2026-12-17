@@ -43,6 +43,11 @@ Both lead to the section **Answers & storage**.
   exercise has changed since you answered." They can choose **Show your saved
   answer**.
 
+After a software update, students can find their answers and selected
+variants as they left them, but an earlier mark may be out of date.
+It no longer counts towards progress. Press **Check** again for a current
+mark. A similar practice problem keeps the answer and drops the old mark.
+
 Each answer can be up to 64 KB. Students can delete their answers on one page or
 in the whole course, and they can stop saving on their device.
 

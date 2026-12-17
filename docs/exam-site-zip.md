@@ -110,8 +110,9 @@ grades; no checker's verdict is part of the evidence.
 **math-exercise and py-exercise are practice tools, not exam tools.** Their grading
 runs in the learner's browser. A fresh Python exercise worker prevents ordinary
 changes to files, names and library settings from affecting another Check.
-The notebook cells share their page interpreter; math exercises can also use
-that interpreter. Saved answers and results live in the browser. These
+The notebook cells share their page interpreter. Ordinary math checks share a
+separate grading worker. Each custom math check starts a fresh worker.
+Saved answers and results live in the browser. These
 working-state boundaries do not make a browser-side verdict evidence of learning.
 
 So: **do not use a verdict of math-exercise or py-exercise, shown on the page or exported, as exam evidence.**

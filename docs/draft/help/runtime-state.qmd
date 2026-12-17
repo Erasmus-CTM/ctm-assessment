@@ -11,7 +11,7 @@ the same working state.
 |---|---|
 | [Python notebook editors](../explore/index.qmd) | The editors on one page share names, files and imported modules. Running a cell again uses the objects earlier cells left behind. Some settings, such as the current decimal precision in Python, are local to an execution. |
 | [Graded Python exercises](../python/index.qmd) | Every Check runs the student's code and the teacher's tests in a fresh interpreter. It does not inherit notebook variables, files or library settings, or those of an earlier Check. |
-| [Math exercises](../math/index.qmd) | Each check has its own answer and variables. The math library can share the page's Python interpreter with notebook cells. Do not rely on earlier cells or change shared library settings to set up a custom check. |
+| [Math exercises](../math/index.qmd) | Ordinary math and drag-and-drop checks share one grading worker on the page. Each custom Python check starts a fresh worker. Neither uses the notebook's variables or files. |
 | [STACK questions](../stack/index.qmd) | STACK uses a separate math runtime. On Maxima, the active question and variant keep a runtime whose initial state is restored after a calculation; another question or variant uses a new one. It also releases the runtime after two idle minutes by default. SymPy STACK checks have a separate Python interpreter from the notebook. |
 | [JSXGraph boards](../jsxgraph/index.qmd) | Each board has its own state. An exercise can read a named board when the teacher connects them. |
 
@@ -25,6 +25,18 @@ its shared session and run the setup cells again. See
 [Stop and input](../explore/exam-mode.qmd#before-the-exam).
 **Stop** on a graded Python exercise ends only that Check. It does not
 restart the notebook or cancel the other exercises' checks.
+
+If a check cannot load Python, press **Check** on that exercise again.
+If the notebook cannot start Python, its **Retry** button starts only the
+notebook. If an extra package fails to load, **Retry** tries the missing
+steps and keeps the notebook session.
+
+Stopping a custom math check ends only that check. Stopping an ordinary
+math check can interrupt other checks using the same grading worker.
+Press **Check** again on each interrupted exercise.
+
+After editing a diagram, press **Check** again. The previous mark describes
+the diagram at the last check.
 
 Saved student code and results are stored separately from Python's working
 state. A page reload starts a fresh notebook session. See

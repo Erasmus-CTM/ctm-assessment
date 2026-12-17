@@ -36,7 +36,10 @@ export function instrument() {
     }
   }
   intercept('MathExerciseRuntime',api=>wrapRuntime(api,['ensurePyodide','ensureCheckers','callCheckers'],'runtime.'));
-  intercept('mainPyodide',api=>{
+  const observed = new WeakSet();
+  function observePython(api) {
+    if (!api || observed.has(api)) return;
+    observed.add(api);
     wrapRuntime(api,['runPython','runPythonAsync','runCell'],'python.');
     if (typeof api?.globals?.set==='function') {
       const original=api.globals.set;
@@ -52,6 +55,15 @@ export function instrument() {
       };
       audit.wrapped.push('python.globals.set');
     }
+  }
+  intercept('mainPyodide',observePython);
+  intercept('CTMWorker',workers=>{
+    const start=workers.start;
+    workers.start=async function(...args) {
+      const proxy=await start.apply(this,args);
+      observePython(proxy);
+      return proxy;
+    };
   });
   intercept('CTMStore',store=>{
     const register=store.register;

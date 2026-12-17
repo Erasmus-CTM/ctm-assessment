@@ -105,3 +105,14 @@ test('unavailable CTM writes preserve unrelated Quarto storage behavior',()=>{
     assert.equal(storage.getItem(key),null);
   }
 });
+
+test('a private Python worker is observed without publishing it to the notebook',async()=>{
+  const world=fixture();
+  const notebook=world.mainPyodide;
+  const proxy={globals:{set:(_,value)=>value},runPythonAsync:code=>code};
+  world.CTMWorker={start:async()=>proxy};
+  const worker=await world.CTMWorker.start({publish:false});
+  worker.globals.set('_ctm_py_request',JSON.stringify({function:'run'}));
+  assert.equal(world.__storeAudit.pythonRequests.length,1);
+  assert.equal(world.mainPyodide,notebook);
+});
