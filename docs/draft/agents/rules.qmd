@@ -109,16 +109,29 @@ Never write an API key, a token or a password in any file. This includes `_quart
 
 Students type their own key in the Feedback settings. The default mode needs no key. Students copy a prompt to an AI service of their choice. See [AI feedback](../feedback/index.qmd).
 
-## Let the teacher approve variants
+## Approve variants only as the level allows
 
-Generated variants (`variables:` in a math exercise, or a STACK card) need a person to approve them before they go on the page. By default the render stops without that approval.
+Generated variants (`variables:` in a math exercise, or a STACK card) go on the page only after someone approves them. The setting `ctm-assessment: variants: approval:` says whose approval counts:
 
-- You may generate proposals.
-- You may not approve them. Do not edit the approval files in `_variants/`.
-- Set `variants: {approval: optional}` only when the teacher chooses to publish variants that no person has checked.
-- Tell the teacher which labels wait for review.
+| Level | A variant publishes when |
+|---|---|
+| `required` (the default) | a person approved it |
+| `agent` | a person or an AI agent approved it |
+| `optional` | it passed its tests; nobody has to approve it |
 
-To look at proposals yourself, render with the environment variable `CTM_VARIANTS=review`. The page then marks unapproved proposals.
+At every level a rejection keeps a variant out, and a change to the question makes every earlier decision stale. A person's decision always wins over an agent's for the same variant.
+
+- Generate proposals as often as you like.
+- Change the level only when the teacher has chosen it. `optional` is a normal choice for practice pages.
+- At `required`, you do not approve. Only a person's approval counts, so an approval of yours publishes nothing. Tell the teacher which labels wait for review.
+- At `agent`, you may approve or reject variants, but only with the agent commands and `--agent NAME`, where NAME is your model and tool, for example `Claude Sonnet 5.5 via Claude Code`. Export the proposals, read each one, and write a reason for every decision, approvals as well as rejections. A teacher reads the reasons later and may override you.
+- Judge two things for each variant. First, whether it fits the template: the sizes and ranges of the numbers, nice numbers, the same difficulty as the others. Second, whether it hits an exceptional case: a division by zero, a degenerate matrix, `a = b`, a zero or repeated root, an answer that is also what a typical mistake gives, a model answer that the checks would not accept, or a solution or feedback that no longer matches the values. Approve when it fits and hits none. Otherwise reject it and name the case.
+- Never edit the files in `_variants/` by hand. The tools write them.
+- Never record a decision as a person. Do not apply a download of the review page, send a decide request or tick a checklist. Inside an agent session the commands that record a person's decision refuse to run. That is a guard, not a lock. If a command refuses, stop and tell the teacher; do not look for a way round it.
+
+The steps and commands are on [Variants](../math/variants.qmd#review-by-an-agent) for math exercises and on [Variants and review](../stack/variants-review.qmd#review-by-an-agent) for STACK cards.
+
+To look at proposals without deciding, render with the environment variable `CTM_VARIANTS=review`. The page then marks unapproved proposals.
 
 ## STACK questions
 

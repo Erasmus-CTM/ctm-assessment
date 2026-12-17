@@ -25,7 +25,7 @@ Put the same address in an `AGENTS.md` file at the top of your course. Most assi
 5. Copy option names from the `options.yml` file of the part, in `_extensions/` in your project. A math or Python exercise warns about a misspelled option; a STACK card says nothing.
 6. Never put an API key or a password in any file.
 7. Turn on `ctm-assessment: strict: true` and render until there is no warning.
-8. Leave the approval of generated variants to the teacher.
+8. Approve generated variants only as the teacher's approval level allows. At the default, leave it to the teacher.
 
 The [rules](rules.qmd) page explains each one.
 
