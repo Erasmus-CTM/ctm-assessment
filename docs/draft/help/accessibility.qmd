@@ -6,7 +6,7 @@ engine: markdown
 
 This page describes keyboard controls, information for screen readers, and known limitations.
 Use it to decide which exercises suit your students, and what to say in the task text.
-There are browser tests for the controls and messages, but the announcements have not been tested with a screen reader itself.
+Browser tests cover the controls and messages. We have yet to check the announcements with a screen reader.
 
 ## What works with the keyboard
 

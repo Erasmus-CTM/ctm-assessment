@@ -42,7 +42,7 @@ changes Git records; cloning downloads a working copy. See the
 [GitHub beginner guide](https://docs.github.com/en/get-started/start-your-journey/hello-world)
 if this is your first repository.
 
-The folder looks like this when you are done:
+Your course folder now contains these files.
 
 ```text
 my-course/

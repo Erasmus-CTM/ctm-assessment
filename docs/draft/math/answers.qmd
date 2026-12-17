@@ -68,7 +68,7 @@ The kind applies to your answer and to the student's answer.
 {{< include ../_examples/math-vars-kinds.qmd >}}
 
 Type `Abs(x)`. It is correct. Type `x` and it is not, because $\sqrt{x^2}$ is $-x$ for a negative $x$. With `vars: x positive`, `x` would be correct.
-Type `sqrt(x^2)` and `reject` refuses it. The kind only decides whether two values are equal. `reject`, `mode: exact` and `form` look at how the answer is written, so `sqrt(x^2)` stays an unfinished form.
+Type `sqrt(x^2)` and `reject` refuses it. The kind only decides whether two values are equal. `reject`, `mode: exact` and `form` look at what the student typed, so `sqrt(x^2)` stays an unfinished form.
 
 A kind that is misspelt, such as `x reals`, stops the build and says what to write.
 These kinds are not the same as `assume_pos=true` on the [step-by-step input](../inputs/equivalence-reasoning.qmd#tell-the-page-that-a-variable-is-positive), or Maxima's `assume(...)` in a STACK card. Each works only on the input that its page describes.

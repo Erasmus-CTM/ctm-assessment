@@ -38,6 +38,6 @@ Press **Check** again on each interrupted exercise.
 After editing a diagram, press **Check** again. The previous mark describes
 the diagram at the last check.
 
-Saved student code and results are stored separately from Python's working
+The browser saves student code and results separately from Python's working
 state. A page reload starts a fresh notebook session. See
 [Saved answers and progress](../pages/saving-and-progress.qmd).
