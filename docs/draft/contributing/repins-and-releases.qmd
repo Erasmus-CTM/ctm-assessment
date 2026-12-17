@@ -1,0 +1,79 @@
+---
+title: "Pins, re-pins and releases"
+description: "Move a part to a newer commit, renew the exam asset lock receipt, check that no pin is left behind, and release a version."
+engine: markdown
+---
+
+The package ships the parts at the commits in `integration/feedback/repos.json`. A pin moves by hand, in a pull request, when a change in a part matters and before each release. No workflow moves a pin or opens a pull request.
+
+## Move the pins
+
+1. Merge the pull requests of the parts first. Use merge commits or rebase. A squash creates new commits that the pinned branch does not contain.
+2. Branch ctm-assessment from `main` and run:
+
+   ```sh
+   python scripts/setup-feedback-integration.py --update-pins
+   ```
+
+   The script writes the tip of each part's branch into `repos.json`, prints `name: old -> new` for each, and stops. It refuses to move a pin to a branch that does not contain the pinned commit. To move only some parts, name them: `--update-pins --only ctm-libs,ctm-checkers`. Leave JSXGraph out unless you reviewed its new commit: another owner maintains it, and its pin moves by hand.
+3. Run `python scripts/setup-feedback-integration.py --test`. A pull request that changes `repos.json` runs the same tests in CI.
+4. Check what else moves with the pins:
+
+   | Part that moved | Also update |
+   |---|---|
+   | ctm-libs or pyodide-interaktiv | The [exam asset lock receipt](#renew-the-exam-asset-lock-receipt). |
+   | ctm-stack | `tests/fixtures/ctm-stack-runtime.json` and the Maxima section of `docs/authoring.md`. `tests/test_public_text.py` fails until both name the runtime that the pinned ctm-stack uses. |
+   | ctm-stack, ctm-checkers, or the Maxima runtime | The approvals of the site's STACK cards, if they went stale. See [Documentation maintenance](docs-maintenance.qmd#renew-the-approvals-of-the-stack-cards). |
+
+5. Add an entry to `CHANGELOG.md` that names the new pins by their first seven characters.
+6. When a set of part pull requests has merged, `python scripts/setup-feedback-integration.py --check-pins` confirms that every pin is a commit of its branch.
+
+## Renew the exam asset lock receipt {#renew-the-exam-asset-lock-receipt}
+
+The [asset lock](architecture.qmd#the-asset-lock) follows the pins of ctm-libs and pyodide-interaktiv. When either one moves, renew the receipt `integration/p13-complete-assets.json`:
+
+1. Push your branch and start the workflow `p13-lock-review.yml` on it (Actions, Run workflow).
+2. The job rebuilds the complete lock for the two pinned commits. It diffs the lock against the reviewed baseline, and installs the bundle with every network call blocked. Its log prints a summary that starts with `CTM_P13_LOCK_REVIEW`. The artifact `unapproved-p13-lock-review` holds `review-summary.json`, `complete-lock.diff` and `proposed-complete-lock.json`. If the artifact is not available, read the job log.
+3. Read the diff. The summary lists the added, removed and changed files, says whether the versions are unchanged, and shows the Python runtime provenance before and after.
+4. Write the receipt: `sha256` is the summary's `proposed_sha256`, `files` is its `proposed_files`, and `application_refs` holds the two pinned commits. Update the lock hash and the commits that `docs/exam-site-zip.md` quotes.
+
+`exam-site-zip.yml` fails on the pull request until the receipt names the pinned commits. `scripts/build-p13-assets.py` also stops when the lock it builds has another SHA-256 or file count than the receipt. No scheduled workflow regenerates the lock.
+
+## Check that no pin is left behind {#nightly-pin-check}
+
+`tools/ci/check-component-pins.py` compares the pins with the parts:
+
+- With no option, it reports component CI pins that differ from `repos.json`. It warns and exits with 0. `--strict` exits with 1.
+- `--heads` also compares each Erasmus-CTM pin with the head of the branch that `repos.json` names.
+- `--require-heads` does the same and exits with 1 when a pin is behind its head, or when a head cannot be read.
+
+The `heads` job of the nightly `track-components.yml` and the first step of `release.yml` run `--require-heads`. The nightly job is how the owner hears that a pin is behind. Every Erasmus-CTM part must name `main`. The one exception is the integration branch of pyodide-interaktiv, which the script lists. Parts of other owners, such as JSXGraph, are not compared.
+
+When a part has to stay behind its head for a recorded reason, add this to its entry in `repos.json`:
+
+```json
+"lags-head": {"head": "<the head commit that was reviewed>", "reason": "Why the pin stays."}
+```
+
+The exception holds only while the live head is that commit. A later commit, a security fix for example, fails the check again until the pin moves or you renew the exception for the new head. The reason must not be empty. The check prints the exception as a warning on every run.
+
+Run the check yourself with `python3 tools/ci/check-component-pins.py --heads`. It needs Git and network access.
+
+## Release a version {#release}
+
+A release is a tag `vMAJOR.MINOR.PATCH` that the owner pushes on `main`.
+
+1. Move all pins in one pull request, as above. Every pinned commit needs a release tag in its own repository.
+2. Set the version in `_extensions/ctm-assessment/_extension.yml` and in `package.json`.
+3. Add a section for the version to `CHANGELOG.md`. It must name every pinned part by the first seven characters of its commit, so that the notes describe what the release ships.
+4. Run `python scripts/release-check.py --tag vX.Y.Z --remote` to see every problem before you tag. It writes nothing without `--notes` or `--manifest`.
+5. Merge, then tag `main`.
+
+The workflow `release.yml` then runs, in this order:
+
+1. `check-component-pins.py --require-heads`.
+2. `release-check.py --remote`: the tag matches the package version, every part is pinned by commit and has a release tag on it, the parts' own CI pins agree, and the CHANGELOG section names every pin.
+3. The package build with every test (`--test`), then the browser tests.
+4. A separate job that can write. It runs nothing from the repository. It checks that the build record matches the tag and that every part is pinned, then creates the GitHub release with `ctm-assessment.zip`, `ctm-assessment.tar.gz`, `resolved-repos.json` and `release-manifest.json`. The notes are the CHANGELOG section.
+
+When the exam site's acceptance passes, `exam-site-zip-release.yml` attaches the exam ZIP, `SHA256SUMS` and `README-IT.txt` to the release.
