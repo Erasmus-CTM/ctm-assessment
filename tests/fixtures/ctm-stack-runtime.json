@@ -1,6 +1,6 @@
 {
   "note": "What ctm-stack's _extensions/ctm-stack/native/release.json and the stack-wasm-maxima release record (maxima-<tag>.json) name at the commit that integration/feedback/repos.json pins as ctm-stack. tests/test_public_text.py checks docs/authoring.md against this file and fails when the pin moves and this file does not follow. Update it from those two files when ctm-stack is re-pinned.",
-  "ctm-stack-commit": "47bdd53c988a8ad67382434a42c9c155cfdbd268",
+  "ctm-stack-commit": "ab137f06b18a8580e478ccf14a70d4821ed23668",
   "tag": "runtime-v4",
   "record": "maxima-runtime-v4.json",
   "recordSha256": "e01cbe0cf66a327164539b35cc0ff9a99721a0a4c7cc5035f4ae3fd0b920450f",
