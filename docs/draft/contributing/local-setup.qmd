@@ -12,11 +12,11 @@ engine: markdown
 - Quarto 1.8.27 or later. CI builds with 1.8.27. A nightly job builds the documentation with the newest release too.
 
 ```sh
-python -m pip install 'sympy>=1.13' 'networkx>=3.4' 'PyYAML>=6'
+python -m pip install 'sympy==1.13.3' 'networkx>=3.4' 'PyYAML>=6'
 npm ci --ignore-scripts
 ```
 
-CI pins `sympy==1.13.3`, the version that Pyodide 0.28.3 ships in the browser. Use it when you compare a result with the browser.
+SymPy must be 1.13.3, the version that Pyodide 0.28.3 runs in the browser. A STACK card with a Python check does not build with another version.
 
 ## Build the package and run every test
 
@@ -42,7 +42,7 @@ python -m http.server 8000 --directory .feedback-workspace/site/_site
 
 Open `http://localhost:8000/example.html`. Serve the site over HTTP. Monaco and Pyodide workers do not work from `file://`.
 
-In VS Code, **Terminal → Run Task…** offers the same commands.
+In VS Code, **Terminal → Run Task…** has "Run tests" (a quick subset) and "Build the package and run all tests".
 
 ## Run the fast tests only
 

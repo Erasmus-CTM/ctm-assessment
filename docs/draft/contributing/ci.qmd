@@ -17,13 +17,13 @@ Small changes get small, fast checks. Broad campaigns run only when the owner as
 | `weekly.yml` | Sundays at 03:30 UTC | Builds the package at its pins with every test, and renders the demo course with the pinned package and with `main`. |
 | `release.yml` | A tag `vMAJOR.MINOR.PATCH` | [Checks and publishes a release](repins-and-releases.qmd#release). |
 
-The nightly and weekly runs never deploy and block no pull request. A red `heads` job means that a pin is behind its branch, and the failed run is how the owner hears of it. A red `follow-branches` job means that the pins cannot move to the branch tips yet. A red weekly run means that `main` would change or break the demo site.
+The nightly and weekly runs never deploy and block no pull request. A red `heads` job means that a pin is behind its branch, and the failed run is how the owner hears of it. A red `follow-branches` job means that the pins cannot move to the branch tips yet. A red weekly run means that a test fails at the pins, or that `main` would change or break the demo site.
 
 ## The fast tier
 
 The `source` job of `examples-pages.yml` runs `npm test` and the Python unit tests. It needs no Quarto, no browser and no download, and takes about two minutes. A pull request that changes `repos.json`, `setup-feedback-integration.py` or `test-package.py` also builds the package and runs the tests of every part (`--test`, about 15 minutes). The browser tests stay manual.
 
-Narrow contract checks stay automatic on the pull requests that touch them: the asset fixtures (`assets*.yml`), the offline server, and the JSXGraph renderer calibration.
+The asset contract checks (`assets*.yml`) run on every pull request. The offline server, the JSXGraph renderer calibration and `similar-problems.yml` run on the pull requests that touch their files.
 
 ## Publishing
 
@@ -47,7 +47,7 @@ A test checks every workflow.
 
 - **Pins move by hand.** No workflow opens a pull request or moves a pin. [Pins, re-pins and releases](repins-and-releases.qmd) has the steps.
 - **Heads are checked at release.** `release.yml` runs `check-component-pins.py --require-heads` before it builds anything. The everyday publication does not run it, so the examples site may lag behind the heads of the parts between releases.
-- **Parts do not pin each other.** ctm-libs, ctm-stack, math-exercise and py-exercise test against the current `main` of the other parts and log the commits they used. A pull request that needs an unmerged branch of another part names it in a `CTM-Review-Refs` trailer or a workflow input. Third-party pins stay pinned: JSXGraph, Pyodide, npm, the Maxima runtime release, the STACK commit and the asset lock.
+- **Parts do not pin each other, with one exception.** ctm-libs, ctm-stack, math-exercise and py-exercise test against the current `main` of the other parts and log the commits they used. pyodide-interaktiv still records the ctm-libs it bundles in `.github/ctm-libs-source.json`. `check-component-pins.py` reports when that differs from the package, and a release stops on it. A pull request that needs an unmerged branch of another part names it in a `CTM-Review-Refs` trailer or a workflow input. Third-party pins stay pinned: JSXGraph, Pyodide, npm, the Maxima runtime release, the STACK commit and the asset lock.
 - **Courses.** A course that serves live students changes on a branch first. Ask the owner before you touch its `main`.
 
 ## Broad campaigns
@@ -56,25 +56,19 @@ The heavy workflows have no trigger on a pull request or a push. They start with
 
 The nightly and weekly workflows also run on their schedule without a confirmation. Only a run that you start by hand needs it.
 
-For the final check of a larger change:
-
-1. Freeze the source, the pins, the tooling and the course commits.
-2. Run the full campaign once. Record the commits, the run and job IDs, the commands, every failure and every skip.
-3. Keep the failed attempts. A focused check, a skipped job or a bounded proof does not clear saving, quizzes, variants, errors, accessibility or full course behavior.
-
-A change after the run needs a focused re-check and a written decision on whether it invalidates the evidence.
+Before you merge a large change, run the full campaign once on the final commits. If you change something after that run, run the checks that cover the change again.
 
 ## Code owners
 
 `.github/CODEOWNERS` names the repository owner for the files that decide what the package ships and who approved it:
 
 - the scripts that build, install and check the package (`scripts/`, `tools/ci/`), and the exam tools;
-- `integration/`: the pins, the asset lock receipt, the reviewed digests and the offline IDE;
+- `integration/`: the pins, the asset lock receipt, the approved digests and the offline IDE;
 - `_extensions/ctm-assessment/`, `NOTICE`, `LICENSE`, `package.json`, `package-lock.json` and `CHANGELOG.md`;
-- `docs/draft/_tools/`, `docs/draft/exams/` and `docs/exam-*.md`, the text that becomes the IT instructions in the exam ZIP;
+- `docs/draft/_tools/` (what publishes the documentation), `docs/draft/exams/` (the exam guides) and `docs/exam-*.md` (the text that becomes the IT instructions in the exam ZIP);
 - the tests that gate the exam site, the package, releases and these rules;
 - `.github/workflows/` and CODEOWNERS itself.
 
-Folder lines cover files that you add later. `tests/codeowners.test.cjs` checks three things. Every owner line names an existing path. No earlier folder line makes a line redundant. Every workflow has an owner, and so does every script that the exam, release, pin and publishing workflows run.
+Folder lines cover files that you add later. `tests/codeowners.test.cjs` checks, among other things, that every owner line names an existing path and that no earlier folder line makes a line redundant. It also checks that every workflow has an owner. So does every script that the exam, release, pin and publishing workflows run.
 
 The file takes effect only when branch protection for `main` has "Require review from Code Owners" turned on. With one owner who also opens the pull requests, that setting means an admin bypass for the owner's own pull requests.

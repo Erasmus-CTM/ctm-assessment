@@ -20,7 +20,7 @@ CTM Assessment is one Quarto package that bundles several parts. Each part lives
 | [JSXGraph](https://github.com/jsxgraph/jsxgraph-quarto) | The upstream Quarto extension for boards, pinned by commit. The versions of the board libraries are in `_extensions/ctm-assessment/jsxgraph-pins.yml`. | `jsxgraph` |
 | [ctm-assessment](https://github.com/Erasmus-CTM/ctm-assessment) | This repository: the package filter, the build scripts, the cross-part tests, the examples site and this documentation. | `ctm-assessment` |
 
-The parts depend on each other in one direction. Every part loads ctm-libs. math-exercise and ctm-stack use ctm-checkers through ctm-libs. ctm-stack takes its Maxima runtime from a stack-wasm-maxima release. Its `native/release.json` names the release and the hash of the release record. `stage-native.py` downloads the files and checks them against that hash.
+The parts depend on each other in one direction. math-exercise, py-exercise, pyodide-interaktiv and ctm-stack load ctm-libs. math-exercise and ctm-stack use ctm-checkers through ctm-libs. ctm-stack takes its Maxima runtime from a stack-wasm-maxima release. Its `native/release.json` names the release and the hash of the release record. `stage-native.py` downloads the files and checks them against that hash.
 
 ## How the package is assembled
 
@@ -31,7 +31,7 @@ Four files and folders do the work.
 3. **`scripts/install-project.py`** builds the package from a checkout, without the examples site, and installs it into a project. It replaces only the extensions the package owns, checks every installed file against the record, and puts the old files back if anything fails. This documentation site uses it.
 4. **`_extensions/ctm-assessment/`** is the package's own folder. Its `_extension.yml` names the version and the order of the filters: the package's own filter first, then ctm-libs, JSXGraph, math-exercise, ctm-stack, py-exercise and pyodide-interaktiv, and last two end filters.
 
-Each part finds ctm-libs through `ctm-bootstrap.lua`, a small file that every part copies byte for byte. The bootstrap stops the render with an install message when the package is missing. Part developers set `CTM_COMPONENT_DEV=1` to build a part without the package.
+Each part finds ctm-libs through `ctm-bootstrap.lua`, a small file that these four parts copy byte for byte. The bootstrap stops the render with an install message when the package is missing. Part developers set `CTM_COMPONENT_DEV=1` to build a part without the package.
 
 ## What the build checks
 

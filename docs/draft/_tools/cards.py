@@ -6,7 +6,7 @@
     python docs/draft/_tools/cards.py decide    LABEL --agent NAME --decisions FILE
     python docs/draft/_tools/cards.py approve-again [LABEL ...] --agent NAME
 
-Each card is written in _examples/stack-<label>.qmd and included by a page in stack/, but the variants tool reads the card
+Each card is written in _examples/<label>.qmd (its label starts with stack-, such as stack-rational) and included by a page in stack/, but the variants tool reads the card
 from one page and resolves its `file:` relative to that page. So this script copies the card to a temporary page
 stack/_src-<label>.qmd, runs the tool, and removes that copy again (only the files it made, by exact path).
 The decisions are the tool's own: this script never writes a file in _variants/ itself. Run it with the package installed
@@ -20,6 +20,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
 TOOL = PROJECT / '_extensions' / 'ctm-stack' / 'question-variants.py'
+NOTHING_TO_RENEW = 'no changed variant with unchanged answers'
 ACTIONS = {'generate': 'generate25more', 'export': 'agent-export', 'decide': 'agent-decide', 'approve-again': 'agent-approve-again'}
 
 
@@ -40,7 +41,15 @@ def run(action, label, extra):
     try:
         command = [sys.executable, str(TOOL), ACTIONS[action], '--project', str(PROJECT), '--file', str(temporary.relative_to(PROJECT)), '--label', label] + extra
         print('$', ' '.join(command[1:]), flush=True)
-        return subprocess.run(command, env=env).returncode
+        if action != 'approve-again':
+            return subprocess.run(command, env=env).returncode
+        done = subprocess.run(command, env=env, capture_output=True, text=True)
+        sys.stdout.write(done.stdout)
+        sys.stderr.write(done.stderr)
+        if done.returncode and NOTHING_TO_RENEW in done.stdout + done.stderr:
+            print('Nothing to renew for %s.' % label, flush=True)
+            return 0
+        return done.returncode
     finally:
         temporary.unlink(missing_ok=True)
 

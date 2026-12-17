@@ -48,13 +48,15 @@ Write for a teacher who knows Quarto a little and does not program. Every page f
 
 ## How the rules are checked
 
-- **Vale** (`docs/draft/.vale.ini` and `docs/draft/_styles/CTM/`) warns about long sentences and the passive voice, and stops the build on banned words such as finding numbers and internal code names. This page is exempt: it has to name them.
-- **Public-text guards** (`docs/draft/_tools/tests/test_public_text.py`) apply the repository's text rules to every page and example under `docs/draft`.
+- **Vale** warns about long sentences and the passive voice, and stops the build on banned words such as point codes and internal code names. This page is exempt: it has to name them.
+- **Public-text guards** (`tests/test_public_text.py`) apply the repository's text rules to every page and example under `docs/draft`.
 - **The build** fails on a broken internal link and on any warning from the CTM filters.
+
+[Documentation maintenance](docs-maintenance.qmd#vale) has the commands.
 
 ## Pages and examples in this site
 
-- Put a shared example in `_examples/<name>.qmd` and include it with `{{< include ../_examples/<name>.qmd >}}`. The source filter shows its source under it.
+- Put a shared example in `_examples/` and include it. [Documentation maintenance](docs-maintenance.qmd#examples) says how the source panel works.
 - Start each page with `engine: markdown` in its header. Quarto newer than 1.8 needs it for pages with exercises. A test checks it.
 - Do not list `filters:` on a page. The site does that once.
-- Reference tables come from `_generated/`. Do not type option names by hand: add them to the component's `options.yml` and the tables follow.
+- Reference tables are generated. Do not type option names by hand. See [Generated tables](docs-maintenance.qmd#generated-tables).

@@ -60,7 +60,7 @@ Tables of options, languages, titles and versions come from the installed packag
 | Package version, components and the versions-and-sources table | `.private-extensions/resolved-repos.json` and the pin files of the installed package |
 | Exit codes of `migrate-project.py` | A list in `generate.py` that a test compares with the script |
 
-To document a new option, declare it in the part's `options.yml`: its key, its place (`cell` or `settings`), its type, a plain description and an example. Then re-pin the part. The table follows on the next build.
+To document a new option, declare it in the part's `options.yml`: its `key`, `where` (`cell`, or `settings` with a `section`), `type`, `description` and `example`. Then re-pin the part. The table follows on the next build.
 
 The tests keep the files and the code in step, both ways. An option that the code reads and the file lacks fails the build. So does an option in the file that no code reads. For a `choice` option, the allowed values and a literal default must match the code. The checker is `options_drift.py`. Each of the four parts that declare options carries an identical copy, and so does `docs/draft/_tools`. `tools/ci/check-options-drift-copies.py` fails when the copies differ. Change one copy and you change all five.
 
@@ -77,15 +77,15 @@ A filter, `docs/draft/_filters/example-source.lua`, shows the exact source under
 
   ````markdown
   ::: {.example-file src="_examples/math-NAME.qmd" lang="markdown"}
-  {{{< include _examples/math-NAME.qmd >}}}
+  {{{< include ../_examples/math-NAME.qmd >}}}
   :::
   ````
 
-  The page shows the example, then its whole file in one panel. Nothing inside gets a panel of its own. The panel's label is "Source of this example. Copy it into your own page."
+  Here `src` is a path from the site folder, and the include is a path from the page. The page shows the example, then its whole file in one panel. Nothing inside gets a panel of its own. The panel's label is "Source of this example. Copy it into your own page."
 - **A file that an example needs shows its text.** An empty `.example-file` div with `src` and `lang="yaml"` or `lang="python"` becomes a panel labelled with the file's name. Use it for a policy file or a `.py` file.
 - **Activities live in files.** A `.ai-feedback` activity is never written inline. Keep it in `_examples/` and include it, so that the panel shows the file byte for byte.
 
-The panel's label has the class `ai-feedback-ignore`, so it never reaches the context of AI feedback.
+Each panel has the class `ai-feedback-ignore`, so its source never reaches the context of AI feedback.
 
 Keep these rules too:
 
@@ -97,26 +97,30 @@ Keep these rules too:
 
 ## Renew the approvals of the STACK cards {#renew-the-approvals-of-the-stack-cards}
 
-The site uses `approval: agent` (set in `docs/draft/_quarto.yml`). The decisions for each live STACK card are in `docs/draft/_variants/`. A move of the pin of ctm-stack or ctm-checkers, or of the Maxima runtime, makes the Maxima approvals stale. The strict build then stops until an agent renews them.
+The site uses `approval: agent` (set in `docs/draft/_quarto.yml`). The decisions for each live STACK card are in `docs/draft/_variants/`. A change of the ctm-stack pin, the Maxima runtime or the checker wheel can make the Maxima approvals stale. The strict build then stops until an agent renews them. Approvals do not depend on the Python version of the machine that builds the site. Any Python 3.12 or later, on your computer or in CI, keeps them current. SymPy must be 1.13.3.
 
-`docs/draft/_tools/cards.py` runs ctm-stack's agent commands for these cards. Each card is a file `_examples/stack-<label>.qmd` that a page of `stack/` includes. The variants tool reads a card from one page, so `cards.py` copies the card to a temporary `stack/_src-<label>.qmd`, runs the command and removes that copy by its exact path. If such a file is left over, the tool stops and tells you to remove it by hand.
+`docs/draft/_tools/cards.py` runs ctm-stack's agent commands for these cards. Each card is a file `_examples/<label>.qmd` whose label starts with `stack-`, such as `stack-rational`. A page of `stack/` includes it. The variants tool reads a card from one page, so `cards.py` copies the card to a temporary `stack/_src-<label>.qmd`, runs the command and removes that copy by its exact path. If such a file is left over, the tool stops and tells you to remove it by hand.
 
 ```sh
 python docs/draft/_tools/build.py --install-only
 python docs/draft/_extensions/ctm-stack/stage-native.py --download --output docs/draft/_ctm-stack-native
 python docs/draft/_tools/cards.py approve-again --agent "NAME"
-python docs/draft/_tools/cards.py export --out proposals
-python docs/draft/_tools/cards.py decide LABEL --agent "NAME" --decisions decisions.json
-python docs/draft/_tools/cards.py generate
 ```
 
-- `approve-again` renews stale approvals whose answers did not change. It does not read changed text. When a card changed, run `export`, read the export, and record decisions with `decide`.
+Run `approve-again` after a pin move. It renews stale approvals whose answers did not change. A card with nothing to renew says so, and that is not an error. `approve-again` does not read changed text. When a card changed, or you want new variants, use these commands:
+
+```sh
+python docs/draft/_tools/cards.py generate stack-rational
+python docs/draft/_tools/cards.py export stack-rational --out proposals
+python docs/draft/_tools/cards.py decide stack-rational --agent "NAME" --decisions decisions.json
+```
+
+- `generate` makes new proposals.
 - `export` writes one file for each card, to read.
 - `decide` takes one card, and a `decisions.json` with a reason for each variant, approved or rejected.
-- `generate` makes new proposals.
 - `NAME` is the model and tool that decides, for example `"Claude Sonnet 5.5 via Claude Code"`.
 
-An agent makes these decisions and the tool records them. Never edit `_variants/` by hand, and never record a decision as a person. [Variants and review](../stack/variants-review.qmd#review-by-an-agent) describes the review itself.
+An agent makes these decisions and the tool records them. An agent records decisions only with these commands, never by editing `_variants/` by hand, and never as a person. A person can still approve or reject variants on the review page, and that decision wins. [Variants and review](../stack/variants-review.qmd#review-by-an-agent) describes the review itself.
 
 ## Vale {#vale}
 

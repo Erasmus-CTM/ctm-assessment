@@ -12,10 +12,11 @@ The package ships the parts at the commits in `integration/feedback/repos.json`.
 2. Branch ctm-assessment from `main` and run:
 
    ```sh
-   python scripts/setup-feedback-integration.py --update-pins
+   python scripts/setup-feedback-integration.py --update-pins \
+     --only ctm-libs,ctm-checkers,math-exercise,py-exercise,pyodide-interaktiv,ctm-stack
    ```
 
-   The script writes the tip of each part's branch into `repos.json`, prints `name: old -> new` for each, and stops. It refuses to move a pin to a branch that does not contain the pinned commit. To move only some parts, name them: `--update-pins --only ctm-libs,ctm-checkers`. Leave JSXGraph out unless you reviewed its new commit: another owner maintains it, and its pin moves by hand.
+   The script writes the tip of each part's branch into `repos.json`, prints `name: old -> new` for each, and stops. It refuses to move a pin to a branch that does not contain the pinned commit. Name fewer parts to move only those. JSXGraph is left out: another owner maintains it, and its pin moves by hand after you have checked its new commit.
 3. Run `python scripts/setup-feedback-integration.py --test`. A pull request that changes `repos.json` runs the same tests in CI.
 4. Check what else moves with the pins:
 
@@ -23,7 +24,7 @@ The package ships the parts at the commits in `integration/feedback/repos.json`.
    |---|---|
    | ctm-libs or pyodide-interaktiv | The [exam asset lock receipt](#renew-the-exam-asset-lock-receipt). |
    | ctm-stack | `tests/fixtures/ctm-stack-runtime.json` and the Maxima section of `docs/authoring.md`. `tests/test_public_text.py` fails until both name the runtime that the pinned ctm-stack uses. |
-   | ctm-stack, ctm-checkers, or the Maxima runtime | The approvals of the site's STACK cards, if they went stale. See [Documentation maintenance](docs-maintenance.qmd#renew-the-approvals-of-the-stack-cards). |
+   | ctm-stack, ctm-checkers, or the Maxima runtime | The approvals of the site's STACK cards, if they went stale (a changed STACK pin, runtime or checker wheel can do that). See [Documentation maintenance](docs-maintenance.qmd#renew-the-approvals-of-the-stack-cards). |
 
 5. Add an entry to `CHANGELOG.md` that names the new pins by their first seven characters.
 6. When a set of part pull requests has merged, `python scripts/setup-feedback-integration.py --check-pins` confirms that every pin is a commit of its branch.
@@ -33,7 +34,7 @@ The package ships the parts at the commits in `integration/feedback/repos.json`.
 The [asset lock](architecture.qmd#the-asset-lock) follows the pins of ctm-libs and pyodide-interaktiv. When either one moves, renew the receipt `integration/p13-complete-assets.json`:
 
 1. Push your branch and start the workflow `p13-lock-review.yml` on it (Actions, Run workflow).
-2. The job rebuilds the complete lock for the two pinned commits. It diffs the lock against the reviewed baseline, and installs the bundle with every network call blocked. Its log prints a summary that starts with `CTM_P13_LOCK_REVIEW`. The artifact `unapproved-p13-lock-review` holds `review-summary.json`, `complete-lock.diff` and `proposed-complete-lock.json`. If the artifact is not available, read the job log.
+2. The job rebuilds the complete lock for the two pinned commits. It diffs the lock against the approved baseline, and installs the bundle with every network call blocked. Its log prints a summary that starts with `CTM_P13_LOCK_REVIEW`. The artifact `unapproved-p13-lock-review` holds `review-summary.json`, `complete-lock.diff` and `proposed-complete-lock.json`. If the artifact is not available, read the job log.
 3. Read the diff. The summary lists the added, removed and changed files, says whether the versions are unchanged, and shows the Python runtime provenance before and after.
 4. Write the receipt: `sha256` is the summary's `proposed_sha256`, `files` is its `proposed_files`, and `application_refs` holds the two pinned commits. Update the lock hash and the commits that `docs/exam-site-zip.md` quotes.
 
@@ -52,7 +53,7 @@ The `heads` job of the nightly `track-components.yml` and the first step of `rel
 When a part has to stay behind its head for a recorded reason, add this to its entry in `repos.json`:
 
 ```json
-"lags-head": {"head": "<the head commit that was reviewed>", "reason": "Why the pin stays."}
+"lags-head": {"head": "<the head commit that you checked>", "reason": "Why the pin stays."}
 ```
 
 The exception holds only while the live head is that commit. A later commit, a security fix for example, fails the check again until the pin moves or you renew the exception for the new head. The reason must not be empty. The check prints the exception as a warning on every run.
@@ -63,10 +64,10 @@ Run the check yourself with `python3 tools/ci/check-component-pins.py --heads`. 
 
 A release is a tag `vMAJOR.MINOR.PATCH` that the owner pushes on `main`.
 
-1. Move all pins in one pull request, as above. Every pinned commit needs a release tag in its own repository.
+1. Move all pins in one pull request, as above. First tag the head of each part (`vX.Y.Z`), and pin a JSXGraph commit that upstream has tagged.
 2. Set the version in `_extensions/ctm-assessment/_extension.yml` and in `package.json`.
 3. Add a section for the version to `CHANGELOG.md`. It must name every pinned part by the first seven characters of its commit, so that the notes describe what the release ships.
-4. Run `python scripts/release-check.py --tag vX.Y.Z --remote` to see every problem before you tag. It writes nothing without `--notes` or `--manifest`.
+4. Run `python scripts/release-check.py --tag vX.Y.Z --remote` to see the problems before you tag. It writes nothing without `--notes` or `--manifest`. Run it again after each fix: it checks the tags and the parts' CI pins only once the local checks pass.
 5. Merge, then tag `main`.
 
 The workflow `release.yml` then runs, in this order:
