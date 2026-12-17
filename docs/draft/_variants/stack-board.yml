@@ -1,0 +1,3057 @@
+{
+  "version": 1,
+  "question": "stack-board",
+  "proposals": [
+    {
+      "record": {
+        "id": "seed=1",
+        "hash": "9e87322d07200d99",
+        "note": "\\(P=({2},{1})\\)",
+        "snapshot": {
+          "math": [
+            "2",
+            "1",
+            "2",
+            "1",
+            "2",
+            "1"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "[2,1]"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+            "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "[2,1]",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": true,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "[2,1]",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "a": "2",
+            "b": "1",
+            "ta": "[2,1]"
+          },
+          "checksum": "55e8bab6399b9991e00bea8389d62ac2f111685603409b3160938245a4ab7e07"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "f72c5d5d016984b1ff91da1de03ee02f63b12146dbc274e46b9f0ef23d38bf8c",
+            "seed": 1,
+            "env": {
+              "a": "2",
+              "b": "1",
+              "ta": "[2,1]"
+            },
+            "teachers": {
+              "ans": {
+                "source": "[2,1]",
+                "type": "list",
+                "shape": []
+              }
+            },
+            "testInputs": [
+              {
+                "ans": "[2,1]"
+              },
+              {
+                "ans": "[1,2]"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "ans": "[2,1]"
+              },
+              {
+                "ans": "[1,2]"
+              }
+            ],
+            "approval": {
+              "math": [
+                "2",
+                "1",
+                "2",
+                "1",
+                "2",
+                "1"
+              ],
+              "grading": {
+                "prt1": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "[2,1]",
+                    "options": ""
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "ans": "[2,1]"
+              },
+              {
+                "ans": "[1,2]"
+              }
+            ],
+            "question_html": "<p>Drag the point \\(P\\) to \\(({2},{1})\\). The box under the graph shows where it is.</p>\n<div class=\"stack-jsxgraph\" data-board=\"board0\"><script type=\"application/json\" class=\"stack-jsxgraph-code\">{\"version\":1,\"code\":\"\\nvar board = JXG.JSXGraph.initBoard(divid, {boundingbox: [-1, 7, 7, -1], axis: true, showNavigation: false, showCopyright: false});\\nvar p = board.create('point', [0, 0], {name: 'P', size: 4, snapToGrid: true, snapSizeX: 1, snapSizeY: 1});\\nstack_jxg.bind_point(ansRef, p);\\nboard.update();\\n\",\"refs\":{\"ans\":\"ansRef\"},\"width\":\"360px\",\"height\":\"360px\",\"aspect\":null}</script><p class=\"stack-jsxgraph-note\">This question has an interactive graph; it needs JavaScript.</p></div>\n<p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"12\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "question_places": [
+              {
+                "start": 89,
+                "end": 694,
+                "kind": "board",
+                "name": "board0"
+              },
+              {
+                "start": 698,
+                "end": 795,
+                "kind": "input",
+                "name": "ans"
+              },
+              {
+                "start": 796,
+                "end": 869,
+                "kind": "validation",
+                "name": "ans"
+              },
+              {
+                "start": 870,
+                "end": 923,
+                "kind": "feedback",
+                "name": "prt1"
+              }
+            ],
+            "generalfeedback_html": "<p>The point \\(P\\) belongs at \\(({2},{1})\\).</p>",
+            "specificfeedback_html": "",
+            "questionnote_html": "\\(P=({2},{1})\\)",
+            "n": null,
+            "id": "seed=1",
+            "hash": "9e87322d07200d99"
+          },
+          "teacherInputs": {
+            "ans": "[2,1]"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[ 2 , 1 \\right] ",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>The point is in the right place.",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-T"
+                      ],
+                      "note": "prt1-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>The point is in the right place."
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[ 1 , 2 \\right] ",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": "<span class=\"stack-native-feedback\">The entries underlined in red below are those that are incorrect. \\[\\left[ {\\color{red}{\\underline{1}}} , {\\color{red}{\\underline{2}}} \\right] \\] </span> <p>The point is not at the place asked for. Read both coordinates again.",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-F"
+                      ],
+                      "answerNotes": [
+                        "(ATList_wrongentries 1, 2).",
+                        "prt1-F"
+                      ],
+                      "note": "prt1-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "(ATList_wrongentries 1, 2). ",
+                          "stack_trans('ATList_wrongentries' , !quot!\\[\\left[ {\\color{red}{\\underline{1}}} , {\\color{red}{\\underline{2}}} \\right] \\]!quot! ); !NEWLINE!"
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": "<span class=\"stack-native-feedback\">The entries underlined in red below are those that are incorrect. \\[\\left[ {\\color{red}{\\underline{1}}} , {\\color{red}{\\underline{2}}} \\right] \\] </span> <p>The point is not at the place asked for. Read both coordinates again."
+                }
+              },
+              {
+                "name": "the right point",
+                "actual": {
+                  "name": "the right point",
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "9e87322d07200d99"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "9e87322d07200d99"
+                },
+                "declaration": {
+                  "name": "the right point",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: the right point",
+                "seed": 1
+              },
+              {
+                "name": "x and y swapped",
+                "actual": {
+                  "name": "x and y swapped",
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "9e87322d07200d99"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "9e87322d07200d99"
+                },
+                "declaration": {
+                  "name": "x and y swapped",
+                  "answers": {
+                    "ans": "[b,a]"
+                  },
+                  "expect": "wrong"
+                },
+                "testcase": "authored: x and y swapped",
+                "seed": 1
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=1",
+                "hash": "9e87322d07200d99"
+              },
+              "results": [
+                {
+                  "name": "the right point",
+                  "actual": {
+                    "name": "the right point",
+                    "declaration": {
+                      "name": "the right point",
+                      "answers": {
+                        "ans": "ta"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "9e87322d07200d99"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "ans": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "9e87322d07200d99"
+                  },
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "x and y swapped",
+                  "actual": {
+                    "name": "x and y swapped",
+                    "declaration": {
+                      "name": "x and y swapped",
+                      "answers": {
+                        "ans": "[b,a]"
+                      },
+                      "expect": "wrong"
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "9e87322d07200d99"
+                    },
+                    "status": "wrong",
+                    "score": 0,
+                    "fields": {
+                      "ans": {
+                        "score": 0,
+                        "status": "wrong"
+                      }
+                    },
+                    "answer-note": "prt1-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "9e87322d07200d99"
+                  },
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\left[ 2 , 1 \\right] ",
+                "lvars": "",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>The point is in the right place.",
+                "feedback_places": [],
+                "notes": [
+                  "prt1-T"
+                ],
+                "answerNotes": [
+                  "prt1-T"
+                ],
+                "note": "prt1-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": " <p>The point is in the right place."
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 2,
+            "belowFull": 1
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "invalid",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": false,
+                    "latex": "",
+                    "lvars": "",
+                    "feedback": "Your answer should be a list, but is not.  Note that the syntax to enter a list is to enclose the comma separated values with square brackets.",
+                    "status": "invalid",
+                    "state": "invalid"
+                  }
+                },
+                "prts": {},
+                "unattempted": [
+                  "prt1"
+                ],
+                "verify": false,
+                "feedback": "Check your answers before grading"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "invalid",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": false,
+                    "latex": "",
+                    "lvars": "",
+                    "feedback": "Your answer should be a list, but is not.  Note that the syntax to enter a list is to enclose the comma separated values with square brackets.",
+                    "status": "invalid",
+                    "state": "invalid"
+                  }
+                },
+                "prts": {},
+                "unattempted": [
+                  "prt1"
+                ],
+                "verify": false,
+                "feedback": "Check your answers before grading"
+              },
+              "warning": false
+            }
+          ],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 1
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=1",
+              "hash": "9e87322d07200d99"
+            },
+            "results": [
+              {
+                "name": "the right point",
+                "actual": {
+                  "name": "the right point",
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "9e87322d07200d99"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "9e87322d07200d99"
+                },
+                "declaration": {
+                  "name": "the right point",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "x and y swapped",
+                "actual": {
+                  "name": "x and y swapped",
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "9e87322d07200d99"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "9e87322d07200d99"
+                },
+                "declaration": {
+                  "name": "x and y swapped",
+                  "answers": {
+                    "ans": "[b,a]"
+                  },
+                  "expect": "wrong"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 1
+      }
+    },
+    {
+      "record": {
+        "id": "seed=2",
+        "hash": "1d0195857bbe34c1",
+        "note": "\\(P=({1},{2})\\)",
+        "snapshot": {
+          "math": [
+            "1",
+            "2",
+            "1",
+            "2",
+            "1",
+            "2"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "[1,2]"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+            "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "[1,2]",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": true,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "[1,2]",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "a": "1",
+            "b": "2",
+            "ta": "[1,2]"
+          },
+          "checksum": "678e4a55bbeeb556a02910809bb0f765b5c4707e82bd6a3ad93b16f12b330a45"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "f72c5d5d016984b1ff91da1de03ee02f63b12146dbc274e46b9f0ef23d38bf8c",
+            "seed": 2,
+            "env": {
+              "a": "1",
+              "b": "2",
+              "ta": "[1,2]"
+            },
+            "teachers": {
+              "ans": {
+                "source": "[1,2]",
+                "type": "list",
+                "shape": []
+              }
+            },
+            "testInputs": [
+              {
+                "ans": "[1,2]"
+              },
+              {
+                "ans": "[2,1]"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "ans": "[1,2]"
+              },
+              {
+                "ans": "[2,1]"
+              }
+            ],
+            "approval": {
+              "math": [
+                "1",
+                "2",
+                "1",
+                "2",
+                "1",
+                "2"
+              ],
+              "grading": {
+                "prt1": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "[1,2]",
+                    "options": ""
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "ans": "[1,2]"
+              },
+              {
+                "ans": "[2,1]"
+              }
+            ],
+            "question_html": "<p>Drag the point \\(P\\) to \\(({1},{2})\\). The box under the graph shows where it is.</p>\n<div class=\"stack-jsxgraph\" data-board=\"board0\"><script type=\"application/json\" class=\"stack-jsxgraph-code\">{\"version\":1,\"code\":\"\\nvar board = JXG.JSXGraph.initBoard(divid, {boundingbox: [-1, 7, 7, -1], axis: true, showNavigation: false, showCopyright: false});\\nvar p = board.create('point', [0, 0], {name: 'P', size: 4, snapToGrid: true, snapSizeX: 1, snapSizeY: 1});\\nstack_jxg.bind_point(ansRef, p);\\nboard.update();\\n\",\"refs\":{\"ans\":\"ansRef\"},\"width\":\"360px\",\"height\":\"360px\",\"aspect\":null}</script><p class=\"stack-jsxgraph-note\">This question has an interactive graph; it needs JavaScript.</p></div>\n<p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"12\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "question_places": [
+              {
+                "start": 89,
+                "end": 694,
+                "kind": "board",
+                "name": "board0"
+              },
+              {
+                "start": 698,
+                "end": 795,
+                "kind": "input",
+                "name": "ans"
+              },
+              {
+                "start": 796,
+                "end": 869,
+                "kind": "validation",
+                "name": "ans"
+              },
+              {
+                "start": 870,
+                "end": 923,
+                "kind": "feedback",
+                "name": "prt1"
+              }
+            ],
+            "generalfeedback_html": "<p>The point \\(P\\) belongs at \\(({1},{2})\\).</p>",
+            "specificfeedback_html": "",
+            "questionnote_html": "\\(P=({1},{2})\\)",
+            "n": null,
+            "id": "seed=2",
+            "hash": "1d0195857bbe34c1"
+          },
+          "teacherInputs": {
+            "ans": "[1,2]"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 2,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[ 1 , 2 \\right] ",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>The point is in the right place.",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-T"
+                      ],
+                      "note": "prt1-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>The point is in the right place."
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 2,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[ 2 , 1 \\right] ",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": "<span class=\"stack-native-feedback\">The entries underlined in red below are those that are incorrect. \\[\\left[ {\\color{red}{\\underline{2}}} , {\\color{red}{\\underline{1}}} \\right] \\] </span> <p>The point is not at the place asked for. Read both coordinates again.",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-F"
+                      ],
+                      "answerNotes": [
+                        "(ATList_wrongentries 1, 2).",
+                        "prt1-F"
+                      ],
+                      "note": "prt1-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "(ATList_wrongentries 1, 2). ",
+                          "stack_trans('ATList_wrongentries' , !quot!\\[\\left[ {\\color{red}{\\underline{2}}} , {\\color{red}{\\underline{1}}} \\right] \\]!quot! ); !NEWLINE!"
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": "<span class=\"stack-native-feedback\">The entries underlined in red below are those that are incorrect. \\[\\left[ {\\color{red}{\\underline{2}}} , {\\color{red}{\\underline{1}}} \\right] \\] </span> <p>The point is not at the place asked for. Read both coordinates again."
+                }
+              },
+              {
+                "name": "the right point",
+                "actual": {
+                  "name": "the right point",
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=2",
+                    "hash": "1d0195857bbe34c1"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=2",
+                  "hash": "1d0195857bbe34c1"
+                },
+                "declaration": {
+                  "name": "the right point",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: the right point",
+                "seed": 2
+              },
+              {
+                "name": "x and y swapped",
+                "actual": {
+                  "name": "x and y swapped",
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=2",
+                    "hash": "1d0195857bbe34c1"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=2",
+                  "hash": "1d0195857bbe34c1"
+                },
+                "declaration": {
+                  "name": "x and y swapped",
+                  "answers": {
+                    "ans": "[b,a]"
+                  },
+                  "expect": "wrong"
+                },
+                "testcase": "authored: x and y swapped",
+                "seed": 2
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=2",
+                "hash": "1d0195857bbe34c1"
+              },
+              "results": [
+                {
+                  "name": "the right point",
+                  "actual": {
+                    "name": "the right point",
+                    "declaration": {
+                      "name": "the right point",
+                      "answers": {
+                        "ans": "ta"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=2",
+                      "hash": "1d0195857bbe34c1"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "ans": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=2",
+                    "hash": "1d0195857bbe34c1"
+                  },
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "x and y swapped",
+                  "actual": {
+                    "name": "x and y swapped",
+                    "declaration": {
+                      "name": "x and y swapped",
+                      "answers": {
+                        "ans": "[b,a]"
+                      },
+                      "expect": "wrong"
+                    },
+                    "candidate": {
+                      "id": "seed=2",
+                      "hash": "1d0195857bbe34c1"
+                    },
+                    "status": "wrong",
+                    "score": 0,
+                    "fields": {
+                      "ans": {
+                        "score": 0,
+                        "status": "wrong"
+                      }
+                    },
+                    "answer-note": "prt1-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=2",
+                    "hash": "1d0195857bbe34c1"
+                  },
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\left[ 1 , 2 \\right] ",
+                "lvars": "",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>The point is in the right place.",
+                "feedback_places": [],
+                "notes": [
+                  "prt1-T"
+                ],
+                "answerNotes": [
+                  "prt1-T"
+                ],
+                "note": "prt1-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": " <p>The point is in the right place."
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 2,
+            "belowFull": 1
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "invalid",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": false,
+                    "latex": "",
+                    "lvars": "",
+                    "feedback": "Your answer should be a list, but is not.  Note that the syntax to enter a list is to enclose the comma separated values with square brackets.",
+                    "status": "invalid",
+                    "state": "invalid"
+                  }
+                },
+                "prts": {},
+                "unattempted": [
+                  "prt1"
+                ],
+                "verify": false,
+                "feedback": "Check your answers before grading"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "invalid",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": false,
+                    "latex": "",
+                    "lvars": "",
+                    "feedback": "Your answer should be a list, but is not.  Note that the syntax to enter a list is to enclose the comma separated values with square brackets.",
+                    "status": "invalid",
+                    "state": "invalid"
+                  }
+                },
+                "prts": {},
+                "unattempted": [
+                  "prt1"
+                ],
+                "verify": false,
+                "feedback": "Check your answers before grading"
+              },
+              "warning": false
+            }
+          ],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 2
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=2",
+              "hash": "1d0195857bbe34c1"
+            },
+            "results": [
+              {
+                "name": "the right point",
+                "actual": {
+                  "name": "the right point",
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=2",
+                    "hash": "1d0195857bbe34c1"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=2",
+                  "hash": "1d0195857bbe34c1"
+                },
+                "declaration": {
+                  "name": "the right point",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "x and y swapped",
+                "actual": {
+                  "name": "x and y swapped",
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=2",
+                    "hash": "1d0195857bbe34c1"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=2",
+                  "hash": "1d0195857bbe34c1"
+                },
+                "declaration": {
+                  "name": "x and y swapped",
+                  "answers": {
+                    "ans": "[b,a]"
+                  },
+                  "expect": "wrong"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 2
+      }
+    },
+    {
+      "record": {
+        "id": "seed=3",
+        "hash": "ddcab6e999d22b78",
+        "note": "\\(P=({3},{2})\\)",
+        "snapshot": {
+          "math": [
+            "3",
+            "2",
+            "3",
+            "2",
+            "3",
+            "2"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "[3,2]"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+            "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "[3,2]",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": true,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "[3,2]",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "a": "3",
+            "b": "2",
+            "ta": "[3,2]"
+          },
+          "checksum": "59503e63425eeaae35a70d0329ffb5fed2f07fb8ef2d44a412c6fc52778ef65d"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "f72c5d5d016984b1ff91da1de03ee02f63b12146dbc274e46b9f0ef23d38bf8c",
+            "seed": 3,
+            "env": {
+              "a": "3",
+              "b": "2",
+              "ta": "[3,2]"
+            },
+            "teachers": {
+              "ans": {
+                "source": "[3,2]",
+                "type": "list",
+                "shape": []
+              }
+            },
+            "testInputs": [
+              {
+                "ans": "[3,2]"
+              },
+              {
+                "ans": "[2,3]"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "ans": "[3,2]"
+              },
+              {
+                "ans": "[2,3]"
+              }
+            ],
+            "approval": {
+              "math": [
+                "3",
+                "2",
+                "3",
+                "2",
+                "3",
+                "2"
+              ],
+              "grading": {
+                "prt1": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "[3,2]",
+                    "options": ""
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "ans": "[3,2]"
+              },
+              {
+                "ans": "[2,3]"
+              }
+            ],
+            "question_html": "<p>Drag the point \\(P\\) to \\(({3},{2})\\). The box under the graph shows where it is.</p>\n<div class=\"stack-jsxgraph\" data-board=\"board0\"><script type=\"application/json\" class=\"stack-jsxgraph-code\">{\"version\":1,\"code\":\"\\nvar board = JXG.JSXGraph.initBoard(divid, {boundingbox: [-1, 7, 7, -1], axis: true, showNavigation: false, showCopyright: false});\\nvar p = board.create('point', [0, 0], {name: 'P', size: 4, snapToGrid: true, snapSizeX: 1, snapSizeY: 1});\\nstack_jxg.bind_point(ansRef, p);\\nboard.update();\\n\",\"refs\":{\"ans\":\"ansRef\"},\"width\":\"360px\",\"height\":\"360px\",\"aspect\":null}</script><p class=\"stack-jsxgraph-note\">This question has an interactive graph; it needs JavaScript.</p></div>\n<p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"12\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "question_places": [
+              {
+                "start": 89,
+                "end": 694,
+                "kind": "board",
+                "name": "board0"
+              },
+              {
+                "start": 698,
+                "end": 795,
+                "kind": "input",
+                "name": "ans"
+              },
+              {
+                "start": 796,
+                "end": 869,
+                "kind": "validation",
+                "name": "ans"
+              },
+              {
+                "start": 870,
+                "end": 923,
+                "kind": "feedback",
+                "name": "prt1"
+              }
+            ],
+            "generalfeedback_html": "<p>The point \\(P\\) belongs at \\(({3},{2})\\).</p>",
+            "specificfeedback_html": "",
+            "questionnote_html": "\\(P=({3},{2})\\)",
+            "n": null,
+            "id": "seed=3",
+            "hash": "ddcab6e999d22b78"
+          },
+          "teacherInputs": {
+            "ans": "[3,2]"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 3,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[ 3 , 2 \\right] ",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>The point is in the right place.",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-T"
+                      ],
+                      "note": "prt1-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>The point is in the right place."
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 3,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left[ 2 , 3 \\right] ",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": "<span class=\"stack-native-feedback\">The entries underlined in red below are those that are incorrect. \\[\\left[ {\\color{red}{\\underline{2}}} , {\\color{red}{\\underline{3}}} \\right] \\] </span> <p>The point is not at the place asked for. Read both coordinates again.",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-F"
+                      ],
+                      "answerNotes": [
+                        "(ATList_wrongentries 1, 2).",
+                        "prt1-F"
+                      ],
+                      "note": "prt1-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "(ATList_wrongentries 1, 2). ",
+                          "stack_trans('ATList_wrongentries' , !quot!\\[\\left[ {\\color{red}{\\underline{2}}} , {\\color{red}{\\underline{3}}} \\right] \\]!quot! ); !NEWLINE!"
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": "<span class=\"stack-native-feedback\">The entries underlined in red below are those that are incorrect. \\[\\left[ {\\color{red}{\\underline{2}}} , {\\color{red}{\\underline{3}}} \\right] \\] </span> <p>The point is not at the place asked for. Read both coordinates again."
+                }
+              },
+              {
+                "name": "the right point",
+                "actual": {
+                  "name": "the right point",
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=3",
+                    "hash": "ddcab6e999d22b78"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=3",
+                  "hash": "ddcab6e999d22b78"
+                },
+                "declaration": {
+                  "name": "the right point",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: the right point",
+                "seed": 3
+              },
+              {
+                "name": "x and y swapped",
+                "actual": {
+                  "name": "x and y swapped",
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=3",
+                    "hash": "ddcab6e999d22b78"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=3",
+                  "hash": "ddcab6e999d22b78"
+                },
+                "declaration": {
+                  "name": "x and y swapped",
+                  "answers": {
+                    "ans": "[b,a]"
+                  },
+                  "expect": "wrong"
+                },
+                "testcase": "authored: x and y swapped",
+                "seed": 3
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=3",
+                "hash": "ddcab6e999d22b78"
+              },
+              "results": [
+                {
+                  "name": "the right point",
+                  "actual": {
+                    "name": "the right point",
+                    "declaration": {
+                      "name": "the right point",
+                      "answers": {
+                        "ans": "ta"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=3",
+                      "hash": "ddcab6e999d22b78"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "ans": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=3",
+                    "hash": "ddcab6e999d22b78"
+                  },
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "x and y swapped",
+                  "actual": {
+                    "name": "x and y swapped",
+                    "declaration": {
+                      "name": "x and y swapped",
+                      "answers": {
+                        "ans": "[b,a]"
+                      },
+                      "expect": "wrong"
+                    },
+                    "candidate": {
+                      "id": "seed=3",
+                      "hash": "ddcab6e999d22b78"
+                    },
+                    "status": "wrong",
+                    "score": 0,
+                    "fields": {
+                      "ans": {
+                        "score": 0,
+                        "status": "wrong"
+                      }
+                    },
+                    "answer-note": "prt1-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=3",
+                    "hash": "ddcab6e999d22b78"
+                  },
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\left[ 3 , 2 \\right] ",
+                "lvars": "",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>The point is in the right place.",
+                "feedback_places": [],
+                "notes": [
+                  "prt1-T"
+                ],
+                "answerNotes": [
+                  "prt1-T"
+                ],
+                "note": "prt1-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": " <p>The point is in the right place."
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 2,
+            "belowFull": 1
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "invalid",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": false,
+                    "latex": "",
+                    "lvars": "",
+                    "feedback": "Your answer should be a list, but is not.  Note that the syntax to enter a list is to enclose the comma separated values with square brackets.",
+                    "status": "invalid",
+                    "state": "invalid"
+                  }
+                },
+                "prts": {},
+                "unattempted": [
+                  "prt1"
+                ],
+                "verify": false,
+                "feedback": "Check your answers before grading"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "invalid",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": false,
+                    "latex": "",
+                    "lvars": "",
+                    "feedback": "Your answer should be a list, but is not.  Note that the syntax to enter a list is to enclose the comma separated values with square brackets.",
+                    "status": "invalid",
+                    "state": "invalid"
+                  }
+                },
+                "prts": {},
+                "unattempted": [
+                  "prt1"
+                ],
+                "verify": false,
+                "feedback": "Check your answers before grading"
+              },
+              "warning": false
+            }
+          ],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 3
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=3",
+              "hash": "ddcab6e999d22b78"
+            },
+            "results": [
+              {
+                "name": "the right point",
+                "actual": {
+                  "name": "the right point",
+                  "declaration": {
+                    "name": "the right point",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=3",
+                    "hash": "ddcab6e999d22b78"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=3",
+                  "hash": "ddcab6e999d22b78"
+                },
+                "declaration": {
+                  "name": "the right point",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "x and y swapped",
+                "actual": {
+                  "name": "x and y swapped",
+                  "declaration": {
+                    "name": "x and y swapped",
+                    "answers": {
+                      "ans": "[b,a]"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=3",
+                    "hash": "ddcab6e999d22b78"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=3",
+                  "hash": "ddcab6e999d22b78"
+                },
+                "declaration": {
+                  "name": "x and y swapped",
+                  "answers": {
+                    "ans": "[b,a]"
+                  },
+                  "expect": "wrong"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 3
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "n": 1,
+      "id": "seed=1",
+      "hash": "9e87322d07200d99",
+      "status": "approved",
+      "snapshot": {
+        "math": [
+          "2",
+          "1",
+          "2",
+          "1",
+          "2",
+          "1"
+        ],
+        "teacher": [
+          [
+            "ans",
+            "[2,1]"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "component": "ctm-stack",
+          "backend": "maxima",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+          "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+          "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+          "inputs": [
+            {
+              "name": "ans",
+              "type": "algebraic",
+              "teacher": "[2,1]",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": false,
+              "requirelowestterms": false,
+              "checkanswertype": true,
+              "mustverify": true,
+              "forbiddenWords": []
+            }
+          ],
+          "prts": [
+            {
+              "name": "prt1",
+              "value": 1.0,
+              "autosimplify": true,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "[2,1]",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt1-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "a": "2",
+          "b": "1",
+          "ta": "[2,1]"
+        },
+        "checksum": "55e8bab6399b9991e00bea8389d62ac2f111685603409b3160938245a4ab7e07"
+      },
+      "note": "\\(P=({2},{1})\\)",
+      "by": "agent",
+      "date": "2026-12-17",
+      "reason": "P=(2,1): the template makes b differ from a for every seed, so swapping x and y (the mistake of the tests) gives another point. Both coordinates are on the grid and inside the visible window (-1 to 7). The question text and the model answer agree.",
+      "agent": "Claude Sonnet 5.5 via Claude Code"
+    },
+    {
+      "n": 2,
+      "id": "seed=2",
+      "hash": "1d0195857bbe34c1",
+      "status": "approved",
+      "snapshot": {
+        "math": [
+          "1",
+          "2",
+          "1",
+          "2",
+          "1",
+          "2"
+        ],
+        "teacher": [
+          [
+            "ans",
+            "[1,2]"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "component": "ctm-stack",
+          "backend": "maxima",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+          "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+          "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+          "inputs": [
+            {
+              "name": "ans",
+              "type": "algebraic",
+              "teacher": "[1,2]",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": false,
+              "requirelowestterms": false,
+              "checkanswertype": true,
+              "mustverify": true,
+              "forbiddenWords": []
+            }
+          ],
+          "prts": [
+            {
+              "name": "prt1",
+              "value": 1.0,
+              "autosimplify": true,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "[1,2]",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt1-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "a": "1",
+          "b": "2",
+          "ta": "[1,2]"
+        },
+        "checksum": "678e4a55bbeeb556a02910809bb0f765b5c4707e82bd6a3ad93b16f12b330a45"
+      },
+      "note": "\\(P=({1},{2})\\)",
+      "by": "agent",
+      "date": "2026-12-17",
+      "reason": "P=(1,2): a and b differ, so the swapped point (2,1) is wrong, as the test expects. Both coordinates are grid points inside the window, and the feedback names the same point.",
+      "agent": "Claude Sonnet 5.5 via Claude Code"
+    },
+    {
+      "n": 3,
+      "id": "seed=3",
+      "hash": "ddcab6e999d22b78",
+      "status": "approved",
+      "snapshot": {
+        "math": [
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2"
+        ],
+        "teacher": [
+          [
+            "ans",
+            "[3,2]"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "component": "ctm-stack",
+          "backend": "maxima",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+          "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+          "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+          "inputs": [
+            {
+              "name": "ans",
+              "type": "algebraic",
+              "teacher": "[3,2]",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": false,
+              "requirelowestterms": false,
+              "checkanswertype": true,
+              "mustverify": true,
+              "forbiddenWords": []
+            }
+          ],
+          "prts": [
+            {
+              "name": "prt1",
+              "value": 1.0,
+              "autosimplify": true,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "AlgEquiv",
+                  "student": "ans",
+                  "teacher": "[3,2]",
+                  "options": "",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "prt1-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "prt1-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "a": "3",
+          "b": "2",
+          "ta": "[3,2]"
+        },
+        "checksum": "59503e63425eeaae35a70d0329ffb5fed2f07fb8ef2d44a412c6fc52778ef65d"
+      },
+      "note": "\\(P=({3},{2})\\)",
+      "by": "agent",
+      "date": "2026-12-17",
+      "reason": "P=(3,2): a and b differ and the swapped point (2,3) is not the answer. Small grid values well inside the window; the text and the model answer agree.",
+      "agent": "Claude Sonnet 5.5 via Claude Code"
+    }
+  ],
+  "events": [
+    {
+      "before": [],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "9e87322d07200d99",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "1",
+              "2",
+              "1",
+              "2",
+              "1"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[2,1]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[2,1]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[2,1]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "2",
+              "b": "1",
+              "ta": "[2,1]"
+            },
+            "checksum": "55e8bab6399b9991e00bea8389d62ac2f111685603409b3160938245a4ab7e07"
+          },
+          "note": "\\(P=({2},{1})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(2,1): the template makes b differ from a for every seed, so swapping x and y (the mistake of the tests) gives another point. Both coordinates are on the grid and inside the visible window (-1 to 7). The question text and the model answer agree.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "9e87322d07200d99",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "1",
+              "2",
+              "1",
+              "2",
+              "1"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[2,1]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[2,1]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[2,1]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "2",
+              "b": "1",
+              "ta": "[2,1]"
+            },
+            "checksum": "55e8bab6399b9991e00bea8389d62ac2f111685603409b3160938245a4ab7e07"
+          },
+          "note": "\\(P=({2},{1})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(2,1): the template makes b differ from a for every seed, so swapping x and y (the mistake of the tests) gives another point. Both coordinates are on the grid and inside the visible window (-1 to 7). The question text and the model answer agree.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "9e87322d07200d99",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "1",
+              "2",
+              "1",
+              "2",
+              "1"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[2,1]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[2,1]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[2,1]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "2",
+              "b": "1",
+              "ta": "[2,1]"
+            },
+            "checksum": "55e8bab6399b9991e00bea8389d62ac2f111685603409b3160938245a4ab7e07"
+          },
+          "note": "\\(P=({2},{1})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(2,1): the template makes b differ from a for every seed, so swapping x and y (the mistake of the tests) gives another point. Both coordinates are on the grid and inside the visible window (-1 to 7). The question text and the model answer agree.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        },
+        {
+          "n": 2,
+          "id": "seed=2",
+          "hash": "1d0195857bbe34c1",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "1",
+              "2",
+              "1",
+              "2",
+              "1",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[1,2]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[1,2]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[1,2]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "1",
+              "b": "2",
+              "ta": "[1,2]"
+            },
+            "checksum": "678e4a55bbeeb556a02910809bb0f765b5c4707e82bd6a3ad93b16f12b330a45"
+          },
+          "note": "\\(P=({1},{2})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(1,2): a and b differ, so the swapped point (2,1) is wrong, as the test expects. Both coordinates are grid points inside the window, and the feedback names the same point.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "9e87322d07200d99",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "1",
+              "2",
+              "1",
+              "2",
+              "1"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[2,1]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[2,1]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[2,1]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "2",
+              "b": "1",
+              "ta": "[2,1]"
+            },
+            "checksum": "55e8bab6399b9991e00bea8389d62ac2f111685603409b3160938245a4ab7e07"
+          },
+          "note": "\\(P=({2},{1})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(2,1): the template makes b differ from a for every seed, so swapping x and y (the mistake of the tests) gives another point. Both coordinates are on the grid and inside the visible window (-1 to 7). The question text and the model answer agree.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        },
+        {
+          "n": 2,
+          "id": "seed=2",
+          "hash": "1d0195857bbe34c1",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "1",
+              "2",
+              "1",
+              "2",
+              "1",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[1,2]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[1,2]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[1,2]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "1",
+              "b": "2",
+              "ta": "[1,2]"
+            },
+            "checksum": "678e4a55bbeeb556a02910809bb0f765b5c4707e82bd6a3ad93b16f12b330a45"
+          },
+          "note": "\\(P=({1},{2})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(1,2): a and b differ, so the swapped point (2,1) is wrong, as the test expects. Both coordinates are grid points inside the window, and the feedback names the same point.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "9e87322d07200d99",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "2",
+              "1",
+              "2",
+              "1",
+              "2",
+              "1"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[2,1]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[2,1]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[2,1]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "2",
+              "b": "1",
+              "ta": "[2,1]"
+            },
+            "checksum": "55e8bab6399b9991e00bea8389d62ac2f111685603409b3160938245a4ab7e07"
+          },
+          "note": "\\(P=({2},{1})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(2,1): the template makes b differ from a for every seed, so swapping x and y (the mistake of the tests) gives another point. Both coordinates are on the grid and inside the visible window (-1 to 7). The question text and the model answer agree.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        },
+        {
+          "n": 2,
+          "id": "seed=2",
+          "hash": "1d0195857bbe34c1",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "1",
+              "2",
+              "1",
+              "2",
+              "1",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[1,2]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[1,2]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[1,2]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "1",
+              "b": "2",
+              "ta": "[1,2]"
+            },
+            "checksum": "678e4a55bbeeb556a02910809bb0f765b5c4707e82bd6a3ad93b16f12b330a45"
+          },
+          "note": "\\(P=({1},{2})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(1,2): a and b differ, so the swapped point (2,1) is wrong, as the test expects. Both coordinates are grid points inside the window, and the feedback names the same point.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        },
+        {
+          "n": 3,
+          "id": "seed=3",
+          "hash": "ddcab6e999d22b78",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "2",
+              "3",
+              "2",
+              "3",
+              "2"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "[3,2]"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "1acb94f280542e9669f979fd911caf59ed3d3c7826a2db51079ca36a7c38cdda",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "[3,2]",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "[3,2]",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "3",
+              "b": "2",
+              "ta": "[3,2]"
+            },
+            "checksum": "59503e63425eeaae35a70d0329ffb5fed2f07fb8ef2d44a412c6fc52778ef65d"
+          },
+          "note": "\\(P=({3},{2})\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "P=(3,2): a and b differ and the swapped point (2,3) is not the answer. Small grid values well inside the window; the text and the model answer agree.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ]
+    }
+  ]
+}

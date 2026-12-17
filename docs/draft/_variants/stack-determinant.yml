@@ -1,0 +1,742 @@
+{
+  "version": 1,
+  "question": "stack-determinant",
+  "proposals": [
+    {
+      "record": {
+        "id": "seed=1",
+        "hash": "bcfc2a219f39dfc2",
+        "note": "",
+        "snapshot": {
+          "math": [],
+          "teacher": [
+            [
+              "ans",
+              "matrix([1,0],[0,2])"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "component": "ctm-stack",
+            "backend": "sympy",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "matrix",
+                "teacher": "matrix([1,0],[0,2])",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": false,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "matrix": null
+              }
+            ],
+            "prts": [
+              {
+                "name": "integers",
+                "value": 1.0,
+                "autosimplify": true,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "PythonChecker",
+                    "student": "ans",
+                    "teacher": "true",
+                    "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"integer_entries\"}}",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "integers-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "integers-F"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "determinant",
+                "value": 1.0,
+                "autosimplify": true,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "PythonChecker",
+                    "student": "ans",
+                    "teacher": "2",
+                    "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"determinant\"}}",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "determinant-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "determinant-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "T": "matrix([1,0],[0,2])"
+          },
+          "checksum": "c6cdf428c1296656bfced1b762e5ce60b90d4c1e490176d96a1384c576ef515e"
+        },
+        "data": {
+          "backend": "sympy",
+          "plan": {
+            "seed": 1,
+            "env": {
+              "T": "matrix([1,0],[0,2])"
+            },
+            "question_html": "<p>Enter any \\(2\\times2\\) matrix with integer entries and determinant \\(2\\).</p><p><span class=\"stack-answer stack-matrix\" data-name=\"ans\" data-matrix-spec=\"{&quot;name&quot;: &quot;ans&quot;, &quot;rows&quot;: {&quot;auto&quot;: false, &quot;initial&quot;: 2, &quot;min&quot;: 2, &quot;max&quot;: 2}, &quot;cols&quot;: {&quot;auto&quot;: false, &quot;initial&quot;: 2, &quot;min&quot;: 2, &quot;max&quot;: 2}}\" role=\"group\" aria-label=\"Answer ans\"></span> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span></p><p><span class=\"stack-feedback\" data-name=\"integers\"></span> <span class=\"stack-feedback\" data-name=\"determinant\"></span></p>",
+            "generalfeedback_html": "Two conditions count: every entry is an integer, and the determinant is 2. For example, the rows (1,0) and (0,2) work.",
+            "specificfeedback_html": "",
+            "questionnote_html": ""
+          },
+          "teacherInputs": {
+            "ans": "matrix([1,0],[0,2])"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 1,
+                "passed": true,
+                "inputs": {
+                  "ans": "matrix([1,0],[0,2])"
+                },
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "integers-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "integers-T"
+                    }
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "determinant-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "determinant-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "integers": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "integers-T"
+                  },
+                  "determinant": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "determinant-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 1.0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\begin{pmatrix}1 & 0 \\\\ 0 & 2\\end{pmatrix}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 1.0,
+                      "feedback": "",
+                      "notes": [
+                        "integers-T"
+                      ],
+                      "note": "integers-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "integers-T"
+                        }
+                      ]
+                    },
+                    "determinant": {
+                      "score": 1.0,
+                      "feedback": "",
+                      "notes": [
+                        "determinant-T"
+                      ],
+                      "note": "determinant-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "determinant-T"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": ""
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 1,
+                "passed": true,
+                "inputs": {
+                  "ans": "matrix([2,1],[1,1])"
+                },
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "integers-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "integers-T"
+                    }
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "expected": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "determinant-F"
+                    },
+                    "actual": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "determinant-F"
+                    }
+                  }
+                ],
+                "expected": {
+                  "integers": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "integers-T"
+                  },
+                  "determinant": {
+                    "score": 0.0,
+                    "penalty": 0.1,
+                    "note": "determinant-F"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 0.5,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\begin{pmatrix}2 & 1 \\\\ 1 & 1\\end{pmatrix}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 1.0,
+                      "feedback": "",
+                      "notes": [
+                        "integers-T"
+                      ],
+                      "note": "integers-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "integers-T"
+                        }
+                      ]
+                    },
+                    "determinant": {
+                      "score": 0.0,
+                      "feedback": "Check that ad-bc=2.",
+                      "notes": [
+                        "determinant-F"
+                      ],
+                      "note": "determinant-F",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "false",
+                          "note": "determinant-F"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "Check that ad-bc=2."
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "Check that ad-bc=2."
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 1,
+                "passed": true,
+                "inputs": {
+                  "ans": "matrix([1/2,0],[0,4])"
+                },
+                "checks": [
+                  {
+                    "prt": "integers",
+                    "passed": true,
+                    "expected": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "integers-F"
+                    },
+                    "actual": {
+                      "score": 0.0,
+                      "penalty": 0.1,
+                      "note": "integers-F"
+                    }
+                  },
+                  {
+                    "prt": "determinant",
+                    "passed": true,
+                    "expected": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "determinant-T"
+                    },
+                    "actual": {
+                      "score": 1.0,
+                      "penalty": 0.0,
+                      "note": "determinant-T"
+                    }
+                  }
+                ],
+                "expected": {
+                  "integers": {
+                    "score": 0.0,
+                    "penalty": 0.1,
+                    "note": "integers-F"
+                  },
+                  "determinant": {
+                    "score": 1.0,
+                    "penalty": 0.0,
+                    "note": "determinant-T"
+                  }
+                },
+                "actual": {
+                  "status": "graded",
+                  "score": 0.5,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\begin{pmatrix}\\frac{1}{2} & 0 \\\\ 0 & 4\\end{pmatrix}",
+                      "feedback": ""
+                    }
+                  },
+                  "prts": {
+                    "integers": {
+                      "score": 0.0,
+                      "feedback": "Use integer entries.",
+                      "notes": [
+                        "integers-F"
+                      ],
+                      "note": "integers-F",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "false",
+                          "note": "integers-F"
+                        }
+                      ],
+                      "feedbackParts": [
+                        {
+                          "html": "Use integer entries."
+                        }
+                      ]
+                    },
+                    "determinant": {
+                      "score": 1.0,
+                      "feedback": "",
+                      "notes": [
+                        "determinant-T"
+                      ],
+                      "note": "determinant-T",
+                      "path": [
+                        {
+                          "node": "0",
+                          "branch": "true",
+                          "note": "determinant-T"
+                        }
+                      ]
+                    }
+                  },
+                  "feedback": "Use integer entries."
+                }
+              },
+              {
+                "testcase": "an allowed matrix",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "correct",
+                  "score": 1.0,
+                  "fields": {
+                    "ans": {
+                      "score": 1.0,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "integers-T | determinant-T"
+                }
+              },
+              {
+                "testcase": "determinant 1",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "integers-T | determinant-F"
+                }
+              },
+              {
+                "testcase": "entries that are fractions",
+                "seed": 1,
+                "passed": true,
+                "checks": [],
+                "actual": {
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "integers-F | determinant-T"
+                }
+              }
+            ]
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1.0,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\begin{pmatrix}1 & 0 \\\\ 0 & 2\\end{pmatrix}",
+                "feedback": ""
+              }
+            },
+            "prts": {
+              "integers": {
+                "score": 1.0,
+                "feedback": "",
+                "notes": [
+                  "integers-T"
+                ],
+                "note": "integers-T",
+                "path": [
+                  {
+                    "node": "0",
+                    "branch": "true",
+                    "note": "integers-T"
+                  }
+                ]
+              },
+              "determinant": {
+                "score": 1.0,
+                "feedback": "",
+                "notes": [
+                  "determinant-T"
+                ],
+                "note": "determinant-T",
+                "path": [
+                  {
+                    "node": "0",
+                    "branch": "true",
+                    "note": "determinant-T"
+                  }
+                ]
+              }
+            },
+            "feedback": ""
+          },
+          "wrongProbes": []
+        }
+      },
+      "tape": {
+        "backend": "sympy",
+        "seed": 1
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "n": 1,
+      "id": "seed=1",
+      "hash": "bcfc2a219f39dfc2",
+      "status": "approved",
+      "snapshot": {
+        "math": [],
+        "teacher": [
+          [
+            "ans",
+            "matrix([1,0],[0,2])"
+          ]
+        ],
+        "grading": {
+          "defaultgrade": 1.0,
+          "penalty": 0.1,
+          "simplify": true,
+          "assumepositive": false,
+          "assumereal": false,
+          "component": "ctm-stack",
+          "backend": "sympy",
+          "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+          "inputs": [
+            {
+              "name": "ans",
+              "type": "matrix",
+              "teacher": "matrix([1,0],[0,2])",
+              "strictsyntax": true,
+              "insertstars": 0,
+              "forbidwords": [],
+              "forbidfloat": false,
+              "requirelowestterms": false,
+              "checkanswertype": true,
+              "mustverify": true,
+              "matrix": null
+            }
+          ],
+          "prts": [
+            {
+              "name": "integers",
+              "value": 1.0,
+              "autosimplify": true,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "PythonChecker",
+                  "student": "ans",
+                  "teacher": "true",
+                  "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"integer_entries\"}}",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "integers-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "integers-F"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "determinant",
+              "value": 1.0,
+              "autosimplify": true,
+              "nodes": [
+                {
+                  "name": "0",
+                  "test": "PythonChecker",
+                  "student": "ans",
+                  "teacher": "2",
+                  "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"determinant\"}}",
+                  "quiet": false,
+                  "true": {
+                    "mode": "=",
+                    "score": 1.0,
+                    "next": -1,
+                    "note": "determinant-T"
+                  },
+                  "false": {
+                    "mode": "=",
+                    "score": 0.0,
+                    "next": -1,
+                    "note": "determinant-F"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "variables": {
+          "T": "matrix([1,0],[0,2])"
+        },
+        "checksum": "c6cdf428c1296656bfced1b762e5ce60b90d4c1e490176d96a1384c576ef515e"
+      },
+      "note": "",
+      "by": "agent",
+      "date": "2026-12-17",
+      "reason": "The question has no random numbers, so there is one variant. The model answer is the matrix with rows (1,0) and (0,2): integer entries and determinant 2, which is what the question asks. It is not the determinant-1 matrix or the fraction matrix of the tests, so the tests separate right from wrong. The feedback example is the same matrix.",
+      "agent": "Claude Sonnet 5.5 via Claude Code"
+    }
+  ],
+  "events": [
+    {
+      "before": [],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "bcfc2a219f39dfc2",
+          "status": "approved",
+          "snapshot": {
+            "math": [],
+            "teacher": [
+              [
+                "ans",
+                "matrix([1,0],[0,2])"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "component": "ctm-stack",
+              "backend": "sympy",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "matrix",
+                  "teacher": "matrix([1,0],[0,2])",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": false,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "matrix": null
+                }
+              ],
+              "prts": [
+                {
+                  "name": "integers",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "PythonChecker",
+                      "student": "ans",
+                      "teacher": "true",
+                      "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"integer_entries\"}}",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "integers-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "integers-F"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "determinant",
+                  "value": 1.0,
+                  "autosimplify": true,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "PythonChecker",
+                      "student": "ans",
+                      "teacher": "2",
+                      "options": "{\"checker\": \"matrix_property\", \"options\": {\"property\": \"determinant\"}}",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "determinant-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "determinant-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "T": "matrix([1,0],[0,2])"
+            },
+            "checksum": "c6cdf428c1296656bfced1b762e5ce60b90d4c1e490176d96a1384c576ef515e"
+          },
+          "note": "",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "The question has no random numbers, so there is one variant. The model answer is the matrix with rows (1,0) and (0,2): integer entries and determinant 2, which is what the question asks. It is not the determinant-1 matrix or the fraction matrix of the tests, so the tests separate right from wrong. The feedback example is the same matrix.",
+          "agent": "Claude Sonnet 5.5 via Claude Code"
+        }
+      ]
+    }
+  ]
+}

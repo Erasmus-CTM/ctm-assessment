@@ -1,13 +1,13 @@
 ---
 title: "Variants and review"
-description: "Give each student other numbers in a STACK question. You look at the variants first and approve the ones students may see."
+description: "Give each student other numbers in a STACK question. A person or an AI agent looks at the variants first and approves the ones students may see."
 engine: markdown
 ---
 
 A STACK question often has random numbers. One set of numbers is a **variant**.
 Students can press **New variant** to practise again, and neighbours do not get the same task.
 
-By default, you decide which variants students see. You look at each one and approve it. The page then shows only approved variants. This keeps a bad draw, such as a question with no sensible answer, away from students.
+By default, you decide which variants students see. You look at each one and approve it. The page then shows only approved variants. You can also let an AI agent do the review, as [below](#review-by-an-agent). This keeps a bad draw, such as a question with no sensible answer, away from students.
 
 The page saves your decisions in a file, `_variants/<label>.yml`. Keep it in your course repository.
 
@@ -58,33 +58,68 @@ Write the note so that it shows the numbers that change. Then each draw is its o
 
 - Fixing the wording of the question keeps your approvals.
 - Changing the mathematics or the marking needs a new review. The page tells you which cards are affected.
-- After you update the package, open the review page for each Maxima card and approve its variants again. If the answers did not change, you can approve them all at once.
+- After you update the package, open the review page for each Maxima card and approve its variants again. If the answers did not change, you can approve them all at once. At `approval: agent`, the agent can renew them instead with `agent-approve-again`. At `required`, an agent's renewal does not publish, so approve them yourself.
 - A student's saved answer is kept only for the same variant. If you change a variant, the old answer stays readable but does not count for the new one.
 
-## Choose: ask first or publish without approval
+## Review by an AI agent {#review-by-an-agent}
 
-You can set this for the whole project or for one page.
+An AI agent, such as Claude Code, can do the review when you choose `approval: agent`. It needs no API key. It is the assistant that runs these commands in your project:
 
-- **Ask first (the default).** A person looks at the variants and approves them. The render stops until at least one variant of each card is approved. Students see only approved variants. Choose this when a bad draw would confuse students, for example when some numbers give a question with no sensible answer.
-- **Publish without approval.** Nobody approves anything. The card shows the variants that the tool proposes, with the label **Not approved** above it. The render also prints two warnings for each card. Choose this for practice pages, or while you write.
+1. Make proposals, as above. Then export them, with everything the review page shows and the question as you wrote it:
 
-To publish without approval, add this to `_quarto.yml` for the whole project, or to a page header for that page:
+   ```sh
+   python _extensions/ctm-stack/question-variants.py agent-export \
+     --project . --file practice.qmd --label expand-product --output proposals.json
+   ```
+
+2. The agent judges each proposal and writes `decisions.json`: the `baseHash` of the export and, for each variant, its `id` and `hash` (copied from the export), a `status` of `approved` or `rejected`, and a `reason`. A reason is required for approvals too, because a person reads it later. A proposal whose tests failed cannot be approved.
+3. Record the decisions, naming the model or tool that made them:
+
+   ```sh
+   python _extensions/ctm-stack/question-variants.py agent-decide \
+     --project . --file practice.qmd --label expand-product \
+     --agent "Claude Sonnet 5.5 via Claude Code" --decisions decisions.json
+   ```
+
+   If one decision is wrong, the tool records none and lists every problem.
+4. Render the page.
+
+For each variant the agent asks two questions.
+
+- Does it fit the question as you wrote it? Look for numbers of the same size, nice numbers and the same difficulty.
+- Does it hit an exceptional case? Look for a division by zero, a degenerate matrix, `a = b`, a zero or repeated root, an answer that is also what a typical mistake gives, a model answer that the checks would not accept, or feedback that no longer matches.
+
+The agent approves a variant that fits and hits no exceptional case. Otherwise it rejects the variant and names the case.
+
+The agent never edits `_variants/` by hand and never records a decision as a person. The commands that record a person's decision refuse to run in an agent session. That is a guard, not a lock. After an update that made approvals stale without changing any answer, `agent-approve-again --agent NAME` approves the changed variants again as the agent. It does not read the changed text, so use it only to renew approvals.
+
+The review page marks every agent decision as "Decided by agent", with the agent's name, the date and the reason. You can approve or reject any variant there. Your decision replaces the agent's, and a person's decision always wins: an agent cannot change a person's current decision, or any variant that a person rejected. The [ctm-stack authoring guide](https://github.com/Erasmus-CTM/ctm-stack/blob/main/docs/authoring.qmd) describes the commands.
+
+## Choose who approves
+
+You can set this for the whole project or for one page, with `approval` under `ctm-assessment: variants:`.
+
+- **`required` (the default).** A person looks at the variants and approves them. The render stops until at least one variant of each card is approved. Students see only approved variants. Choose this when a bad draw would confuse students, for example when some numbers give a question with no sensible answer.
+- **`agent`.** A person or an AI agent may approve. The render stops until at least one variant of each card is approved by either. The agent reads every variant and gives a reason, and you can read the reasons and override them. It is better than no approval, and it fits when nobody has the time to read every variant. The build says how many of the published variants only an agent approved.
+- **`optional`.** Nobody has to approve anything. The card shows the variants that the tool proposes, with the label **Not approved** above it. The render also prints two warnings for each card. Choose this for practice pages, or while you write.
 
 ```yaml
 ctm-assessment:
   variants:
-    approval: optional
+    approval: agent
 ```
 
-This documentation site uses it, so you can try its cards at once.
+At `required`, the tool records an approval by an agent but publishes nothing. A person has to approve those variants.
+
+**This documentation site uses `approval: agent`.** An AI agent (Claude Sonnet 5.5 via Claude Code) approved the variants of its STACK cards, with a reason for each, and no person has checked them. The decisions are in the repository under `docs/draft/_variants/`. The cards show no "Not approved" label.
 
 ## What students see
 
-Students get one variant: an approved one if you ask first, otherwise one of the proposed ones. **New variant** gives another and avoids repeats until they have seen them all.
+Students get one variant: an approved one at `required` or `agent`, and otherwise one of the proposed ones. **New variant** gives another and avoids repeats until they have seen them all.
 If a student has typed an answer, the page asks before it clears it.
 
 ## Limits
 
-- Approval is a decision for you, a person. Do not let a program approve variants for you.
+- At `required`, approval is a decision for you, a person. A program that edits the approval files by hand, or that records a decision as a person, defeats the check. If you want an agent to review, choose `approval: agent`, so that its decisions are marked and you can override them.
 - Approvals belong to one engine. A card that you move from SymPy to Maxima needs a new review. See [Maxima or SymPy](choose-backend.qmd).
 - Commit `_variants/`. Everyone who renders the page then gets your decisions.

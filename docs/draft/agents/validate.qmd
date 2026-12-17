@@ -136,5 +136,5 @@ End with a short report:
 - Which pages and exercises you added or changed.
 - That `quarto render` finished with no warning, with `strict: true`.
 - That the tests pass, and which tests are yours.
-- What needs a human: variants waiting for review, the wording of AI feedback, and the math itself.
+- What needs a human: variants waiting for review (and, at `approval: agent`, which variants you approved and why, so that the teacher can look at them), the wording of AI feedback, and the math itself.
 - What you did not check, for example the look in a browser.
