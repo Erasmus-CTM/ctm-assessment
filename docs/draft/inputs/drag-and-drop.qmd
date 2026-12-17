@@ -190,7 +190,7 @@ Put these on the input line, for example `::: {.parsons #series columns="Converg
 | `aspect-ratio` | The shape, for example `4/3`. Give it with `width` or `height`. |
 | `answer`, `depends`, `compare` | The same options as on the exercise. Use them on the input when one exercise has two inputs. |
 
-An unknown attribute, or a size or number out of range, stops the build. A wrong `answer`, `depends` or `compare` only shows when you check, so add `tests`.
+An unknown attribute, or a size or number out of range, stops the build. A wrong `answer` or `depends` only shows when you check, so add `tests`. A `compare` that is not one of the five values in the table stops the build, and so does `cells`, `row-sets` or `set-rows` without `rows`. An ordering has no `compare`: it ignores one set as a cell option, and a `compare` on its `:::` line stops the build.
 
 One exercise can hold more than one drag-and-drop input. Give each its own name.
 The score of the exercise is the mean of their scores.

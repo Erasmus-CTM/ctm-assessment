@@ -87,7 +87,7 @@ Use `#| mode: numeric` for measurements and rounding. Add one of these options:
 | `decplaces: 2` | Round both numbers to 2 decimal places, then compare. | `decplaces: 2` |
 | `sigfigs: 3` | Round both numbers to 3 significant figures, then compare. | `sigfigs: 3` |
 
-Without one of these, the answer must match almost exactly.
+Without one of these, the answer must match almost exactly. The answer may differ from your key by at most a hundred-millionth (10⁻⁸) of its size. For the key `0`, only `0` counts, or a sum of decimals that comes to 0 such as `0.1+0.2-0.3`; `0.000000005` does not. Add `tolerance` to accept small numbers near 0.
 
 {{< include ../_examples/math-check-decplaces.qmd >}}
 

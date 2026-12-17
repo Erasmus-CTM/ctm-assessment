@@ -41,6 +41,7 @@ What the render checks for you:
 | Tests of math exercises | `math-exercise question tests failed` and the name of the test |
 | A key that looks like a credential | `looks like a credential. Remove it` |
 | A misspelled key under `ai-feedback:` or `ctm-assessment:` | `unknown option`, with the list of known ones |
+| A misspelled `#|` option in a math or Python exercise | `... is not an option of math-exercise` (or `py-exercise`), with "did you mean" |
 | Raw HTML that has a Markdown form | `markdown-lint:` and the line |
 
 The [recipes](recipes.qmd#fix-a-failing-build) page lists more messages and what to do about each.

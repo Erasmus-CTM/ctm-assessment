@@ -98,6 +98,7 @@ Find the message, then do what the right column says.
 | `ctm-stack: duplicate STACK label` | Two STACK cards share a label. Rename one. |
 | `math-exercise question tests failed` | A test gave another result than you wrote. Fix the test or the right answer. |
 | `... looks like a credential. Remove it` | Delete the key from the file. Use no key at all. |
+| `... is not an option of math-exercise` (or `py-exercise`) | A `#|` option is misspelled. The message says which option it looks like. A STACK card gives no such warning. |
 | `ctm-assessment: unknown option ...` | A key is misspelled. The message lists the known keys. |
 | `ai-feedback: unknown option ...` | Same, for the `ai-feedback:` section. |
 | `markdown-lint: raw HTML ...` | Replace the HTML with the Markdown block the message names. |

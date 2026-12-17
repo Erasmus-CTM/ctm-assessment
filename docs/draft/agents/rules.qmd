@@ -92,7 +92,7 @@ Options differ per part. Copy the names from the `options.yml` file of the part.
 
 The Math, Python, STACK and AI feedback sections list the same options with a description of each. Start at the [Math exercise reference](../math/reference.qmd), [Python exercise reference](../python/reference.qmd), [STACK](../stack/index.qmd) or the [AI feedback reference](../feedback/reference.qmd).
 
-Quarto ignores a misspelled option in an exercise and says nothing. The exercise just does not do what you meant. Only the `ai-feedback:` and `ctm-assessment:` sections name an unknown key.
+A misspelled `#|` option in a math or Python exercise gives a warning that names it and the option it looks like ("did you mean `tolerance`?"). With `strict: true` the build stops. A STACK card ignores a misspelled option and says nothing. The `ai-feedback:` and `ctm-assessment:` sections name an unknown key too. A math exercise also warns that `reject` has no effect in numeric mode.
 
 ## Write your own check the same way everywhere
 
