@@ -64,6 +64,14 @@ Pythagoras gives $AC=\sqrt{{@ab@}^2+{@bc@}^2}$, so $BC/AC={@ratio@}$.
 
 This page shows the source only. Students see a generated exercise once a variant is approved, or at once with `approval: optional`. See [Who approves](#who-approves).
 
+## Choose the label of a generated exercise {#choose-the-label-of-a-generated-exercise}
+
+The page keeps your decisions in `_variants/<label>.yml`: one file for each label, for the whole project. So the label of a generated exercise, or of a STACK card, must be one that no other question in the project has, on any page.
+
+- **Two different questions with one label.** The build stops before it generates or saves anything. The message names both places. Rename the label in one of them. The new label starts with an empty history. The message says which page holds the saved history, so you can keep its approvals by renaming the other one.
+- **The same exercise on several pages.** This is one question, and the pages share its history. A math exercise is the same question when its text is the same. A STACK card is the same when it has the same XML file and the same options.
+- **A translated copy.** The text differs, so it is another question. Give it its own label, such as `triangle-nb`.
+
 ## Review and approve
 
 By default, a render stops until a person has approved at least one variant of each template. [Who approves](#who-approves) lists the other choices.

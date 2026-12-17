@@ -8,6 +8,9 @@
 #|   - name: more decimals
 #|     answers: [raw("3.1416")]
 #|     expect: wrong
+#|   - name: an extra zero
+#|     answers: [raw("3.140")]
+#|     expect: wrong
 #|   - name: a fraction instead of a decimal
 #|     answers: [raw("22/7")]
 #|     expect: wrong

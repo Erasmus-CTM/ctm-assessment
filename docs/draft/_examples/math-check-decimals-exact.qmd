@@ -1,0 +1,15 @@
+```{.math-exercise}
+#| label: math-decimals-exact-solve
+#| decimals: exact
+#| tests:
+#|   - name: the fraction
+#|     answers: [raw("1/3")]
+#|     expect: correct
+#|   - name: another fraction with the same value
+#|     answers: [raw("2/6")]
+#|     expect: correct
+#|   - name: a decimal that is close
+#|     answers: [raw("0.33333333333")]
+#|     expect: wrong
+Solve $3x=1$. Give the exact value: $x=$ _[1/3]
+```

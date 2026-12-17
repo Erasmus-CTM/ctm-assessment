@@ -203,6 +203,7 @@ Everything works without a mouse.
 - **Tab** moves into the list of items. The arrow keys move between items.
 - **Space** or **Enter** picks an item up. The arrow keys move it. **Space** or **Enter** drops it.
 - **Escape** puts the item back where it was. **Delete** returns it to the list.
+- **Ctrl+Enter** (**Cmd+Enter** on a Mac) presses **Check**.
 - A screen reader announces each move.
 
 On a touch screen, students can drag or tap. In an ordering, a tap on a listed item adds it to the answer.

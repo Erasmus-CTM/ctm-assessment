@@ -79,6 +79,7 @@ Every exercise needs its own `#| label:`. What happens when two share one depend
 - **Math exercises.** The render stops with "duplicate question id". Change one label.
 - **STACK cards.** The render stops with "duplicate STACK label".
 - **Python exercises and other kinds.** The render goes on and prints a warning that says "not saved". Students' answers on those exercises are not saved. Change one label.
+- **Generated math exercises and STACK cards on two pages.** The render stops with "is used by more than one question" and names both places. Change one label. [Choose the label of a generated exercise](../math/variants.qmd#choose-the-label-of-a-generated-exercise) says why and how to keep the approvals.
 
 Start every label with a word for the page, such as `week3-tax`, so that two pages never clash.
 
