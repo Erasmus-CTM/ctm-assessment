@@ -71,7 +71,7 @@ This is the policy file:
 {{< include ../_examples/python-feedback-review.qmd >}}
 :::
 
-**Try this.** Press **Check**. All four tests pass. Press **Feedback**. The message holds your review instructions and the result "4 of 4".
+**Try this.** Press **Check**. All five tests pass. Press **Feedback**. The message holds your review instructions and the result "5 of 5".
 
 **Make it your own.** Change the policy for another kind of review, for example a check of the boundary cases only.
 For more about policies, see [Hints and policies](../feedback/hints-and-policies.qmd).

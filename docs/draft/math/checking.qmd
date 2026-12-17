@@ -58,7 +58,9 @@ Type `x+1`. It is correct. The page refuses `(x^2-1)/(x-1)` because its denomina
 The student sees where the domains differ, for example "Your answer is not defined at x = 1, but the correct answer is."
 
 The check looks for gaps in the domains of fractions, roots and logarithms. It cannot prove that two domains are equal.
-It can miss a place where the expression touches zero without changing sign, a place far from zero, and a place in a very large expression.
+The check looks for holes caused by repeated powers and by factors such as `1-sin(x)`.
+It can still miss other places where an expression touches zero without changing sign, points far from zero and points in very large expressions.
+For a task about the domain, include an answer with a known missing point in your question tests.
 The checker requires a real number at every step. It treats `x^(1/3)` as undefined for negative `x`.
 In `mode: set`, the page checks the domain of each matched item, not the list as a whole; it does not name a point in the feedback for lists.
 The check is for mathematical expressions, not a matrix or a set written as one expression.

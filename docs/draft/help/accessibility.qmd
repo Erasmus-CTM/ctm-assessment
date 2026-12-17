@@ -42,3 +42,16 @@ That way a long list is one stop, not one stop for each item.
 
 When a student cannot use an exercise, give the same task another way: as a text answer, or as an
 exercise of another kind. A matrix field or a drag-and-drop input can often be replaced by a few ordinary answer fields.
+
+## Before using a page in class
+
+Try the page with the keyboard and the screen reader your students use.
+
+1. Enter a wrong answer. Press **Check** and listen for the result once.
+   Return to the field and correct it without using a mouse.
+2. Start a Python check. If **Stop** appears, activate it and check the
+   answer again. Make sure you can hear which exercise finished.
+3. If loading fails, reach **Retry** or **Check** with **Tab** and press
+   **Enter**. Confirm that you can find your answer and the new result.
+4. For a diagram, try the alternative task without looking at the figure.
+   It should ask for the same mathematical reasoning.

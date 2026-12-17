@@ -65,8 +65,8 @@ Students then see which tests passed, and they must read the task again to find 
 {{< include ../_examples/python-palindrome.qmd >}}
 :::
 
-**Try this.** Press **Check**. You see "3 of 4 tests passed" and "✗ Test 2", with no message.
-Change the line to `return text.lower() == text.lower()[::-1]`. All four pass.
+**Try this.** Press **Check**. You see "4 of 5 tests passed" and "✗ Test 2", with no message.
+Change the line to `return text.lower() == text.lower()[::-1]`. All five pass. The word `abca` catches a solution that compares only the two ends.
 
 **Make it your own.** To turn the messages off for every exercise on a page, write this in the page header:
 

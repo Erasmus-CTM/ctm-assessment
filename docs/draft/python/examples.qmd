@@ -74,8 +74,8 @@ This is a boundary case. The test shows the error, and students learn to ask "wh
 {{< include ../_examples/python-empty-list.qmd >}}
 :::
 
-**Try this.** Press **Check**. Two tests pass. The last one fails with "Error: division by zero".
-Add `if not values: return 0` before the `return` line. All three pass.
+**Try this.** Press **Check**. Three tests pass. The last one fails with "Error: division by zero".
+Add `if not values: return 0` before the `return` line. All four pass.
 If you return `None` instead, the message is "An empty list should give 0".
 
 **Make it your own.** Return `None` for the empty list and change the test to `average([]) is None`.

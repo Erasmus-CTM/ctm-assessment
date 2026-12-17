@@ -51,6 +51,17 @@ mark. A similar practice problem keeps the answer and drops the old mark.
 Each answer can be up to 64 KB. Students can delete their answers on one page or
 in the whole course, and they can stop saving on their device.
 
+## Keep a copy of longer work
+
+Use one tab for each page. Two tabs can save different answers to the
+same exercise, and the browser cannot combine the edits.
+Before changing devices or clearing browser data, open **Answers & storage**
+and choose **Export my answers**. Check the copy before closing the page.
+If saving is unavailable, copy your work before reloading.
+
+A reload starts a new Python session. Run the notebook cells that set up
+your variables and files again, in order.
+
 ## Turn saving off
 
 Turn saving off for lab computers, exams and practice tests. You can do it for a

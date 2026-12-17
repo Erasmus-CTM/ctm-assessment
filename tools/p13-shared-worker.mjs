@@ -5,6 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
 const root=path.resolve(process.env.P13_MIXED_SITE),report=[];
+// Optional extended session. The default run still exercises both hosting modes.
+const rounds=Number(process.env.P13_EXTRA_ROUNDS||0);
+assert.ok(Number.isSafeInteger(rounds)&&rounds>=0);
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.svg':'image/svg+xml'};
 async function serve(isolated){
   const server=http.createServer((req,res)=>{
@@ -28,6 +31,7 @@ try{
   await page.addInitScript(()=>{globalThis.__p13Workers=[];const NativeWorker=Worker;globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);__p13Workers.push(options?.name||String(url));}};globalThis.__p13Results=[];document.addEventListener('ctm:result',e=>__p13Results.push(e.detail));});
   try{
     await page.goto(base+'/index.html');
+    assert.equal(await page.locator("#ctm-store-manifest").count(),1);
     await page.waitForFunction(()=>qpyodideCellsReady&&document.querySelector('.py-exercise-check')&&!document.querySelector('.py-exercise-check').disabled,null,{timeout:180000});
     const python=page.locator('.py-exercise-cell').nth(0),state=page.locator('.py-exercise-cell').nth(1);
     const workerCount=()=>page.evaluate(()=>__p13Workers.filter(x=>x==='ctm-grading'||x.includes('pyodide-worker-core.js')).length);
@@ -87,6 +91,28 @@ try{
     assert.ok(!(await page.evaluate(()=>CTMExport.open().markdown)).includes('PRIVATE_AUTHORED_SENTINEL'));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
     assert.deepEqual(downloads.slice(firstDownloads),[],'custom and ordinary maths must reuse downloaded files');
+    // Alternate fresh Python attempts with ordinary maths while offline.
+    // No check should need the network after the files have been loaded.
+    const remaining=[];
+    if(rounds){
+      await context.setOffline(true);
+      try{
+        for(let i=0;i<rounds;i++){
+          const correct=i%2===0;
+          await check(correct?state:python,correct?'python-state':'python-proof');
+          await math.locator('.math-input').fill(correct?'4':'5');
+          await math.locator('.math-input').press('Control+Enter');
+          await math.locator(correct?'.math-fb-ok':'.math-fb-wrong').waitFor({timeout:180000});
+          assert.equal(await workerCount(),9+i);
+          assert.equal(await page.evaluate(()=>mainPyodide===initialNotebook),true);
+          remaining.push(page.workers().length);
+        }
+        assert.deepEqual(downloads.slice(firstDownloads),[]);
+        assert.ok((await page.evaluate(()=>CTMExport.open().markdown)).includes('IDE_AFTER_STOP'));
+      }finally{await context.setOffline(false);}
+    }
+    await page.waitForTimeout(400);
+    const lastAnswer=await math.locator('.math-input').inputValue();
     const completedWorkers=await workerCount();
     // Simulate an unavailable worker script on a new visit. Retry the two
     // exercises in the opposite order before touching the notebook's Retry.
@@ -102,6 +128,8 @@ try{
     await page.reload();
     const retry=page.locator('.ctm-python-status').getByRole('button',{name:'Retry',exact:true});
     await retry.waitFor({timeout:120000});
+    await page.waitForFunction(expected=>document.querySelector('.math-exercise-cell[data-label="math-proof"] .math-input')?.value===expected,lastAnswer,{timeout:30000});
+    assert.match(await math.locator(".math-saved-result").innerText(), rounds%2 ? /correct.*100\s*%/i : /wrong.*0\s*%/i);
     await math.locator('.math-input').fill('4');
     await math.locator('.math-check-btn').click();
     await math.locator('.math-fb-err').waitFor();
@@ -116,13 +144,14 @@ try{
     assert.ok(await retry.isVisible());
     assert.equal(await page.evaluate(()=>!!globalThis.mainPyodide),false);
     const beforeRetry=await page.evaluate(()=>__p13Results.length);
-    await retry.click();
+    await retry.focus();
+    await page.keyboard.press('Enter');
     await page.waitForFunction(()=>globalThis.qpyodideCellsReady===true,null,{timeout:180000});
     assert.equal(await page.evaluate(()=>__p13Results.length),beforeRetry,'notebook Retry never replays a grade');
     assert.ok(await math.locator('.math-fb-ok').isVisible());
     assert.ok(await python.locator('.py-exercise-all-passed').isVisible());
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    report.push({isolated,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,checkTimings:timings,ok:true});
+    report.push({isolated,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,restoredAnswer:lastAnswer,workersAfterRound:remaining,checkTimings:timings,ok:true});
   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
  }
 }finally{fs.writeFileSync(process.env.P13_MIXED_REPORT||'/tmp/p13-shared-worker.json',JSON.stringify({browser:browser.version(),results:report},null,2)+'\n');await browser.close();}

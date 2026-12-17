@@ -30,5 +30,5 @@ def speed(distance, time):
 
 ## TESTS ##
 assert speed(150, 2) == 75, "150 km in 2 hours is 75 km/h"
-assert speed(100, 4) == 25, "100 km in 4 hours is 25 km/h"
+assert speed(102, 4) == 25.5, "102 km in 4 hours is 25.5 km/h"
 ```

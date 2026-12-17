@@ -12,16 +12,16 @@ Write the `import` line in the starter code. The page loads the libraries while 
 *Linear algebra, week 5. Students find the angle between two vectors.*
 
 The starter computes the cosine of the angle. Students must turn it into an angle in radians.
-A student who answers in degrees gets the first two tests wrong and the third right, because the angle 0 is 0 in both.
+A student who answers in degrees gets only the third test right, because the angle 0 is 0 in both.
 The messages say "in radians" in the first test, so students see the reason.
 
 ::: {.example-file src="_examples/python-vector-angle.qmd" lang="markdown"}
 {{< include ../_examples/python-vector-angle.qmd >}}
 :::
 
-**Try this.** Press **Check**. All three tests fail.
-Write `return np.arccos(cosine)`. All three pass.
-Try `return np.degrees(np.arccos(cosine))`. Only the last test passes, and the first message mentions radians.
+**Try this.** Press **Check**. All four tests fail.
+Write `return np.arccos(np.clip(cosine, -1, 1))`. All four pass. Clipping keeps small rounding errors inside the range of the inverse cosine.
+Try `return np.degrees(np.arccos(cosine))`. Only the third test passes, and the first message mentions radians.
 
 **Make it your own.** Ask for the length of a vector or the projection of one vector on another.
 
