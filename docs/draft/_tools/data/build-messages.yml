@@ -123,7 +123,7 @@ groups:
       - shown: 'ctm-stack: STACK cards without `cas:` use Maxima (the default); set `stack: cas: sympy` to keep SymPy.'
         find: 'STACK cards without `cas:` use Maxima (the default)'
         fix: 'Every course with STACK cards sees this once. Write `stack: cas: maxima` or `stack: cas: sympy` in `_quarto.yml` to choose, and the message goes away.'
-  - title: Notes
+  - title: Other output
     intro: 'The render goes on, and `strict: true` does not stop it.'
     messages:
       - shown: '<label>: <n> of <n> published variants were approved by an agent only'

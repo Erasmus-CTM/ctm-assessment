@@ -47,7 +47,7 @@ class Warnings(unittest.TestCase):
     def test_the_allow_list_has_narrow_entries_with_a_reason(self):
         data = yaml.safe_load((TOOLS / 'allowed-warnings.yml').read_text(encoding='utf-8'))['allowed']
         self.assertEqual(data[0]['page'], 'feedback/without-ai-demo.qmd')
-        # Only a page whose job is to show a message is allowed. The note that an agent alone approved some variants is
+        # Only a page whose job is to show a message is allowed. The line that says an agent alone approved some variants is
         # ordinary output at approval: agent, so no STACK page has an entry.
         self.assertEqual(len(data), 1)
         self.assertTrue(all(e['reason'] and e['contains'] for e in data))
