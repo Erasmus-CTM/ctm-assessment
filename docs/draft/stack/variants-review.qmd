@@ -74,7 +74,7 @@ The review page marks every agent decision as "Decided by agent", with the agent
 
 Set `approval` under `ctm-assessment: variants:`, for the whole project or for one page. The three levels (`required`, `agent` and `optional`) work the same for STACK cards as for math exercises. [Who approves](../math/variants.qmd#who-approves) explains them once, and [What the build says](../math/variants.qmd#what-the-build-says) lists the messages. On a card, **Not approved** appears above each variant that nobody approved.
 
-**This documentation site uses `approval: agent`.** An AI agent (Claude Sonnet 5.5 via Claude Code) approved the variants of its STACK cards, with a reason for each, and no person has checked them. The decisions are in the repository under `docs/draft/_variants/`. The cards show no "Not approved" label.
+**This documentation site uses `approval: agent`.** Agents approved the STACK examples. Each decision records the agent and its reason in `docs/draft/_variants/`. These examples have no recorded human approval. The cards show no "Not approved" label.
 
 ## What students see
 
