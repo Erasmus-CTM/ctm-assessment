@@ -90,15 +90,15 @@ A misspelled key does nothing, and what you see depends on where you wrote it.
 | Where you wrote it | What happens | What to do |
 |---|---|---|
 | Under `ctm-assessment:` or `ai-feedback:` | A warning names the key and lists the valid ones. The key is ignored. | Use a name from the table above. |
-| In a `#|` line of a math or Python exercise | A warning names the line and the closest valid option. The option is ignored. | Use the name it suggests. |
+| In a `#|` line of a math or Python exercise | A warning names the option and, when one is close, the option you probably meant. The option is ignored. | Use the right name from the reference of that part. |
 | Under `math-exercise:`, `py-exercise:`, `stack:` or `pyodide:`, or in a `#|` line of a STACK card | Nothing. The key is ignored without a message. | Compare the spelling with the table above or with the reference of that part. |
 
 For example, this header has a typo:
 
-````markdown
+```yaml
 ctm-assessment:
   stop-aftr: 30
-````
+```
 
 The render prints a warning like "ctm-assessment: unknown option stop-aftr ... is ignored", and students keep the default time. Write `stop-after` to fix it. To make these warnings stop the render, add `strict: true` under `ctm-assessment:`. It stops the render on any warning from a CTM filter. It does not stop on warnings that Quarto or another filter prints. See [Troubleshooting](troubleshooting.qmd#a-warning-about-an-unknown-option).
 

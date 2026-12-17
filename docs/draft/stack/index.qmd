@@ -40,11 +40,7 @@ To follow this page, save [polynomial-expansion.xml](questions/polynomial-expans
 
 {{< include ../_examples/stack-expand-product.qmd >}}
 
-A variant is one set of random numbers. Whose approval counts is your choice. [Variants and review](variants-review.qmd) explains all three levels.
-
-- **Ask first (the default, `required`).** The render stops until a person has approved at least one variant. The card shows only approved variants.
-- **Let an AI agent approve (`agent`).** A person or an agent may approve. The agent gives a reason for each decision, and a person can override it.
-- **Publish without approval (`optional`).** The card shows the variants that the tool proposes, with the label **Not approved** above it. The render also prints two warnings for each card.
+A variant is one set of random numbers. By default a person approves the variants before students see them. You can also let an AI agent approve them, or skip the approval. [Who approves](../math/variants.qmd#who-approves) explains the three levels. They work the same for cards, and [Variants and review](variants-review.qmd) shows the steps.
 
 Set the level in your `_quarto.yml` or in a page header:
 

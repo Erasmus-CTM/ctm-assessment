@@ -145,7 +145,7 @@ window.addEventListener('message', function (event) {
 parent.postMessage({protocol: 'ctm-variant', type: 'ready', label: 'variant-tangent'}, '*');
 ```
 
-This page shows the source only. When a generated exercise appears for students depends on who must approve it. See [Who approves](../math/variants.qmd#who-approves).
+This page shows the source only. Students see a generated exercise once a variant is approved, or at once with `approval: optional`. See [Who approves](../math/variants.qmd#who-approves).
 
 ## Limits
 

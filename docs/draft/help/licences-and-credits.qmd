@@ -20,7 +20,7 @@ engine: markdown
   - The bundle of the Anthropic SDK for the AI feedback (MIT, with the licences of the packages it bundles: Apache-2.0, MIT, Unlicense and BSD-3-Clause).
   - pyodide-interaktiv, our fork of quarto-pyodide, which runs the Python cells (AGPL-3.0-or-later with a Quarto Rendered Output Exception).
   - JSXGraph (MIT or LGPL-3.0-or-later).
-  - STACK, whose Maxima files and test data the STACK cards use: GNU General Public License version 3. Some of its files say "or later".
+  - STACK, whose Maxima library, grammar and messages the STACK cards use: GNU General Public License version 3 (its `COPYING`). Some of its files say "or later", and its Maxima library files say version 2.
   - Maxima, which runs STACK cards in the browser: GNU General Public License version 2. Its own files carry other notices in places.
   - ECL (Embeddable Common Lisp), the Lisp system that Maxima runs on: LGPL-2.1-or-later. A few of its files have other terms. It comes with GMP (LGPL-2.1-or-later) and the Boehm garbage collector.
 

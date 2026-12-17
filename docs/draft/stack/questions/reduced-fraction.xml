@@ -22,7 +22,7 @@
       <text>ta:2/3;</text>
     </questionvariables>
     <specificfeedback format="html">
-      <text>&lt;p&gt;[[feedback:prt1]]&lt;/p&gt;</text>
+      <text/>
     </specificfeedback>
     <questionnote format="moodle_auto_format">
       <text>Reduce 12/18</text>

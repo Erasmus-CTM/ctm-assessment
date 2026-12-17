@@ -19,7 +19,7 @@ Here is what each part of that exercise does:
 - `{.py-exercise}` starts the exercise. Write the dot.
 - `label` is a short name that is unique on the page. Saved code is kept under it.
 - The code above `## TESTS ##` is what students see and edit. Leave a gap for them to fill. A `TODO` comment shows where.
-- Each top-level Python statement below `## TESTS ##` is one test. A statement that sets something up, such as an `import`, counts as a test that passes. [Stronger checks](checkers.qmd#rules-for-the-tests) has the details. Students do not see the tests. They see the message of a test that failed.
+- Each statement below `## TESTS ##` that is not indented is one test. A statement that sets something up, such as an `import`, counts as a test that passes. [Stronger checks](checkers.qmd#rules-for-the-tests) has the details. Students do not see the tests. They see the message of a test that failed.
 - `assert` checks that something is true. The text after the comma is the message.
 
 Students can also press **Reset** to get the starter code back. **Shift+Enter** works as **Check**.

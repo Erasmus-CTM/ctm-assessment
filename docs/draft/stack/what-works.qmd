@@ -104,4 +104,4 @@ Compare a few answers in Moodle too, when the marks matter.
 
 - The page is for practice. The answers are in the page source.
 - Students must type `*` for a product, as in `2*x`, unless the question also accepts `2x`. The card shows how it read their answer.
-- A long calculation shows a **Stop** button after 20 seconds. You can change the time with `stop-after` in the [settings](../help/settings.qmd). If students do not press it, a check on the Maxima engine gives up after about 30 seconds, and on the SymPy engine after about two minutes. Students then see a message and can try again.
+- A long calculation shows a **Stop** button after 20 seconds (`stop-after` in the [settings](../help/settings.qmd)). On the Maxima engine a check gives up after 30 seconds, or a minute for an equivalence argument. Keep `stop-after` below 30 there, or the button never appears. On the SymPy engine it gives up after two minutes, or six times `stop-after` if that is longer. Students then see a message and can try again.
