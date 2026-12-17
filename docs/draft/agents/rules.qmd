@@ -15,7 +15,7 @@ filters:
   - ctm-assessment
 ```
 
-- Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order. One line may stand before `ctm-assessment`: the `tab-ids.lua` filter that [links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) need. Add it only when the teacher wants links to tab titles.
+- Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order. One line may stand before `ctm-assessment`: the `tab-ids.lua` filter that [links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) need. Add it when a page has tabs (with `markdown-lint: true` such a page warns without it) or when the teacher wants links to tab titles.
 - In a project, list `filters:` in `_quarto.yml`, not on each page.
 - Do not run `quarto add` for a single part, such as JSXGraph. A separate copy lands inside the package and the render warns that it is not used.
 - Do not edit `_extensions/`, unless a build message tells you to remove a folder there. The course's setup script puts the package there. See [Set up a course repository](../start/course-repo.qmd).
@@ -60,7 +60,7 @@ A hint and a solution are plain blocks after the exercise, as the table above sh
 
 ### Give every exercise a label
 
-Saved answers and AI feedback are kept under the label. Without a label the render warns that answers are not saved. Two exercises with one label stop the render. A STACK card needs a label that starts with a letter or digit and holds only letters, digits, `_`, `.` or `-`.
+Saved answers and AI feedback are kept under the label. Without a label the render warns that answers are not saved. Two math exercises, or two STACK cards, with one label stop the render; any other pair with one label only warns that answers are not saved. A STACK card needs a label that starts with a letter or digit and holds only letters, digits, `_`, `.` or `-`.
 
 Never change a label after students have used the page. They lose their saved answers.
 

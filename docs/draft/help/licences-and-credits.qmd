@@ -25,8 +25,8 @@ engine: markdown
 
 An example block that comes from course material says so under the example.
 
-::: {.callout-note}
-## This page is being written
+## Credits
 
-Funding and credits will be listed here.
-:::
+The CTM team develops CTM Assessment as part of the Erasmus+ project
+"Computational Thinking makes sense of Mathematics" (project 2023-1-NO01-KA220-HED-000166744).
+About the team: [Erasmus-CTM on GitHub](https://github.com/Erasmus-CTM).

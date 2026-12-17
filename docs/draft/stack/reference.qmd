@@ -13,4 +13,4 @@ A card is a code block that starts with `{.stack-question}`. It holds only lines
 ## Two settings that live elsewhere
 
 - **AI feedback** options such as `feedback-policy` are described in [AI feedback](../feedback/reference.qmd).
-- **Settings for the whole course**, such as `ctm-assessment: variants: approval`, are described in the [settings reference](../help/index.qmd).
+- **Settings for the whole course**, such as `ctm-assessment: variants: approval`, are described in the [settings reference](../help/settings.qmd).

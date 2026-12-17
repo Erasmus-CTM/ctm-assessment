@@ -111,7 +111,7 @@ These are the mistakes agents make most often. Find the message, then do what th
 | `ai-feedback: unknown option ...` | Same, for the `ai-feedback:` section. |
 | `markdown-lint: raw HTML ...` | Replace the HTML with the Markdown block the message names. |
 | `markdown-lint: .details without a title` | Add `title="..."` to the `.details` block. |
-| `markdown-lint: ... has tabsets, but Quarto drops the ids of ...` | Add the `tab-ids.lua` filter before `ctm-assessment`, as [Links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) shows, or do not link to tab titles. |
+| `markdown-lint: ... has tabsets, but Quarto drops the ids of ...` | Add the `tab-ids.lua` filter before `ctm-assessment`, as [Links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) shows. The warning comes for every page with tabs, with or without links. |
 | `ctm-assessment: a separately added JSXGraph extension ...` | Delete the folder `_extensions/jsxgraph/jsxgraph`. |
 | `This page combines filters that use different ai-feedback versions` | Remove `ai-feedback` from `filters:` and delete the old `_extensions/ai-feedback` folder. |
 | `A block is either ... or ..., not both` | A block has two reveal classes, such as `.hint` and `.details`. Keep one. |

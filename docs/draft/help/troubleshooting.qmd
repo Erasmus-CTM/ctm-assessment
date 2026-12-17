@@ -1,0 +1,119 @@
+---
+title: "Troubleshooting"
+description: "What to do when a page does nothing, the render stops, or a message appears."
+engine: markdown
+---
+
+Find your problem by what you see. Each entry says what is wrong and what to do.
+If the render stopped with a message, look it up in the [index of build messages](#index-of-build-messages) at the end.
+
+## A page does nothing when I open the file
+
+You double-clicked the HTML file, so the address starts with `file://`. Exercises need
+a web address that starts with `http://` or `https://`. From a file, a math check says
+"The input could not be processed", and a Python exercise reports a `SecurityError`
+about a worker.
+
+Do one of these:
+
+- Run `quarto preview practice.qmd` and open the address it prints.
+- Open a terminal in the folder of the rendered site and run `python -m http.server`. Then open `http://localhost:8000`.
+- Publish the site. Students then open its web address. See [Set up a course repository](../start/course-repo.qmd).
+
+An HTML file sent by email works the same way, so it does not work for students either.
+
+## The package does not install, or the page shows plain code
+
+**Quarto is too old.** The package needs a minimum Quarto version. If yours is older,
+Quarto stops with "The extension CTM Assessment is incompatible with this quarto version."
+Check yours with `quarto --version` and [install a newer one](https://quarto.org/docs/get-started/).
+
+{{< include ../_generated/package-version.md >}}
+
+**The page shows plain code, or Quarto prints "Starting python3 kernel".** Quarto did not
+leave the exercise to CTM Assessment. Check two things:
+
+- The exercise starts with a dot, as in `{.math-exercise}` or `{.py-exercise}`. The older form without the dot needs `engine: markdown` in the page header on Quarto newer than 1.8.
+- The page or `_quarto.yml` has `filters: [ctm-assessment]`.
+
+Adding `engine: markdown` to the page header always tells Quarto not to start Jupyter. Every page of this documentation has it.
+
+**Quarto cannot find the filter `ctm-assessment`.** Run `quarto add` again in your project folder.
+See [Quick start](../start/install.qmd#if-something-goes-wrong).
+
+## `quarto add` fails on Windows
+
+On Windows, use the address that ends in `.zip`:
+
+```sh
+quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip
+```
+
+Quarto on Windows opens a downloaded archive as a ZIP. The `.tar.gz` file has the same files,
+but Quarto stops with `InvalidDataException`. If you need the `.tar.gz`, download it first
+and install the local file: `quarto add ctm-assessment.tar.gz`.
+
+## A STACK card asks for the Maxima package
+
+The render says "Stage the owned runtime-… package for cas: maxima". The Maxima files are
+not in your course folder. Download them once:
+
+```sh
+python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
+```
+
+To skip the download, choose SymPy for the card. Both ways are on [Maxima files](../stack/maxima-runtime.qmd)
+and [Maxima or SymPy](../stack/choose-backend.qmd).
+
+## An API key in the page header or `_quarto.yml`
+
+The render stops with "... looks like a credential. Remove it." A key named `api-key`,
+`key`, `token`, `secret`, `password` or `authorization` is in a page header or in `_quarto.yml`.
+Quarto publishes metadata with the site, so everyone could read the key. Delete the line.
+Students enter their own key in the Feedback settings. See [Providers and privacy](../feedback/providers-and-privacy.qmd).
+
+## Two exercises with the same label
+
+Every exercise needs its own `#| label:`. What happens when two share one depends on the kind:
+
+- **Math exercises.** The render stops with "duplicate question id". Change one label.
+- **STACK cards.** The render stops with "duplicate STACK label".
+- **Python exercises and other kinds.** The render goes on and prints a warning that says "not saved". Students' answers on those exercises are not saved. Change one label.
+
+Start every label with a word for the page, such as `week3-tax`, so that two pages never clash.
+
+## A warning about an unknown option
+
+The render prints a warning that names the key. For example "unknown option tab-link" or
+"`#| tolerence` is not an option of math-exercise (did you mean `tolerance`?)". You misspelled a key,
+so CTM Assessment skips it.
+The exercise is built without it, so a misspelled `tolerance` leaves the tolerance off.
+
+Correct the spelling. The message lists the valid keys, or names the closest one.
+The full list is in [Settings](settings.qmd#every-setting) and in the reference of each part.
+To make these warnings stop the render, add `strict: true` under `ctm-assessment:`.
+
+## A page with variants will not render
+
+The render stops with "required variants publishing needs at least one current approved variant".
+The page has generated variants, and nobody has approved one at the level your course asks for.
+Variants of a task pool need no approval.
+
+- Review and approve the variants. See [Variants](../math/variants.qmd#review-and-approve) for math exercises and [Variants and review](../stack/variants-review.qmd) for STACK cards.
+- Or choose who must approve. `approval: agent` also accepts an AI agent's approval, and `approval: optional` needs none. See [Who approves](../math/variants.qmd#who-approves).
+
+At `agent` and `optional` the render prints a warning for each page with variants, so a build with `strict: true` stops.
+
+A change to the mathematics or the marking makes earlier approvals stale, so a page that rendered yesterday can stop today.
+
+## A check runs for a long time
+
+After 20 seconds a **Stop** button appears. You can change the time with `stop-after` in the [settings](settings.qmd).
+
+## Index of build messages
+
+This is a list of messages that the build prints, with what each one means.
+It comes from the code, so a message here is one the package really prints.
+Angle brackets stand for the parts that change.
+
+{{< include ../_generated/build-messages.md >}}

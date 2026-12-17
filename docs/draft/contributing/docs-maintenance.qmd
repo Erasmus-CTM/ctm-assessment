@@ -1,0 +1,144 @@
+---
+title: "Documentation maintenance"
+description: "Build and test this site, keep its tables in step with the code, write examples, renew the approvals of the STACK cards, and run Vale."
+engine: markdown
+---
+
+This site is a Quarto website in `docs/draft/`. It uses the package itself, built from the same commit. The pages have no copy of any package code.
+
+[Writing style](writing.qmd) has the rules for the text. This page is about the machinery.
+
+## Build the site
+
+```sh
+python docs/draft/_tools/build.py --install-only
+python docs/draft/_extensions/ctm-stack/stage-native.py --download --output docs/draft/_ctm-stack-native
+python docs/draft/_tools/build.py --skip-install
+python -m http.server 8000 --directory docs/draft/_site
+```
+
+The first command installs the package from this commit into `docs/draft`. The second stages the Maxima runtime that the STACK cards need. Skip it if you do not build those pages. The third command does the rest:
+
+1. It writes the generated tables into `_generated/` ([below](#generated-tables)).
+2. It renders the site with Quarto into `docs/draft/_site`.
+3. It stops on any warning of the CTM filters.
+
+Run `build.py` without `--skip-install` to do the install in the same call. `--review-refs` builds against other part commits, and `--workspace` shortens the build folder on Windows. Leave out `--profile draft` on your computer. That profile is for the published site, which loads one shared Maxima runtime from a fixed address.
+
+A warning stops the build because a warning means that a filter did not do what the page asked. Two kinds of page may have one: a page whose job is to show a message, and a page whose STACK cards publish variants that an agent approved. `docs/draft/_tools/allowed-warnings.yml` names each page and the text, with a reason. A card with no approved variant, or with a stale one, is not covered and still stops the build.
+
+## Test the site
+
+```sh
+CTM_DOCS_REQUIRE_BUILD=1 python -m unittest discover -s docs/draft/_tools/tests
+python -m unittest discover -s tests -p 'test_public_text.py' -k text_removed_earlier -k no_text_calls
+```
+
+With `CTM_DOCS_REQUIRE_BUILD=1`, a missing build is a failure. Without it, the tests that need a build skip themselves. The tests check:
+
+- the skeleton of the site: every section has an index with a title and a purpose, the teacher menu and the developer menu are separate, the draft banner and the `noindex` tag, the licence footer, `engine: markdown` on every page, and no page that lists `filters:`;
+- the build: how warnings are read, the allow list, and the name of the shared runtime folder;
+- the generated tables against the code ([below](#generated-tables));
+- the source filter for examples ([below](#examples));
+- the Vale file patterns ([below](#vale)).
+
+`tests/test_public_text.py` reads every page and example under `docs/draft` too. It keeps text that the project removed on purpose from coming back. It also checks how the pages describe the Maxima runtime.
+
+`docs-draft.yml` runs the build, these tests, Vale and an offline link check. Every internal link and anchor in the built site must resolve. Nightly, and on a pull request with the label `docs-smoke`, it also opens every page in Chromium and reports console errors (`docs/draft/_tools/smoke.cjs`). Nightly it builds once with the newest Quarto. [CI and code owners](ci.qmd#publishing) says how the site goes live.
+
+## Generated tables {#generated-tables}
+
+Tables of options, languages, titles and versions come from the installed package. `docs/draft/_tools/generate.py` writes them into `docs/draft/_generated/`, which Git ignores. A page pulls one in with an `include` shortcode. Never edit a generated table.
+
+| Table | Comes from |
+|---|---|
+| Options of math exercises, Python exercises, STACK cards and AI feedback | The `options.yml` of math-exercise, py-exercise, ctm-stack and ctm-libs |
+| Options of Python cells (`explore-options`) | `docs/draft/_tools/options/pyodide-interaktiv.yml` |
+| The page-wide settings table | The `options.yml` of ctm-libs |
+| The overview of every setting (`settings-overview`) | The `options.yml` files and the cell options of each part |
+| The index of build messages in Help | `docs/draft/_tools/data/build-messages.yml`. Each entry names a piece of the message as the code writes it, and the generator stops when the code no longer has it |
+| Feedback policy fields | `docs/draft/_tools/data/policy-fields.yml`, checked against the keys that `feedback-core.js` accepts |
+| Languages and the titles of reveals | The message catalogues of ctm-libs |
+| Package version, components and the versions-and-sources table | `.private-extensions/resolved-repos.json` and the pin files of the installed package |
+| Exit codes of `migrate-project.py` | A list in `generate.py` that a test compares with the script |
+
+To document a new option, declare it in the part's `options.yml`: its `key`, `where` (`cell`, or `settings` with a `section`), `type`, `description` and `example`. Then re-pin the part. The table follows on the next build.
+
+The tests keep the files and the code in step, both ways. An option that the code reads and the file lacks fails the build. So does an option in the file that no code reads. For a `choice` option, the allowed values and a literal default must match the code. The checker is `options_drift.py`. Each of the four parts that declare options carries an identical copy, and so does `docs/draft/_tools`. `tools/ci/check-options-drift-copies.py` fails when the copies differ. Change one copy and you change all five.
+
+A clean checkout has no `_generated/`, but `quarto add` reads every page and fails on a missing include. `build.py` writes a placeholder for each missing table first. `generate.py` then replaces them, and a placeholder left over stops the build.
+
+## Examples {#examples}
+
+Every live example is a file, `docs/draft/_examples/<section>-NAME.qmd`, that a page includes. [Writing style](writing.qmd#a-good-example) says what makes a good one.
+
+A filter, `docs/draft/_filters/example-source.lua`, shows the exact source under each live example. It runs before the package's filters, so it sees the block as the author wrote it.
+
+- **A block shows itself.** A `.math-exercise`, `.py-exercise`, `.stack-question`, `.jsxgraph` or `pyodide-python` block gets a panel with its own source, in the form it was written. The panel has a copy button.
+- **A whole example shows its file.** If the example holds more than the block, such as a hint, a solution, task text, context, tabs or a board, wrap it:
+
+  ````markdown
+  ::: {.example-file src="_examples/math-NAME.qmd" lang="markdown"}
+  {{{< include ../_examples/math-NAME.qmd >}}}
+  :::
+  ````
+
+  Here `src` is a path from the site folder, and the include is a path from the page. The page shows the example, then its whole file in one panel. Nothing inside gets a panel of its own. The panel's label is "Source of this example. Copy it into your own page."
+- **A file that an example needs shows its text.** An empty `.example-file` div with `src` and `lang="yaml"` or `lang="python"` becomes a panel labelled with the file's name. Use it for a policy file or a `.py` file.
+- **Activities live in files.** A `.ai-feedback` activity is never written inline. Keep it in `_examples/` and include it, so that the panel shows the file byte for byte.
+
+Each panel has the class `ai-feedback-ignore`, so its source never reaches the context of AI feedback.
+
+Keep these rules too:
+
+- A panel pasted into a fresh project with only the package installed renders and behaves the same. If a reader must also save a file or add a line to the page header, say so right above the example.
+- Use the dot form, `{.math-exercise}` and `{.py-exercise}`.
+- Prefix every label with its section, such as `py-total-loop`, so that two pasted examples never clash.
+- Write tests with the right answer and at least one mistake that students really make, with `raw("...")`.
+- `#| task:` is read by the AI only. Students never see it. Write the task as plain text above the exercise.
+
+## Renew the approvals of the STACK cards {#renew-the-approvals-of-the-stack-cards}
+
+The site uses `approval: agent` (set in `docs/draft/_quarto.yml`). The decisions for each live STACK card are in `docs/draft/_variants/`. A change of the ctm-stack pin, the Maxima runtime or the checker wheel can make the Maxima approvals stale. The strict build then stops until an agent renews them. Approvals do not depend on the Python version of the machine that builds the site. Any Python 3.12 or later, on your computer or in CI, keeps them current. SymPy must be 1.13.3.
+
+`docs/draft/_tools/cards.py` runs ctm-stack's agent commands for these cards. Each card is a file `_examples/<label>.qmd` whose label starts with `stack-`, such as `stack-rational`. A page of `stack/` includes it. The variants tool reads a card from one page, so `cards.py` copies the card to a temporary `stack/_src-<label>.qmd`, runs the command and removes that copy by its exact path. If such a file is left over, the tool stops and tells you to remove it by hand.
+
+```sh
+python docs/draft/_tools/build.py --install-only
+python docs/draft/_extensions/ctm-stack/stage-native.py --download --output docs/draft/_ctm-stack-native
+python docs/draft/_tools/cards.py approve-again --agent "NAME"
+```
+
+Run `approve-again` after a pin move. It renews stale approvals whose answers did not change. A card with nothing to renew says so, and that is not an error. `approve-again` does not read changed text. When a card changed, or you want new variants, use these commands:
+
+```sh
+python docs/draft/_tools/cards.py generate stack-rational
+python docs/draft/_tools/cards.py export stack-rational --out proposals
+python docs/draft/_tools/cards.py decide stack-rational --agent "NAME" --decisions decisions.json
+```
+
+- `generate` makes new proposals.
+- `export` writes one file for each card, to read.
+- `decide` takes one card, and a `decisions.json` with a reason for each variant, approved or rejected.
+- `NAME` is the model and tool that decides, for example `"Claude Sonnet 5.5 via Claude Code"`.
+
+An agent makes these decisions and the tool records them. An agent records decisions only with these commands, never by editing `_variants/` by hand, and never as a person. A person can still approve or reject variants on the review page, and that decision wins. [Variants and review](../stack/variants-review.qmd#review-by-an-agent) describes the review itself.
+
+## Vale {#vale}
+
+Vale checks the style rules of [Writing style](writing.qmd). Its files are `docs/draft/.vale.ini` and `docs/draft/_styles/CTM/`:
+
+| Rule | Level | What it catches |
+|---|---|---|
+| `Jargon` | error | Point codes such as X12, internal code names, numbered steps, version archaeology and 40-digit commit hashes. |
+| `SentenceLength` | warning | A sentence of more than 30 words. |
+| `Passive` | warning | The passive voice. |
+| `Hedging` | warning | Stock hedges. |
+
+CI runs Vale 3.9.1 and fails on errors only. Run it from the repository root:
+
+```sh
+vale --config docs/draft/.vale.ini docs/draft
+```
+
+`.vale.ini` lists the pages that Vale checks. It names each section folder, and the pages of "For developers" one by one. Add a new page to that list when it has a new name. The test `test_build.py` fails when a page is not matched. The style guide itself is exempt, because it has to name the words it bans. Generated tables and installed extensions are not styled.

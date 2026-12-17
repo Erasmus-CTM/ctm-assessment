@@ -1,5 +1,7 @@
 # Documentation
 
+New documentation (draft): [https://erasmus-ctm.github.io/ctm-assessment/docs/](https://erasmus-ctm.github.io/ctm-assessment/docs/)
+
 [Back to the project](../README.md)
 
 ## For course authors

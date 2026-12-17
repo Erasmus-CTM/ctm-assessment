@@ -92,6 +92,38 @@ class Generated(unittest.TestCase):
         for _, _, link in generate.OPTION_FILES:
             self.assertTrue((PROJECT / 'agents' / link).resolve().is_file(), link)
 
+    def test_the_settings_overview_lists_every_settings_key_of_every_section(self):
+        text = (GEN / 'settings-overview.md').read_text(encoding='utf-8')
+        sections = set()
+        for name, data in generate.load_all(PROJECT).items():
+            for option in data['options']:
+                if option['where'] == 'settings':
+                    sections.add(option['section'])
+                    self.assertIn('| `%s:` | `%s` |' % (option['section'], option['key']), text, '%s: %s' % (option['section'], option['key']))
+        self.assertEqual(sections, set(generate.SECTION_ORDER))
+
+    def test_the_overview_marks_settings_that_an_exercise_can_also_set(self):
+        text = (GEN / 'settings-overview.md').read_text(encoding='utf-8')
+        self.assertRegex(text, r'\| `ctm-assessment:` \| `save` \| answers \| project, folder, page, exercise')
+        self.assertRegex(text, r'\| `ctm-assessment:` \| `variants` \| – \| project, folder, page \|')
+
+    def test_the_build_message_index_only_names_messages_the_code_still_has(self):
+        text = (GEN / 'build-messages.md').read_text(encoding='utf-8')
+        self.assertIn('duplicate question id', text)
+        data = yaml.safe_load((TOOLS / 'data' / 'build-messages.yml').read_text(encoding='utf-8'))
+        code = ''.join(p.read_text(encoding='utf-8', errors='replace') for p in EXTENSIONS.rglob('*') if p.suffix in generate.MESSAGE_SOURCES and p.is_file() and p.stat().st_size < 3_000_000)
+        for group in data['groups']:
+            for entry in group['messages']:
+                self.assertIn(entry['find'], code, entry['shown'])
+
+    def test_the_version_table_names_the_runtimes_in_plain_words(self):
+        text = (GEN / 'versions-and-sources.md').read_text(encoding='utf-8')
+        pin = json.loads((EXTENSIONS / 'ctm-libs' / 'runtime' / 'pyodide-sympy.json').read_text(encoding='utf-8'))
+        self.assertIn('| Pyodide (Python in the browser) | `%s` |' % pin['pyodide'], text)
+        self.assertIn('| SymPy in the browser | `%s` |' % pin['sympy'], text)
+        self.assertNotIn('assets.json', text)
+        self.assertNotIn('.yml', text)
+
     def test_generated_files_say_they_are_generated(self):
         for path in GEN.glob('*.md'):
             if path.name != 'package-version.md':

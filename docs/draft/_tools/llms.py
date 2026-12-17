@@ -28,6 +28,7 @@ HEADER = re.compile(r'\A---\n(.*?)\n---\n', re.S)
 INCLUDE = re.compile(r'^\{\{<\s*include\s+(\S+?)\s*>\}\}[ \t]*$', re.M)
 PANEL = re.compile(r'^::: \{\.example-file src="([^"]+)"(?: lang="([^"]+)")?\}(?:\n(.*?))?\n:::[ \t]*$', re.S | re.M)
 LINK = re.compile(r'(\]\()([^)\s]+)(\))')
+TRY_IT = re.compile(r'^Try it above\..*\n\n?', re.M)
 COMMENT = re.compile(r'<!--.*?-->\n*', re.S)
 
 INTRO = ('CTM Assessment adds exercises, STACK questions, Python editors and AI feedback to Quarto pages. '
@@ -150,9 +151,9 @@ def rewrite_links(text, source, project, known, base):
         return found.group(0)
     out, open_fence = [], None
     for line in text.split('\n'):
-        opening = re.match(r'^(`{3,}|~{3,})', line)
+        opening = re.match(r'^[ \t]*(`{3,}|~{3,})', line)
         if open_fence:
-            if opening and opening.group(1)[0] == open_fence[0] and len(opening.group(1)) >= len(open_fence) and not line[len(opening.group(1)):].strip():
+            if opening and opening.group(1)[0] == open_fence[0] and len(opening.group(1)) >= len(open_fence) and not line.strip()[len(opening.group(1)):].strip():
                 open_fence = None
             out.append(line)
         elif opening:
@@ -169,6 +170,8 @@ def render_page(relative, header, source, project, known, base):
         raise LlmsError('%s has no title' % relative)
     body = expand(split(source)[1], source, project)
     body = rewrite_links(body, source, project, known, base)
+    body = body.replace('{{{<', '{{<').replace('>}}}', '>}}')  # Quarto's escaped shortcode, as the page shows it
+    body = TRY_IT.sub('', body)  # the examples run on the site, not in a text file
     lines = ['# %s' % title, '']
     if header.get('description'):
         lines += ['> %s' % header['description'], '']

@@ -2,7 +2,9 @@
 
 This course uses the CTM Assessment package in `_extensions/`. Read this file before you write or change a page.
 
-It describes the version that is installed here. The exact parts and commits are in `_extensions/ctm-assessment/resolved-repos.json`. The website may describe a newer version. Where it differs from this file or from the `options.yml` files below, this folder is right for this course.
+This file is for course projects that use the package. If you work on CTM Assessment itself, follow the developer pages instead.
+
+The file describes the version installed here. The exact parts and commits are in `_extensions/ctm-assessment/resolved-repos.json`. The website may describe a newer version. Where it differs from this file or from the `options.yml` files below, this folder is right for this course.
 
 The guide for agents on the website, as one text file: https://erasmus-ctm.github.io/ctm-assessment/docs/llms-full.txt (the index of all pages is https://erasmus-ctm.github.io/ctm-assessment/docs/llms.txt).
 
@@ -13,9 +15,9 @@ The guide for agents on the website, as one text file: https://erasmus-ctm.githu
    - `::: {.reading-step title="Go deeper"}` and `::: {.details title="Table of values"}` for text that stays closed.
    - `::: {.embed src="applet.html" title="What it shows" height="600px"}` for a page inside the page.
    - `::: {#my-target}` and `:::` on the next line for the target of a link.
-2. List `filters: [ctm-assessment]` once, in `_quarto.yml`. Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter, and do not run `quarto add` for a single part. One line may stand before `ctm-assessment`: `- path: _extensions/ctm-assessment/tab-ids.lua` with `at: pre-ast`, which links to tab titles need. Add it only when the teacher wants those links.
+2. List `filters: [ctm-assessment]` once, in `_quarto.yml`. Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter, and do not run `quarto add` for a single part. One line may stand before `ctm-assessment`: `- path: _extensions/ctm-assessment/tab-ids.lua` with `at: pre-ast`, which links to tab titles need. Add it when a page has tabs (with `markdown-lint: true` such a page warns without it) or when the teacher wants links to tab titles.
 3. Do not edit `_extensions/` or `.private-extensions/`. The package is installed there by a script (in a course made from the template: `python scripts/setup.py`).
-4. Open every exercise in the dot form: ` ```{.math-exercise}` or ` ```{.py-exercise}`. On a Quarto newer than 1.8, put `engine: markdown` in the page header, or Quarto sends the page to Jupyter.
+4. Open every exercise in the dot form: ` ```{.math-exercise}` or ` ```{.py-exercise}`. The older form without the dot needs `engine: markdown` in the page header on a Quarto newer than 1.8.
 5. Give every exercise its own `#| label:`. Never change a label after students have used the page: they lose their saved answers.
 6. Test every exercise. Write at least one right answer and one typical mistake that students really make.
    - A math exercise: `#| tests:` with `- name:`, `answers: [raw("...")]` and `expect: correct` or `expect: wrong`. Do not switch to `mode: custom` just to get tests.
@@ -107,10 +109,19 @@ The math exercise accepts any answer with the same value. Other checks (a number
 #| file: ../questions/polynomial-expansion.xml
 #| question: Expand a product (form-sensitive)
 #| variants: 3
+#| tests:
+#|   - name: expanded
+#|     answers: {ans: ta}
+#|     expect: correct
+#|   - name: still a product
+#|     answers: {ans: '(x+a)*(x+b)'}
+#|     expect: {status: partial, score: 0.5}
 ```
 
 - `file:` is a path from the page. Keep the exported Moodle XML as it is; use a card option when one does the job.
 - With `cas: maxima`, install Node 22 or 24 and download the Maxima files once, in the project folder: `python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native`. The folder is about 45 MB. Add `_ctm-stack-native/` to `.gitignore`.
+- `answers:` names each input of the question (here `ans`). A value is Maxima text and may use the question's variables.
+- A card whose question is random renders only after its variants are approved, or at `approval: optional` (see below).
 - A card takes only `#| key: value` lines.
 
 ## Approving generated variants
@@ -125,7 +136,7 @@ Variants made from `variables:` (math) or from a STACK card publish only after a
 
 - Generate proposals as often as you like. Math: `python _extensions/math-exercise/question-variants.py --project . --file PAGE.qmd --label LABEL generate25more`. STACK: the same with `_extensions/ctm-stack/question-variants.py`.
 - At `required`, do not approve. Tell the teacher which labels wait for review.
-- At `agent`, decide only with the agent commands and `--agent "NAME"` (your model and tool), with a reason for every decision, approvals as well as rejections. STACK: `question-variants.py agent-export`, then `agent-decide --decisions decisions.json`. Math: `variants-review.py --agent-export proposals.json`, then `--agent NAME --decisions decisions.json`. Approve a variant that fits the template and hits no exceptional case (a division by zero, a degenerate matrix, a repeated root, an answer that a typical mistake also gives). Otherwise reject it and name the case.
+- At `agent`, decide only with the agent commands and `--agent "NAME"` (your model and tool), with a reason for every decision, approvals as well as rejections. STACK: `python _extensions/ctm-stack/question-variants.py agent-export --project . --file PAGE.qmd --label LABEL --output proposals.json`, then `agent-decide --project . --file PAGE.qmd --label LABEL --agent "NAME" --decisions decisions.json`. Math: `python _extensions/math-exercise/variants-review.py --project . --file PAGE.qmd --label LABEL --agent-export proposals.json`, then the same with `--agent "NAME" --decisions decisions.json`. The export says how to write `decisions.json`. Approve a variant that fits the template and hits no exceptional case (a division by zero, a degenerate matrix, a repeated root, an answer that a typical mistake also gives). Otherwise reject it and name the case.
 - Never record a decision as a person. If a command refuses to run, stop and tell the teacher.
 - Never edit files in `_variants/` by hand.
 - Change the level only when the teacher has chosen it.
@@ -150,12 +161,14 @@ Variants made from `variables:` (math) or from a STACK card publish only after a
 | `seed: was removed` or `python-checkers: was removed` | Use generated variants, or `#| checker:` with `check(response, symbols)`. |
 | `Stage the owned runtime-v4 package for cas: maxima` | Download the Maxima files (see STACK cards), or use `cas: sympy`. |
 | `local assets do not support STACK questions` | A page with STACK cards cannot be built with `ctm-assessment: assets: local`. Use the default (`cdn`) or remove the cards. |
-| `required variants publishing needs at least one current approved variant` | Ask the teacher to approve, or, at `approval: agent`, decide with the agent commands. |
+| `required variants publishing needs at least one current approved variant` | Tell the teacher which labels wait for review. |
+| `agent variants publishing needs at least one current approved variant (by a person or an agent)` | Decide the variants with the agent commands (see Approving generated variants). |
+| `markdown-lint: ... has tabsets, but Quarto drops the ids of ...` | Add the `tab-ids.lua` filter before `ctm-assessment` (see the rules). Every page with tabs warns, with or without links. |
 
 If a message is not here, read it to the end. It usually says what to do.
 
 ## Report to the teacher
 
-Say which pages and exercises you added or changed, that the render finished with no warning and that the tests pass. Say what needs a human: variants waiting for review (at `approval: agent`, which ones you approved and why), the wording of AI feedback, the math itself, and anything you did not check, such as the look in a browser.
+Say which pages and exercises you added or changed. Say that the render finished with no warning and that the tests pass. Then say what needs a human. That means variants waiting for review (at `approval: agent`, which ones you approved and why), the wording of AI feedback and the math itself. Add anything you did not check, such as the look in a browser.
 
 Checks run in the student's browser, so a determined student can change them. Exercises are for practice, not for marks that count.

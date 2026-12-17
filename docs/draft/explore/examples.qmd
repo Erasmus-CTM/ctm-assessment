@@ -1,5 +1,5 @@
 ---
-title: "Python examples"
+title: "Python editor examples"
 description: "Python editors to copy: a plot you can change, an animation, a program that asks for input, and a worked example."
 engine: markdown
 ---
