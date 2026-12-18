@@ -60,3 +60,10 @@ Compute $2+2$: _[4]
 #|           pass
 Enter a value: ___[]
 ```
+
+```{math-exercise}
+#| label: partial-proof
+#| partial-credit: true
+#| context: none
+Compute $2+2$: _[4] and $3+3$: _[6].
+```

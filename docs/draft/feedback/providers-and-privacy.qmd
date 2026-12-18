@@ -27,20 +27,24 @@ Students open the ⚙ settings and fill in:
 - their **personal API key**,
 - a **model**. **Fetch models** lists what the service offers.
 
-The ▾ at the edge of the URL field lists services that work from a web page: OpenRouter, Cerebras, Google Gemini, Mistral, Claude (Anthropic), Ollama and LM Studio. The ⓘ button explains how to get a key for the chosen one. Any service with an OpenAI-compatible API works, for example your university's. If the service needs no key, leave the key field empty.
+The ▾ at the edge of the URL field lists OpenRouter, Cerebras, Google Gemini, Mistral, Claude (Anthropic), Ollama and LM Studio.
+The ⓘ button shows setup instructions for the chosen service. You can also try your university's OpenAI-compatible service.
+If the service needs no key, leave the key field empty.
 
 Claude works directly. Students choose **Claude (Anthropic)**, paste a key from the Claude Console and pick a model. Anthropic bills each request. A Claude.ai subscription does not include API access.
 
 Two things must be true for direct replies:
 
-- The service must accept requests from web pages (this is called CORS). The services in the list do.
+- The service must accept requests from your course site (this is called CORS).
+  With LM Studio, start its server and enable CORS. With Ollama, you may need to allow the course site in `OLLAMA_ORIGINS`.
 - The student's computer must reach the service. If you need a VPN, tell students.
 
 Free services may use what students send to improve their products. Read the terms of the service before you recommend it.
 
 ## Set defaults for your course
 
-You can preset the mode, the address and the model in `_quarto.yml` or in a page header. Students can still change them in the settings.
+You can preset the mode, the address and the model in `_quarto.yml` or in a page header.
+Students' saved settings for this site take precedence. To test your defaults, open the page in a fresh private window.
 
 ```yaml
 ai-feedback:
@@ -54,9 +58,12 @@ ai-feedback:
 
 ## Keys
 
-Never put a key in your project. Everything in the project goes online with the site. If a setting that looks like a key (`api-key`, `key`, `token`, `secret`, `password`, `authorization`) is in your header, the build stops. Students type their own key in the settings.
+Never put a key in your project. Someone who can read the project or the published page could find it.
+The build stops if it finds a setting such as `api-key` under `ai-feedback:`. Students type their own key in the settings.
 
-By default the settings and the key are forgotten when the student closes the tab. To keep them on the computer, add `storage: local`. Do not use this on shared computers.
+By default the settings and the key are forgotten when the student closes the tab.
+Students can choose **Remember on this device** to keep them. You can also set `storage: local` as the default.
+Use **This tab** on shared computers.
 
 ## What the request contains
 
@@ -66,9 +73,13 @@ A direct request contains:
 - the lesson text you chose (see [lesson text](context.qmd)),
 - your criteria and policy,
 - pictures, if the student added them,
-- for a Python exercise, the last result of **Check** or **Run**: whether the checks passed, and what the program printed. It is used only while it still matches the current code.
+- for a Python exercise, the result of **Check**, including how many tests passed and what the program printed,
+- for a Python editor cell, whether **Run** finished or reported an error, and text the program printed,
+- for a math exercise or STACK card, a summary of the last check when it still matches the answer.
 
-It does not contain the tests of a Python exercise, the expected answers of a math exercise, checker code or error traces. Plots and graphs are not sent. A graph exercise sends a short text summary of the graph, and sometimes a picture.
+Python results only go with the code that produced them. The page leaves out Python tests, checker code and error traces.
+It does not add the math answer key. A worked answer in your lesson text can still reach the AI.
+Python plots stay on the page. A [JSXGraph diagram](../jsxgraph/index.qmd) can send a text summary and a picture.
 
 ## Tell your students
 

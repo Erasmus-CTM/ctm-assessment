@@ -37,7 +37,8 @@ Both lead to the section **Answers & storage**.
 
 ## What is saved
 
-- Math answers, exactly as the student typed them.
+- Typed maths answers, lines of a calculation and the order students chose in a drag-and-drop question.
+- STACK answers and the version of the question the student worked on.
 - Python code from exercises and editor cells. The output is not saved.
 - If you change an exercise after a student answered it, the student sees "The
   exercise has changed since you answered." They can choose **Show your saved
@@ -57,6 +58,7 @@ Use one tab for each page. Two tabs can save different answers to the
 same exercise, and the browser cannot combine the edits.
 Before changing devices or clearing browser data, open **Answers & storage**
 and choose **Export my answers**. Check the copy before closing the page.
+If a warning says an answer is too large, make a separate copy of that answer before reloading. Other exercises on the same page can still save their answers.
 If saving is unavailable, copy your work before reloading.
 
 A reload starts a new Python session. Run the notebook cells that set up

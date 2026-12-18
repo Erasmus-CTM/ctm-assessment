@@ -30,22 +30,19 @@ Quarto replaces the installed copies with the new set.
 
 ## Update a course repository
 
-1. Open `quarto-extensions.yml`.
-2. If `ref` says `main`, you already follow the newest version. Run `python scripts/setup.py` to fetch it.
-3. To move to a particular version, open the [list of commits](https://github.com/Erasmus-CTM/ctm-assessment/commits/main), copy the full commit address (40 letters and digits), and paste it after `ref:`.
-4. Run `python scripts/setup.py`. The script prints the version it installed.
-5. Render and check the course (below).
-6. Commit `quarto-extensions.yml` and push.
-
-To go back, put the old `ref` in the file and run the script again.
+1. Open `quarto-extensions.yml` and note the current `ref`.
+2. To follow the latest code, use `ref: main`. For a particular version, copy the full address from the [list of commits](https://github.com/Erasmus-CTM/ctm-assessment/commits/main).
+   Paste all 40 letters and digits after `ref:`.
+3. Run `python scripts/setup.py` in your [course environment](course-repo.qmd#run-the-course-on-your-computer). The script prints the version it installed.
+4. Check the course below before you push any changes.
 
 ## Check your course after an update
 
-1. Run `quarto render`. Read every warning and fix it.
-2. Open the site with `quarto preview`. On each kind of page, press **Check** with a right answer and with a typical mistake.
-3. Run `python3 _extensions/ctm-assessment/migrate-project.py --check`. It should say "No old CTM installs found." If not, see [Move an older project](migrate.qmd).
-4. If your course has a `_extensions/ai-feedback` folder, delete it. It is no longer used.
-5. Commit and push. Your site builds again.
+1. Run `python3 _extensions/ctm-assessment/migrate-project.py --check --filters` (on Windows, use `python`).
+   It should say "No old CTM installs found." If it lists old folders or filters, see [Move an older project](migrate.qmd).
+2. Run `quarto render`. Read every warning and fix it.
+   An update can change a question or its marking. If approvals need renewing, [review the questions](course-repo.qmd#review-a-whole-course) and render again.
+3. Open the site with `quarto preview`. On each kind of page, press **Check** with a right answer and with a typical mistake.
+4. If you use Git, commit and push any changes to `quarto-extensions.yml`, your pages and the decisions in `_variants/`.
 
-If a page broke, go back to the old version (above) and tell the maintainers
-what you saw.
+If a page breaks, tell the maintainers what you saw. In a course set to a particular version, restore the previous commit address and run the installer again.

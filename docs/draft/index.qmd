@@ -43,6 +43,7 @@ Send the agent to [For AI agents](agents/index.qmd).
 | Activity | Start here |
 |---|---|
 | Type a math answer and check it | [Math exercises](math/index.qmd) |
+| Ask for a hint or advice on writing | [AI feedback](feedback/index.qmd) |
 | Complete a Python program and run tests | [Python exercises](python/index.qmd) |
 | Run and change code in a series of notebook cells | [Explore with Python](explore/index.qmd) |
 | Use a Moodle STACK question | [STACK questions](stack/index.qmd) |
@@ -52,6 +53,8 @@ Send the agent to [For AI agents](agents/index.qmd).
 
 Look up [settings](help/settings.qmd), options for [math](math/reference.qmd),
 [Python](python/reference.qmd), [STACK](stack/reference.qmd), or [Explore](explore/reference.qmd).
+Choose [what the AI reads](feedback/context.qmd) and [how much help it gives](feedback/hints-and-policies.qmd).
+To publish or review generated questions, see [Set up a course repository](start/course-repo.qmd).
 For a build or a check that does not work, see [Troubleshooting](help/troubleshooting.qmd).
 Each activity guide also has examples ready to copy.
 

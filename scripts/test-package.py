@@ -173,6 +173,7 @@ board.create('circle', [[0,0],1]);
     if native:
         assert 'installed-maxima' in html, 'the default (Maxima) STACK card is missing'
         assert 'ctm-stack-native' in html, 'a Maxima card loads the native runtime'
+        once(html, [('ctm-stack-runtime', 'runtime-files.js')])
     # Scripts are cacheable files, each once per page, none inlined (D1).
     once(html, SCRIPTS)
     assert 'var ME_CFG =' not in html, 'math-exercise must not inline its bundle'

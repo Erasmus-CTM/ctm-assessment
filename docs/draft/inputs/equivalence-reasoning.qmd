@@ -163,9 +163,12 @@ Check the other answers by hand. Type the typical mistakes into the page after y
 
 ## Loading time and exams
 
-The first **Check** on a page loads the Maxima program that does the checking. The download is about 4 MB when the server compresses it, and about 26 MB when it does not.
-The first check can take ten seconds or more. Later checks are quick. The page then works without a connection.
-For an exam, serve the page from a server that compresses files, and open it once before the exam. See [Exams](../exams/index.qmd).
+On a page with only these exercises, the first **Check** loads Maxima. A STACK question on the same page can start the download earlier.
+The files total 47.6 MB. With gzip compression on every file, the download is about 7.6 MB.
+The first check can take ten seconds or more. Later checks reuse the files while the page stays open.
+
+Keep the course server available. Before class, try a complete check in a fresh browser profile on the network students will use.
+The [exam site](../exams/index.qmd) provides a Python editor only. Use these exercises for practice.
 
 ## Use it in a STACK question
 

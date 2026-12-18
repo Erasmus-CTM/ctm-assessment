@@ -12,7 +12,8 @@ It also offers a download and, if you want, a hand-in string with their results.
 
 ## What is saved
 
-The page saves the code in the editor, for each exercise, and the result of the last **Check**.
+When saving is on, the page keeps the student's edits and the result of the last **Check**.
+Opening an exercise does not count as an attempt. If a student checks the starter code without changing it, the page keeps the result. It can use the starter code already on the page.
 When a student comes back, the code is there. The page shows "Last checked" with the date and the result, and does not run anything again.
 
 If you change an exercise after students used it, they see "The exercise has changed since you answered."
@@ -89,7 +90,7 @@ print(json.dumps(json.loads(text), indent=2))
 ```
 
 You see the student ID (`sid`), the quiz ID (`qid`) and the time (`ts`). For each exercise you see its label, how many tests passed, how many there were, and for each test whether it passed (`tests`).
-An exercise that was never checked, or whose code changed after its check, shows 0 of 0. The saved result counts only while saving is on, and code that is still the starter is not saved. The file `decode.py` in the
+An exercise that was never checked, or whose code changed after its check, shows 0 of 0. With saving on, a check of the unchanged starter still counts after a reload. The file `decode.py` in the
 [py-exercise repository](https://github.com/Erasmus-CTM/py-exercise/blob/main/decode.py) does the same and asks for the key and the string.
 
 The [py-exercise reference](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/reference.md#submission-mode) lists the limits of the saved result.
