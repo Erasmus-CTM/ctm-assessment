@@ -11,7 +11,7 @@ Feedback works in two ways. Students use **copy mode** or **direct reply**. This
 Copy mode is the default. The page builds the message and shows it. Students copy it and paste it into an AI chat they already use.
 
 - No account, no key and no setup.
-- The page sends nothing to an AI service.
+- Pressing **Feedback** in copy mode sends nothing to an AI service. **Fetch models** in settings contacts the selected service.
 - Students can read the whole message before they paste it. That includes your criteria and policy text.
 - Pictures are not in the message. Students attach them in their chat.
 
@@ -61,9 +61,34 @@ ai-feedback:
 Never put a key in your project. Someone who can read the project or the published page could find it.
 The build stops if it finds a setting such as `api-key` under `ai-feedback:`. Students type their own key in the settings.
 
-By default the settings and the key are forgotten when the student closes the tab.
-Students can choose **Remember on this device** to keep them. You can also set `storage: local` as the default.
-Use **This tab** on shared computers.
+### Who can read my key?
+
+| Who | What they can see |
+|---|---|
+| You and anyone using your browser profile | The key is in browser storage. The dots in the password field only hide it on screen. |
+| CTM activities | Exercises can ask the shared Feedback service for a reply. The settings they read tell them whether a key exists without returning the key itself. |
+| Your selected API service | **Fetch models** and direct requests send the key to the service if you entered one. Check the address before entering a key. |
+| The course teacher, the website host and CTM | They receive no automatic copy. Anyone who controls the page can change the scripts it runs. Only enter a key on sites you trust. |
+| Scripts on the page and other pages on the same origin | They can read storage available to them. A different course folder on the same GitHub Pages site is no protection. |
+| Other websites | The browser normally blocks access from a different origin. Extensions with access to the page may still read it. |
+
+The same origin means the same protocol, host and port. The course name keeps
+settings separate in normal use. It cannot stop another script on that origin
+from reading them. Use **Copy prompt** without entering a key if you are unsure.
+Use HTTPS for remote services.
+
+### How do I remove a key?
+
+Choose **This tab** on a shared computer. By default the browser keeps the
+settings through reloads. Restoring a tab or opening a copy can also restore
+its settings. **Remember on this device** keeps them across visits in this
+browser profile. Teachers can set that default with `storage: local`.
+
+In Feedback settings, press **Forget saved key**. If you change the API address, enter a key for the new service.
+Repeat this for separate tabs that hold their own copies. Changing to
+**Copy prompt** or deleting exercise answers alone does not remove a key.
+Clearing a key cannot recall requests already sent. If someone else may have
+seen it, revoke it with the provider.
 
 ## What the request contains
 

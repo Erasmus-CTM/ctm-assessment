@@ -209,10 +209,10 @@ def verify_deployment(site, lock):
             elif is_script(base):
                 unlisted.append(relative.as_posix())
             continue
-        if not is_script(file.name) or Path(base).name in expected:
+        if not is_script(file.name):
             continue
         form = listed_form(base)
-        if form not in SITE_SCRIPTS:
+        if file.name not in expected and form not in SITE_SCRIPTS:
             unlisted.append(relative.as_posix())
         else:
             folders.setdefault(form.rpartition("/")[0], set()).add(base.rpartition("/")[0])

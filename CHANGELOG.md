@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- The notebook now uses pyodide-interaktiv `6a0c376` from `release/1.10` and ctm-libs `462a62a`. With Pyodide 0.28 or later, interactive plots use the notebook session without loading Python twice. After a startup failure, press **Retry** before using the keyboard shortcut to run a cell.
+- **Feedback settings** now have a **Forget saved key** button. Switching services requires a key for the new address. The guide explains who can read a key. Notes inside hints and solutions stay within the same reading step.
+- Changing domain or decimal rules updates the approval preview and marks previous scores as out of date. Generated practice work survives a change of version.
+- Reset, Stop and Delete cancel queued notebook runs. If the editor cannot load, students see a warning and Run stays disabled. The progress picker remains available when zoomed.
+
+- The notebook now uses pyodide-interaktiv `466a3bf1` from `release/1.10` and ctm-libs `99002721`. With Pyodide 0.28 or later, interactive plots use the notebook session without loading Python twice. After a startup failure, press **Retry** before using the keyboard shortcut to run a cell.
 
 - Students can recover a checked Python starter, calculations and ordered proof steps. **Export my answers** now includes STACK. A warning stays with any answer too large to save. Clearing answers invalidates pending results. Removing a practice problem stops its active check.
 - Maths question tests match partial credit in the browser. Expanded and factored forms, reducible zero fractions and small coefficients have more precise checks.
@@ -12,7 +16,7 @@
 
 - Six Python examples now catch common mistakes such as floor division and comparing only the ends of a list. The guide covers saved answers, keyboard recovery and the limits of domain checking. STACK checks use the grading variables when deciding whether an approval still applies.
 
-- **Re-pin the teaching components.** The package now pins ctm-libs `d75d928e`, py-exercise `06095b41`, math-exercise `592867d1`, ctm-checkers `b8269d8c` and ctm-stack `aea7d1c6`. Pyodide-interaktiv and JSXGraph remain at their previous pins. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
+- **Re-pin the teaching components.** The package now pins ctm-libs `99002721`, py-exercise `0d42c64c`, math-exercise `6261f8b8`, ctm-checkers `f474c176` and ctm-stack `49a333b3`. JSXGraph remains at its previous pin. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
 
 - **Teacher guides and runtime context.** The home page helps teachers choose an activity or jump to the references. Installation and the guided practice page explain Quarto files and local Python prerequisites before the first tested example. The Help section explains which activities share Python state. The mixed-worker acceptance fixture checks notebook and Python exercise independence in both directions and records Check times; the offline guide no longer describes Python exercises as using the notebook worker.
 
