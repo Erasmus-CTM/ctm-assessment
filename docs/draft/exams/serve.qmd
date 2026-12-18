@@ -28,7 +28,7 @@ gets everything it can do. A page on plain HTTP still works, but with less.
 | | HTTPS | Plain HTTP |
 |---|---|---|
 | **Run** | Yes | Yes |
-| **Stop** | Interrupts the program. If it does not stop within two seconds, the page restarts Python. | Restarts Python. Variables are lost. The code in the editor stays. |
+| **Stop** | Interrupts the program. Python restarts if work remains or the interruption takes more than two seconds. The editor keeps the code. | Restarts Python. Variables are lost. The code in the editor stays. |
 | `input()` | Yes | No. The page says so. |
 
 Install your certificate on every exam computer, or use one from an authority

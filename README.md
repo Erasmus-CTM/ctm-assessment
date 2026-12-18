@@ -20,6 +20,13 @@ Choose one small learning goal. Start with an example that comes close, replace 
 - Compare a gentle hint with a worked explanation of the same problem.
 - Give feedback using the terminology and methods taught in your course.
 
+## Continue in Jupyter
+
+On a Python page, open **Settings**, then **Answers & storage** and **Export my answers**.
+Choose **Download Jupyter notebook (.ipynb)**. Run the setup cells first. Students can
+continue with their current code and follow links back to the course for checking
+and feedback. See the [guide to saving and export](docs/draft/pages/saving-and-progress.qmd#continue-in-jupyter).
+
 ## Choose the kind of help
 
 A useful hint leaves the student something to do. You can ask for one question,

@@ -134,7 +134,31 @@ Students can copy or download all their answers: open **Settings**, then
 all**, **Download .md** or **Download .html**. Use this for a student's own
 notes or a portfolio.
 
-To remove the button, add `export: false`:
+### Continue in Jupyter
+
+On a page with a Python editor or Python exercise, choose **Download Jupyter
+notebook (.ipynb)** in **Export my answers**. Open the file in Jupyter and
+select a Python 3 kernel with the packages your lesson uses. The download is
+built in the browser. It uses the code in each editor at download time, even
+if the student has not run it yet.
+
+- Run the setup cells first. An explicit `context: setup` cell becomes visible
+  in the notebook. Keep solutions out of setup. Cells marked `include: false`
+  are omitted, so a student may need to recreate definitions from those cells.
+- The notebook includes lesson headings, ordinary text, equations and current
+  Python attempts. It starts with empty outputs. Browser features, local data
+  files and interactive diagrams may need adapting in Jupyter.
+- Use the links to return to the lesson for grading and feedback. Changes in
+  Jupyter stay in the file. Paste edited code back into the exercise to check it.
+  Links need a lesson served over HTTP or HTTPS. Check that the addresses will
+  work for anyone you share the notebook with.
+
+The notebook option is unavailable in the Python editor's exam output mode.
+Before sharing, check the code for personal information. Keep a downloaded copy
+of important work. Browser saving can lose the latest edits in a crash, and
+clearing site data removes saved drafts.
+
+To remove the export button, add `export: false`:
 
 ```yaml
 ctm-assessment:
