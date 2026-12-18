@@ -102,7 +102,9 @@ Your approvals decide which variants students see. The page saves your decisions
 4. Stop the review tool with Ctrl-C in its terminal. Or leave it running and use a second terminal for the next step.
 5. Render again. Students now get one of the published variants at random. They can ask for another.
 
-A changed question may need a new review.
+Changing `check-domain` or the `decimals` comparison rule can change which answers earn credit. Review the affected variants again. The course preview shows the previous and current rules. Students keep their saved answers and see that an earlier mark is out of date.
+
+If you tested these options before they appeared in the preview, review those questions before removing a stricter rule. Older histories did not record it.
 The build needs Python with SymPy and PyYAML.
 
 ## Who approves

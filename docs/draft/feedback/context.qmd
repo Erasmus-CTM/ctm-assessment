@@ -55,7 +55,10 @@ Put the text in a block with the class `.ai-context` and an id. Then point to th
 
 In a writing activity, write `context="speed-notes"` as an attribute. In a code cell, write `#| context: speed-notes`.
 
-Any exercise on the same page can use a note, even from another tab.
+A note can be shared across tabs on the page. If you put a note inside a
+hint or solution, only activities inside that same box can use it.
+Keep the note to text and formulas. Feedback skips code blocks and worked
+solutions inside a shared note, even after a student opens the solution.
 Named notes have their own limit of about 6,000 characters in total.
 Feedback skips a note that is missing, empty or too long.
 

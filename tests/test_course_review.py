@@ -72,6 +72,44 @@ class CourseReview(unittest.TestCase):
         inputs["x"] = "17.5"
         self.assertNotEqual(first, course.preview(course.pending([("required", value)])))
 
+    def test_math_review_shows_current_rules_and_changes_in_both_directions(self):
+        default = {"mode": "equivalent", "vars": "x"}
+        strict = {**default, "decimals": "exact", "check-domain": True}
+
+        def preview(current, previous):
+            report = response(proposal(state="changed", grading=current, number=8,
+                                       studentView="Give an equivalent expression.", stack={}))
+            report["manifest"]["decisions"] = [{"n": 8, "snapshot": {"grading": previous}}]
+            return course.preview(course.pending([("required", report)])).decode()
+
+        exact = {"mode": "exact", "partial-credit": True}
+        changed = preview({**exact, "form-credit": 0.9}, {**exact, "form-credit": 0.1})
+        current, previous = changed.split("**Previous grading rules**")
+        self.assertIn("form-credit = 0.9", current)
+        self.assertIn("form-credit = 0.1", previous)
+        self.assertNotIn("form-credit", course.math_rules({"mode": "exact", "partial-credit": False}))
+
+        before, after = preview(default, strict), preview(strict, default)
+        for text in ("Domain check on", "Decimals must match exactly"):
+            self.assertIn(text, after.split("**Previous grading rules**")[0])
+            self.assertIn(text, before.split("**Previous grading rules**")[1])
+        for text in ("Domain check off (default)", "Close decimal values accepted (default)"):
+            self.assertIn(text, after.split("**Previous grading rules**")[1])
+            self.assertIn(text, before.split("**Previous grading rules**")[0])
+        self.assertNotIn("Previous grading rules", preview(default, default))
+        self.assertNotIn("Previous grading rules", preview(strict, strict))
+
+    def test_math_review_keeps_internal_data_and_irrelevant_rules_out(self):
+        self.assertFalse(course.math_rules({"component": "ctm-stack", "mode": "equivalent"}))
+        rules = course.math_rules({"mode": "numeric", "decplaces": "2", "sigfigs": "4",
+                                   "partial-credit": False, "checker": "internal digest"})
+        self.assertIn("decplaces = 2", rules)
+        self.assertNotIn("sigfigs", rules)
+        self.assertIn("Partial credit off (default)", rules)
+        self.assertNotIn("Domain", rules)
+        self.assertNotIn("decimal values", rules)
+        self.assertNotIn("internal digest", rules)
+
     def test_failed_checks_block_the_batch(self):
         with self.assertRaises(ValueError):
             course.pending([("required", response(proposal(canApprove=False)))])

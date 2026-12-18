@@ -128,10 +128,45 @@ class PlainText(HTMLParser):
         return "".join(parser.parts).strip()
 
 
-def details(item):
+def math_rules(grading):
+    """Describe the recorded grading rules without exposing checker internals."""
+    mode = grading.get("mode")
+    if not mode or grading.get("component") == "ctm-stack":
+        return ""
+    lines = [f"Mode = {mode}"]
+    if mode in ("equivalent", "exact", "set"):
+        lines.append("Domain check on" if grading.get("check-domain") in (True, "true")
+                     else "Domain check off (default)")
+        lines.append("Decimals must match exactly" if grading.get("decimals") == "exact"
+                     else "Close decimal values accepted (default)")
+    if grading.get("vars"):
+        lines.append(f"vars = {grading['vars']}")
+    if mode in ("equivalent", "exact"):
+        if grading.get("form"):
+            lines.append(f"form = {grading['form']}")
+        if grading.get("partial-credit") in (True, "true") and (mode == "exact" or grading.get("form")):
+            lines.append(f"form-credit = {grading.get('form-credit', '0.5')}")
+        if grading.get("reject"):
+            lines.append(f"reject = {grading['reject']}")
+    if mode == "numeric":
+        for key in ("decplaces", "sigfigs", "tolerance"):
+            if grading.get(key) not in (None, ""):
+                lines.append(f"{key} = {grading[key]}")
+                break
+    if "partial-credit" in grading:
+        lines.append("Partial credit on" if grading["partial-credit"] in (True, "true")
+                     else "Partial credit off (default)")
+    return "\n".join(lines)
+
+
+def details(item, previous=None):
     stack = item.get("stack", {})
     yield "Question", item.get("studentView") or PlainText.read(stack.get("questionHtml", ""))
     yield "Model answer", "\n".join(f"{key} = {answer}" for key, answer in item["testedInputs"].items())
+    rules = math_rules(item.get("grading", {}))
+    yield "Grading rules", rules
+    if rules and previous and previous != rules:
+        yield "Previous grading rules", previous
     yield "Solution", item.get("workedSolution") or PlainText.read(stack.get("generalFeedbackHtml", ""))
     yield "Feedback", item.get("feedback") or PlainText.read(stack.get("specificFeedbackHtml", ""))
     for key, title in (("note", "Teacher note"), ("contextText", "Context"), ("changes", "Changes"),
@@ -149,9 +184,11 @@ def preview(groups):
         lines.extend([f"## {label}", "", f"History: {response['baseHash'] or 'new'}", ""])
         for number, locator in sorted(response.get("moves", {}).items()):
             lines.extend([f"Unchanged question {number} moves to `{hashlib.sha256(locator.encode()).hexdigest()}`", ""])
+        prior = {row["n"]: math_rules(row["snapshot"]["grading"])
+                 for row in response.get("manifest", {}).get("decisions", [])}
         for i, item in enumerate(items, 1):
             lines.extend([f"### Question {i} ({item['state']})", ""])
-            for key, value in details(item):
+            for key, value in details(item, prior.get(item.get("number"))):
                 if value:
                     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)
                     lines.extend([f"**{key}**", "", *["    " + line for line in text.splitlines()], ""])

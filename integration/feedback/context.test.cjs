@@ -13,6 +13,8 @@ function fixture(filters){
  q+='```{py-exercise}\n#| label: '+mode+'\n#| context: '+mode+'\n#| task: Print half.\nprint(0)\n## TESTS ##\nassert True\n```\n\n';
  q+='```{pyodide-python}\n#| task: Print half.\n#| context: '+mode+'\nprint(0)\n```\n';
  }
+ // Quarto applies a hidden heading to its entire section. Test both sides of the boundary.
+ q+='\n::: {#withheld .ai-context}\nSECRET_WITHHELD\n:::\n\n# Shared notes\n';
  q+='\n::: {#shared .ai-context}\nSHARED_FACT: one half is $\\frac{1}{2}$.\n\n::: {.ai-feedback-ignore}\nSECRET_NESTED\n:::\n:::\n';
  q+='\n# Marked Python\n\nMARKER_CONTEXT\n\n```python\n# pyodide: task=Print half., feedback-context=shared\nprint(0)\n```\n';
  q+='\n::: {.cell}\n```python\n# pyodide: task=Print half., feedback-context=none\nprint(0)\n```\n\n::: {.cell-output-stdout}\nSECRET_ENGINE_OUTPUT\n:::\n:::\n';
@@ -40,6 +42,10 @@ test('one shared installation supplies identical context across integrations, or
    const scripts=[...w.document.scripts].filter(s=>s.src.endsWith('/'+name));assert.equal(scripts.length,1);
    w.eval(fs.readFileSync(path.resolve(path.dirname(output),scripts[0].getAttribute('src')),'utf8'));
   }
+  assert.ok(w.document.getElementById('withheld').closest('[hidden]'));
+  assert.equal(w.document.getElementById('shared').closest('[hidden]'), null);
+  const notes=w.AIFeedback.collectExplicitContexts('withheld,shared');
+  assert.deepEqual(Array.from(notes, note=>note.id), ['shared']);
   const text=[...w.document.querySelectorAll('script.ai-feedback-data')].map(s=>{const d=JSON.parse(s.textContent);return{mode:d.contextMode,refs:d.contextRefs,text:d.context};});
   const math=[...w.document.querySelectorAll('.math-exercise-cell')].map(e=>({mode:e.dataset.contextMode,refs:e.dataset.contextRefs,text:JSON.parse(e.dataset.context)}));
   for(const script of w.document.scripts)if(script.textContent.includes('(window.__pyExercises =')||script.textContent.includes('globalThis.qpyodideCellDetails ='))w.eval(script.textContent);

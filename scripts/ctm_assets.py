@@ -434,7 +434,11 @@ def verify_bundle(root: Path, lock: dict) -> dict:
     actual = inventory(root)
     expected = lock["files"]
     if set(actual) != set(expected):
-        raise AssetError("Bundle file set differs from the lock")
+        details = []
+        for label, names in (("missing", expected.keys() - actual.keys()), ("unexpected", actual.keys() - expected.keys())):
+            if names:
+                details.append(f"{label} ({len(names)}): " + ", ".join(sorted(names)[:10]))
+        raise AssetError("Bundle file set differs from the lock: " + "; ".join(details))
     for name, wanted in expected.items():
         relative_path(name)
         if not hmac.compare_digest(actual[name], wanted):

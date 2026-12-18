@@ -31,6 +31,21 @@ class Deployment(unittest.TestCase):
                 file.write_bytes(data)
                 self.lock['application'].append({'deployed_name':name, 'sha256':a.digest(data)})
 
+    def test_bundle_reports_missing_and_unexpected_files(self):
+        bundle = self.site / '_ctm-assets'
+        (bundle / 'manifest.json').rename(bundle / 'old.json')
+        with self.assertRaisesRegex(a.AssetError, 'missing .*manifest[.]json.*unexpected .*old[.]json'):
+            a.verify_bundle(bundle, self.lock)
+
+    def test_locked_worker_cannot_use_two_version_folders(self):
+        worker = self.site / 'site_libs/pyodide-worker-core.js'
+        for version in ('1.0.0', '1.1.0'):
+            folder = worker.parent / 'quarto-contrib' / ('ctm-worker-' + version)
+            folder.mkdir(parents=True)
+            (folder / worker.name).write_bytes(worker.read_bytes())
+        with self.assertRaisesRegex(a.AssetError, 'More than one version folder.*ctm-worker'):
+            verify_deployment(self.site, self.lock)
+
     def test_all_actual_copies_are_required_and_verified(self):
         verify_deployment(self.site, self.lock)
         worker = self.site / 'site_libs/pyodide-worker-core.js'
