@@ -4,7 +4,7 @@
     "ctm-libs": {
       "repository": "Erasmus-CTM/ctm-libs",
       "branch": "main",
-      "commit": "462a62a9cd441eaa1049fa1d69e823d38819a737",
+      "commit": "990027217f849d8a4c53c8aa53c7e730a63246b6",
       "extensions": [
         "ctm-libs"
       ]
@@ -27,7 +27,7 @@
     "pyodide-interaktiv": {
       "repository": "Erasmus-CTM/pyodide-interaktiv",
       "branch": "release/1.10",
-      "commit": "6a0c376eed99fefc3320ba78d3e92af426bdee3e",
+      "commit": "466a3bf115858445fc9f952ce7c271d7dda17f73",
       "ships-copies": [
         "ai-feedback",
         "ctm-libs"
