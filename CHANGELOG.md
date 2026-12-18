@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- STACK recognises both `log10(x)` and `log_10(x)` as base-ten logarithms. Numerical model answers keep their specified decimal places.
 - STACK excludes feedback-only trees from the mark and explains when to check again. XML tests handle ignored choices and supported shuffled answers.
 - **Review earlier custom maths variants again.** Approvals now cover the values and types of checker variables. Reviewers can see new choices after a template changes. The previous decisions stay in the history.
 - A missing Python download gives a loading message without a grade. Try again when the connection returns. Repeated checks can reuse the downloaded files.
@@ -30,7 +31,7 @@
 
 - Six Python examples now catch common mistakes such as floor division and comparing only the ends of a list. The guide covers saved answers, keyboard recovery and the limits of domain checking. STACK checks use the grading variables when deciding whether an approval still applies.
 
-- **Re-pin the teaching components.** The package now pins ctm-libs `fb71efd0`, py-exercise `132e0bb6`, math-exercise `71eb1b49`, ctm-checkers `36b348ba` and ctm-stack `32fec2f3`. JSXGraph remains at its previous pin. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
+- **Re-pin the teaching components.** The package now pins ctm-libs `fb71efd0`, py-exercise `132e0bb6`, math-exercise `71eb1b49`, ctm-checkers `36b348ba` and ctm-stack `cb64199d`. JSXGraph remains at its previous pin. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
 
 - **Teacher guides and runtime context.** The home page helps teachers choose an activity or jump to the references. Installation and the guided practice page explain Quarto files and local Python prerequisites before the first tested example. The Help section explains which activities share Python state. The mixed-worker acceptance fixture checks notebook and Python exercise independence in both directions and records Check times; the offline guide no longer describes Python exercises as using the notebook worker.
 
