@@ -60,7 +60,9 @@ Pictures follow these rules:
 
 ### Let students correct a misread photo
 
-Add `corrections="true"` next to `image-upload="true"`. After a direct reply, students can say what the AI misread, for example "The exponent on line 3 is −2". They get one corrected reply. This works only with a direct reply, not in copy mode.
+For a photo of the student's work (`image-role="response"`), add `corrections="true"` next to `image-upload="true"`.
+After a direct reply, students can say what the AI misread, for example "The exponent on line 3 is −2".
+They get one corrected reply. This option needs a direct reply.
 
 ## Ask students to describe a picture
 
@@ -76,7 +78,9 @@ Use `image-role="source"` when the picture is part of the task and the text is t
 
 ## Choose the kind of help
 
-The `profile` sets a few default instructions. Your own `.feedback-criteria` come on top.
+The `profile` supplies default instructions when you leave out `.feedback-criteria`.
+If you write your own criteria, they replace those defaults. Include any advice you want to keep.
+For example, a translation still needs a source, but you must ask the AI to accept alternative translations yourself.
 
 | Profile | Use it for |
 |---|---|

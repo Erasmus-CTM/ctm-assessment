@@ -8524,13 +8524,2854 @@
         "backend": "maxima",
         "seed": 47
       }
+    },
+    {
+      "record": {
+        "id": "seed=17",
+        "hash": "e8bf217a7c05b9a3",
+        "note": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
+        "snapshot": {
+          "math": [
+            "5",
+            "2",
+            "5",
+            "2",
+            "5",
+            "2",
+            "x^2+7*x+10",
+            "5",
+            "2",
+            "x^2+7*x+10"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "x^2+7*x+10"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "options": {
+              "multiplicationsign": "none"
+            },
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+            "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "x^2+7*x+10",
+                "strictsyntax": true,
+                "insertstars": 1,
+                "forbidwords": [],
+                "forbidfloat": true,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "EqualComAss",
+                    "student": "ans",
+                    "teacher": "x^2+7*x+10",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": 1,
+                      "note": "prt1-0-F"
+                    }
+                  },
+                  {
+                    "name": "1",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "x^2+7*x+10",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 0.5,
+                      "next": -1,
+                      "note": "prt1-1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "a": "5",
+            "b": "2",
+            "ta": "x^2+7*x+10"
+          },
+          "checksum": "97cf8971f34ca6341f78bc0b4f753bf6e096ca7d5761b9137418d04606d784a5"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "dbd65638ec692d30a80b08b906b181acd78167c9aa41a549685da8ed796087fa",
+            "seed": 17,
+            "env": {
+              "a": "5",
+              "b": "2",
+              "ta": "x^2+7*x+10"
+            },
+            "teachers": {
+              "ans": {
+                "source": "x^2+7*x+10",
+                "type": "scalar",
+                "shape": []
+              }
+            },
+            "testInputs": [
+              {
+                "ans": "x^2+7*x+10"
+              },
+              {
+                "ans": "(x+5)*(x+2)"
+              },
+              {
+                "ans": "x^2+(5+2+1)*x+5*2"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "ans": "x^2+7*x+10"
+              },
+              {
+                "ans": "(x+5)*(x+2)"
+              },
+              {
+                "ans": "x^2+(5+2+1)*x+5*2"
+              }
+            ],
+            "approval": {
+              "math": [
+                "5",
+                "2",
+                "5",
+                "2",
+                "5",
+                "2",
+                "x^2+7*x+10",
+                "5",
+                "2",
+                "x^2+7*x+10"
+              ],
+              "grading": {
+                "prt1": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "x^2+7*x+10",
+                    "options": ""
+                  },
+                  "1": {
+                    "student": "ans",
+                    "teacher": "x^2+7*x+10",
+                    "options": ""
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "ans": "x^2+7*x+10"
+              },
+              {
+                "ans": "(x+5)*(x+2)"
+              },
+              {
+                "ans": "x^2+(5+2+1)*x+5*2"
+              }
+            ],
+            "question_html": "<p>Expand and collect like terms: \\((x+{5})(x+{2})\\).</p><p>Give your answer as a polynomial in \\(x\\). <input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "question_places": [
+              {
+                "start": 103,
+                "end": 200,
+                "kind": "input",
+                "name": "ans"
+              },
+              {
+                "start": 201,
+                "end": 274,
+                "kind": "validation",
+                "name": "ans"
+              },
+              {
+                "start": 275,
+                "end": 328,
+                "kind": "feedback",
+                "name": "prt1"
+              }
+            ],
+            "generalfeedback_html": "<p>Multiply each term and collect: \\(x^2+({5}+{2})x+{5}\\cdot{2}={x^2+7 x+10}\\).</p><p>A factored expression has the same value, but this task asks for expanded form.</p>",
+            "specificfeedback_html": "<p><span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "questionnote_html": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
+            "n": null,
+            "id": "seed=17",
+            "hash": "e8bf217a7c05b9a3"
+          },
+          "teacherInputs": {
+            "ans": "x^2+7*x+10"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 17,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "x^2+7 x+10",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>Correct: the expression is expanded and collected.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Correct: the expression is expanded and collected.</p>"
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 17,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0.5,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left(x+5\\right) \\left(x+2\\right)",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0.5,
+                      "penalty": 0.1,
+                      "feedback": " <p>This is equivalent, but expand the product and collect like terms for full credit.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "answerNotes": [
+                        "ATEqualComAss (AlgEquiv-true).",
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "note": "prt1-0-F | prt1-1-T",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "ATEqualComAss (AlgEquiv-true). ",
+                          ""
+                        ],
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>This is equivalent, but expand the product and collect like terms for full credit.</p>"
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 17,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "x^2+\\left(5+2+1\\right) x+5 2",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-F"
+                      ],
+                      "answerNotes": [
+                        "ATEqualComAss (AlgEquiv-false).",
+                        "prt1-0-F",
+                        "prt1-1-F"
+                      ],
+                      "note": "prt1-0-F | prt1-1-F",
+                      "path": [
+                        [
+                          false,
+                          false,
+                          "ATEqualComAss (AlgEquiv-false). ",
+                          ""
+                        ],
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+                }
+              },
+              {
+                "name": "expanded",
+                "actual": {
+                  "name": "expanded",
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=17",
+                  "hash": "e8bf217a7c05b9a3"
+                },
+                "declaration": {
+                  "name": "expanded",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: expanded",
+                "seed": 17
+              },
+              {
+                "name": "still a product",
+                "actual": {
+                  "name": "still a product",
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=17",
+                  "hash": "e8bf217a7c05b9a3"
+                },
+                "declaration": {
+                  "name": "still a product",
+                  "answers": {
+                    "ans": "(x+a)*(x+b)"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.5
+                  }
+                },
+                "testcase": "authored: still a product",
+                "seed": 17
+              },
+              {
+                "name": "wrong middle term",
+                "actual": {
+                  "name": "wrong middle term",
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=17",
+                  "hash": "e8bf217a7c05b9a3"
+                },
+                "declaration": {
+                  "name": "wrong middle term",
+                  "answers": {
+                    "ans": "x^2+(a+b+1)*x+a*b"
+                  },
+                  "expect": "wrong"
+                },
+                "testcase": "authored: wrong middle term",
+                "seed": 17
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=17",
+                "hash": "e8bf217a7c05b9a3"
+              },
+              "results": [
+                {
+                  "name": "expanded",
+                  "actual": {
+                    "name": "expanded",
+                    "declaration": {
+                      "name": "expanded",
+                      "answers": {
+                        "ans": "ta"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=17",
+                      "hash": "e8bf217a7c05b9a3"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "ans": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-0-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "still a product",
+                  "actual": {
+                    "name": "still a product",
+                    "declaration": {
+                      "name": "still a product",
+                      "answers": {
+                        "ans": "(x+a)*(x+b)"
+                      },
+                      "expect": {
+                        "status": "partial",
+                        "score": 0.5
+                      }
+                    },
+                    "candidate": {
+                      "id": "seed=17",
+                      "hash": "e8bf217a7c05b9a3"
+                    },
+                    "status": "partial",
+                    "score": 0.5,
+                    "fields": {
+                      "ans": {
+                        "score": 0.5,
+                        "status": "partial"
+                      }
+                    },
+                    "answer-note": "prt1-0-F | prt1-1-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  }
+                },
+                {
+                  "name": "wrong middle term",
+                  "actual": {
+                    "name": "wrong middle term",
+                    "declaration": {
+                      "name": "wrong middle term",
+                      "answers": {
+                        "ans": "x^2+(a+b+1)*x+a*b"
+                      },
+                      "expect": "wrong"
+                    },
+                    "candidate": {
+                      "id": "seed=17",
+                      "hash": "e8bf217a7c05b9a3"
+                    },
+                    "status": "wrong",
+                    "score": 0,
+                    "fields": {
+                      "ans": {
+                        "score": 0,
+                        "status": "wrong"
+                      }
+                    },
+                    "answer-note": "prt1-0-F | prt1-1-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "x^2+7 x+10",
+                "lvars": "\\left[ x \\right] ",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>Correct: the expression is expanded and collected.</p>",
+                "feedback_places": [],
+                "notes": [
+                  "prt1-0-T"
+                ],
+                "answerNotes": [
+                  "prt1-0-T"
+                ],
+                "note": "prt1-0-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": " <p>Correct: the expression is expanded and collected.</p>"
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 3,
+            "belowFull": 2
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "lvars": "",
+                    "feedback": "",
+                    "status": "valid",
+                    "state": "score"
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0,
+                    "penalty": 0.1,
+                    "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                    "feedback_places": [],
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "answerNotes": [
+                      "ATEqualComAss (AlgEquiv-false).",
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      [
+                        false,
+                        false,
+                        "ATEqualComAss (AlgEquiv-false). ",
+                        ""
+                      ],
+                      [
+                        true,
+                        false,
+                        "",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "unattempted": [],
+                "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "lvars": "",
+                    "feedback": "",
+                    "status": "valid",
+                    "state": "score"
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0,
+                    "penalty": 0.1,
+                    "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                    "feedback_places": [],
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "answerNotes": [
+                      "ATEqualComAss (AlgEquiv-false).",
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      [
+                        false,
+                        false,
+                        "ATEqualComAss (AlgEquiv-false). ",
+                        ""
+                      ],
+                      [
+                        true,
+                        false,
+                        "",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "unattempted": [],
+                "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+              },
+              "warning": false
+            }
+          ],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 1
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=17",
+              "hash": "e8bf217a7c05b9a3"
+            },
+            "results": [
+              {
+                "name": "expanded",
+                "actual": {
+                  "name": "expanded",
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=17",
+                  "hash": "e8bf217a7c05b9a3"
+                },
+                "declaration": {
+                  "name": "expanded",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "still a product",
+                "actual": {
+                  "name": "still a product",
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=17",
+                  "hash": "e8bf217a7c05b9a3"
+                },
+                "declaration": {
+                  "name": "still a product",
+                  "answers": {
+                    "ans": "(x+a)*(x+b)"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.5
+                  }
+                }
+              },
+              {
+                "name": "wrong middle term",
+                "actual": {
+                  "name": "wrong middle term",
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=17",
+                    "hash": "e8bf217a7c05b9a3"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=17",
+                  "hash": "e8bf217a7c05b9a3"
+                },
+                "declaration": {
+                  "name": "wrong middle term",
+                  "answers": {
+                    "ans": "x^2+(a+b+1)*x+a*b"
+                  },
+                  "expect": "wrong"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 17
+      }
+    },
+    {
+      "record": {
+        "id": "seed=29",
+        "hash": "2cc6179e42ced628",
+        "note": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
+        "snapshot": {
+          "math": [
+            "3",
+            "4",
+            "3",
+            "4",
+            "3",
+            "4",
+            "x^2+7*x+12",
+            "3",
+            "4",
+            "x^2+7*x+12"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "x^2+7*x+12"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "options": {
+              "multiplicationsign": "none"
+            },
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+            "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "x^2+7*x+12",
+                "strictsyntax": true,
+                "insertstars": 1,
+                "forbidwords": [],
+                "forbidfloat": true,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "EqualComAss",
+                    "student": "ans",
+                    "teacher": "x^2+7*x+12",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": 1,
+                      "note": "prt1-0-F"
+                    }
+                  },
+                  {
+                    "name": "1",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "x^2+7*x+12",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 0.5,
+                      "next": -1,
+                      "note": "prt1-1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "a": "3",
+            "b": "4",
+            "ta": "x^2+7*x+12"
+          },
+          "checksum": "a29438e476002eaa6afa5bcc44c9b9557fb89e7f49908031329825c30b90b9f5"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "dbd65638ec692d30a80b08b906b181acd78167c9aa41a549685da8ed796087fa",
+            "seed": 29,
+            "env": {
+              "a": "3",
+              "b": "4",
+              "ta": "x^2+7*x+12"
+            },
+            "teachers": {
+              "ans": {
+                "source": "x^2+7*x+12",
+                "type": "scalar",
+                "shape": []
+              }
+            },
+            "testInputs": [
+              {
+                "ans": "x^2+7*x+12"
+              },
+              {
+                "ans": "(x+3)*(x+4)"
+              },
+              {
+                "ans": "x^2+(3+4+1)*x+3*4"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "ans": "x^2+7*x+12"
+              },
+              {
+                "ans": "(x+3)*(x+4)"
+              },
+              {
+                "ans": "x^2+(3+4+1)*x+3*4"
+              }
+            ],
+            "approval": {
+              "math": [
+                "3",
+                "4",
+                "3",
+                "4",
+                "3",
+                "4",
+                "x^2+7*x+12",
+                "3",
+                "4",
+                "x^2+7*x+12"
+              ],
+              "grading": {
+                "prt1": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "x^2+7*x+12",
+                    "options": ""
+                  },
+                  "1": {
+                    "student": "ans",
+                    "teacher": "x^2+7*x+12",
+                    "options": ""
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "ans": "x^2+7*x+12"
+              },
+              {
+                "ans": "(x+3)*(x+4)"
+              },
+              {
+                "ans": "x^2+(3+4+1)*x+3*4"
+              }
+            ],
+            "question_html": "<p>Expand and collect like terms: \\((x+{3})(x+{4})\\).</p><p>Give your answer as a polynomial in \\(x\\). <input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "question_places": [
+              {
+                "start": 103,
+                "end": 200,
+                "kind": "input",
+                "name": "ans"
+              },
+              {
+                "start": 201,
+                "end": 274,
+                "kind": "validation",
+                "name": "ans"
+              },
+              {
+                "start": 275,
+                "end": 328,
+                "kind": "feedback",
+                "name": "prt1"
+              }
+            ],
+            "generalfeedback_html": "<p>Multiply each term and collect: \\(x^2+({3}+{4})x+{3}\\cdot{4}={x^2+7 x+12}\\).</p><p>A factored expression has the same value, but this task asks for expanded form.</p>",
+            "specificfeedback_html": "<p><span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "questionnote_html": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
+            "n": null,
+            "id": "seed=29",
+            "hash": "2cc6179e42ced628"
+          },
+          "teacherInputs": {
+            "ans": "x^2+7*x+12"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 29,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "x^2+7 x+12",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>Correct: the expression is expanded and collected.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Correct: the expression is expanded and collected.</p>"
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 29,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0.5,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left(x+3\\right) \\left(x+4\\right)",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0.5,
+                      "penalty": 0.1,
+                      "feedback": " <p>This is equivalent, but expand the product and collect like terms for full credit.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "answerNotes": [
+                        "ATEqualComAss (AlgEquiv-true).",
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "note": "prt1-0-F | prt1-1-T",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "ATEqualComAss (AlgEquiv-true). ",
+                          ""
+                        ],
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>This is equivalent, but expand the product and collect like terms for full credit.</p>"
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 29,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "x^2+\\left(3+4+1\\right) x+3 4",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-F"
+                      ],
+                      "answerNotes": [
+                        "ATEqualComAss (AlgEquiv-false).",
+                        "prt1-0-F",
+                        "prt1-1-F"
+                      ],
+                      "note": "prt1-0-F | prt1-1-F",
+                      "path": [
+                        [
+                          false,
+                          false,
+                          "ATEqualComAss (AlgEquiv-false). ",
+                          ""
+                        ],
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+                }
+              },
+              {
+                "name": "expanded",
+                "actual": {
+                  "name": "expanded",
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=29",
+                  "hash": "2cc6179e42ced628"
+                },
+                "declaration": {
+                  "name": "expanded",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: expanded",
+                "seed": 29
+              },
+              {
+                "name": "still a product",
+                "actual": {
+                  "name": "still a product",
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=29",
+                  "hash": "2cc6179e42ced628"
+                },
+                "declaration": {
+                  "name": "still a product",
+                  "answers": {
+                    "ans": "(x+a)*(x+b)"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.5
+                  }
+                },
+                "testcase": "authored: still a product",
+                "seed": 29
+              },
+              {
+                "name": "wrong middle term",
+                "actual": {
+                  "name": "wrong middle term",
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=29",
+                  "hash": "2cc6179e42ced628"
+                },
+                "declaration": {
+                  "name": "wrong middle term",
+                  "answers": {
+                    "ans": "x^2+(a+b+1)*x+a*b"
+                  },
+                  "expect": "wrong"
+                },
+                "testcase": "authored: wrong middle term",
+                "seed": 29
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=29",
+                "hash": "2cc6179e42ced628"
+              },
+              "results": [
+                {
+                  "name": "expanded",
+                  "actual": {
+                    "name": "expanded",
+                    "declaration": {
+                      "name": "expanded",
+                      "answers": {
+                        "ans": "ta"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=29",
+                      "hash": "2cc6179e42ced628"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "ans": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-0-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "still a product",
+                  "actual": {
+                    "name": "still a product",
+                    "declaration": {
+                      "name": "still a product",
+                      "answers": {
+                        "ans": "(x+a)*(x+b)"
+                      },
+                      "expect": {
+                        "status": "partial",
+                        "score": 0.5
+                      }
+                    },
+                    "candidate": {
+                      "id": "seed=29",
+                      "hash": "2cc6179e42ced628"
+                    },
+                    "status": "partial",
+                    "score": 0.5,
+                    "fields": {
+                      "ans": {
+                        "score": 0.5,
+                        "status": "partial"
+                      }
+                    },
+                    "answer-note": "prt1-0-F | prt1-1-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  }
+                },
+                {
+                  "name": "wrong middle term",
+                  "actual": {
+                    "name": "wrong middle term",
+                    "declaration": {
+                      "name": "wrong middle term",
+                      "answers": {
+                        "ans": "x^2+(a+b+1)*x+a*b"
+                      },
+                      "expect": "wrong"
+                    },
+                    "candidate": {
+                      "id": "seed=29",
+                      "hash": "2cc6179e42ced628"
+                    },
+                    "status": "wrong",
+                    "score": 0,
+                    "fields": {
+                      "ans": {
+                        "score": 0,
+                        "status": "wrong"
+                      }
+                    },
+                    "answer-note": "prt1-0-F | prt1-1-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "x^2+7 x+12",
+                "lvars": "\\left[ x \\right] ",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>Correct: the expression is expanded and collected.</p>",
+                "feedback_places": [],
+                "notes": [
+                  "prt1-0-T"
+                ],
+                "answerNotes": [
+                  "prt1-0-T"
+                ],
+                "note": "prt1-0-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": " <p>Correct: the expression is expanded and collected.</p>"
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 3,
+            "belowFull": 2
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "lvars": "",
+                    "feedback": "",
+                    "status": "valid",
+                    "state": "score"
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0,
+                    "penalty": 0.1,
+                    "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                    "feedback_places": [],
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "answerNotes": [
+                      "ATEqualComAss (AlgEquiv-false).",
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      [
+                        false,
+                        false,
+                        "ATEqualComAss (AlgEquiv-false). ",
+                        ""
+                      ],
+                      [
+                        true,
+                        false,
+                        "",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "unattempted": [],
+                "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "lvars": "",
+                    "feedback": "",
+                    "status": "valid",
+                    "state": "score"
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0,
+                    "penalty": 0.1,
+                    "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                    "feedback_places": [],
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "answerNotes": [
+                      "ATEqualComAss (AlgEquiv-false).",
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      [
+                        false,
+                        false,
+                        "ATEqualComAss (AlgEquiv-false). ",
+                        ""
+                      ],
+                      [
+                        true,
+                        false,
+                        "",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "unattempted": [],
+                "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+              },
+              "warning": false
+            }
+          ],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 2
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=29",
+              "hash": "2cc6179e42ced628"
+            },
+            "results": [
+              {
+                "name": "expanded",
+                "actual": {
+                  "name": "expanded",
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=29",
+                  "hash": "2cc6179e42ced628"
+                },
+                "declaration": {
+                  "name": "expanded",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "still a product",
+                "actual": {
+                  "name": "still a product",
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=29",
+                  "hash": "2cc6179e42ced628"
+                },
+                "declaration": {
+                  "name": "still a product",
+                  "answers": {
+                    "ans": "(x+a)*(x+b)"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.5
+                  }
+                }
+              },
+              {
+                "name": "wrong middle term",
+                "actual": {
+                  "name": "wrong middle term",
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=29",
+                    "hash": "2cc6179e42ced628"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=29",
+                  "hash": "2cc6179e42ced628"
+                },
+                "declaration": {
+                  "name": "wrong middle term",
+                  "answers": {
+                    "ans": "x^2+(a+b+1)*x+a*b"
+                  },
+                  "expect": "wrong"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 29
+      }
+    },
+    {
+      "record": {
+        "id": "seed=47",
+        "hash": "0a5bc88228fa37ed",
+        "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
+        "snapshot": {
+          "math": [
+            "5",
+            "4",
+            "5",
+            "4",
+            "5",
+            "4",
+            "x^2+9*x+20",
+            "5",
+            "4",
+            "x^2+9*x+20"
+          ],
+          "teacher": [
+            [
+              "ans",
+              "x^2+9*x+20"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "options": {
+              "multiplicationsign": "none"
+            },
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+            "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "x^2+9*x+20",
+                "strictsyntax": true,
+                "insertstars": 1,
+                "forbidwords": [],
+                "forbidfloat": true,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "EqualComAss",
+                    "student": "ans",
+                    "teacher": "x^2+9*x+20",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": 1,
+                      "note": "prt1-0-F"
+                    }
+                  },
+                  {
+                    "name": "1",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "x^2+9*x+20",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 0.5,
+                      "next": -1,
+                      "note": "prt1-1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "a": "5",
+            "b": "4",
+            "ta": "x^2+9*x+20"
+          },
+          "checksum": "a2f2d22eb0f4a50c8beba54717572a9a42e641a66d884fa78647342fdf12387e"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "dbd65638ec692d30a80b08b906b181acd78167c9aa41a549685da8ed796087fa",
+            "seed": 47,
+            "env": {
+              "a": "5",
+              "b": "4",
+              "ta": "x^2+9*x+20"
+            },
+            "teachers": {
+              "ans": {
+                "source": "x^2+9*x+20",
+                "type": "scalar",
+                "shape": []
+              }
+            },
+            "testInputs": [
+              {
+                "ans": "x^2+9*x+20"
+              },
+              {
+                "ans": "(x+5)*(x+4)"
+              },
+              {
+                "ans": "x^2+(5+4+1)*x+5*4"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "ans": "x^2+9*x+20"
+              },
+              {
+                "ans": "(x+5)*(x+4)"
+              },
+              {
+                "ans": "x^2+(5+4+1)*x+5*4"
+              }
+            ],
+            "approval": {
+              "math": [
+                "5",
+                "4",
+                "5",
+                "4",
+                "5",
+                "4",
+                "x^2+9*x+20",
+                "5",
+                "4",
+                "x^2+9*x+20"
+              ],
+              "grading": {
+                "prt1": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "x^2+9*x+20",
+                    "options": ""
+                  },
+                  "1": {
+                    "student": "ans",
+                    "teacher": "x^2+9*x+20",
+                    "options": ""
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "ans": "x^2+9*x+20"
+              },
+              {
+                "ans": "(x+5)*(x+4)"
+              },
+              {
+                "ans": "x^2+(5+4+1)*x+5*4"
+              }
+            ],
+            "question_html": "<p>Expand and collect like terms: \\((x+{5})(x+{4})\\).</p><p>Give your answer as a polynomial in \\(x\\). <input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "question_places": [
+              {
+                "start": 103,
+                "end": 200,
+                "kind": "input",
+                "name": "ans"
+              },
+              {
+                "start": 201,
+                "end": 274,
+                "kind": "validation",
+                "name": "ans"
+              },
+              {
+                "start": 275,
+                "end": 328,
+                "kind": "feedback",
+                "name": "prt1"
+              }
+            ],
+            "generalfeedback_html": "<p>Multiply each term and collect: \\(x^2+({5}+{4})x+{5}\\cdot{4}={x^2+9 x+20}\\).</p><p>A factored expression has the same value, but this task asks for expanded form.</p>",
+            "specificfeedback_html": "<p><span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "questionnote_html": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
+            "n": null,
+            "id": "seed=47",
+            "hash": "0a5bc88228fa37ed"
+          },
+          "teacherInputs": {
+            "ans": "x^2+9*x+20"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 47,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "x^2+9 x+20",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>Correct: the expression is expanded and collected.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-T"
+                      ],
+                      "note": "prt1-0-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Correct: the expression is expanded and collected.</p>"
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 47,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0.5,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\left(x+5\\right) \\left(x+4\\right)",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0.5,
+                      "penalty": 0.1,
+                      "feedback": " <p>This is equivalent, but expand the product and collect like terms for full credit.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "answerNotes": [
+                        "ATEqualComAss (AlgEquiv-true).",
+                        "prt1-0-F",
+                        "prt1-1-T"
+                      ],
+                      "note": "prt1-0-F | prt1-1-T",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "ATEqualComAss (AlgEquiv-true). ",
+                          ""
+                        ],
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>This is equivalent, but expand the product and collect like terms for full credit.</p>"
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 47,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "x^2+\\left(5+4+1\\right) x+5 4",
+                      "lvars": "\\left[ x \\right] ",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-F",
+                        "prt1-1-F"
+                      ],
+                      "answerNotes": [
+                        "ATEqualComAss (AlgEquiv-false).",
+                        "prt1-0-F",
+                        "prt1-1-F"
+                      ],
+                      "note": "prt1-0-F | prt1-1-F",
+                      "path": [
+                        [
+                          false,
+                          false,
+                          "ATEqualComAss (AlgEquiv-false). ",
+                          ""
+                        ],
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+                }
+              },
+              {
+                "name": "expanded",
+                "actual": {
+                  "name": "expanded",
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=47",
+                  "hash": "0a5bc88228fa37ed"
+                },
+                "declaration": {
+                  "name": "expanded",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: expanded",
+                "seed": 47
+              },
+              {
+                "name": "still a product",
+                "actual": {
+                  "name": "still a product",
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=47",
+                  "hash": "0a5bc88228fa37ed"
+                },
+                "declaration": {
+                  "name": "still a product",
+                  "answers": {
+                    "ans": "(x+a)*(x+b)"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.5
+                  }
+                },
+                "testcase": "authored: still a product",
+                "seed": 47
+              },
+              {
+                "name": "wrong middle term",
+                "actual": {
+                  "name": "wrong middle term",
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=47",
+                  "hash": "0a5bc88228fa37ed"
+                },
+                "declaration": {
+                  "name": "wrong middle term",
+                  "answers": {
+                    "ans": "x^2+(a+b+1)*x+a*b"
+                  },
+                  "expect": "wrong"
+                },
+                "testcase": "authored: wrong middle term",
+                "seed": 47
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=47",
+                "hash": "0a5bc88228fa37ed"
+              },
+              "results": [
+                {
+                  "name": "expanded",
+                  "actual": {
+                    "name": "expanded",
+                    "declaration": {
+                      "name": "expanded",
+                      "answers": {
+                        "ans": "ta"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=47",
+                      "hash": "0a5bc88228fa37ed"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "ans": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-0-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "still a product",
+                  "actual": {
+                    "name": "still a product",
+                    "declaration": {
+                      "name": "still a product",
+                      "answers": {
+                        "ans": "(x+a)*(x+b)"
+                      },
+                      "expect": {
+                        "status": "partial",
+                        "score": 0.5
+                      }
+                    },
+                    "candidate": {
+                      "id": "seed=47",
+                      "hash": "0a5bc88228fa37ed"
+                    },
+                    "status": "partial",
+                    "score": 0.5,
+                    "fields": {
+                      "ans": {
+                        "score": 0.5,
+                        "status": "partial"
+                      }
+                    },
+                    "answer-note": "prt1-0-F | prt1-1-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  }
+                },
+                {
+                  "name": "wrong middle term",
+                  "actual": {
+                    "name": "wrong middle term",
+                    "declaration": {
+                      "name": "wrong middle term",
+                      "answers": {
+                        "ans": "x^2+(a+b+1)*x+a*b"
+                      },
+                      "expect": "wrong"
+                    },
+                    "candidate": {
+                      "id": "seed=47",
+                      "hash": "0a5bc88228fa37ed"
+                    },
+                    "status": "wrong",
+                    "score": 0,
+                    "fields": {
+                      "ans": {
+                        "score": 0,
+                        "status": "wrong"
+                      }
+                    },
+                    "answer-note": "prt1-0-F | prt1-1-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "x^2+9 x+20",
+                "lvars": "\\left[ x \\right] ",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>Correct: the expression is expanded and collected.</p>",
+                "feedback_places": [],
+                "notes": [
+                  "prt1-0-T"
+                ],
+                "answerNotes": [
+                  "prt1-0-T"
+                ],
+                "note": "prt1-0-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": " <p>Correct: the expression is expanded and collected.</p>"
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 3,
+            "belowFull": 2
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "lvars": "",
+                    "feedback": "",
+                    "status": "valid",
+                    "state": "score"
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0,
+                    "penalty": 0.1,
+                    "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                    "feedback_places": [],
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "answerNotes": [
+                      "ATEqualComAss (AlgEquiv-false).",
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      [
+                        false,
+                        false,
+                        "ATEqualComAss (AlgEquiv-false). ",
+                        ""
+                      ],
+                      [
+                        true,
+                        false,
+                        "",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "unattempted": [],
+                "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "lvars": "",
+                    "feedback": "",
+                    "status": "valid",
+                    "state": "score"
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0,
+                    "penalty": 0.1,
+                    "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>",
+                    "feedback_places": [],
+                    "notes": [
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "answerNotes": [
+                      "ATEqualComAss (AlgEquiv-false).",
+                      "prt1-0-F",
+                      "prt1-1-F"
+                    ],
+                    "note": "prt1-0-F | prt1-1-F",
+                    "path": [
+                      [
+                        false,
+                        false,
+                        "ATEqualComAss (AlgEquiv-false). ",
+                        ""
+                      ],
+                      [
+                        true,
+                        false,
+                        "",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "unattempted": [],
+                "feedback": " <p>Check the middle term and constant term when you multiply the binomials.</p>"
+              },
+              "warning": false
+            }
+          ],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 3
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=47",
+              "hash": "0a5bc88228fa37ed"
+            },
+            "results": [
+              {
+                "name": "expanded",
+                "actual": {
+                  "name": "expanded",
+                  "declaration": {
+                    "name": "expanded",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=47",
+                  "hash": "0a5bc88228fa37ed"
+                },
+                "declaration": {
+                  "name": "expanded",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "still a product",
+                "actual": {
+                  "name": "still a product",
+                  "declaration": {
+                    "name": "still a product",
+                    "answers": {
+                      "ans": "(x+a)*(x+b)"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=47",
+                  "hash": "0a5bc88228fa37ed"
+                },
+                "declaration": {
+                  "name": "still a product",
+                  "answers": {
+                    "ans": "(x+a)*(x+b)"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.5
+                  }
+                }
+              },
+              {
+                "name": "wrong middle term",
+                "actual": {
+                  "name": "wrong middle term",
+                  "declaration": {
+                    "name": "wrong middle term",
+                    "answers": {
+                      "ans": "x^2+(a+b+1)*x+a*b"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=47",
+                    "hash": "0a5bc88228fa37ed"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F | prt1-1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=47",
+                  "hash": "0a5bc88228fa37ed"
+                },
+                "declaration": {
+                  "name": "wrong middle term",
+                  "answers": {
+                    "ans": "x^2+(a+b+1)*x+a*b"
+                  },
+                  "expect": "wrong"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 47
+      }
     }
   ],
   "decisions": [
     {
       "n": 1,
       "id": "seed=17",
-      "hash": "be02b21a612b9d3d",
+      "hash": "e8bf217a7c05b9a3",
       "status": "approved",
       "snapshot": {
         "math": [
@@ -8565,7 +11406,7 @@
           "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
           "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
           "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
-          "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+          "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
           "inputs": [
             {
               "name": "ans",
@@ -8636,18 +11477,18 @@
           "b": "2",
           "ta": "x^2+7*x+10"
         },
-        "checksum": "fbe3ecd8f4bfc442e2c57407cc02eccd8ba036e0d39cf11cae81b2d64b12699e"
+        "checksum": "97cf8971f34ca6341f78bc0b4f753bf6e096ca7d5761b9137418d04606d784a5"
       },
       "note": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
       "by": "agent",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
       "agent": "OpenAI Codex"
     },
     {
       "n": 2,
       "id": "seed=29",
-      "hash": "7d164c61a5e68818",
+      "hash": "2cc6179e42ced628",
       "status": "approved",
       "snapshot": {
         "math": [
@@ -8682,7 +11523,7 @@
           "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
           "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
           "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
-          "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+          "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
           "inputs": [
             {
               "name": "ans",
@@ -8753,18 +11594,18 @@
           "b": "4",
           "ta": "x^2+7*x+12"
         },
-        "checksum": "bb188fc43fafa13ee764419bac67d8c6494892ddd4173fa7c968c853083d8b1b"
+        "checksum": "a29438e476002eaa6afa5bcc44c9b9557fb89e7f49908031329825c30b90b9f5"
       },
       "note": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
       "by": "agent",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
       "agent": "OpenAI Codex"
     },
     {
       "n": 3,
       "id": "seed=47",
-      "hash": "cc98204ef5ad9302",
+      "hash": "0a5bc88228fa37ed",
       "status": "approved",
       "snapshot": {
         "math": [
@@ -8799,7 +11640,7 @@
           "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
           "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
           "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
-          "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+          "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
           "inputs": [
             {
               "name": "ans",
@@ -8870,11 +11711,11 @@
           "b": "4",
           "ta": "x^2+9*x+20"
         },
-        "checksum": "e754960f310a4a6752b8bbdd34ae4240adb7c8315a61c64d4a542b1927af126d"
+        "checksum": "a2f2d22eb0f4a50c8beba54717572a9a42e641a66d884fa78647342fdf12387e"
       },
       "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
       "by": "agent",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
       "agent": "OpenAI Codex"
     }
@@ -14193,6 +17034,2130 @@
           "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
           "by": "agent",
           "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=17",
+          "hash": "be02b21a612b9d3d",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "2",
+              "5",
+              "2",
+              "5",
+              "2",
+              "x^2+7*x+10",
+              "5",
+              "2",
+              "x^2+7*x+10"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+10"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+10",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "2",
+              "ta": "x^2+7*x+10"
+            },
+            "checksum": "fbe3ecd8f4bfc442e2c57407cc02eccd8ba036e0d39cf11cae81b2d64b12699e"
+          },
+          "note": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=29",
+          "hash": "7d164c61a5e68818",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "4",
+              "3",
+              "4",
+              "3",
+              "4",
+              "x^2+7*x+12",
+              "3",
+              "4",
+              "x^2+7*x+12"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+12"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+12",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "3",
+              "b": "4",
+              "ta": "x^2+7*x+12"
+            },
+            "checksum": "bb188fc43fafa13ee764419bac67d8c6494892ddd4173fa7c968c853083d8b1b"
+          },
+          "note": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=47",
+          "hash": "cc98204ef5ad9302",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "4",
+              "5",
+              "4",
+              "5",
+              "4",
+              "x^2+9*x+20",
+              "5",
+              "4",
+              "x^2+9*x+20"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+9*x+20"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+9*x+20",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "4",
+              "ta": "x^2+9*x+20"
+            },
+            "checksum": "e754960f310a4a6752b8bbdd34ae4240adb7c8315a61c64d4a542b1927af126d"
+          },
+          "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=17",
+          "hash": "e8bf217a7c05b9a3",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "2",
+              "5",
+              "2",
+              "5",
+              "2",
+              "x^2+7*x+10",
+              "5",
+              "2",
+              "x^2+7*x+10"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+10"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+10",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "2",
+              "ta": "x^2+7*x+10"
+            },
+            "checksum": "97cf8971f34ca6341f78bc0b4f753bf6e096ca7d5761b9137418d04606d784a5"
+          },
+          "note": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=29",
+          "hash": "7d164c61a5e68818",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "4",
+              "3",
+              "4",
+              "3",
+              "4",
+              "x^2+7*x+12",
+              "3",
+              "4",
+              "x^2+7*x+12"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+12"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+12",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "3",
+              "b": "4",
+              "ta": "x^2+7*x+12"
+            },
+            "checksum": "bb188fc43fafa13ee764419bac67d8c6494892ddd4173fa7c968c853083d8b1b"
+          },
+          "note": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=47",
+          "hash": "cc98204ef5ad9302",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "4",
+              "5",
+              "4",
+              "5",
+              "4",
+              "x^2+9*x+20",
+              "5",
+              "4",
+              "x^2+9*x+20"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+9*x+20"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+9*x+20",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "4",
+              "ta": "x^2+9*x+20"
+            },
+            "checksum": "e754960f310a4a6752b8bbdd34ae4240adb7c8315a61c64d4a542b1927af126d"
+          },
+          "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=17",
+          "hash": "e8bf217a7c05b9a3",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "2",
+              "5",
+              "2",
+              "5",
+              "2",
+              "x^2+7*x+10",
+              "5",
+              "2",
+              "x^2+7*x+10"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+10"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+10",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "2",
+              "ta": "x^2+7*x+10"
+            },
+            "checksum": "97cf8971f34ca6341f78bc0b4f753bf6e096ca7d5761b9137418d04606d784a5"
+          },
+          "note": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=29",
+          "hash": "7d164c61a5e68818",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "4",
+              "3",
+              "4",
+              "3",
+              "4",
+              "x^2+7*x+12",
+              "3",
+              "4",
+              "x^2+7*x+12"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+12"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+12",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "3",
+              "b": "4",
+              "ta": "x^2+7*x+12"
+            },
+            "checksum": "bb188fc43fafa13ee764419bac67d8c6494892ddd4173fa7c968c853083d8b1b"
+          },
+          "note": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=47",
+          "hash": "cc98204ef5ad9302",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "4",
+              "5",
+              "4",
+              "5",
+              "4",
+              "x^2+9*x+20",
+              "5",
+              "4",
+              "x^2+9*x+20"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+9*x+20"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+9*x+20",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "4",
+              "ta": "x^2+9*x+20"
+            },
+            "checksum": "e754960f310a4a6752b8bbdd34ae4240adb7c8315a61c64d4a542b1927af126d"
+          },
+          "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=17",
+          "hash": "e8bf217a7c05b9a3",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "2",
+              "5",
+              "2",
+              "5",
+              "2",
+              "x^2+7*x+10",
+              "5",
+              "2",
+              "x^2+7*x+10"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+10"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+10",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "2",
+              "ta": "x^2+7*x+10"
+            },
+            "checksum": "97cf8971f34ca6341f78bc0b4f753bf6e096ca7d5761b9137418d04606d784a5"
+          },
+          "note": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=29",
+          "hash": "2cc6179e42ced628",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "4",
+              "3",
+              "4",
+              "3",
+              "4",
+              "x^2+7*x+12",
+              "3",
+              "4",
+              "x^2+7*x+12"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+12"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+12",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "3",
+              "b": "4",
+              "ta": "x^2+7*x+12"
+            },
+            "checksum": "a29438e476002eaa6afa5bcc44c9b9557fb89e7f49908031329825c30b90b9f5"
+          },
+          "note": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=47",
+          "hash": "cc98204ef5ad9302",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "4",
+              "5",
+              "4",
+              "5",
+              "4",
+              "x^2+9*x+20",
+              "5",
+              "4",
+              "x^2+9*x+20"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+9*x+20"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+9*x+20",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "4",
+              "ta": "x^2+9*x+20"
+            },
+            "checksum": "e754960f310a4a6752b8bbdd34ae4240adb7c8315a61c64d4a542b1927af126d"
+          },
+          "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=17",
+          "hash": "e8bf217a7c05b9a3",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "2",
+              "5",
+              "2",
+              "5",
+              "2",
+              "x^2+7*x+10",
+              "5",
+              "2",
+              "x^2+7*x+10"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+10"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+10",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "2",
+              "ta": "x^2+7*x+10"
+            },
+            "checksum": "97cf8971f34ca6341f78bc0b4f753bf6e096ca7d5761b9137418d04606d784a5"
+          },
+          "note": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=29",
+          "hash": "2cc6179e42ced628",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "4",
+              "3",
+              "4",
+              "3",
+              "4",
+              "x^2+7*x+12",
+              "3",
+              "4",
+              "x^2+7*x+12"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+12"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+12",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "3",
+              "b": "4",
+              "ta": "x^2+7*x+12"
+            },
+            "checksum": "a29438e476002eaa6afa5bcc44c9b9557fb89e7f49908031329825c30b90b9f5"
+          },
+          "note": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=47",
+          "hash": "cc98204ef5ad9302",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "4",
+              "5",
+              "4",
+              "5",
+              "4",
+              "x^2+9*x+20",
+              "5",
+              "4",
+              "x^2+9*x+20"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+9*x+20"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "42133ca8e9eb9b15fbe1e81bcb2f166893a889b07658cc47780b4e80a5df2fcc",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+9*x+20",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "4",
+              "ta": "x^2+9*x+20"
+            },
+            "checksum": "e754960f310a4a6752b8bbdd34ae4240adb7c8315a61c64d4a542b1927af126d"
+          },
+          "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
+          "by": "agent",
+          "date": "2026-12-17",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=17",
+          "hash": "e8bf217a7c05b9a3",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "2",
+              "5",
+              "2",
+              "5",
+              "2",
+              "x^2+7*x+10",
+              "5",
+              "2",
+              "x^2+7*x+10"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+10"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+10",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+10",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "2",
+              "ta": "x^2+7*x+10"
+            },
+            "checksum": "97cf8971f34ca6341f78bc0b4f753bf6e096ca7d5761b9137418d04606d784a5"
+          },
+          "note": "(\\({5}\\)+x)(\\({2}\\)+x) = \\({x^2+7 x+10}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 2,
+          "id": "seed=29",
+          "hash": "2cc6179e42ced628",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "3",
+              "4",
+              "3",
+              "4",
+              "3",
+              "4",
+              "x^2+7*x+12",
+              "3",
+              "4",
+              "x^2+7*x+12"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+7*x+12"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+7*x+12",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+7*x+12",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "3",
+              "b": "4",
+              "ta": "x^2+7*x+12"
+            },
+            "checksum": "a29438e476002eaa6afa5bcc44c9b9557fb89e7f49908031329825c30b90b9f5"
+          },
+          "note": "(\\({3}\\)+x)(\\({4}\\)+x) = \\({x^2+7 x+12}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        },
+        {
+          "n": 3,
+          "id": "seed=47",
+          "hash": "0a5bc88228fa37ed",
+          "status": "approved",
+          "snapshot": {
+            "math": [
+              "5",
+              "4",
+              "5",
+              "4",
+              "5",
+              "4",
+              "x^2+9*x+20",
+              "5",
+              "4",
+              "x^2+9*x+20"
+            ],
+            "teacher": [
+              [
+                "ans",
+                "x^2+9*x+20"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c9045088114311eb4f1e515f897097690eeb611b1f407818255ca8d49736234d",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "x^2+9*x+20",
+                  "strictsyntax": true,
+                  "insertstars": 1,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "EqualComAss",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "x^2+9*x+20",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "a": "5",
+              "b": "4",
+              "ta": "x^2+9*x+20"
+            },
+            "checksum": "a2f2d22eb0f4a50c8beba54717572a9a42e641a66d884fa78647342fdf12387e"
+          },
+          "note": "(\\({5}\\)+x)(\\({4}\\)+x) = \\({x^2+9 x+20}\\)",
+          "by": "agent",
+          "date": "2026-12-18",
           "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
           "agent": "OpenAI Codex"
         }

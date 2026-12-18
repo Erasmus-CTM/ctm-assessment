@@ -111,6 +111,13 @@ try{
         assert.ok((await page.evaluate(()=>CTMExport.open().markdown)).includes('IDE_AFTER_STOP'));
       }finally{await context.setOffline(false);}
     }
+    // A blank second field earns zero. A correct first field keeps its share
+    // both in the spoken feedback and in the saved result.
+    const partial=page.locator('.math-exercise-cell[data-label="partial-proof"]');
+    await partial.locator('.math-input').first().fill('4');
+    await partial.locator('.math-check-btn').click();
+    await partial.locator('.math-exercise-status').filter({hasText:'50%'}).waitFor({state:'attached'});
+    assert.deepEqual(downloads.slice(firstDownloads),[]);
     await page.waitForTimeout(400);
     const lastAnswer=await math.locator('.math-input').inputValue();
     const completedWorkers=await workerCount();
@@ -130,6 +137,19 @@ try{
     await retry.waitFor({timeout:120000});
     await page.waitForFunction(expected=>document.querySelector('.math-exercise-cell[data-label="math-proof"] .math-input')?.value===expected,lastAnswer,{timeout:30000});
     assert.match(await math.locator(".math-saved-result").innerText(), rounds%2 ? /correct.*100\s*%/i : /wrong.*0\s*%/i);
+    await partial.locator('.math-saved-result').waitFor();
+    assert.equal(await partial.locator(".math-saved-result").getAttribute("data-outdated"),"false");
+    assert.match(await partial.locator('.math-saved-result').innerText(),/50\s*%/);
+    assert.equal(await partial.locator('.math-input').first().inputValue(),'4');
+    assert.equal(await partial.locator('.math-input').last().inputValue(),'');
+    // Neither Python answer differs from its starter. Both were checked,
+    // and their marks must survive before any interpreter can start.
+    for(const cell of [python,state]){
+      const saved=cell.locator('.py-exercise-saved-result');
+      await saved.waitFor();
+      assert.doesNotMatch(await saved.innerText(),/outdated/i);
+      assert.match(await saved.innerText(),/correct.*100\s*%/i);
+    }
     await math.locator('.math-input').fill('4');
     await math.locator('.math-check-btn').click();
     await math.locator('.math-fb-err').waitFor();
@@ -151,7 +171,7 @@ try{
     assert.ok(await math.locator('.math-fb-ok').isVisible());
     assert.ok(await python.locator('.py-exercise-all-passed').isVisible());
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    report.push({isolated,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,restoredAnswer:lastAnswer,workersAfterRound:remaining,checkTimings:timings,ok:true});
+    report.push({isolated,restoredPartial:true,restoredStarter:true,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,restoredAnswer:lastAnswer,workersAfterRound:remaining,checkTimings:timings,ok:true});
   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
  }
 }finally{fs.writeFileSync(process.env.P13_MIXED_REPORT||'/tmp/p13-shared-worker.json',JSON.stringify({browser:browser.version(),results:report},null,2)+'\n');await browser.close();}

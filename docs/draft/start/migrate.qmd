@@ -16,7 +16,7 @@ you can undo it.
 | It uses `math-exercise`, `py-exercise`, `ctm-libs`, `ai-feedback` or `jsxgraph` added one by one | Follow the steps below. |
 | It uses `pyodide-interaktiv` and you want to keep it as it is | Nothing. It keeps working. For its own setup, read the [pyodide-interaktiv README](https://github.com/Erasmus-CTM/pyodide-interaktiv#readme). To use new features, follow the steps below. |
 | It already uses `filters: [ctm-assessment]` | Nothing to move. See [Update](update.qmd). |
-| You are not sure | Install the package, then run the script with `--check`. It only reports. |
+| You are not sure | Install the package, then run the script with `--check --filters`. It only reports. |
 
 ## Steps
 
@@ -31,10 +31,10 @@ Run these in the project folder. You need Python 3.9 or newer. Nothing else to i
 2. See what the script would do. On Windows, write `py` instead of `python3`.
 
    ```sh
-   python3 _extensions/ctm-assessment/migrate-project.py --dry-run
+   python3 _extensions/ctm-assessment/migrate-project.py --dry-run --filters
    ```
 
-3. Run it. Add `--filters` to also replace the old names in your `filters:` lists with one `ctm-assessment`.
+3. Remove `--dry-run` to make the changes. Keep `--filters` to replace the old names in your `filters:` lists with one `ctm-assessment`.
 
    ```sh
    python3 _extensions/ctm-assessment/migrate-project.py --filters
@@ -62,8 +62,8 @@ that changed since. In that case it tells you what to do.
 
 ## Use it in a build check
 
-`--check` changes nothing. It stops with exit code 1 while old parts remain. You
-can run it in your build to keep old parts out.
+`--check --filters` changes nothing. It stops with exit code 1 while old parts or filter entries remain.
+Without `--filters`, a page that still lists `math-exercise` on its own can pass this check.
 
 {{< include ../_generated/migrate-exit-codes.md >}}
 

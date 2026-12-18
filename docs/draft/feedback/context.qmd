@@ -6,11 +6,12 @@ py-exercise:
   feedback: true
 ---
 
-The AI gives better help when it knows what you taught. Feedback can read the text around an exercise. You choose how much.
+Use your lesson text to show the AI the method and notation you taught.
+In [copy mode](providers-and-privacy.qmd#copy-mode), you can read the whole message before sharing anything.
 
 ## Use the text before the exercise
 
-By default Feedback reads the text before the exercise, back to the last heading. The heading counts too. Put your method there and that is all.
+Put your method just above the exercise. By default Feedback looks back to the last heading or tab title.
 
 {{< include ../_examples/feedback-lesson-text-intro.qmd >}}
 
@@ -22,13 +23,14 @@ By default Feedback reads the text before the exercise, back to the last heading
 
 What Feedback reads:
 
-- Whole paragraphs, lists and formulas, up to about 1,500 characters. A single block that is too long is left out.
-- The heading, or the tab label, that starts the section. Math stays in LaTeX.
+- Whole paragraphs, list items and formulas, starting with the closest one. Math stays in LaTeX.
+- The heading or tab title, if it fits. Feedback stops at the first block that would take it over 1,500 characters.
+  A long paragraph just above the exercise can leave the message with no lesson text.
 
 What it skips:
 
-- Code, other exercises, your criteria and starters.
-- Notes for teachers, and anything in `.ai-feedback-ignore`.
+- Code blocks, other exercises, your criteria and starters.
+- Text you mark with `.ai-feedback-ignore`. Ordinary paragraphs count even if you call them teacher notes.
 - Hidden content and output from code cells.
 - Closed boxes such as hints, solutions and reading steps. Their text is used only for an exercise inside the box.
 
@@ -53,7 +55,24 @@ Put the text in a block with the class `.ai-context` and an id. Then point to th
 
 In a writing activity, write `context="speed-notes"` as an attribute. In a code cell, write `#| context: speed-notes`.
 
-A note can be used by any exercise on the same page, also in another tab. Notes can hold up to about 6,000 characters in total. Feedback skips a note that is missing, empty or too long. If the AI does not seem to see a note, check the note's id and length.
+Any exercise on the same page can use a note, even from another tab.
+Named notes have their own limit of about 6,000 characters in total.
+Feedback skips a note that is missing, empty or too long.
+
+**Check what goes into the message.** In the speed exercise above, enter `300` and press **Feedback**.
+Look for `speed-notes` and `section-context`. The first holds your note. The second holds the heading and any ordinary text before the exercise in that section.
+When you name notes, Feedback leaves other `.ai-context` blocks out of the section text.
+With `auto`, it includes nearby notes like any other paragraph.
+
+To leave an explanation on the page but keep it out of the automatic lesson text, wrap it like this.
+
+```markdown
+::: {.ai-feedback-ignore}
+Bring your graph paper to the next lesson.
+:::
+```
+
+Keep the exercise outside that block. See [more math examples](../math/more-feedback-context.qmd) for formulas, several notes and no lesson text.
 
 ## Python editor cells
 

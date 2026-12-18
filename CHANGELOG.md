@@ -2,11 +2,15 @@
 
 ## Unreleased
 
+- Students can recover a checked Python starter, calculations and ordered proof steps. **Export my answers** now includes STACK. A warning stays with any answer too large to save. Clearing answers invalidates pending results. Removing a practice problem stops its active check.
+- Maths question tests match partial credit in the browser. Expanded and factored forms, reducible zero fractions and small coefficients have more precise checks.
+- Native STACK and equivalence inputs share downloaded Maxima files while keeping separate workers. The guide explains when the files load, which text Feedback uses, how hint steps reset, and how to publish a course on GitHub Pages.
+
 - When there is more than one version, students can choose **Try another version** below the exercise. The number is hidden. On narrow screens, answer fields fit the question.
 
 - Six Python examples now catch common mistakes such as floor division and comparing only the ends of a list. The guide covers saved answers, keyboard recovery and the limits of domain checking. STACK checks use the grading variables when deciding whether an approval still applies.
 
-- **Re-pin the teaching components.** The package now pins ctm-libs `eae64028`, py-exercise `655d289e`, math-exercise `2c444e7c`, ctm-checkers `7e0f70e5` and ctm-stack `0fa9b708`. Pyodide-interaktiv and JSXGraph remain at their previous pins. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
+- **Re-pin the teaching components.** The package now pins ctm-libs `d75d928e`, py-exercise `06095b41`, math-exercise `592867d1`, ctm-checkers `b8269d8c` and ctm-stack `aea7d1c6`. Pyodide-interaktiv and JSXGraph remain at their previous pins. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
 
 - **Teacher guides and runtime context.** The home page helps teachers choose an activity or jump to the references. Installation and the guided practice page explain Quarto files and local Python prerequisites before the first tested example. The Help section explains which activities share Python state. The mixed-worker acceptance fixture checks notebook and Python exercise independence in both directions and records Check times; the offline guide no longer describes Python exercises as using the notebook worker.
 

@@ -23,7 +23,8 @@ A **policy** is a named set of instructions for the help. It says how long the a
 
 3. **Choose it.** Use `feedback-policy="ask-first"` on a writing activity, or `#| feedback-policy: ask-first` in a math or Python exercise. To use one policy for the whole page, write `policy: ask-first` under `ai-feedback:`.
 
-Paths are relative to the project folder. Loading a file only makes the policies available. It does not turn one on.
+Paths start at the project folder. Select a named policy to use it.
+Settings under `exercises:` in the file apply automatically to matching labels.
 
 {{< include ../_examples/feedback-ask-first-intro.qmd >}}
 
@@ -36,12 +37,47 @@ Paths are relative to the project folder. Loading a file only makes the policies
 ## How the steps work
 
 - Each time students press **Feedback**, they get the next step. The last step repeats.
+  In copy mode, showing the message counts. Students can advance without copying it.
 - Editing the answer does not change the step. The next press gives the next step.
-- In math and Python exercises, **Check** or **Run** starts the steps again. Add `reset-on-run: false` to the policy to keep the place.
+- **Check** in math, STACK or Python and **Run** in a Python editor start the steps again.
+  Add `reset-on-run: false` to the policy to keep the place.
 - A request that fails or is cancelled does not use up a step.
 - Writing activities and `py-exercise` exercises have no steps by default. Every press gives one full review.
-- Math exercises have four steps by default: a question, an idea, a method and a worked solution. Python editor cells have three.
+- Math exercises and STACK cards start with a question, then an idea, a method and a worked solution.
+  Python editor cells have three steps and stop before finished code.
 - Write `steps: []` in a policy to turn the steps off.
+
+### Stop before the answer
+
+For practice without a worked solution, replace the list of steps.
+Setting `allow-full-solution: false` on its own leaves the last math step in place.
+That step has its own permission to show the answer.
+
+Save this file as `feedback/practice.yml`.
+
+```yaml
+ai-feedback:
+  policies:
+    practice:
+      steps:
+        - step-prompt: Ask one question about the first step.
+        - step-prompt: Explain the method. Leave the calculation to the student.
+```
+
+Add these lines to your page header. If it already has an `ai-feedback:` section, add the settings there.
+
+```yaml
+ai-feedback:
+  policy-files: feedback/practice.yml
+  policy:
+    math-exercise: practice
+    stack: practice
+```
+
+**Try this.** Copy the [powers exercise](context.qmd#use-the-text-before-the-exercise) onto the page.
+Enter `12` and `4096` and press **Feedback** three times.
+You should see hint 1, hint 2, then hint 2 again. Press **Check** and **Feedback** to return to hint 1.
+Read the instructions in the message. An AI service can still give away the answer.
 
 ## Compare two kinds of help
 
@@ -55,7 +91,7 @@ Paths are relative to the project folder. Loading a file only makes the policies
 
 ## Recipes
 
-These policies and one exercise setting are in one file:
+Save these policies and the setting for one exercise as `feedback/recipes.yml`.
 
 ```yaml
 {{< include policies/recipes.yml >}}
@@ -79,10 +115,14 @@ Use the `exercises:` section. Name the type of exercise, then the id of the acti
 
 ### Use different policies for different exercises
 
-Select a policy per kind of exercise. `default` applies to all.
+Load both policy files for this example. `default` applies to all exercises.
+The math policy replaces the settings it supplies, including the list of steps.
 
 ```yaml
 ai-feedback:
+  policy-files:
+    - feedback/recipes.yml
+    - feedback/two-kinds-of-help.yml
   policy:
     default: short-feedback
     math-exercise: guiding-question
