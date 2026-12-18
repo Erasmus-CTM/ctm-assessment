@@ -99,7 +99,12 @@ exercise. `#| save: false` on an exercise wins over everything.
 Add `progress: true` to show a small panel with one numbered tile for each math
 or Python exercise. A tile fills as the student scores. A student can click a
 tile to jump to the exercise, even if it is hidden in a tab or a reading
-step.
+step. For students using a keyboard, Tab to a number and press Enter or Space.
+
+To keep the question visible above the editor, give each exercise its own
+section. Put the instructions between the heading and the exercise. If a
+section contains several activities or the instructions would push the
+exercise off screen, the jump goes straight to the exercise.
 
 ```yaml
 ctm-assessment:
