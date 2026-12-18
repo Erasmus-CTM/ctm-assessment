@@ -155,7 +155,7 @@ Variants made from `variables:` (math) or from a STACK card publish by default o
 | `py-exercise: the exercise does not agree with its model answer and typical mistakes` | The `## RIGHT ##` answer fails a test, or a `## WRONG ##` answer passes. Fix the tests or the answers. |
 | `... looks like a credential. Remove it` | Delete the key. |
 | `... is not an option of math-exercise` (or `py-exercise`) | A `#|` option is misspelled. |
-| `... unknown option ...` (under `ai-feedback:` or `ctm-assessment:`) | A key is misspelled. The message lists the known keys. |
+| `... unknown option ...` (under `ai-feedback:`, `ctm-assessment:` or `math-exercise:`) | A key is misspelled. The message lists the known keys. |
 | `a separately added JSXGraph extension was installed inside this package's copy` | Delete the folder the message names. |
 | `This page combines filters that use different ai-feedback versions` | Remove `ai-feedback` from `filters:` and delete the old `_extensions/ai-feedback`. |
 | `seed: was removed` or `python-checkers: was removed` | Use generated variants, or `#| checker:` with `check(response, symbols)`. |

@@ -16,10 +16,19 @@ page or one exercise. You write it where it should apply. The nearest place wins
 | Page | The header at the top of the page | That page |
 | Exercise | A `#| key: value` line at the top of the exercise | That exercise |
 
-The nearest level wins, one key at a time. A page that sets one key keeps all the
-other keys of the project. So a page can turn one thing off and leave the rest.
+Settings combine one key at a time. A page can change one key and keep the others.
 
-Four settings do not work this way. `exam: true` at any level makes the whole build an exam build; a page cannot turn it off. `ai-feedback: enabled: false` at any level turns AI feedback off; a page cannot turn it on again. `ai-feedback: policy-files` adds up: a page's files come on top of the project's. On a Python exercise, `#| forbidden-imports` and `#| forbidden-keywords` add to the page's list.
+For HTML pages, you can also put settings under `format: html:` or in a file listed in `metadata-files`.
+Give the path from the file that lists it.
+For example, put `stop-after: 37` under `ctm-assessment:` in `course.yml`.
+In `_quarto.yml`, add `metadata-files: [course.yml]`.
+A page that sets only `save: none` under `ctm-assessment:` keeps the 37 seconds.
+
+Some settings follow special rules.
+
+- A page cannot turn off `exam: true` or turn AI feedback back on after `ai-feedback: enabled: false`.
+- With `ai-feedback: policy-files`, a page adds its files to the project's files. Put policy settings directly in the files in the table. Values from `metadata-files` or `format: html:` apply only when none of those files sets the same policy key.
+- On a Python exercise, `#| forbidden-imports` and `#| forbidden-keywords` add to the page's lists.
 
 Settings sit under a section name, such as `ctm-assessment:`. The exercise level has
 no section: a `#|` line is the key itself.
@@ -89,9 +98,9 @@ A misspelled key does nothing, and what you see depends on where you wrote it.
 
 | Where you wrote it | What happens | What to do |
 |---|---|---|
-| Under `ctm-assessment:` or `ai-feedback:` | A warning names the key and lists the valid ones. The key is ignored. | Use a name from the table above. |
+| Under `ctm-assessment:`, `ai-feedback:` or `math-exercise:` | A warning names the key and lists the valid ones. The key is ignored. | Use a name from the table above. |
 | In a `#|` line of a math or Python exercise | A warning names the option and, when one is close, the option you probably meant. The option is ignored. | Use the right name from the reference of that part. |
-| Under `math-exercise:`, `py-exercise:`, `stack:` or `pyodide:`, or in a `#|` line of a STACK card | Nothing. The key is ignored without a message. | Compare the spelling with the table above or with the reference of that part. |
+| Under `py-exercise:`, `stack:` or `pyodide:`, or in a `#|` line of a STACK card | Nothing. The key is ignored without a message. | Compare the spelling with the table above or with the reference of that part. |
 
 For example, this header has a typo:
 
@@ -104,7 +113,11 @@ The render prints a warning like "ctm-assessment: unknown option stop-aftr ... i
 
 ### A wrong value
 
-Most keys that take `true` or `false`, or a fixed list of words, stop the render on another value. The message names the value and the file. A few warn and use the default instead: `py-exercise: submission`, `py-exercise: show-test-hints` and `ai-feedback: mode`.
+In a math exercise, check the spelling of values too. A typo such as `#| mode: numric` can change how the page checks an answer.
+Look for warnings about `mode`, `form`, `vecdir`, `partial-credit`, `pool` and `embed-response`.
+Use the values in the [math reference](../math/reference.qmd). With `strict: true` these warnings stop the render.
+
+Most settings that take `true` or `false`, or a fixed list of words, stop the render on another value. The message names the value and the file. A few warn and use the default instead: `py-exercise: submission`, `py-exercise: show-test-hints` and `ai-feedback: mode`.
 
 ### A key that looks like a password
 

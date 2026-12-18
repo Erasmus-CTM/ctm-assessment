@@ -3,7 +3,6 @@ from functools import partial
 import gzip
 import hashlib
 import http.client
-from http.server import ThreadingHTTPServer
 import importlib.util
 from pathlib import Path
 import tempfile
@@ -45,7 +44,7 @@ class OfflineHTTPTests(unittest.TestCase):
         nested.mkdir(parents=True)
         (nested / "module.mjs").write_text("export const y=2;", encoding="utf-8")
         (cls.root / "dept" / "python" / "index.html").write_text("<h1>Dept</h1>", encoding="utf-8")
-        cls.server = ThreadingHTTPServer(
+        cls.server = MODULE.OfflineServer(
             ("127.0.0.1", 0), partial(QuietHandler, directory=str(cls.root)))
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
@@ -67,6 +66,8 @@ class OfflineHTTPTests(unittest.TestCase):
             connection.close()
 
     def check_headers(self, headers, *, assets=False):
+        self.assertIn("default-src 'self' data: blob:", headers["Content-Security-Policy"])
+        self.assertIn("object-src 'none'", headers["Content-Security-Policy"])
         self.assertEqual(headers["Cross-Origin-Opener-Policy"], "same-origin")
         self.assertEqual(headers["Cross-Origin-Embedder-Policy"], "require-corp")
         self.assertEqual(headers["Cross-Origin-Resource-Policy"], "cross-origin")
@@ -119,6 +120,27 @@ class OfflineHTTPTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_connection_slot_is_released_on_failure(self):
+        from unittest.mock import patch
+        with MODULE.OfflineServer(("127.0.0.1", 0), QuietHandler, connections=1) as server:
+            with patch.object(threading.Thread, "start", side_effect=RuntimeError):
+                with self.assertRaises(RuntimeError):
+                    server.process_request(None, None)
+            self.assertTrue(server.slots.acquire(blocking=False))
+            with patch.object(server, "shutdown_request") as close:
+                server.process_request(None, None)
+                close.assert_called_once_with(None)
+            server.slots.release()
+
+    def test_coarse_timestamp_does_not_cache_stale_content(self):
+        import os
+        path = self.root / "coarse.js"
+        for body in (b"one", b"two"):
+            path.write_bytes(body)
+            os.utime(path, (1600000000, 1600000000))
+            etag = self.request("/coarse.js")[1]["ETag"]
+            self.assertEqual(etag, '"' + hashlib.sha256(body).hexdigest() + '"')
+
     def test_digest_is_computed_once_per_file_version(self):
         path = self.root / "site_libs" / "cached.js"
         path.write_text("a()", encoding="utf-8")
@@ -128,7 +150,11 @@ class OfflineHTTPTests(unittest.TestCase):
         MODULE.hashlib.sha256 = lambda *a: calls.append(1) or original(*a)
         try:
             self.assertEqual(self.request("/site_libs/cached.js")[1]["ETag"], first)
-            self.assertEqual(calls, [])
+            info = path.stat()
+            if info.st_mtime_ns % 1_000_000 and info.st_ctime_ns % 1_000_000:
+                self.assertEqual(calls, [])
+            else:
+                self.assertTrue(calls)
             path.write_text("b()", encoding="utf-8")
             second = self.request("/site_libs/cached.js")[1]["ETag"]
         finally:

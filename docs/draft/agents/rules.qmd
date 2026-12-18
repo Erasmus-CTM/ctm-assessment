@@ -87,7 +87,7 @@ Every part lists its options in one file, `options.yml`. The file is in your pro
 
 The generated reference pages give the same options with a description, a default and an example for each. The settings under `ctm-assessment:` follow [below](#settings-for-the-whole-course). A feedback policy is a YAML file. Its fields are in [All policy fields](../feedback/hints-and-policies.qmd#all-policy-fields).
 
-A misspelled `#|` option in a math or Python exercise gives a warning that names it and the option it looks like ("did you mean `tolerance`?"). With `strict: true` the build stops. A STACK card ignores a misspelled option and says nothing. The `ai-feedback:` and `ctm-assessment:` sections name an unknown key too. A math exercise also warns that `reject` has no effect in numeric mode.
+A misspelled `#|` option in a math or Python exercise gives a warning that names it and the option it looks like ("did you mean `tolerance`?"). With `strict: true` the build stops. A STACK card ignores a misspelled option and says nothing. The `ai-feedback:`, `ctm-assessment:` and `math-exercise:` sections name an unknown key too. A math exercise also warns that `reject` has no effect in numeric mode.
 
 ## Write your own check the same way everywhere
 

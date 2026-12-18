@@ -7,7 +7,7 @@ import unittest
 
 import yaml
 
-from helpers import EXTENSIONS, PROJECT, TOOLS, need
+from helpers import EXTENSIONS, PROJECT, ROOT, TOOLS, need
 
 sys.path.insert(0, str(TOOLS))
 import generate  # noqa: E402
@@ -101,6 +101,16 @@ class Generated(unittest.TestCase):
                     sections.add(option['section'])
                     self.assertIn('| `%s:` | `%s` |' % (option['section'], option['key']), text, '%s: %s' % (option['section'], option['key']))
         self.assertEqual(sections, set(generate.SECTION_ORDER))
+
+    def test_the_repository_reference_lists_the_package_settings_too(self):
+        # The Markdown reference has a hand-written example outside the generated guide.
+        text = (ROOT / 'docs' / 'reference.md').read_text(encoding='utf-8')
+        example = re.search(r'```yaml\n(ctm-assessment:.*?\n)```', text, re.S)
+        self.assertIsNotNone(example)
+        shown = yaml.safe_load(example.group(1))['ctm-assessment']
+        expected = {option['key'] for option in generate.load_all(PROJECT)['ctm-libs']['options']
+                    if option['where'] == 'settings' and option['section'] == 'ctm-assessment'}
+        self.assertEqual(set(shown), expected)
 
     def test_the_overview_marks_settings_that_an_exercise_can_also_set(self):
         text = (GEN / 'settings-overview.md').read_text(encoding='utf-8')
