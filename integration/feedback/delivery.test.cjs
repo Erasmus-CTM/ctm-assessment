@@ -35,7 +35,7 @@ const EXPECTED = [
 const PYODIDE = [
   'ctm-worker/pyodide-worker.js', 'ctm-locale-pyodide-interaktiv/pyodide-interaktiv.js',
   ...['qpyodide-locale.js', 'qpyodide-storage.js', 'qpyodide-document-status.js', 'qpyodide-storage-settings.js', 'qpyodide-worker-plugin.js',
-    'qpyodide-document-engine-initialization.js', 'qpyodide-canvas-plots.js', 'qpyodide-styling.css', 'qpyodide-cell-classes.js',
+    'qpyodide-document-engine-initialization.js', 'qpyodide-webagg.js', 'qpyodide-canvas-plots.js', 'qpyodide-webagg.css', 'qpyodide-styling.css', 'qpyodide-cell-classes.js',
     'qpyodide-cell-initialization.js'].map(file => 'pyodide-interaktiv/' + file),
   'pyodide-interaktiv-feedback/qpyodide-feedback.js',
 ];

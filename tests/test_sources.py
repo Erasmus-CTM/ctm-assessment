@@ -54,7 +54,7 @@ class SourceSelection(unittest.TestCase):
             self.assertEqual(remote.call_count, 2)
 
     def test_migration_pin_does_not_follow_its_branch(self):
-        source = {'repository': 'Erasmus-CTM/pyodide-interaktiv', 'branch': 'feature/shared-feedback-integration', 'commit': 'c' * 40}
+        source = {'repository': 'Erasmus-CTM/pyodide-interaktiv', 'branch': 'release/1.10', 'commit': 'c' * 40}
         with patch.object(builder.subprocess, 'check_output') as remote:
             self.assertEqual(builder.remote_revision('pyodide-interaktiv', source), 'c' * 40)
             remote.assert_not_called()

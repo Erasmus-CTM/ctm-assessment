@@ -220,12 +220,9 @@ math-exercise and py-exercise are parts of CTM Assessment: found without the
 package, they stop the render with the install command. Their repositories
 keep their own tests and example builds for development, against a ctm-libs
 installation (`quarto add Erasmus-CTM/ctm-libs`) with `CTM_COMPONENT_DEV=1`;
-see each component's development guide. pyodide-interaktiv is the exception
-and still works on its own: from 1.9 it runs on ctm-libs too, and
-`quarto add Erasmus-CTM/pyodide-interaktiv@feature/shared-feedback-integration`
-installs a copy of ctm-libs next to it (without the branch, Quarto installs the
-repository's default branch, still 1.6) (and a thin `ai-feedback` forwarder for projects set up for 1.8)
-([installation](https://github.com/Erasmus-CTM/pyodide-interaktiv/blob/feature/shared-feedback-integration/docs/installation.md)).
+see each component's development guide. You can also install the notebook
+on its own with `quarto add Erasmus-CTM/pyodide-interaktiv@release/1.10`.
+That command includes ctm-libs and a small `ai-feedback` extension for older projects.
 Inside the package, the package's ctm-libs serves it; its settings under
 `pyodide:` combine key by key across levels, and builds without AI feedback
 leave out its Feedback buttons and every AI-only cell option.

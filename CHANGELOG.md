@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The notebook now uses pyodide-interaktiv `6a0c376` from `release/1.10` and ctm-libs `462a62a`. With Pyodide 0.28 or later, interactive plots use the notebook session without loading Python twice. After a startup failure, press **Retry** before using the keyboard shortcut to run a cell.
+
 - Students can recover a checked Python starter, calculations and ordered proof steps. **Export my answers** now includes STACK. A warning stays with any answer too large to save. Clearing answers invalidates pending results. Removing a practice problem stops its active check.
 - Maths question tests match partial credit in the browser. Expanded and factored forms, reducible zero fractions and small coefficients have more precise checks.
 - Native STACK and equivalence inputs share downloaded Maxima files while keeping separate workers. The guide explains when the files load, which text Feedback uses, how hint steps reset, and how to publish a course on GitHub Pages.

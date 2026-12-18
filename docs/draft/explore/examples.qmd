@@ -25,7 +25,10 @@ The matrix has the eigenvalues 3 and `mu`. After k steps, the error shrinks like
 Students change one number, `mu`, and run the cell again.
 The code is short, so they can read all of it. The plot gives them something to explain.
 The cell has `autorun: true`, so the first plot is there when the page opens.
-Plots get a toolbar to zoom, move and save after a moment.
+The picture appears first. A toolbar then lets you zoom, move and save the plot.
+With Pyodide 0.28 or later, the toolbar uses the same Python session as the cells.
+If a cell is running, the plot waits for it to finish. After restarting Python,
+run the plotting cell again to use the toolbar.
 
 {{< include ../_examples/explore-plot-ratio.qmd >}}
 

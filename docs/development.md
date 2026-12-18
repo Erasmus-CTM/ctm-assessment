@@ -472,6 +472,16 @@ the pins (including the browser tests) and publishes `ctm-assessment.zip`,
 a release: move the pins (see below), update `CHANGELOG.md` and the version in
 both files, merge, then tag `main`. Pages keep deploying from `main`.
 
+Develop the notebook on pyodide-interaktiv's `release/1.10` branch.
+Keep its standalone library and the assessment package on the same ctm-libs commit.
+After updating ctm-libs, check out its merged commit and run
+`python scripts/sync-ctm-libs.py ../ctm-libs` in the notebook repository.
+Run the same command with `--check` and commit the generated files and source record.
+In this repository, update the two pins together with
+`python scripts/setup-feedback-integration.py --update-pins --only ctm-libs,pyodide-interaktiv`.
+Run `python tools/ci/check-component-pins.py --strict --require-heads`
+to check the shared library and all Erasmus-CTM branch heads.
+
 Pins move when a component change matters, and at each release: one pull request
 runs `scripts/setup-feedback-integration.py --update-pins`. When ctm-libs or
 pyodide-interaktiv moved, it also needs a new P13 receipt: dispatch

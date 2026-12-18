@@ -101,6 +101,13 @@ class UnlistedScripts(Deployment):
             with self.assertRaisesRegex(a.AssetError, r'ctm-layout-0\.10\.0/other\.js'):
                 verify_deployment(self.site, self.lock)
 
+    def test_notebook_plot_client_is_listed_only_in_the_notebook_folder(self):
+        self.add('site_libs/quarto-contrib/pyodide-interaktiv-1.10.0/qpyodide-webagg.js')
+        verify_deployment(self.site, self.lock)
+        self.add('other/qpyodide-webagg.js')
+        with self.assertRaisesRegex(a.AssetError, r'other/qpyodide-webagg[.]js'):
+            verify_deployment(self.site, self.lock)
+
     def test_the_reviewed_list_has_no_versions(self):
         for path in p13_assets.SITE_SCRIPTS:
             self.assertEqual(p13_assets.listed_form(path), path)

@@ -82,6 +82,7 @@ SITE_SCRIPTS = frozenset("""
     site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-locale.js
     site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage-settings.js
     site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-storage.js
+    site_libs/quarto-contrib/pyodide-interaktiv/qpyodide-webagg.js
 """.split())
 _CONTRIB_VERSION = re.compile(r"^(site_libs/quarto-contrib/.+?)-\d+(?:\.\d+)*(?:\.dev\d+|(?:a|b|rc)\d+)?(?:\+[0-9a-f]{7,40})?/")
 
