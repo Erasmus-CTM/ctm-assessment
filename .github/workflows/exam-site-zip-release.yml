@@ -57,9 +57,9 @@ jobs:
           # A published ZIP is never replaced: the ZIP is not byte-reproducible
           # and exam IT records its SHA-256.
           assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
-          for name in python-offline-website.zip SHA256SUMS README-IT.txt; do
+          for name in python-offline-website.zip SHA256SUMS exam-evidence.json README-IT.txt; do
             if printf '%s\n' "$assets" | grep -qxF "$name"; then
               echo "::error::Release $TAG already has $name; delete it by hand to publish another build"; exit 1
             fi
           done
-          gh release upload "$TAG" python-offline-website.zip SHA256SUMS README-IT.txt --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" python-offline-website.zip SHA256SUMS exam-evidence.json README-IT.txt --repo "$GITHUB_REPOSITORY"

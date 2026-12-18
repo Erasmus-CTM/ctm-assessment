@@ -15,7 +15,7 @@ explicit Python imports still request their required local packages. The
 reviewed frontend commit is explicit in the workflow. Timing and request
 measurements establish the observed effect; no speed threshold is assumed.
 
-The workflow reproduces the reviewed vendor selections with the canonical
+The workflow rebuilds the approved vendor lock from the exact inputs and checks its original SHA-256. It no longer needs a retained Actions artifact. It reproduces the reviewed vendor selections with the canonical
 composer, then binds the worker, plugin and service worker to exact component
 pins. The complete 3,230-file lock has SHA256
 `4ca6b455e915562e9217a182f4f116919d4f5d31982206212363afe4ce88c452`
@@ -40,9 +40,12 @@ must have its path on the reviewed list `SITE_SCRIPTS` in the same file; a scrip
 not listed fails the check with its path. A gzip copy of any file must unpack to exactly the bytes of the file it
 sits next to (a gzip copy of a script also needs that script). The version suffix of a component folder under
 `site_libs/quarto-contrib/` is not part of a listed path, and a component may have only one
-version folder. The list holds paths, not hashes: the contents of the listed scripts that
-Quarto and the components emit outside the eight are not locked, and `<script>` code inside
-HTML pages is not checked. Repository and upstream
+version folder. This path list does not preapprove the contents of generated scripts or inline code.
+The build records every file in `exam-evidence.json`, including the HTML pages,
+and checks the extracted files against that inventory before browser testing.
+The record includes the source revisions, asset receipt and ZIP digest. These
+checks establish which bytes passed the tests. They do not authenticate the
+person who approved the release. Repository and upstream
 licence texts and source references are included.
 
 The canonical carried installer and profile writer render `offline,exam`.
@@ -66,7 +69,7 @@ checker runs five fresh loads per page with isolation headers. A separate
 ordinary static server tests plain LAN HTTP without custom headers.
 The website artifact is uploaded only after acceptance. Its single ZIP is
 uploaded as-is (archive:false), so downloading it does not add an outer ZIP.
-For a release tag (`vX.Y.Z`) the accepted ZIP, `SHA256SUMS` and
+For a release tag (`vX.Y.Z`) the accepted ZIP, `SHA256SUMS`, `exam-evidence.json` and
 `README-IT.txt` are attached to that GitHub release.
 
 Plain LAN HTTP supports Run and terminate/restart Stop; a restart resets Python

@@ -1,0 +1,66 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from p13_evidence import evidence, inventory, verify_copy
+
+
+class ExamEvidence(unittest.TestCase):
+    def test_changed_inline_code_listed_script_extra_and_missing_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            page, script = root / 'index.html', root / 'app.js'
+            page.write_text('<script>let result = 1</script>')
+            script.write_text('let grade = 1')
+            files = inventory(root)
+            verify_copy(root, files)
+            for path in (page, script, root / 'extra.js'):
+                original = path.read_bytes() if path.exists() else None
+                path.write_text('changed')
+                with self.assertRaisesRegex(ValueError, path.name):
+                    verify_copy(root, files)
+                if original is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(original)
+            script.unlink()
+            with self.assertRaisesRegex(ValueError, 'app.js'):
+                verify_copy(root, files)
+
+    def test_source_and_receipt_binding(self):
+        refs = {'ctm-libs': 'a'*40, 'pyodide-interaktiv': 'b'*40}
+        pins = {k: {'commit': v} for k, v in refs.items()}
+        receipt = {'application_refs': refs, 'sha256': 'c'*64}
+        args = (pins, receipt, {'index.html': 'd'*64}, 'e'*64)
+        self.assertEqual(evidence('f'*40, *args)['components'], refs)
+        with self.assertRaises(ValueError):
+            evidence('main', *args)
+        pins['ctm-libs']['commit'] = '0'*40
+        with self.assertRaisesRegex(ValueError, 'receipt'):
+            evidence('f'*40, *args)
+
+    def test_only_runtime_provenance_may_differ(self):
+        from unittest.mock import patch
+        import p13_vendor as vendor
+        import ctm_assets as assets
+        old = {'provenance': {'runtime_sha256': vendor.RUNTIME}, 'files': {'a': 'abc'}}
+        raw = assets.json_bytes(old)
+        updated = dict(old, provenance={'runtime_sha256': 'b'*64})
+        with patch.object(vendor, 'APPROVED', assets.digest(raw)):
+            self.assertEqual(vendor.approved_bytes(updated), raw)
+            self.assertEqual(updated['provenance']['runtime_sha256'], 'b'*64)
+            with self.assertRaises(assets.AssetError):
+                vendor.approved_bytes(dict(updated, files={'a': 'edited'}))
+
+    def test_checked_out_package_uses_its_own_revision(self):
+        import json
+        from p13_evidence import write_evidence
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_evidence(root, {'index.html': 'a'*64}, 'b'*64)
+            record = json.loads((root / 'exam-evidence.json').read_bytes())
+            self.assertRegex(record['assessment'], '^[a-f0-9]{40}$')
+            self.assertNotIn('ctm-assessment', record['components'])
+            self.assertIn('ctm-stack', record['components'])

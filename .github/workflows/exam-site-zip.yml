@@ -1,7 +1,7 @@
 name: Rendered offline Python website ZIP
 on:
   pull_request:
-    paths: [integration/offline-ide/**, integration/p13-worker/**, tools/p13-shared-worker.mjs, integration/feedback/repos.json, integration/p13*.json, integration/assets-licences/**, scripts/*p13*.py, tools/p13-loading.cjs, scripts/ctm_assets.py, scripts/serve-offline.py, tools/offline-check.mjs, tools/offline-ide-exercises.mjs, _extensions/ctm-assessment/**, tools/p13-seb-profile.mjs, tools/p13-webkit-stop.mjs, tools/p13-stop-idle.mjs, tests/p13-stop-idle.test.cjs, tools/p13-cpu.mjs, tests/p13-cpu.test.cjs, tools/p13-controls.mjs, tools/p13-serve.mjs, tests/p13-serve.test.cjs, tests/p13-controls.browser.cjs, .github/workflows/exam-site-zip.yml, .github/workflows/exam-site-zip-release.yml, docs/exam-site-zip.md]
+    paths: [integration/offline-ide/**, integration/p13-worker/**, tools/p13-shared-worker.mjs, integration/feedback/repos.json, integration/p13*.json, integration/assets-licences/**, scripts/*p13*.py, tests/test_p13*.py, tools/p13-loading.cjs, scripts/ctm_assets.py, scripts/serve-offline.py, tools/offline-check.mjs, tools/offline-ide-exercises.mjs, _extensions/ctm-assessment/**, tools/p13-seb-profile.mjs, tools/p13-webkit-stop.mjs, tools/p13-stop-idle.mjs, tests/p13-stop-idle.test.cjs, tools/p13-cpu.mjs, tests/p13-cpu.test.cjs, tools/p13-controls.mjs, tools/p13-serve.mjs, tests/p13-serve.test.cjs, tests/p13-controls.browser.cjs, .github/workflows/exam-site-zip.yml, .github/workflows/exam-site-zip-release.yml, docs/exam-site-zip.md]
   workflow_dispatch:
   # A release tag: exam-site-zip-release.yml calls this workflow, then attaches the accepted ZIP to the release.
   # This file has read-only permissions only, because it runs on pull requests.
@@ -16,9 +16,6 @@ jobs:
   website:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      ASSET_RUN_ID: '40389684095'
-      REVIEWED_LOCK_SHA256: 73d8b6fb0de3cd5b8d3ec8e7932d96f854bedf07ab7b7af43013d3cd1f347b3b
     steps:
       - uses: actions/checkout@v7
         with:
@@ -50,27 +47,6 @@ jobs:
           expected = {name:refs[name]['commit'] for name in ('ctm-libs','pyodide-interaktiv')}
           assert receipt['application_refs'] == expected, 'The P13 complete lock does not match the application pins: regenerate it with p13-lock-review.yml (the unapproved-p13-lock-review artifact) and re-pin the receipt together with the components; the lock is re-pinned with them until AC confirms a release of the exam site'
           PYTHON
-      - name: Download AC-approved #80 vendor baseline
-        uses: actions/download-artifact@v7
-        with:
-          name: prebuilt-offline-assets
-          run-id: ${{ env.ASSET_RUN_ID }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/approved-base-assets
-      - name: Verify the approved baseline lock and carried bytes
-        run: |
-          python - <<'PYTHON'
-          import json, os, sys
-          from pathlib import Path
-          sys.path.insert(0, 'scripts')
-          import ctm_assets as a
-          base = Path(os.environ['RUNNER_TEMP'])/'approved-base-assets/inspection'
-          raw = (base/'complete-lock.json').read_bytes()
-          a.verify_bytes(raw, sha256=os.environ['REVIEWED_LOCK_SHA256'])
-          lock = json.loads(raw)
-          assert raw == a.json_bytes(lock)
-          a.verify_bundle(base/'complete-built', lock)
-          PYTHON
       - name: Read the exact worker source pins
         id: workers
         run: |
@@ -94,7 +70,7 @@ jobs:
           path: _ci/p13-ide
           persist-credentials: false
       - name: Reject altered deployed and compressed worker files
-        run: python -m unittest discover -s tests -p test_p13_assets.py
+        run: python -m unittest discover -s tests -p 'test_p13*.py'
       - name: Reproduce the reviewed complete assets including worker sources
         run: |
           python scripts/build-p13-assets.py --library-root _ci/p13-libs --ide-root _ci/p13-ide \
@@ -118,6 +94,7 @@ jobs:
           sys.path.insert(0, 'scripts')
           import ctm_assets as a
           from p13_assets import verify_deployment
+          from p13_evidence import inventory, verify_copy, write_evidence
           root = Path(os.environ['RUNNER_TEMP'])
           site = root / 'python-site/_site-exam'
           assert (site / 'index.html').is_file() and (site / 'nested/index.html').is_file()
@@ -128,6 +105,7 @@ jobs:
           (site / 'README-IT.txt').write_text(readme + '\n', encoding='utf-8')
           # The bundled server (docs/exam-server.md): Python 3.12+, standard library only.
           shutil.copyfile('scripts/serve-offline.py', site / 'serve.py')
+          files = inventory(site)
           output = root / 'python-offline-website.zip'
           with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
               for file in sorted(site.rglob('*')):
@@ -148,9 +126,13 @@ jobs:
               assert 'index.html' in archive.namelist() and '_site-exam/index.html' not in archive.namelist()
               archive.extractall(deployed)
           verify_deployment(deployed, lock)
+          verify_copy(deployed, files)
           shutil.copytree(deployed, root / 'hosted/dept/python')
           checksum = a.digest(output.read_bytes())
-          (root / 'SHA256SUMS').write_text(checksum + '  python-offline-website.zip\n', encoding='utf-8')
+          write_evidence(root, files, checksum)
+          report_hash = a.digest((root / 'exam-evidence.json').read_bytes())
+          (root / 'SHA256SUMS').write_text(checksum + '  python-offline-website.zip\n' +
+                                          report_hash + '  exam-evidence.json\n', encoding='utf-8')
           print('Website ZIP sha256:', checksum)
           PY
       - name: Install Chromium from the supported browser platform
@@ -313,6 +295,7 @@ jobs:
           path: |
             ${{ runner.temp }}/python-offline-website.zip
             ${{ runner.temp }}/SHA256SUMS
+            ${{ runner.temp }}/exam-evidence.json
           compression-level: 0
           if-no-files-found: error
       - name: Preserve acceptance evidence
@@ -362,12 +345,15 @@ jobs:
       - name: Extract the actual website ZIP
         run: |
           python - <<'PYTHON'
-          import os, zipfile, shutil
+          import os, zipfile, shutil, json, sys
+          sys.path.insert(0, 'scripts')
+          from p13_evidence import verify_copy
           from pathlib import Path
           root = Path(os.environ['RUNNER_TEMP'])
           with zipfile.ZipFile(root / 'zip/python-offline-website.zip') as archive:
               assert archive.testzip() is None
               archive.extractall(root / 'deployed')
+          verify_copy(root / 'deployed', json.loads((root / 'zip/exam-evidence.json').read_text())['files'])
           shutil.copytree(root / 'deployed', root / 'hosted/dept/python')
           PYTHON
       - name: Install the exact CEF release-branch Chromium profile
@@ -450,5 +436,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: python-offline-website-sha256
-          path: ${{ runner.temp }}/accepted/SHA256SUMS
+          path: |
+            ${{ runner.temp }}/accepted/SHA256SUMS
+            ${{ runner.temp }}/accepted/exam-evidence.json
           if-no-files-found: error
