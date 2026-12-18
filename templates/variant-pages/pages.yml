@@ -65,7 +65,7 @@ jobs:
             quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip --no-prompt
           fi
           # STACK cards and maths exercises with an equivalence input can need Maxima.
-          if git grep -qE 'stack-question|[.]equiv([[:space:]}]|$)' -- '*.qmd' '*.md' '*.ipynb' ':(exclude)AGENTS.md' ':(exclude)_extensions/**' ':(exclude).github/**'; then
+          if git grep -qE 'stack-question|[.]equiv([[:space:]}]|$)' -- ':(icase)*.qmd' ':(icase)*.md' ':(icase)*.rmd' ':(icase)*.ipynb' ':(exclude)AGENTS.md' ':(exclude)_extensions/**' ':(exclude).github/**'; then
             python _extensions/ctm-stack/stage-native.py --download --output "$RUNNER_TEMP/maxima"
           elif [ "$?" -ne 1 ]; then
             echo "Could not read the course sources." >&2

@@ -9,15 +9,15 @@ Every CTM section (`ctm-assessment`, `math-exercise`, `py-exercise`,
 is read key by key across the levels Quarto knows, so a page
 that sets one key keeps the project's other keys of that section:
 
-1. the page's front matter;
-2. Quarto's merged metadata (`metadata-files`, `format: html:` settings,
-   notebooks, `-M`);
-3. the files, the later winning: `_quarto.yml`, the active profiles
-   (`_quarto-<profile>.yml`; with several profiles the first listed wins),
-   `_quarto.yml.local`, then the `_metadata.yml` files from the project root
-   to the page's folder;
-4. for the shared keys, the same levels for `ctm-assessment.<key>`;
-5. for languages, Quarto's `lang`; then the default.
+1. the page's front matter
+2. Quarto's merged metadata, including notebook settings and `-M`
+3. the nearest file with the key, starting at the page's folder and working
+   back through `_metadata.yml` files, `_quarto.yml.local`, the active
+   profiles and `_quarto.yml`. The first listed profile wins. CTM also
+   checks each file's `format: html:` settings and its `metadata-files`
+   when the page's own section hides a key in Quarto's merged metadata.
+4. for the shared keys, the same levels for `ctm-assessment.<key>`
+5. for languages, Quarto's `lang`, then the default
 
 A component's own spelling of a shared key (`math-exercise: {stop-after: 30}`)
 wins over `ctm-assessment:` at any level.
@@ -36,19 +36,23 @@ ctm-assessment:
     approval: required  # publish only approved question variants (default required; or agent, or optional)
   tab-links: true   # links into tabs and reveals (default true)
   modes: true       # the lecture/reading switch on pages with reading steps (default true)
+  strict: false     # true stops the render on warnings from CTM filters
   markdown-lint: false  # warn about raw HTML that has a Markdown form (default false)
 ```
 
 `stop-after`, `lang` and `save` are shared keys: a component's own spelling
 (`math-exercise: {save: none}`, `#| save: false` on an exercise) wins. Other
-keys under `ctm-assessment:` are reported as unknown. Interface languages per
-component; tags are normalized (`no`, `nb-NO` give `nb`), `nn` falls back to
-`nb`, and any other language to English:
+keys under `ctm-assessment:` are reported as unknown. With `strict: true`,
+warnings from CTM filters stop the render. Quarto's own warnings keep their usual effect.
+
+Each component uses the languages listed below. The tags `no` and `nb-NO`
+give `nb`. Components without Nynorsk text use `nb` for `nn`. Other
+unsupported languages fall back to English.
 
 | Component texts | Languages |
 |---|---|
 | shared buttons and messages, math-exercise, py-exercise | en, de, nb |
-| reveals, the switch, Settings and saved answers | en, de, nb, nn |
+| reveals, the switch, Settings, saved answers, equivalence reasoning and drag-and-drop inputs | en, de, nb, nn |
 | AI feedback | en, de, nb, nn, es |
 | pyodide-interaktiv | en, de, nb, sv, da |
 | STACK questions | en, de, nb, nn, sv, da |
@@ -58,10 +62,10 @@ site without AI feedback; no level can turn it back on
 ([installation](installation.md#a-site-without-ai-feedback)).
 
 The render stops when a CTM section holds a key that looks like a credential
-(`api-key`, `token`, `secret`, `password`, …, at any level), without showing
-its value: learners enter their own key in the Feedback settings. Unknown
-`ai-feedback:` and `ctm-assessment:` options, and values that were accepted
-loosely before, give a warning.
+(`api-key`, `token`, `secret`, `password`, …, at any level). CTM's error omits the
+value. Quarto itself can print metadata before the filters run, so learners
+should enter their own keys in Feedback settings. Unknown options under
+`ai-feedback:`, `ctm-assessment:` and `math-exercise:` give a warning.
 
 ## Reveals, the switch and links into tabs
 
@@ -268,10 +272,11 @@ for inheritance, explicit scopes and targeted exercise overrides.
 
 ## Provider settings and data sent
 
-Every cogwheel opens the same settings dialog. Copy mode needs no account and
-makes no provider request. Direct API mode uses an OpenAI-compatible endpoint,
-model and personal key entered in the browser. Institutional defaults belong in
-Quarto metadata; never put keys in the project (a key there stops the render):
+Every cogwheel opens the same settings dialog. In copy mode, pressing
+**Feedback** sends nothing to a provider. **Fetch models** contacts the
+selected service in either mode. For a direct reply, students choose a service
+and model and enter a key if the service needs one. You can set defaults
+in Quarto metadata. Keep keys out of the project.
 
 ```yaml
 ai-feedback:
@@ -281,13 +286,13 @@ ai-feedback:
   model: your-model-id
 ```
 
-Without `storage:` the settings, the
-personal key included, stay in the browser tab (session storage); `storage: local` keeps them on the device, shared across pages on
-the same origin, and is an explicit choice. A configuration that an earlier version
-saved in local storage stays there and is still read: nothing moves or deletes it
-automatically. It goes when the learner saves the dialog with **This tab**, or by
-clearing the site's data; on a shared machine clear it by hand. Users can edit settings and explicitly import old
-consumer settings. The chosen provider must allow browser CORS access; network
+The browser normally keeps settings and the personal key in this tab.
+`storage: local` keeps them across visits in the same browser profile.
+Other scripts on the same origin can read browser storage. Use **This tab**
+on shared computers and press **Forget saved key** to remove a saved key.
+Repeat this in other tabs that keep their own copies. Changing the API
+address requires a key for the new service if it needs one.
+The chosen provider must allow browser CORS access; network
 or VPN requirements remain the institution's responsibility.
 
 Direct requests contain the task, current response, selected context, policy

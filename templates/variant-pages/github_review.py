@@ -219,7 +219,11 @@ def check_history(old, new, login, rows, moves):
                         'Unreviewed change of seed.')
                 continue
             changed.append(row)
-        require(len({r['id'] for r in after.values()}) == len(after) and len(changed) == 1
+        # A STACK seed can now carry a different variant whose old number
+        # moves with it. Keep the missing variant's number and decision too.
+        stack = all(r['snapshot']['grading'].get('component') == 'ctm-stack' for r in after.values())
+        identities = {(r['id'], r['hash'] if stack else None) for r in after.values()}
+        require(len(identities) == len(after) and len(changed) == 1
                 and before.keys() <= after.keys() and len(after) == len(event['after']),
                 'Expected exactly one approval per reviewed question.')
         row = changed[0]

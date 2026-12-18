@@ -115,6 +115,8 @@ On Windows, use `python` in place of `python3` in both commands. The second
 command should print `1.13.3`. If your computer requires a virtual
 environment, see [Run the course on your computer](course-repo.qmd#run-the-course-on-your-computer)
 for how to create and activate one. Use that same terminal to render.
+If a math test or variant still cannot start Python, run the second command with the interpreter named in the message.
+Set `MATH_EXERCISE_PYTHON` to the full path of the Python executable that prints `1.13.3`.
 You need no Python installation on the student's computer.
 
 ## Next steps

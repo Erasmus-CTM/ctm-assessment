@@ -131,6 +131,8 @@ jobs:
           name: docs-maxima-runtime
           path: docs/draft/_ctm-stack-native
       - run: npx playwright install --with-deps chromium
+      - name: Check browser readiness and error reporting on local fixtures
+        run: node --test tests/docs-smoke.browser.cjs
       - name: Open every page and report console errors
         run: node docs/draft/_tools/smoke.cjs docs/draft/_site docs/draft/_ctm-stack-native
 

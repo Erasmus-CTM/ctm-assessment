@@ -56,6 +56,8 @@ in the whole course, and they can stop saving on their device.
 
 Use one tab for each page. Two tabs can save different answers to the
 same exercise, and the browser cannot combine the edits.
+If you choose manual saving for notebook code, use **Save** in each edited
+cell before reloading. Checking a maths answer does not save those edits.
 Before changing devices or clearing browser data, open **Answers & storage**
 and choose **Export my answers**. Check the copy before closing the page.
 If a warning says an answer is too large, make a separate copy of that answer before reloading. Other exercises on the same page can still save their answers.

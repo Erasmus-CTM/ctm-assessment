@@ -83,8 +83,8 @@ The lines below `## TESTS ##` are the checks. Each `assert` is one check, and
 its message is the hint students see when it fails.
 
 **Why.** The starter already computes the tax. Students only have to notice that
-`return price` leaves the tax out. The third test uses decimals so that
-rounding too early shows up.
+`return price` leaves the tax out. The third test expects `23.436` for a price of `19.53` with 20% tax.
+Rounding the tax or the total to cents makes this test fail.
 
 **Try this.**
 

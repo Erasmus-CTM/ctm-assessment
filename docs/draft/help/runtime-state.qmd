@@ -31,7 +31,11 @@ its shared session and run the setup cells again. See
 **Stop** on a graded Python exercise ends only that Check. It does not
 restart the notebook or cancel the other exercises' checks.
 
-If a check cannot load Python, press **Check** on that exercise again.
+If Python or a required package such as NumPy fails to download, the
+student receives a message about the loading problem. A failed download
+does not count as an incorrect answer. Once the connection returns, press
+**Check** again on that exercise. The page can reuse the files it already
+loaded.
 If the notebook cannot start Python, its **Retry** button starts only the
 notebook. If an extra package fails to load, **Retry** tries the missing
 steps and keeps the notebook session.

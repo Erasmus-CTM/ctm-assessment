@@ -73,7 +73,8 @@ This page shows the source only. Students see a generated exercise once a varian
 ## Choose the label of a generated exercise {#choose-the-label-of-a-generated-exercise}
 
 The page keeps your decisions in `_variants/<label>.yml`: one file for each label, for the whole project. Give different generated math exercises and STACK cards different labels, even on different pages.
-The check searches the project's `.qmd` and `.md` pages that are to be rendered and the files they include. It also checks a page you render on its own. It does not search `.ipynb` notebook pages.
+The check searches the `.qmd`, `.md`, `.Rmd` and `.rmd` pages you render, their includes and any page you render on its own.
+In `.ipynb` notebooks it checks only Markdown cells. If `lesson.qmd` and `lesson.ipynb` sit together, it skips the notebook unless you render it separately.
 
 - **Two different questions with one label.** The build stops before it generates or saves any variants for these questions and names both places. Rename the label in one of them. The new label starts with an empty history. If the saved history records one of the questions as its owner, the message can say which one keeps its approvals. Older histories may not name an owner yet.
 - **The same exercise on several pages.** This is one question, and the pages share its history. A math exercise is the same question when its text is the same. A STACK card is the same when it has the same XML file and the same options.
@@ -103,6 +104,11 @@ Your approvals decide which variants students see. The page saves your decisions
 5. Render again. Students now get one of the published variants at random. They can ask for another.
 
 Changing `check-domain` or the `decimals` comparison rule can change which answers earn credit. Review the affected variants again. The course preview shows the previous and current rules. Students keep their saved answers and see that an earlier mark is out of date.
+
+A custom checker can use a variable that the student never sees, such as a
+tolerance. A change to its value or type can change a mark. Review earlier
+custom variants once after upgrading. Their old approvals did not record all
+the checker inputs. You can still see the previous decisions in the history.
 
 If you tested these options before they appeared in the preview, review those questions before removing a stricter rule. Older histories did not record it.
 The build needs Python with SymPy and PyYAML.
@@ -146,10 +152,10 @@ A rejected variant is never published. The messages start with the page and the 
 
 - **E1:** `required variants publishing needs at least one current approved variant`. When an agent has approved variants, it adds `(a person's approval; 2 current variants have only an agent's approval, which counts at approval: agent)`.
 - **E2:** `agent variants publishing needs at least one current approved variant (by a person or an agent)`.
-- **W1:** `1 current approved variants; target 2`. Fewer variants are approved than you asked for.
+- **W1:** `1 current approved variant; target 2`. Fewer variants are approved than you asked for.
 - **W2:** `unapproved variants are visible in explicit optional/review mode`. Students can see a variant that nobody approved. A STACK card marks each of these with **Not approved**. A variant that someone approved has no label.
-- **W3:** `1 current variants approved by an agent only are not published at approval: required`.
-- **N1:** `2 of 2 published variants were approved by an agent only`. This is a note, not a warning. It says how many of the published variants only an agent approved.
+- **W3:** `1 current variant approved by an agent only is not published at approval: required`.
+- **N1:** `1 of 2 published variants was approved by an agent only` or `2 of 2 published variants were approved by an agent only`. This note counts the published variants that only an agent approved.
 
 ### Review by an agent {#review-by-an-agent}
 

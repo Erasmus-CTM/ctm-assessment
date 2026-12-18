@@ -22,7 +22,8 @@ Three languages can differ. Set each one on the activity.
 | `feedback-language` | The language of the advice | `en` |
 | `source-language` | The language of a text students translate | `de` |
 
-Without `feedback-language`, the advice follows the page language (`lang`). You can also set `ai-feedback: feedback-language:` for the whole site.
+Set `feedback-language` under `ai-feedback:` to choose a default for writing activities across the site.
+For advice in the same language on every kind of exercise, see [The language of AI feedback](../help/languages.qmd#the-language-of-ai-feedback).
 
 ## Ask for a translation
 

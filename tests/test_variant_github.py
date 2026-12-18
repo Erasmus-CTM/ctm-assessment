@@ -251,13 +251,21 @@ class GitHubReview(unittest.TestCase):
         (self.root / 'scripts').mkdir()
         (self.root / 'scripts/setup.py').touch()
         (self.root / 'quarto-extensions.yml').touch()
-        for text, needed in [('A circle', False), ('```{.stack-question}', True), ('::: {.equiv #solve}', True)]:
-            (self.root / 'week.qmd').write_text(text)
-            subprocess.run(['git', 'add', 'week.qmd', '_extensions/guide.md'], cwd=self.root, check=True)
+        for page, text, needed in [('week.qmd', 'A circle', False),
+                                   ('week.qmd', '```{.stack-question}', True),
+                                   ('week.qmd', '::: {.equiv #solve}', True),
+                                   ('next.Rmd', '```{.stack-question}', True),
+                                   ('notes.rmd', '::: {.equiv #solve}', True),
+                                   ('nested/quiz.IPYNB', '```{.stack-question}', True)]:
+            source = self.root / page
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(text)
+            subprocess.run(['git', 'add', page, '_extensions/guide.md'], cwd=self.root, check=True)
             log = subprocess.check_output(['bash', '-ec', script], cwd=self.root, text=True)
             self.assertIn('python scripts/setup.py', log)
             self.assertNotIn('quarto add', log)
             self.assertEqual('stage-native.py' in log, needed)
+            source.write_text('')
 
     @unittest.skipUnless(os.name == 'posix', 'The workflow uses bash on Ubuntu.')
     def test_course_step_renders_only_a_clean_push_and_passes_the_review_path(self):
@@ -281,6 +289,29 @@ class GitHubReview(unittest.TestCase):
 
 
 class SeedMoves(unittest.TestCase):
+    def test_reused_seed_preserves_a_missing_variant_and_its_number(self):
+        def variant(n, seed, text):
+            snap = dict(SNAPSHOT, math=[text], grading={'component': 'ctm-stack'})
+            return dict(ROW, n=n, id=f'seed={seed}', hash=github.digest(snap)[:16], snapshot=snap)
+
+        first = variant(1, 1, 'A')
+        missing = dict(variant(2, 2, 'B'), status='rejected')
+        moved = variant(1, 2, 'A')
+        offered = variant(3, 1, 'C')
+        before = [first, missing]
+        after = [moved, missing, offered]
+        old = dict(HISTORY, proposals=[], events=[], decisions=before)
+        update = dict(old, proposals=[dict(record=dict(row, tests={'passed': True})) for row in (moved, offered)],
+                      decisions=after, events=[dict(before=before, after=after)])
+        item = dict(ITEM, id=offered['id'], hash=offered['hash'])
+        page = course.preview({'roots': ({'baseHash': None, 'moves': {1: moved['id']}}, [item])})
+        _, rows, moves = github.proposals(page)['roots']
+        github.check_history(old, update, 'teacher', rows, moves)
+        with self.assertRaises(ValueError):
+            github.check_history(old, update, 'teacher', rows, {})
+        with self.assertRaises(ValueError):
+            github.check_history(old, dict(update, decisions=[moved, offered]), 'teacher', rows, moves)
+
     def test_only_the_displayed_seed_can_move_with_an_approval(self):
         snap = dict(SNAPSHOT, grading={'component': 'ctm-stack'})
         previous = dict(ROW, id='seed=4', hash=github.digest(snap)[:16], snapshot=snap, status='rejected')

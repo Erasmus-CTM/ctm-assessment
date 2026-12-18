@@ -20,7 +20,9 @@ Use one of these:
 - **An environment variable.** Render with `CTM_FEEDBACK=off quarto render`.
 - **One page.** Put the same two lines in the header of the page.
 
-Any level can switch AI off. No page can switch it on again. The HTML holds nothing about AI feedback: no criteria, no starters, no policies.
+Any level can switch AI off. No page can switch it on again.
+The filter leaves the criteria, starter text and policies out of the activities.
+Any source code you show as lesson text stays visible, as in the example below.
 
 [Exam builds](../exams/index.qmd) switch AI off for you.
 

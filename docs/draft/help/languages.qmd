@@ -51,5 +51,12 @@ The titles that hints, solutions and other blocks show without a `title=` are in
 
 ## The language of AI feedback
 
-The advice that the AI writes follows the page language. To change it, use
-`feedback-language`, for one activity or for the whole site. See [Choose the languages](../feedback/writing-and-images.qmd#choose-the-languages).
+To ask for advice in one language across all activities, set `language` in a
+[feedback policy](../feedback/hints-and-policies.qmd#use-a-policy-in-three-steps).
+For example, `language: es` asks for Spanish. The buttons keep their own language.
+
+If the policy leaves the language open, each activity uses these rules.
+
+- [Writing activities](../feedback/writing-and-images.qmd#choose-the-languages) use `feedback-language` on the activity or under `ai-feedback:`. Otherwise they follow `ctm-assessment: lang`, then the page language.
+- Python exercises and STACK cards use `#| feedback-language:` if you set it. Otherwise they follow the language of their buttons.
+- Math exercises and Python editor cells follow the language of their buttons.
