@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- AI feedback settings now use only the current site’s saved configuration. The dialog no longer offers to import settings from older tools. Existing older records remain untouched.
 - STACK recognises both `log10(x)` and `log_10(x)` as base-ten logarithms. Numerical model answers keep their specified decimal places.
 - STACK excludes feedback-only trees from the mark and explains when to check again. XML tests handle ignored choices and supported shuffled answers.
 - **Review earlier custom maths variants again.** Approvals now cover the values and types of checker variables. Reviewers can see new choices after a template changes. The previous decisions stay in the history.
@@ -21,7 +22,7 @@
 - Changing domain or decimal rules updates the approval preview and marks previous scores as out of date. Generated practice work survives a change of version.
 - Reset, Stop and Delete cancel queued notebook runs. If the editor cannot load, students see a warning and Run stays disabled. The progress picker remains available when zoomed.
 
-- The notebook now uses pyodide-interaktiv `24ca2538` from `release/1.10` and ctm-libs `fb71efd0`. With Pyodide 0.28 or later, interactive plots use the notebook session without loading Python twice. After a startup failure, press **Retry** before using the keyboard shortcut to run a cell.
+- The notebook now uses pyodide-interaktiv `3d0b7f3a` from `release/1.10` and ctm-libs `dd002d41`. With Pyodide 0.28 or later, interactive plots use the notebook session without loading Python twice. After a startup failure, press **Retry** before using the keyboard shortcut to run a cell.
 
 - Students can recover a checked Python starter, calculations and ordered proof steps. **Export my answers** now includes STACK. A warning stays with any answer too large to save. Clearing answers invalidates pending results. Removing a practice problem stops its active check.
 - Maths question tests match partial credit in the browser. Expanded and factored forms, reducible zero fractions and small coefficients have more precise checks.
@@ -31,7 +32,7 @@
 
 - Six Python examples now catch common mistakes such as floor division and comparing only the ends of a list. The guide covers saved answers, keyboard recovery and the limits of domain checking. STACK checks use the grading variables when deciding whether an approval still applies.
 
-- **Re-pin the teaching components.** The package now pins ctm-libs `fb71efd0`, py-exercise `132e0bb6`, math-exercise `71eb1b49`, ctm-checkers `36b348ba` and ctm-stack `cb64199d`. JSXGraph remains at its previous pin. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
+- **Re-pin the teaching components.** The package now pins ctm-libs `dd002d41`, py-exercise `132e0bb6`, math-exercise `71eb1b49`, ctm-checkers `36b348ba` and ctm-stack `cb64199d`. JSXGraph remains at its previous pin. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
 
 - **Teacher guides and runtime context.** The home page helps teachers choose an activity or jump to the references. Installation and the guided practice page explain Quarto files and local Python prerequisites before the first tested example. The Help section explains which activities share Python state. The mixed-worker acceptance fixture checks notebook and Python exercise independence in both directions and records Check times; the offline guide no longer describes Python exercises as using the notebook worker.
 
