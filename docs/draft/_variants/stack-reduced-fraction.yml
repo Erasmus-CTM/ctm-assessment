@@ -5461,13 +5461,923 @@
         "backend": "maxima",
         "seed": 1
       }
+    },
+    {
+      "record": {
+        "id": "seed=1",
+        "hash": "28b538cfe183c03c",
+        "note": "Reduce 12/18",
+        "snapshot": {
+          "math": [],
+          "teacher": [
+            [
+              "ans",
+              "2/3"
+            ]
+          ],
+          "grading": {
+            "defaultgrade": 1.0,
+            "penalty": 0.1,
+            "simplify": true,
+            "assumepositive": false,
+            "assumereal": false,
+            "options": {
+              "multiplicationsign": "none"
+            },
+            "component": "ctm-stack",
+            "backend": "maxima",
+            "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+            "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+            "compilerHash": "c89e7f24adaa685ba44ff96f26e4bde9ccac4bdf9866dd5bf546e3d2196eefb5",
+            "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+            "inputs": [
+              {
+                "name": "ans",
+                "type": "algebraic",
+                "teacher": "2/3",
+                "strictsyntax": true,
+                "insertstars": 0,
+                "forbidwords": [],
+                "forbidfloat": true,
+                "requirelowestterms": false,
+                "checkanswertype": true,
+                "mustverify": true,
+                "forbiddenWords": []
+              }
+            ],
+            "prts": [
+              {
+                "name": "prt1",
+                "value": 1.0,
+                "autosimplify": false,
+                "nodes": [
+                  {
+                    "name": "0",
+                    "test": "AlgEquiv",
+                    "student": "ans",
+                    "teacher": "2/3",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": 1,
+                      "note": "prt1-0-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.0,
+                      "next": -1,
+                      "note": "prt1-0-F"
+                    }
+                  },
+                  {
+                    "name": "1",
+                    "test": "LowestTerms",
+                    "student": "ans",
+                    "teacher": "2/3",
+                    "options": "",
+                    "quiet": false,
+                    "true": {
+                      "mode": "=",
+                      "score": 1.0,
+                      "next": -1,
+                      "note": "prt1-1-T"
+                    },
+                    "false": {
+                      "mode": "=",
+                      "score": 0.5,
+                      "next": -1,
+                      "note": "prt1-1-F"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "variables": {
+            "ta": "2/3"
+          },
+          "checksum": "e25d656af46d42cbab86827feec9fad46bdbaacb02cecf99db1deca32f61990e"
+        },
+        "data": {
+          "backend": "maxima",
+          "plan": {
+            "schema": 1,
+            "questionHash": "a5cda772c9ad659456a0b0ab9aabd7aceb88c1f9b6a1945feda739f7132748f0",
+            "seed": 1,
+            "env": {
+              "ta": "2/3"
+            },
+            "teachers": {
+              "ans": {
+                "source": "2/3",
+                "type": "scalar",
+                "shape": []
+              }
+            },
+            "testInputs": [
+              {
+                "ans": "2/3"
+              },
+              {
+                "ans": "6/9"
+              },
+              {
+                "ans": "3/4"
+              }
+            ],
+            "authoredInputs": [
+              {
+                "ans": "2/3"
+              },
+              {
+                "ans": "6/9"
+              },
+              {
+                "ans": "3/4"
+              }
+            ],
+            "approval": {
+              "math": [],
+              "grading": {
+                "prt1": {
+                  "0": {
+                    "student": "ans",
+                    "teacher": "2/3",
+                    "options": ""
+                  },
+                  "1": {
+                    "student": "ans",
+                    "teacher": "2/3",
+                    "options": ""
+                  }
+                }
+              }
+            },
+            "testInputsGiven": [
+              {
+                "ans": "2/3"
+              },
+              {
+                "ans": "6/9"
+              },
+              {
+                "ans": "3/4"
+              }
+            ],
+            "question_html": "<p>Write \\(\\dfrac{12}{18}\\) as a fraction in lowest terms.</p><p><input class=\"stack-answer\" data-name=\"ans\" aria-label=\"Answer ans\" size=\"18\" autocomplete=\"off\"> <span class=\"stack-validation\" data-name=\"ans\" aria-live=\"polite\"></span> <span class=\"stack-feedback\" data-name=\"prt1\"></span></p>",
+            "question_places": [
+              {
+                "start": 65,
+                "end": 162,
+                "kind": "input",
+                "name": "ans"
+              },
+              {
+                "start": 163,
+                "end": 236,
+                "kind": "validation",
+                "name": "ans"
+              },
+              {
+                "start": 237,
+                "end": 290,
+                "kind": "feedback",
+                "name": "prt1"
+              }
+            ],
+            "generalfeedback_html": "<p>Divide the top and the bottom by their common factor 6: \\(\\dfrac{12}{18}=\\dfrac{2}{3}\\).</p>",
+            "specificfeedback_html": "",
+            "questionnote_html": "Reduce 12/18",
+            "n": null,
+            "id": "seed=1",
+            "hash": "28b538cfe183c03c"
+          },
+          "teacherInputs": {
+            "ans": "2/3"
+          }
+        },
+        "tests": {
+          "passed": true,
+          "qtests": {
+            "passed": true,
+            "results": [
+              {
+                "testcase": "1",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 1,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{2}{3}",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 1,
+                      "penalty": 0,
+                      "feedback": " <p>Correct: the value is right and the fraction is in lowest terms.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-T",
+                        "prt1-1-T"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-T",
+                        "prt1-1-T"
+                      ],
+                      "note": "prt1-0-T | prt1-1-T",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ],
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>Correct: the value is right and the fraction is in lowest terms.</p>"
+                }
+              },
+              {
+                "testcase": "2",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0.5,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{6}{9}",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0.5,
+                      "penalty": 0.1,
+                      "feedback": "<span class=\"stack-native-feedback\">The following terms in your answer are not in lowest terms.  \\[\\left[ \\frac{6}{9} \\right] \\] Please try again.  </span> <p>The value is right, but the fraction can be reduced further.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-T",
+                        "prt1-1-F"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-T",
+                        "ATLowestTerms_entries.",
+                        "prt1-1-F"
+                      ],
+                      "note": "prt1-0-T | prt1-1-F",
+                      "path": [
+                        [
+                          true,
+                          true,
+                          "",
+                          ""
+                        ],
+                        [
+                          true,
+                          false,
+                          "ATLowestTerms_entries. ",
+                          "stack_trans('ATLowestTerms_entries' , !quot!\\[\\left[ \\frac{6}{9} \\right] \\]!quot! ); !NEWLINE!"
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": "<span class=\"stack-native-feedback\">The following terms in your answer are not in lowest terms.  \\[\\left[ \\frac{6}{9} \\right] \\] Please try again.  </span> <p>The value is right, but the fraction can be reduced further.</p>"
+                }
+              },
+              {
+                "testcase": "3",
+                "seed": 1,
+                "passed": true,
+                "checks": [
+                  {
+                    "prt": "prt1",
+                    "passed": true,
+                    "reasons": []
+                  }
+                ],
+                "actual": {
+                  "status": "graded",
+                  "score": 0,
+                  "inputs": {
+                    "ans": {
+                      "valid": true,
+                      "latex": "\\frac{3}{4}",
+                      "lvars": "",
+                      "feedback": "",
+                      "status": "valid",
+                      "state": "score"
+                    }
+                  },
+                  "prts": {
+                    "prt1": {
+                      "score": 0,
+                      "penalty": 0.1,
+                      "feedback": " <p>This is not the same number as 12/18.</p>",
+                      "feedback_places": [],
+                      "notes": [
+                        "prt1-0-F"
+                      ],
+                      "answerNotes": [
+                        "prt1-0-F"
+                      ],
+                      "note": "prt1-0-F",
+                      "path": [
+                        [
+                          true,
+                          false,
+                          "",
+                          ""
+                        ]
+                      ]
+                    }
+                  },
+                  "unattempted": [],
+                  "feedback": " <p>This is not the same number as 12/18.</p>"
+                }
+              },
+              {
+                "name": "reduced",
+                "actual": {
+                  "name": "reduced",
+                  "declaration": {
+                    "name": "reduced",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt1-1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "28b538cfe183c03c"
+                },
+                "declaration": {
+                  "name": "reduced",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                },
+                "testcase": "authored: reduced",
+                "seed": 1
+              },
+              {
+                "name": "right value, not reduced",
+                "actual": {
+                  "name": "right value, not reduced",
+                  "declaration": {
+                    "name": "right value, not reduced",
+                    "answers": {
+                      "ans": "raw(\"6/9\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt1-1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "28b538cfe183c03c"
+                },
+                "declaration": {
+                  "name": "right value, not reduced",
+                  "answers": {
+                    "ans": "raw(\"6/9\")"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.5
+                  }
+                },
+                "testcase": "authored: right value, not reduced",
+                "seed": 1
+              },
+              {
+                "name": "reduced, wrong value",
+                "actual": {
+                  "name": "reduced, wrong value",
+                  "declaration": {
+                    "name": "reduced, wrong value",
+                    "answers": {
+                      "ans": "raw(\"3/4\")"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "28b538cfe183c03c"
+                },
+                "declaration": {
+                  "name": "reduced, wrong value",
+                  "answers": {
+                    "ans": "raw(\"3/4\")"
+                  },
+                  "expect": "wrong"
+                },
+                "testcase": "authored: reduced, wrong value",
+                "seed": 1
+              }
+            ],
+            "authored": {
+              "passed": true,
+              "candidate": {
+                "id": "seed=1",
+                "hash": "28b538cfe183c03c"
+              },
+              "results": [
+                {
+                  "name": "reduced",
+                  "actual": {
+                    "name": "reduced",
+                    "declaration": {
+                      "name": "reduced",
+                      "answers": {
+                        "ans": "ta"
+                      },
+                      "expect": "correct"
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "28b538cfe183c03c"
+                    },
+                    "status": "correct",
+                    "score": 1,
+                    "fields": {
+                      "ans": {
+                        "score": 1,
+                        "status": "correct"
+                      }
+                    },
+                    "answer-note": "prt1-0-T | prt1-1-T"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "declaration": {
+                    "name": "reduced",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  }
+                },
+                {
+                  "name": "right value, not reduced",
+                  "actual": {
+                    "name": "right value, not reduced",
+                    "declaration": {
+                      "name": "right value, not reduced",
+                      "answers": {
+                        "ans": "raw(\"6/9\")"
+                      },
+                      "expect": {
+                        "status": "partial",
+                        "score": 0.5
+                      }
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "28b538cfe183c03c"
+                    },
+                    "status": "partial",
+                    "score": 0.5,
+                    "fields": {
+                      "ans": {
+                        "score": 0.5,
+                        "status": "partial"
+                      }
+                    },
+                    "answer-note": "prt1-0-T | prt1-1-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "declaration": {
+                    "name": "right value, not reduced",
+                    "answers": {
+                      "ans": "raw(\"6/9\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  }
+                },
+                {
+                  "name": "reduced, wrong value",
+                  "actual": {
+                    "name": "reduced, wrong value",
+                    "declaration": {
+                      "name": "reduced, wrong value",
+                      "answers": {
+                        "ans": "raw(\"3/4\")"
+                      },
+                      "expect": "wrong"
+                    },
+                    "candidate": {
+                      "id": "seed=1",
+                      "hash": "28b538cfe183c03c"
+                    },
+                    "status": "wrong",
+                    "score": 0,
+                    "fields": {
+                      "ans": {
+                        "score": 0,
+                        "status": "wrong"
+                      }
+                    },
+                    "answer-note": "prt1-0-F"
+                  },
+                  "passed": true,
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "declaration": {
+                    "name": "reduced, wrong value",
+                    "answers": {
+                      "ans": "raw(\"3/4\")"
+                    },
+                    "expect": "wrong"
+                  }
+                }
+              ]
+            }
+          },
+          "teacher": {
+            "status": "graded",
+            "score": 1,
+            "inputs": {
+              "ans": {
+                "valid": true,
+                "latex": "\\frac{2}{3}",
+                "lvars": "",
+                "feedback": "",
+                "status": "valid",
+                "state": "score"
+              }
+            },
+            "prts": {
+              "prt1": {
+                "score": 1,
+                "penalty": 0,
+                "feedback": " <p>Correct: the value is right and the fraction is in lowest terms.</p>",
+                "feedback_places": [],
+                "notes": [
+                  "prt1-0-T",
+                  "prt1-1-T"
+                ],
+                "answerNotes": [
+                  "prt1-0-T",
+                  "prt1-1-T"
+                ],
+                "note": "prt1-0-T | prt1-1-T",
+                "path": [
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ],
+                  [
+                    true,
+                    true,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            },
+            "unattempted": [],
+            "feedback": " <p>Correct: the value is right and the fraction is in lowest terms.</p>"
+          },
+          "evidence": {
+            "kind": "xml-mixed",
+            "qtests": 3,
+            "belowFull": 2
+          },
+          "wrongProbes": [
+            {
+              "input": "ans",
+              "answer": "0",
+              "result": {
+                "status": "graded",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "0",
+                    "lvars": "",
+                    "feedback": "",
+                    "status": "valid",
+                    "state": "score"
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0,
+                    "penalty": 0.1,
+                    "feedback": " <p>This is not the same number as 12/18.</p>",
+                    "feedback_places": [],
+                    "notes": [
+                      "prt1-0-F"
+                    ],
+                    "answerNotes": [
+                      "prt1-0-F"
+                    ],
+                    "note": "prt1-0-F",
+                    "path": [
+                      [
+                        true,
+                        false,
+                        "",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "unattempted": [],
+                "feedback": " <p>This is not the same number as 12/18.</p>"
+              },
+              "warning": false
+            },
+            {
+              "input": "ans",
+              "answer": "1",
+              "result": {
+                "status": "graded",
+                "score": 0,
+                "inputs": {
+                  "ans": {
+                    "valid": true,
+                    "latex": "1",
+                    "lvars": "",
+                    "feedback": "",
+                    "status": "valid",
+                    "state": "score"
+                  }
+                },
+                "prts": {
+                  "prt1": {
+                    "score": 0,
+                    "penalty": 0.1,
+                    "feedback": " <p>This is not the same number as 12/18.</p>",
+                    "feedback_places": [],
+                    "notes": [
+                      "prt1-0-F"
+                    ],
+                    "answerNotes": [
+                      "prt1-0-F"
+                    ],
+                    "note": "prt1-0-F",
+                    "path": [
+                      [
+                        true,
+                        false,
+                        "",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "unattempted": [],
+                "feedback": " <p>This is not the same number as 12/18.</p>"
+              },
+              "warning": false
+            }
+          ],
+          "checkerProcess": {
+            "processes": 1,
+            "calls": 1
+          },
+          "authored": {
+            "passed": true,
+            "candidate": {
+              "id": "seed=1",
+              "hash": "28b538cfe183c03c"
+            },
+            "results": [
+              {
+                "name": "reduced",
+                "actual": {
+                  "name": "reduced",
+                  "declaration": {
+                    "name": "reduced",
+                    "answers": {
+                      "ans": "ta"
+                    },
+                    "expect": "correct"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "status": "correct",
+                  "score": 1,
+                  "fields": {
+                    "ans": {
+                      "score": 1,
+                      "status": "correct"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt1-1-T"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "28b538cfe183c03c"
+                },
+                "declaration": {
+                  "name": "reduced",
+                  "answers": {
+                    "ans": "ta"
+                  },
+                  "expect": "correct"
+                }
+              },
+              {
+                "name": "right value, not reduced",
+                "actual": {
+                  "name": "right value, not reduced",
+                  "declaration": {
+                    "name": "right value, not reduced",
+                    "answers": {
+                      "ans": "raw(\"6/9\")"
+                    },
+                    "expect": {
+                      "status": "partial",
+                      "score": 0.5
+                    }
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "status": "partial",
+                  "score": 0.5,
+                  "fields": {
+                    "ans": {
+                      "score": 0.5,
+                      "status": "partial"
+                    }
+                  },
+                  "answer-note": "prt1-0-T | prt1-1-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "28b538cfe183c03c"
+                },
+                "declaration": {
+                  "name": "right value, not reduced",
+                  "answers": {
+                    "ans": "raw(\"6/9\")"
+                  },
+                  "expect": {
+                    "status": "partial",
+                    "score": 0.5
+                  }
+                }
+              },
+              {
+                "name": "reduced, wrong value",
+                "actual": {
+                  "name": "reduced, wrong value",
+                  "declaration": {
+                    "name": "reduced, wrong value",
+                    "answers": {
+                      "ans": "raw(\"3/4\")"
+                    },
+                    "expect": "wrong"
+                  },
+                  "candidate": {
+                    "id": "seed=1",
+                    "hash": "28b538cfe183c03c"
+                  },
+                  "status": "wrong",
+                  "score": 0,
+                  "fields": {
+                    "ans": {
+                      "score": 0,
+                      "status": "wrong"
+                    }
+                  },
+                  "answer-note": "prt1-0-F"
+                },
+                "passed": true,
+                "candidate": {
+                  "id": "seed=1",
+                  "hash": "28b538cfe183c03c"
+                },
+                "declaration": {
+                  "name": "reduced, wrong value",
+                  "answers": {
+                    "ans": "raw(\"3/4\")"
+                  },
+                  "expect": "wrong"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "tape": {
+        "backend": "maxima",
+        "seed": 1
+      }
     }
   ],
   "decisions": [
     {
       "n": 1,
       "id": "seed=1",
-      "hash": "a82a0f1bf472eb80",
+      "hash": "28b538cfe183c03c",
       "status": "approved",
       "snapshot": {
         "math": [],
@@ -5490,7 +6400,7 @@
           "backend": "maxima",
           "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
           "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
-          "compilerHash": "85597e7f225758026ae045c045ca99697d35f3ebc2aa420fa778d0156f1d91bf",
+          "compilerHash": "c89e7f24adaa685ba44ff96f26e4bde9ccac4bdf9866dd5bf546e3d2196eefb5",
           "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
           "inputs": [
             {
@@ -5560,7 +6470,7 @@
         "variables": {
           "ta": "2/3"
         },
-        "checksum": "f7fccbe31426ac78b8ca4855ab7eb15fb21874cdf3afeab11f56b606d5f27cb3"
+        "checksum": "e25d656af46d42cbab86827feec9fad46bdbaacb02cecf99db1deca32f61990e"
       },
       "note": "Reduce 12/18",
       "by": "agent",
@@ -6740,6 +7650,220 @@
               "ta": "2/3"
             },
             "checksum": "f7fccbe31426ac78b8ca4855ab7eb15fb21874cdf3afeab11f56b606d5f27cb3"
+          },
+          "note": "Reduce 12/18",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "a82a0f1bf472eb80",
+          "status": "approved",
+          "snapshot": {
+            "math": [],
+            "teacher": [
+              [
+                "ans",
+                "2/3"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "85597e7f225758026ae045c045ca99697d35f3ebc2aa420fa778d0156f1d91bf",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "2/3",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "2/3",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "LowestTerms",
+                      "student": "ans",
+                      "teacher": "2/3",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "ta": "2/3"
+            },
+            "checksum": "f7fccbe31426ac78b8ca4855ab7eb15fb21874cdf3afeab11f56b606d5f27cb3"
+          },
+          "note": "Reduce 12/18",
+          "by": "agent",
+          "date": "2026-12-18",
+          "reason": "Approved again by the bulk action: the question changed, the model answers are unchanged and the tests pass.",
+          "agent": "OpenAI Codex"
+        }
+      ],
+      "after": [
+        {
+          "n": 1,
+          "id": "seed=1",
+          "hash": "28b538cfe183c03c",
+          "status": "approved",
+          "snapshot": {
+            "math": [],
+            "teacher": [
+              [
+                "ans",
+                "2/3"
+              ]
+            ],
+            "grading": {
+              "defaultgrade": 1.0,
+              "penalty": 0.1,
+              "simplify": true,
+              "assumepositive": false,
+              "assumereal": false,
+              "options": {
+                "multiplicationsign": "none"
+              },
+              "component": "ctm-stack",
+              "backend": "maxima",
+              "stackRevision": "33383047af39c204bf4442802a058f8b918b2b1b",
+              "runtimeHash": "060923a1f40742ec30f1f4c97a58e4629d3fa0b53692b3059cd498d3e1c1b36b",
+              "compilerHash": "c89e7f24adaa685ba44ff96f26e4bde9ccac4bdf9866dd5bf546e3d2196eefb5",
+              "admissionWheelHash": "b9b380c9920652e52cb6b8c7886c300c55d005d07f035648209fb974e8992e73",
+              "inputs": [
+                {
+                  "name": "ans",
+                  "type": "algebraic",
+                  "teacher": "2/3",
+                  "strictsyntax": true,
+                  "insertstars": 0,
+                  "forbidwords": [],
+                  "forbidfloat": true,
+                  "requirelowestterms": false,
+                  "checkanswertype": true,
+                  "mustverify": true,
+                  "forbiddenWords": []
+                }
+              ],
+              "prts": [
+                {
+                  "name": "prt1",
+                  "value": 1.0,
+                  "autosimplify": false,
+                  "nodes": [
+                    {
+                      "name": "0",
+                      "test": "AlgEquiv",
+                      "student": "ans",
+                      "teacher": "2/3",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": 1,
+                        "note": "prt1-0-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.0,
+                        "next": -1,
+                        "note": "prt1-0-F"
+                      }
+                    },
+                    {
+                      "name": "1",
+                      "test": "LowestTerms",
+                      "student": "ans",
+                      "teacher": "2/3",
+                      "options": "",
+                      "quiet": false,
+                      "true": {
+                        "mode": "=",
+                        "score": 1.0,
+                        "next": -1,
+                        "note": "prt1-1-T"
+                      },
+                      "false": {
+                        "mode": "=",
+                        "score": 0.5,
+                        "next": -1,
+                        "note": "prt1-1-F"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "variables": {
+              "ta": "2/3"
+            },
+            "checksum": "e25d656af46d42cbab86827feec9fad46bdbaacb02cecf99db1deca32f61990e"
           },
           "note": "Reduce 12/18",
           "by": "agent",
