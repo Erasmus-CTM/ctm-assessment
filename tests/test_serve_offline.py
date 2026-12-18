@@ -150,7 +150,11 @@ class OfflineHTTPTests(unittest.TestCase):
         MODULE.hashlib.sha256 = lambda *a: calls.append(1) or original(*a)
         try:
             self.assertEqual(self.request("/site_libs/cached.js")[1]["ETag"], first)
-            self.assertEqual(calls, [])
+            info = path.stat()
+            if info.st_mtime_ns % 1_000_000 and info.st_ctime_ns % 1_000_000:
+                self.assertEqual(calls, [])
+            else:
+                self.assertTrue(calls)
             path.write_text("b()", encoding="utf-8")
             second = self.request("/site_libs/cached.js")[1]["ETag"]
         finally:

@@ -8,6 +8,25 @@ Each part documents its interface next to its code. This page does not copy thos
 
 Teachers do not need these pages. The teacher guides are in the other menus: [custom checks](../math/custom-checkers.qmd), [STACK Python checks](../stack/python-checkers.qmd) and [variants](../math/variants.qmd).
 
+## Checking compatibility
+
+The version of an extension identifies a release. Its API level tells a filter which functions it can call.
+The shared library checks the minimum level when the filter loads. Read the level from
+`_extensions/ctm-libs/lua/ctm.lua` in the installed package.
+
+| Library level | What a filter can use |
+|---|---|
+| 1 | The shared bootstrap and settings reader |
+| 2 | The Python worker, the runtime URL and notebook settings |
+| 3 | Saved answers, the page manifest, progress and copying work |
+| 4 | The page package collector (`ctm.python`) for Python imports |
+
+The checker uses a separate version in `_extensions/ctm-checkers/checkers.json`.
+It must have the same major number as the requested API and at least the requested minor number.
+STACK needs 1.1. Maths uses 1.2 for variable assumptions, domain checks and exact decimal comparisons.
+An incompatible installation stops the render. Install the package as a unit to keep the filters,
+browser scripts, checker wheels and author tools together.
+
 ## Shared library
 
 | Question | Read |
