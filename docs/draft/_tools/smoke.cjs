@@ -10,7 +10,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { chromium } = require('playwright');
+const { chromium, errors } = require('playwright');
 
 const [site, runtime] = process.argv.slice(2).map(p => p && path.resolve(p));
 if (!site) { console.error('usage: smoke.cjs SITE_DIR [MAXIMA_RUNTIME_DIR]'); process.exit(2); }
@@ -53,7 +53,43 @@ function serve(isolationHeaders) {
   return new Promise(r => server.once('listening', () => r(server)));
 }
 
-// One pass over the pages. `isolatedByWorker`: the server sends no isolation headers, so a page that loads coi-serviceworker.js
+// The worker can replace the document while the first visit is still loading. Wait for the
+// document and its registered initial UI (including Monaco and typesetting), even if a page
+// keeps fetching in the background. Playwright retries this check across navigations.
+async function ready(tab, waitForWorker) {
+  await tab.waitForFunction(async worker => {
+    if (document.readyState !== 'complete') return false;
+    if (worker && !window.crossOriginIsolated) {
+      if (globalThis.qpyodideCoiOutcome === 'unavailable') throw Error('coi-serviceworker.js is unavailable');
+      await navigator.serviceWorker.ready;
+    }
+    await globalThis.MathExerciseRuntime?.whenInitialUIReady?.();
+    return true;
+  }, waitForWorker, { timeout: 90000 });
+}
+
+async function visit(tab, url, isolationHeaders) {
+  const navigation = { waitUntil: 'commit', timeout: 90000 };
+  await tab.goto(url, navigation);
+  if (!isolationHeaders) {
+    await ready(tab, true);
+    // Give the page a chance to reload itself after activation and UI startup.
+    // Pages with no automatic reload need a second visit under worker control.
+    try {
+      await tab.waitForFunction(() => window.crossOriginIsolated, null, { timeout: 3000 });
+    } catch (error) {
+      if (!(error instanceof errors.TimeoutError)) throw error;
+      await tab.reload(navigation);
+    }
+  }
+  await ready(tab, false);
+  if (!await tab.evaluate(() => window.crossOriginIsolated)) {
+    throw Error(isolationHeaders ? 'the server headers did not isolate the page'
+      : 'the page is not cross-origin isolated, even on a second visit, so coi-serviceworker.js did not work');
+  }
+}
+
+// One pass over the pages. When the server sends no isolation headers, a page that loads coi-serviceworker.js
 // must reach window.crossOriginIsolated through it (the worker registers, reloads the page once, and answers with the headers).
 async function pass(browser, name, isolationHeaders, pageList) {
   const server = await serve(isolationHeaders);
@@ -66,24 +102,14 @@ async function pass(browser, name, isolationHeaders, pageList) {
     const problems = [];
     tab.on('pageerror', e => problems.push('page error: ' + e.message));
     tab.on('console', m => { if (m.type() === 'error') problems.push('console error: ' + m.text()); });
-    tab.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base.slice(0, base.indexOf('/ctm')))) problems.push(r.status() + ' ' + r.url()); });
+    tab.on('response', r => {
+      // Discard first-visit errors at the start of the replacement document. Clearing
+      // them after it loads would hide its own startup errors and missing resources.
+      if (!isolationHeaders && r.request().isNavigationRequest() && r.frame() === tab.mainFrame()) problems.length = 0;
+      if (r.status() >= 400 && r.url().startsWith(base.slice(0, base.indexOf('/ctm')))) problems.push(r.status() + ' ' + r.url());
+    });
     try {
-      await tab.goto(base + page, { waitUntil: 'networkidle', timeout: 90000 });
-      if (!isolationHeaders) {
-        // The worker is registered on this first visit; the page reloads itself once the worker is active. If it does not
-        // (a page without a script that does that), reload by hand: a second visit is then controlled by the worker.
-        const isolated = () => tab.waitForFunction(() => window.crossOriginIsolated === true, null, { timeout: 15000 });
-        let ok = true;
-        try { await isolated(); }
-        catch (e) {
-          await tab.reload({ waitUntil: 'networkidle', timeout: 90000 });
-          try { await isolated(); }
-          catch (e2) { ok = false; problems.push('the page is not cross-origin isolated, even on a second visit, so coi-serviceworker.js did not work'); }
-        }
-        await tab.waitForLoadState('networkidle');
-        // Errors from the first, not yet isolated load and from the worker's reload do not count: what a reader sees is the isolated page.
-        if (ok) problems.length = 0;
-      }
+      await visit(tab, base + page, isolationHeaders);
       await tab.waitForTimeout(1500);
     } catch (e) { problems.push('did not load: ' + e.message); }
     if (problems.length) failures.push(name + ': ' + page + '\n  ' + problems.join('\n  '));
@@ -95,7 +121,7 @@ async function pass(browser, name, isolationHeaders, pageList) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE || undefined});
   const all = pages(site).sort();
   const failures = await pass(browser, 'with COOP/COEP sent by the server', true, all);
   // Pages that load the worker: the ones that need isolation.

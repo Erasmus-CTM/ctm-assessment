@@ -127,11 +127,13 @@ These work on your pages. Moodle STACK does not know them.
 | The question asks for | Use |
 |---|---|
 | One particular matrix | The answer test `AlgEquiv`. `EqualComAss` also checks how the matrix is written. |
-| Any basis of a null space, column space or row space | A Python check named `basis`. See the [STACK section](../stack/index.qmd). |
+| Any basis of a null space, column space or row space | A Python check named `basis`. See [Check any basis](../stack/python-checkers.qmd#check-any-basis). |
 | A matrix with a property, such as determinant 1 | A Python check named `matrix_property`. |
 
 Students press **Validate answers** to see how their matrix was read, then **Check answer** to mark it.
-Empty cells are not accepted. After a basis check, the page colors the vectors to show which belong to the space and which depend on others.
+Fill every cell. After a basis check, look for a mark beside each row or under each column.
+A ✓ marks a correct vector, a ✗ an incorrect one and ≈ a vector that depends on the others.
+A key explains the marks. A screen reader reads the vector number and its result.
 
 ## Limits
 

@@ -157,7 +157,7 @@ These are the mistakes agents make most often. Find the message, then do what th
 | `... looks like a credential. Remove it` | Delete the key from the file. Use no key at all. |
 | `... is not an option of math-exercise` (or `py-exercise`) | A `#|` option is misspelled. The message says which option it looks like. A STACK card gives no such warning. |
 | `ctm-assessment: unknown option ...` | A key is misspelled. The message lists the known keys. |
-| `ai-feedback: unknown option ...` | Same, for the `ai-feedback:` section. |
+| `ai-feedback: unknown option ...` or `math-exercise: unknown option ...` | Check the spelling against the list for that section. |
 | `markdown-lint: raw HTML ...` | Replace the HTML with the Markdown block the message names. |
 | `markdown-lint: .details without a title` | Add `title="..."` to the `.details` block. |
 | `markdown-lint: ... has tabsets, but Quarto drops the ids of ...` | Add the `tab-ids.lua` filter before `ctm-assessment`, as [Links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) shows. The warning comes for every page with tabs, with or without links. |
