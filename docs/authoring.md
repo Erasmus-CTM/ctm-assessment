@@ -142,7 +142,7 @@ HTML that has a Markdown form, when the page renders.
 - [Writing and images](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/authoring.md)
 - [Mathematics](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/authoring.md)
 - [Python exercises](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/authoring.md)
-- [Python exploration](https://github.com/Erasmus-CTM/pyodide-interaktiv/blob/feature/shared-feedback-integration/docs/authoring.md)
+- [Python exploration](https://github.com/Erasmus-CTM/pyodide-interaktiv/blob/release/1.10/docs/authoring.md)
 
 ## Try the page as a student
 

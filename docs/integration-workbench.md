@@ -38,7 +38,7 @@ that contains that commit and that `--update-pins` follows:
 | ctm-libs | Erasmus-CTM/ctm-libs (formerly ai-feedback) | `main` | `ctm-libs` |
 | py-exercise | Erasmus-CTM/py-exercise | `main` | `py-exercise` |
 | math-exercise | Erasmus-CTM/math-exercise | `main` | `math-exercise` |
-| pyodide-interaktiv | Erasmus-CTM/pyodide-interaktiv | `feature/shared-feedback-integration` | `pyodide-interaktiv` (its shipped `ai-feedback` copy is not packaged) |
+| pyodide-interaktiv | Erasmus-CTM/pyodide-interaktiv | `release/1.10` | `pyodide-interaktiv` (its shipped `ai-feedback` copy is not packaged) |
 | jsxgraph | jsxgraph/jsxgraph-quarto (upstream) | `main`, at the merge of the fixes proposed from the fork aacchhee/jsxgraph-quarto (upstream #2); 1.0.0 needs an upstream release tag on the pin (plan decision D8) | `jsxgraph` |
 | ctm-checkers | Erasmus-CTM/ctm-checkers | `main` | `ctm-checkers` |
 | ctm-stack | Erasmus-CTM/ctm-stack | `main` | `ctm-stack` |
@@ -139,11 +139,10 @@ with GitHub Pages. Feature branches retain a `rendered-examples` artifact.
 
 ## Migration boundary
 
-Python tasks (py-exercise) use shared Feedback and settings; the Pyodide tab uses pyodide-interaktiv's
-`feature/shared-feedback-integration` branch until its AI migration is merged. Feedback
+Python tasks and the Pyodide tab use shared Feedback and settings. The notebook comes from the pinned commit on `release/1.10`. Feedback
 reads current code without execution and includes only code-matched checker
 summaries and learner output. Edits and Reset invalidate that evidence.
-Mathematics uses shared settings, transport and rendering while retaining its four-step teaching policy. Feedback never runs its checker. Only matching prior Check evidence is sent; graph payloads, expected values and checker source stay local. math-exercise and py-exercise load ctm-libs (settings, languages, runtime, feedback) through their `ctm-bootstrap.lua`; pyodide-interaktiv 1.8 loads its feedback through the `ai-feedback` alias, which hands it ctm-libs' feedback module. The Pyodide tab now exercises its shared adapter with incomplete starters.
+Mathematics uses shared settings, transport and rendering while retaining its four-step teaching policy. Feedback never runs its checker. Only matching prior Check evidence is sent; graph payloads, expected values and checker source stay local. math-exercise and py-exercise load ctm-libs (settings, languages, runtime, feedback) through their `ctm-bootstrap.lua`; the notebook uses the package's copy of ctm-libs directly. The Pyodide tab now exercises its shared adapter with incomplete starters.
 Python exercises also use Pyodide internally to execute code.
 
 The adapters must omit stale output and hidden test source, preserve
