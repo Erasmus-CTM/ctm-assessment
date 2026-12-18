@@ -46,7 +46,7 @@
     "ctm-stack": {
       "repository": "Erasmus-CTM/ctm-stack",
       "branch": "main",
-      "commit": "96d814a7ddc0249a1f1af7f97aa7fb45816fffcd",
+      "commit": "32fec2f3db8439a117d68ea9a0be2d10cfe52787",
       "extensions": [
         "ctm-stack"
       ]
