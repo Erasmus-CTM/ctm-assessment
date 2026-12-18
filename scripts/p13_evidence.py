@@ -27,7 +27,7 @@ def verify_copy(site, expected):
 
 
 def evidence(commit, pins, receipt, files, archive_sha256):
-    refs = {name: item['commit'] for name, item in pins.items()}
+    refs = {name: item['commit'] for name, item in pins.items() if name != 'ctm-assessment'}
     expected = {name: refs[name] for name in ('ctm-libs', 'pyodide-interaktiv')}
     if receipt['application_refs'] != expected:
         raise ValueError('Exam receipt does not match component pins')

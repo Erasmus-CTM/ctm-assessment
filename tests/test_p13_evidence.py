@@ -53,3 +53,14 @@ class ExamEvidence(unittest.TestCase):
             self.assertEqual(updated['provenance']['runtime_sha256'], 'b'*64)
             with self.assertRaises(assets.AssetError):
                 vendor.approved_bytes(dict(updated, files={'a': 'edited'}))
+
+    def test_checked_out_package_uses_its_own_revision(self):
+        import json
+        from p13_evidence import write_evidence
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_evidence(root, {'index.html': 'a'*64}, 'b'*64)
+            record = json.loads((root / 'exam-evidence.json').read_bytes())
+            self.assertRegex(record['assessment'], '^[a-f0-9]{40}$')
+            self.assertNotIn('ctm-assessment', record['components'])
+            self.assertIn('ctm-stack', record['components'])

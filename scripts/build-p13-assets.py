@@ -20,7 +20,6 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     read = lambda p: json.loads((ROOT / p).read_bytes())
-    reviewed = read('integration/p13-assets-reviewed-digests.json')
     pins = read('integration/feedback/repos.json')['repositories']
     lock, original = vendor_lock(args)
     # Check the approved vendor bytes as well as the application-bound build.
