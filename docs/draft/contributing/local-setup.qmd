@@ -94,6 +94,6 @@ Four tools compare two builds or two runtimes. They run on demand in GitHub Acti
 | `tools/compare-browser.mjs --old DIR --new DIR --browser chromium` | Compares two sites in a browser: reveals, the lecture and reading switch, the keyboard, links into tabs, print, screenshots and console errors. | `compare-courses.yml` |
 | `tools/pyodide-cells.mjs run --site DIR --out FILE`, then `compare --old --new` | Runs every Pyodide cell of a site and compares the output of two runs. | `pyodide-cells-parity.yml` |
 
-When a change alters an answer on purpose, the build comparison of the parity run accepts the difference if its `expected` input names a file that lists it with a reason. The files live in `integration/pyodide-parity/expected/`.
+When a change alters an answer on purpose, the build comparison of the parity run accepts the difference if its `expected` input names a file that lists it with a reason. A changed status or score requires the exact case and the ordered grades for both builds. The files live in `integration/pyodide-parity/expected/`.
 
 [CI and code owners](ci.qmd) says who can start these runs.

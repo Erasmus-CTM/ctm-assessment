@@ -2,9 +2,9 @@ name: P13 unapproved complete lock review
 on:
   push:
     branches: [p13/exam-integration]
-    paths: [scripts/review-p13-assets.py, .github/workflows/p13-lock-review.yml, integration/feedback/repos.json, integration/p13-assets-reviewed-digests.json]
+    paths: [scripts/review-p13-assets.py, scripts/p13_vendor.py, .github/workflows/p13-lock-review.yml, integration/feedback/repos.json, integration/p13-assets-reviewed-digests.json]
   pull_request:
-    paths: [scripts/review-p13-assets.py, .github/workflows/p13-lock-review.yml, integration/feedback/repos.json, integration/p13-assets-reviewed-digests.json]
+    paths: [scripts/review-p13-assets.py, scripts/p13_vendor.py, .github/workflows/p13-lock-review.yml, integration/feedback/repos.json, integration/p13-assets-reviewed-digests.json]
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,12 +42,9 @@ jobs:
           ref: ${{ steps.pins.outputs.pyodide-interaktiv }}
           path: _ci/p13-ide
           persist-credentials: false
-      - uses: actions/download-artifact@v7
+      - uses: actions/setup-node@v7
         with:
-          name: prebuilt-offline-assets
-          run-id: '40389684095'
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/approved-assets
+          node-version: '24'
       - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/asset-cache
@@ -55,7 +52,6 @@ jobs:
       - name: Rebuild unapproved lock, full diff and zero-network carry evidence
         run: |
           python scripts/review-p13-assets.py \
-            --baseline "$RUNNER_TEMP/approved-assets/inspection/complete-lock.json" \
             --library-root _ci/p13-libs --ide-root _ci/p13-ide \
             --cache "$RUNNER_TEMP/asset-cache" --output "$RUNNER_TEMP/p13-lock-review"
       - uses: actions/upload-artifact@v7

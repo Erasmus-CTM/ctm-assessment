@@ -392,7 +392,8 @@ test('the Pages deploy publishes the examples site, the documentation and its Ma
   // A re-run of failed jobs uploads another artifact: it is named by the attempt, and the deploy names the same one.
   assert.equal(uploads[0].with.name, 'github-pages-${{ github.run_attempt }}');
   const deployStep = workflow.jobs.deploy.steps.find(step => String(step.uses).startsWith('actions/deploy-pages'));
-  assert.equal(deployStep.with.artifact_name, uploads[0].with.name);
+  assert.equal(pages.outputs.site, uploads[0].with.name);
+  assert.equal(deployStep.with.artifact_name, '${{ needs.pages.outputs.site }}');
   assert.ok(assemble.includes('--out "$RUNNER_TEMP/pages"'));
   assert.ok(!JSON.stringify(workflow.jobs.build).includes('upload-pages-artifact'), 'one Pages artifact, made by the pages job');
   // The docs-draft jobs that the call runs upload the two artifacts that the pages job downloads.

@@ -34,7 +34,7 @@
 /tests/ci-policy.test.cjs                        @aacchhee
 /tests/test_exam_docs.py                         @aacchhee
 /tests/codeowners.test.cjs                       @aacchhee
-/tests/test_p13_assets.py                        @aacchhee
+/tests/test_p13*.py                              @aacchhee
 /tests/p13-*                                     @aacchhee
 /tests/offline-check.test.mjs                    @aacchhee
 /tests/offline-check/                            @aacchhee

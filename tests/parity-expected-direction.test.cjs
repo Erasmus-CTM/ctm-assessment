@@ -22,7 +22,7 @@ test('retired or added cases match only their exact identity and declared direct
  } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
 
-test('a path-only entry never accepts a changed verdict; an entry naming the case does',()=>{
+test('a changed verdict requires the exact case and both sets of grades',()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ctm-parity-expected-'));
  try {
   const file=path.join(root,'expected.json');
@@ -36,6 +36,14 @@ test('a path-only entry never accepts a changed verdict; an entry naming the cas
   assert.equal(result.accepted.length,1);
   fs.writeFileSync(file,JSON.stringify({differences:[{case:'basic-features.html#q1',reason:'a reviewed grading change'}]}));
   result=applyExpected(readExpected(file),[flip]);
-  assert.equal(result.accepted.length,1);assert.equal(result.unexpected.length,0);
+  assert.equal(result.unexpected.length,1);
+  const entry={case: flip.id, grades: {base: flip.base.results, head: flip.head.results}, reason: 'corrected key'};
+  fs.writeFileSync(file,JSON.stringify({differences:[entry]}));
+  const exact=readExpected(file);
+  assert.equal(applyExpected(exact,[flip]).accepted.length,1);
+  for(const other of [{...flip,base:flip.head,head:flip.base},{...flip,head:{results:[{status:'incorrect',score:0.5}]}},{...flip,verdict:false}])
+    assert.equal(applyExpected(exact,[other]).unexpected.length,1);
+  fs.writeFileSync(file,JSON.stringify({differences:[{...entry,case:'/q1/'}]}));
+  assert.throws(()=>readExpected(file),/exact case/);
  } finally {fs.rmSync(root,{recursive:true,force:true});}
 });

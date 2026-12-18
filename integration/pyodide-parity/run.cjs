@@ -234,11 +234,10 @@ function compare(runs, jobs, results, inventories, strict) {
     }
     const a = before.get(id), b = after.get(id);
     if (!a || !b) continue;   // reported as incomplete
-    const graded = r => r.results.map(x => ({status: x.status, score: x.score ?? null}));
     const ga = graded(a), gb = graded(b);
     const same = ga.length === gb.length && ga.every((x, i) => x.status === gb[i].status && sameScore(x.score, gb[i].score));
     const identical = isDeepStrictEqual(a.results, b.results) && isDeepStrictEqual(a.feedback, b.feedback) && isDeepStrictEqual(a.responses, b.responses);
-    // verdict: the status or score changed, which only an entry naming the case (or a witness) may accept.
+    // verdict: the status or score changed, which only an exact grade transition (or a witness) may accept.
     const entry = {id, path: where, case: c, verdict: !same, [runs[0].name]: {results: a.results, feedback: a.feedback}, [runs[1].name]: {results: b.results, feedback: b.feedback},...witness};
     if (!same || (strict && !identical)) differences.push(entry);
     else if (!identical) notes.push(entry);
@@ -246,24 +245,30 @@ function compare(runs, jobs, results, inventories, strict) {
   return {differences, notes};
 }
 
+const graded = r => r.results.map(x => ({status: x.status, score: x.score ?? null}));
+
 // The expected differences of a build comparison (--expected).
 function readExpected(file) {
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   const entries = data.differences;
   if (!Array.isArray(entries)) throw new Error(file + ': {"differences": [...]} expected');
   return entries.map((entry, i) => {
-    const unknown = Object.keys(entry).filter(key => !['path', 'case', 'reason', 'required', 'onlyIn', 'witness'].includes(key));
+    const unknown = Object.keys(entry).filter(key => !['path', 'case', 'reason', 'required', 'onlyIn', 'witness', 'grades'].includes(key));
     if (unknown.length || typeof entry.reason !== 'string' || !entry.reason.trim() || !(entry.path || entry.case))
       throw new Error(`${file}: entry ${i + 1} needs a reason and a path or case (path, case, reason, required)`);
     if (entry.onlyIn !== undefined && !['base', 'head'].includes(entry.onlyIn)) throw new Error(file + ': onlyIn must be base or head');
     if(entry.witness)stackH1.validate(entry);
     const pattern = typeof entry.case === 'string' && /^\/.*\/$/.test(entry.case) ? new RegExp(entry.case.slice(1, -1)) : null;
+    if (entry.grades && (!entry.case || pattern || entry.onlyIn || entry.witness ||
+        !['base','head'].every(side => Array.isArray(entry.grades[side]))))
+      throw new Error(file + ': grades need an exact case and base and head arrays');
     // The narrower entry wins a difference: an exact case id, then a case pattern, then a path alone; the longer path, then the
     // longer pattern, then the earlier entry.
     const rank = [entry.case ? (pattern ? 2 : 3) : 1, (entry.path || '').length, (entry.case || '').length];
     return {...entry, required: entry.required !== false, index: i, rank,
       matches: d => stackH1.matches(entry,d) && (!entry.onlyIn || d.why === 'only in ' + entry.onlyIn) && (!entry.path || d.path === entry.path || d.path.startsWith(entry.path.replace(/\/?$/, '/')))
-        && (!d.verdict || Boolean(entry.case || entry.witness))
+        && (entry.grades ? d.verdict && d.base && d.head &&
+          isDeepStrictEqual(entry.grades, {base: graded(d.base), head: graded(d.head)}) : !d.verdict || Boolean(entry.witness))
         && (!entry.case || (pattern ? pattern.test(d.id) : d.id === entry.case))};
   });
 }

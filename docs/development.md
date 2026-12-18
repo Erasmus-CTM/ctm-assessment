@@ -136,7 +136,11 @@ lists it in `integration/pyodide-parity/expected/<PR number>.json`:
 (`<corpus>/<file>.qmd`), a folder of them, or `python` (the Python
 programs); `case` a case id or a `/regular expression/` over case ids (the
 report lists both for every difference); `reason` says why the difference
-is right. Prefer `case`: a `path` alone accepts every difference under it.
+is right. A path or pattern alone cannot approve a change to a score or status.
+For a deliberate change, provide the exact case ID and the full ordered grades
+for each build, for example
+`"grades": {"base":[{"status":"incorrect","score":0}],"head":[{"status":"correct","score":1}]}`.
+Use `null` for an absent score. The separate STACK comparison checks its own exact witnesses.
 Every entry is matched against every difference; the narrowest matching
 entry gives the reason (an exact case id before a pattern before a path
 alone; then the longer path, the longer pattern, the earlier entry). An entry

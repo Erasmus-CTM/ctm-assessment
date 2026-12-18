@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Exam builds reproduce the approved asset selection without a stored Actions artifact. The download includes a file inventory alongside the ZIP.
+- Retrying site deployment uses the tested build. Grading comparisons require an exact case and the old and new grades for a change of mark.
 - **Stop** keeps the code in the editor. If Python has to restart, hidden setup cells run again and the stopped interactive cell waits for the student. Plot controls explain how to recover. A failed package still offers **Retry**.
 - Students can withdraw a waiting Python check. Ordinary maths checks explain which other checks will stop.
 - **Export my answers** can download a Jupyter notebook with setup, lesson text, current Python code and links to exercises.
