@@ -73,7 +73,8 @@ This page shows the source only. Students see a generated exercise once a varian
 ## Choose the label of a generated exercise {#choose-the-label-of-a-generated-exercise}
 
 The page keeps your decisions in `_variants/<label>.yml`: one file for each label, for the whole project. Give different generated math exercises and STACK cards different labels, even on different pages.
-The check searches the project's `.qmd`, `.md`, `.Rmd` and `.rmd` pages and the Markdown cells of `.ipynb` notebooks. It checks the pages you render, their includes and any page you render on its own.
+The check searches the `.qmd`, `.md`, `.Rmd` and `.rmd` pages you render, their includes and any page you render on its own.
+In `.ipynb` notebooks it checks only Markdown cells. If `lesson.qmd` and `lesson.ipynb` sit together, it skips the notebook unless you render it separately.
 
 - **Two different questions with one label.** The build stops before it generates or saves any variants for these questions and names both places. Rename the label in one of them. The new label starts with an empty history. If the saved history records one of the questions as its owner, the message can say which one keeps its approvals. Older histories may not name an owner yet.
 - **The same exercise on several pages.** This is one question, and the pages share its history. A math exercise is the same question when its text is the same. A STACK card is the same when it has the same XML file and the same options.

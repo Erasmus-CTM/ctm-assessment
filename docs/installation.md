@@ -49,20 +49,35 @@ file. The package installs the folders `ctm-assessment`, `ctm-libs`,
 `ctm-checkers`, `jsxgraph`, `math-exercise`, `ctm-stack`, `py-exercise` and
 `pyodide-interaktiv`; authors list only `ctm-assessment`.
 
-**STACK questions** (`{.stack-question}` blocks) are prepared while the page
-renders. They use Maxima by default: the build needs
-Node 22 or 24, Python 3.12 (or a recent 3.9–3.11 patch release) and the STACK
-runtime staged once in the project
-(`python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native`;
-see the [ctm-stack documentation](https://github.com/Erasmus-CTM/ctm-stack#readme);
-the [authoring guide](authoring.md#where-the-browsers-maxima-comes-from) says
-where the runtime's Maxima and ECL come from).
-`cas: sympy` (on a question, or `stack: cas: sympy` for the project) keeps the
-SymPy backend, for which the Python that Quarto uses needs SymPy 1.13.3
-(`python -m pip install 'sympy==1.13.3'`). A course whose variants were
-approved under SymPy sets `stack: cas: sympy` before upgrading, or reviews them
-again under Maxima. Pages without STACK questions need no Python at build
-time unless they use math-exercise `#| tests:` or generated variants, which need Python and PyYAML. Equivalence reasoning cells need Node 20 or later (`MATH_EXERCISE_NODE` names another) and the staged ctm-stack runtime when the page is built. Python checkers on STACK questions need a host SymPy that matches the one in the browser's Pyodide.
+**Checks on the author's computer.** Install Python 3.12 for STACK questions,
+math exercises with `#| tests:` or generated variants, and Python exercises
+with `## RIGHT ##` or `## WRONG ##`. For math and STACK, install PyYAML and
+the same SymPy version as the browser uses. On macOS and Linux, run
+
+```sh
+python3 -m pip install pyyaml sympy==1.13.3
+python3 -c "import sympy, yaml; print(sympy.__version__)"
+```
+
+On Windows use `python` in both commands. The second command should print
+`1.13.3`. If Quarto starts a different interpreter, set `MATH_EXERCISE_PYTHON`
+for math or `CTM_STACK_PYTHON` for STACK to the full path of the Python executable that printed `1.13.3`.
+
+**STACK questions** (`{.stack-question}` blocks) use Maxima by default.
+Install Node 22 or 24 and stage the runtime once in the project folder.
+On macOS and Linux use `python3` in place of `python` if needed.
+
+```sh
+python _extensions/ctm-stack/stage-native.py --download --output _ctm-stack-native
+```
+
+See the [ctm-stack documentation](https://github.com/Erasmus-CTM/ctm-stack#readme)
+and the [source of the runtime](authoring.md#where-the-browsers-maxima-comes-from).
+Use `cas: sympy` on a card or `stack: cas: sympy` in the project to keep the
+SymPy backend without the Maxima download. Before upgrading a course with
+SymPy approvals, set `stack: cas: sympy` or plan to review its variants again
+under Maxima. Equivalence reasoning cells also need the staged runtime
+and Node 20 or later. Set `MATH_EXERCISE_NODE` to choose the Node executable.
 
 Do you still have an `_extensions/ai-feedback` folder? You can delete it. A project made for an older version can be moved with `_extensions/ctm-assessment/migrate-project.py` (see [Moving a project to CTM Assessment](#moving-a-project-to-ctm-assessment)).
 
@@ -93,10 +108,9 @@ and `--ctm-button-radius` variables; set them in your project's CSS or theme to
 change all of them together. Each component styles only its own elements, so
 one never changes another's look.
 
-A check that runs longer than 20 s offers **Stop** when Python runs in a worker
-(pages with Pyodide cells); loading Python and packages is not counted, but a
-load that has not finished after 180 s offers Stop, or ends with a message while
-Python is still starting. Change the time for all components with
+Python exercises use a worker even on a page without notebook cells.
+A check that takes longer than 20 seconds offers **Stop**. Loading Python
+and its packages has a separate limit of 180 seconds. Change the time for all components with
 `ctm-assessment: {stop-after: 30}` (seconds), or per component
 (`math-exercise: {stop-after: ...}`, `py-exercise: {stop-after: ...}`).
 Likewise `ctm-assessment: {lang: nb}` sets the interface language of every
@@ -127,8 +141,8 @@ Give every option in a `#|` line at the top of the block: anything else on the o
 The single `ctm-assessment` filter runs the components in a tested order:
 ctm-libs, JSXGraph, math-exercise, ctm-stack, py-exercise, pyodide-interaktiv,
 and last ctm-libs' end filter (it prints the page's message about AI feedback left out,
-below). The archive contains no API keys; a key put in the metadata stops the
-render.
+below). Keep API keys out of the project. A credential such as `api-key`
+under a CTM section stops the render. Quarto may print metadata before this check.
 
 To update, run the same `quarto add` command again; Quarto replaces the
 installed copies with the new tested set.
