@@ -43,16 +43,20 @@ class DigestCache:
 
     def digest(self, path, source):
         info = os.fstat(source.fileno())
+        # A coarse timestamp cannot identify two same-size writes in one tick.
+        cacheable = info.st_mtime_ns % 1_000_000 != 0 and info.st_ctime_ns % 1_000_000 != 0
         key = (str(path), info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
         with self.lock:
             cached = self.entries.get(key)
-        if cached is not None:
+        if cacheable and cached is not None:
             return cached
         digest = hashlib.sha256()
         while chunk := source.read(1024 * 1024):
             digest.update(chunk)
         source.seek(0)
         value = (digest.hexdigest(), info.st_size)
+        if not cacheable:
+            return value
         with self.lock:
             if len(self.entries) >= self.limit:
                 self.entries.clear()
@@ -124,6 +128,11 @@ class OfflineHandler(SimpleHTTPRequestHandler):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
+        # Local scripts need workers, WebAssembly and generated Quarto code.
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; "
+                         "style-src 'self' 'unsafe-inline' data:; worker-src 'self' blob:; "
+                         "object-src 'none'; base-uri 'self'; form-action 'self'")
         if self.is_asset():
             self.send_header("Access-Control-Allow-Origin", "*")
         if not getattr(self, "_cache_sent", False):
@@ -282,16 +291,40 @@ class OfflineHandler(SimpleHTTPRequestHandler):
                     count -= len(data)
 
 
-class TLSServer(ThreadingHTTPServer):
+class OfflineServer(ThreadingHTTPServer):
+    """Bound simultaneous connections, including idle keep-alive and TLS handshakes."""
+
+    def __init__(self, address, handler, *, connections=256):
+        self.slots = threading.BoundedSemaphore(connections)
+        super().__init__(address, handler)
+
+    def process_request(self, request, client_address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.slots.release()
+
+
+class TLSServer(OfflineServer):
     """HTTPS with the TLS handshake in each request's own thread: done in
     accept() on the main thread, one client that connects and sends nothing
     would stall every other client."""
 
     handshake_timeout = 30
 
-    def __init__(self, address, handler, context):
+    def __init__(self, address, handler, context, *, connections=256):
         self.context = context
-        super().__init__(address, handler)
+        super().__init__(address, handler, connections=connections)
 
     def get_request(self):
         connection, address = self.socket.accept()
@@ -314,7 +347,10 @@ def main():
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--cert", help="PEM certificate (trusted by exam machines)")
     parser.add_argument("--key", help="PEM private key")
+    parser.add_argument("--connections", type=int, default=256, help="maximum open connections")
     args = parser.parse_args()
+    if args.connections < 1:
+        parser.error("--connections must be positive")
     if bool(args.cert) != bool(args.key):
         parser.error("--cert and --key must be supplied together")
     directory = Path(args.directory).resolve()
@@ -324,9 +360,9 @@ def main():
     if args.cert:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(args.cert, args.key)
-        server, scheme = TLSServer((args.bind, args.port), handler, context), "https"
+        server, scheme = TLSServer((args.bind, args.port), handler, context, connections=args.connections), "https"
     else:
-        server, scheme = ThreadingHTTPServer((args.bind, args.port), handler), "http"
+        server, scheme = OfflineServer((args.bind, args.port), handler, connections=args.connections), "http"
     with server:
         print(f"Serving {directory} at {scheme}://{args.bind}:{server.server_port}", flush=True)
         try:
