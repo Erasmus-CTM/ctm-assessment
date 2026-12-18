@@ -51,6 +51,12 @@ class CourseReview(unittest.TestCase):
         self.assertFalse(course.pending([("agent", answer)]))
         self.assertTrue(course.pending([("required", answer)]))
 
+    def test_existing_variant_keeps_its_number_in_a_shorter_review(self):
+        answer = response(proposal(number=8, state="changed"))
+        page = course.preview(course.pending([("required", answer)]))
+        self.assertIn(b"### Variant 8 (changed)", page)
+        self.assertIn(b"### Proposal 1 (new)", course.preview(self.groups))
+
     def test_shared_include_and_conflict(self):
         pair = [("required", self.report)] * 2
         md = course.preview(course.pending(pair))

@@ -187,7 +187,8 @@ def preview(groups):
         prior = {row["n"]: math_rules(row["snapshot"]["grading"])
                  for row in response.get("manifest", {}).get("decisions", [])}
         for i, item in enumerate(items, 1):
-            lines.extend([f"### Question {i} ({item['state']})", ""])
+            heading = f"Variant {item['number']}" if item.get("number") else f"Proposal {i}"
+            lines.extend([f"### {heading} ({item['state']})", ""])
             for key, value in details(item, prior.get(item.get("number"))):
                 if value:
                     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)

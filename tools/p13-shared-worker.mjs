@@ -13,6 +13,9 @@ async function serve(isolated){
   const server=http.createServer((req,res)=>{
     const file=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);
     if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
+    if(server.numpyUnavailable && /\/numpy-[^/]+\.whl$/i.test(file)){
+      res.writeHead(503,{'Cache-Control':'no-store'});res.end();return;
+    }
     res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream',...(isolated?{'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'}:{})});fs.createReadStream(file).pipe(res);
   });
   await new Promise(resolve=>server.listen(0,'0.0.0.0',resolve));return server;
@@ -24,6 +27,8 @@ try{
  for(const isolated of [false,true]){
   const server=await serve(isolated),base=`http://${isolated?'127.0.0.1':lan}:${server.address().port}`;
   const downloads=[];
+  let editorStyles=0;
+  server.on('request',req=>{if(/\/editor\.main\.css(?:[?]|$)/.test(req.url))editorStyles++;});
   server.on('request',req=>{if(/pyodide|python_stdlib|[.]whl/i.test(req.url))downloads.push(req.url);});
   const context=await browser.newContext({serviceWorkers:'block'}),errors=[],external=[];
   await context.route('**/*',r=>{if(new URL(r.request().url()).origin!==base){external.push(r.request().url());return r.abort();}return r.continue();});
@@ -58,6 +63,7 @@ try{
     assert.ok(downloads.some(url=>url.includes('pyodide.asm.wasm')));
     const runtimeFiles=downloads.filter(url=>/pyodide[.](asm[.](wasm|js)|mjs)|python_stdlib|pyodide-lock|[.](whl|zip|tar)$/.test(url));
     assert.deepEqual(runtimeFiles,[...new Set(runtimeFiles)],'notebook and graders share each runtime download');
+    assert.equal(editorStyles,1,'the notebook and Python exercises share one editor stylesheet');
     const firstDownloads=downloads.length;
     await check(state,'python-state');
     await check(python,'python-proof');
@@ -170,8 +176,28 @@ try{
     assert.equal(await page.evaluate(()=>__p13Results.length),beforeRetry,'notebook Retry never replays a grade');
     assert.ok(await math.locator('.math-fb-ok').isVisible());
     assert.ok(await python.locator('.py-exercise-all-passed').isVisible());
+    // Losing a package download must not give correct work a zero. Retry
+    // the same answer twice and count only requests for the recovered wheel.
+    const numpyRequests=()=>downloads.filter(url=>/\/numpy-[^/]+\.whl(?:[?]|$)/i.test(url)).length;
+    const beforeFailure=numpyRequests();
+    await page.evaluate(()=>{
+      const code=monaco.editor.getModels().find(model=>model.getValue().includes('csv.field_size_limit(8)'));
+      if(!code)throw Error('The Python state exercise has no editor');
+      code.setValue('import numpy\n'+code.getValue());
+    });
+    server.numpyUnavailable=true;
+    try{
+      await state.locator('.py-exercise-check').click();
+      await state.locator('.py-exercise-error').waitFor({timeout:180000});
+      assert.ok(numpyRequests()>beforeFailure);
+      assert.equal(await page.evaluate(()=>__p13Results.length),beforeRetry,'a failed package download is not a grade');
+    }finally{server.numpyUnavailable=false;}
+    const failedRequests=numpyRequests();
+    await check(state,'python-state');
+    await check(state,'python-state');
+    assert.equal(numpyRequests(),failedRequests+1,'successful retries share the downloaded package');
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    report.push({isolated,restoredPartial:true,restoredStarter:true,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,restoredAnswer:lastAnswer,workersAfterRound:remaining,checkTimings:timings,ok:true});
+    report.push({isolated,restoredPartial:true,restoredStarter:true,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,packageRetry:true,restoredAnswer:lastAnswer,workersAfterRound:remaining,checkTimings:timings,ok:true});
   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
  }
 }finally{fs.writeFileSync(process.env.P13_MIXED_REPORT||'/tmp/p13-shared-worker.json',JSON.stringify({browser:browser.version(),results:report},null,2)+'\n');await browser.close();}

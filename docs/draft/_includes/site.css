@@ -1,2 +1,9 @@
 /* On a phone, a wide table scrolls sideways inside the page instead of pushing the page wider. */
 @media (max-width: 767.98px) { main table { display: block; overflow-x: auto; } }
+
+/* Darken Cosmo's blue so the white navigation and Check text stays legible. */
+#quarto-header .navbar { background-color: #1866b9; }
+.btn-primary {
+  --bs-btn-bg: #1866b9;
+  --bs-btn-border-color: #1866b9;
+}

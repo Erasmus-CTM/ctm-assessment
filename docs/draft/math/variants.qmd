@@ -105,6 +105,11 @@ Your approvals decide which variants students see. The page saves your decisions
 
 Changing `check-domain` or the `decimals` comparison rule can change which answers earn credit. Review the affected variants again. The course preview shows the previous and current rules. Students keep their saved answers and see that an earlier mark is out of date.
 
+A custom checker can use a variable that the student never sees, such as a
+tolerance. A change to its value or type can change a mark. Review earlier
+custom variants once after upgrading. Their old approvals did not record all
+the checker inputs. You can still see the previous decisions in the history.
+
 If you tested these options before they appeared in the preview, review those questions before removing a stricter rule. Older histories did not record it.
 The build needs Python with SymPy and PyYAML.
 

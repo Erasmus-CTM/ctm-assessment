@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Review earlier custom maths variants again.** Approvals now cover the values and types of checker variables. Reviewers can see new choices after a template changes. The previous decisions stay in the history.
+- A missing Python download gives a loading message without a grade. Try again when the connection returns. Repeated checks can reuse the downloaded files.
+- Domain checks recognise fractional powers. Closed solutions stay out of writing feedback. Notebook buttons wrap on small screens and the export includes the latest edits.
+
 - Maths checks handle values very close to a rounding boundary and large polynomial powers more accurately. Authors get clearer messages about misspelled maths options and missing Python commands. Variant checks include questions in R Markdown and Jupyter Markdown cells.
 - Handwritten feedback includes a named maths question without its solutions. The guide explains matrix results in words and lists the supported settings. The offline server limits simultaneous connections and restricts requests to local resources.
 
