@@ -26,8 +26,8 @@
     },
     "pyodide-interaktiv": {
       "repository": "Erasmus-CTM/pyodide-interaktiv",
-      "branch": "feature/shared-feedback-integration",
-      "commit": "a91a793d775a766472d1338ccddb90e4dee4c431",
+      "branch": "release/1.10",
+      "commit": "df4058313077fc5dd61d1dcc7cb604b183e79053",
       "ships-copies": [
         "ai-feedback",
         "ctm-libs"

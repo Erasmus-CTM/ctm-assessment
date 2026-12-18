@@ -87,7 +87,7 @@ def differences(packaged, component, files):
 OWNER = 'Erasmus-CTM/'
 # The branch each Erasmus-CTM component is compared with: main, except where its
 # documented integration branch is another. Kept here, not read from the file that is checked.
-INTEGRATION_BRANCHES = {'pyodide-interaktiv': 'feature/shared-feedback-integration'}
+INTEGRATION_BRANCHES = {'pyodide-interaktiv': 'release/1.10'}
 
 
 def branch_head(repository, branch):

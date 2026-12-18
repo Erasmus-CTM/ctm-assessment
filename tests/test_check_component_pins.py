@@ -72,7 +72,7 @@ class ComponentPins(unittest.TestCase):
 
 HEAD_PACKAGE = {
     'ctm-stack': {'repository': 'Erasmus-CTM/ctm-stack', 'branch': 'main', 'commit': 'a' * 40},
-    'pyodide-interaktiv': {'repository': 'Erasmus-CTM/pyodide-interaktiv', 'branch': 'feature/shared-feedback-integration', 'commit': 'b' * 40},
+    'pyodide-interaktiv': {'repository': 'Erasmus-CTM/pyodide-interaktiv', 'branch': 'release/1.10', 'commit': 'b' * 40},
     'jsxgraph': {'repository': 'jsxgraph/jsxgraph-quarto', 'branch': 'main', 'commit': 'c' * 40},
     'ctm-assessment': {'repository': 'Erasmus-CTM/ctm-assessment', 'branch': 'main'},
 }
@@ -86,23 +86,23 @@ class BranchHeads(unittest.TestCase):
 
     def test_pins_that_are_their_branch_heads_are_not_reported(self):
         table = {('Erasmus-CTM/ctm-stack', 'main'): 'a' * 40,
-                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
+                 ('Erasmus-CTM/pyodide-interaktiv', 'release/1.10'): 'b' * 40}
         self.assertEqual(pins.behind_heads(HEAD_PACKAGE, self.heads(table)), ([], []))
 
     def test_a_pin_behind_its_branch_head_is_reported_with_both_commits(self):
         table = {('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
-                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
+                 ('Erasmus-CTM/pyodide-interaktiv', 'release/1.10'): 'b' * 40}
         self.assertEqual(pins.behind_heads(HEAD_PACKAGE, self.heads(table)), ([('ctm-stack', 'main', 'a' * 40, 'd' * 40)], []))
 
     def test_the_documented_branch_of_a_component_is_the_one_compared(self):
         table = {('Erasmus-CTM/ctm-stack', 'main'): 'a' * 40, ('Erasmus-CTM/pyodide-interaktiv', 'main'): 'b' * 40}
         self.assertEqual(pins.behind_heads(HEAD_PACKAGE, self.heads(table)),
-                         ([('pyodide-interaktiv', 'feature/shared-feedback-integration', 'b' * 40, None)], []))
+                         ([('pyodide-interaktiv', 'release/1.10', 'b' * 40, None)], []))
 
     def test_an_unreadable_head_is_not_verified(self):
         self.assertEqual(pins.behind_heads(HEAD_PACKAGE, lambda repository, branch: None),
                          ([('ctm-stack', 'main', 'a' * 40, None),
-                           ('pyodide-interaktiv', 'feature/shared-feedback-integration', 'b' * 40, None)], []))
+                           ('pyodide-interaktiv', 'release/1.10', 'b' * 40, None)], []))
 
     def test_other_owners_and_the_umbrella_are_not_compared(self):
         asked = []
@@ -132,7 +132,7 @@ class BranchHeads(unittest.TestCase):
         self.assertIsNone(self.ls_remote(error=OSError('no git'))[0])
 
     D, BRANCH_TABLE = 'd' * 40, {('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
-                                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
+                                 ('Erasmus-CTM/pyodide-interaktiv', 'release/1.10'): 'b' * 40}
 
     def lagging(self, reason, head='d' * 40):
         """A package whose ctm-stack carries a lags-head exception recorded for `head`."""
@@ -229,7 +229,7 @@ class BranchHeads(unittest.TestCase):
             with mock.patch.object(pins, 'read_files', return_value={}), \
                     mock.patch.object(pins, 'branch_head', side_effect=self.heads({
                         ('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
-                        ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40})), \
+                        ('Erasmus-CTM/pyodide-interaktiv', 'release/1.10'): 'b' * 40})), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(pins.main(['--repos', str(repos), '--require-heads']), 1)
 
@@ -253,7 +253,7 @@ class BranchHeads(unittest.TestCase):
 
     def test_require_heads_exits_1_for_a_pin_behind_its_head_and_names_it(self):
         table = {('Erasmus-CTM/ctm-stack', 'main'): 'd' * 40,
-                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
+                 ('Erasmus-CTM/pyodide-interaktiv', 'release/1.10'): 'b' * 40}
         code, out = self.run_main(['--require-heads'], table)
         self.assertEqual(code, 1)
         self.assertIn('ctm-stack pins ' + 'a' * 12, out)
@@ -264,7 +264,7 @@ class BranchHeads(unittest.TestCase):
 
     def test_require_heads_passes_when_every_pin_is_its_head(self):
         table = {('Erasmus-CTM/ctm-stack', 'main'): 'a' * 40,
-                 ('Erasmus-CTM/pyodide-interaktiv', 'feature/shared-feedback-integration'): 'b' * 40}
+                 ('Erasmus-CTM/pyodide-interaktiv', 'release/1.10'): 'b' * 40}
         code, out = self.run_main(['--require-heads'], table)
         self.assertEqual(code, 0)
         self.assertIn('Every Erasmus-CTM component pin is the head of its branch.', out)
