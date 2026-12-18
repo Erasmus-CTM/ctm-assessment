@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Maths checks handle values very close to a rounding boundary and large polynomial powers more accurately. Authors get clearer messages about misspelled maths options and missing Python commands. Variant checks include questions in R Markdown and Jupyter Markdown cells.
+- Handwritten feedback includes a named maths question without its solutions. The guide explains matrix results in words and lists the supported settings. The offline server limits simultaneous connections and restricts requests to local resources.
+
 - Exam builds reproduce the approved asset selection without a stored Actions artifact. The download includes a file inventory alongside the ZIP.
 - Retrying site deployment uses the tested build. Grading comparisons require an exact case and the old and new grades for a change of mark.
 - **Stop** keeps the code in the editor. If Python has to restart, hidden setup cells run again and the stopped interactive cell waits for the student. Plot controls explain how to recover. A failed package still offers **Retry**.
@@ -12,7 +15,7 @@
 - Changing domain or decimal rules updates the approval preview and marks previous scores as out of date. Generated practice work survives a change of version.
 - Reset, Stop and Delete cancel queued notebook runs. If the editor cannot load, students see a warning and Run stays disabled. The progress picker remains available when zoomed.
 
-- The notebook now uses pyodide-interaktiv `8639f6b8` from `release/1.10` and ctm-libs `612f89f0`. With Pyodide 0.28 or later, interactive plots use the notebook session without loading Python twice. After a startup failure, press **Retry** before using the keyboard shortcut to run a cell.
+- The notebook now uses pyodide-interaktiv `15c48844` from `release/1.10` and ctm-libs `c3e1a495`. With Pyodide 0.28 or later, interactive plots use the notebook session without loading Python twice. After a startup failure, press **Retry** before using the keyboard shortcut to run a cell.
 
 - Students can recover a checked Python starter, calculations and ordered proof steps. **Export my answers** now includes STACK. A warning stays with any answer too large to save. Clearing answers invalidates pending results. Removing a practice problem stops its active check.
 - Maths question tests match partial credit in the browser. Expanded and factored forms, reducible zero fractions and small coefficients have more precise checks.
@@ -22,7 +25,7 @@
 
 - Six Python examples now catch common mistakes such as floor division and comparing only the ends of a list. The guide covers saved answers, keyboard recovery and the limits of domain checking. STACK checks use the grading variables when deciding whether an approval still applies.
 
-- **Re-pin the teaching components.** The package now pins ctm-libs `612f89f0`, py-exercise `7959dd18`, math-exercise `6f5e8d52`, ctm-checkers `f474c176` and ctm-stack `49a333b3`. JSXGraph remains at its previous pin. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
+- **Re-pin the teaching components.** The package now pins ctm-libs `c3e1a495`, py-exercise `5213662d`, math-exercise `fdf0f253`, ctm-checkers `3db1dd3c` and ctm-stack `96d814a7`. JSXGraph remains at its previous pin. The changed STACK examples have renewed approvals. On a page with several exercises, checks reuse downloaded Python files while keeping separate grading contexts.
 
 - **Teacher guides and runtime context.** The home page helps teachers choose an activity or jump to the references. Installation and the guided practice page explain Quarto files and local Python prerequisites before the first tested example. The Help section explains which activities share Python state. The mixed-worker acceptance fixture checks notebook and Python exercise independence in both directions and records Check times; the offline guide no longer describes Python exercises as using the notebook worker.
 

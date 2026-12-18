@@ -12,17 +12,17 @@
     "py-exercise": {
       "repository": "Erasmus-CTM/py-exercise",
       "branch": "main",
-      "commit": "7959dd18eecd2cc67d8b57a5293725e45ff3e35a"
+      "commit": "5213662dab455b1e36aaf8f922dfc3e6459c240a"
     },
     "math-exercise": {
       "repository": "Erasmus-CTM/math-exercise",
       "branch": "main",
-      "commit": "6f5e8d52e63076cd6e9b4a1c96296ca25a4a7bdc"
+      "commit": "fdf0f253d611a60e4800dbe3ab7a028d9dba5645"
     },
     "ctm-checkers": {
       "repository": "Erasmus-CTM/ctm-checkers",
       "branch": "main",
-      "commit": "f474c176c006c056165c3460ded50b8c86e8520c"
+      "commit": "3db1dd3c79ada3708c161120892c4d511af7a831"
     },
     "pyodide-interaktiv": {
       "repository": "Erasmus-CTM/pyodide-interaktiv",
