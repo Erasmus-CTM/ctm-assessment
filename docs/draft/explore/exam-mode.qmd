@@ -63,6 +63,6 @@ An animation shows as one still picture. Paste the wave from the [examples](exam
 
 ## Before the exam
 
-- **Stop and `input()`.** Students always get a **Stop** button. With the right server headers, `input()` works and **Stop** first tries to interrupt the running cell. If the cell does not respond, Python restarts and loses the variables. Without those headers, **Stop** restarts Python straight away. After a restart, run earlier cells again to restore their variables. The [Exams](../exams/index.qmd) section explains the server.
+- **Stop and `input()`.** Students always get a **Stop** button. With the right server headers, `input()` works and **Stop** first tries to interrupt the running cell. If the cell does not respond or still has work pending, Python restarts. The editor keeps the code. Hidden setup cells run again. Without those headers, **Stop** restarts Python straight away. After a restart, run earlier cells again to restore their variables. The [Exams](../exams/index.qmd) section explains the server.
 - **Saved code.** Students' code stays in their browser. On shared computers, set `local-storage-epoch: true` and render again before each group. Every group then starts with a clean editor.
 - **Checks.** Use editors, not practice checks, for exams. For ordinary teaching pages, see [what carries over between activities](../help/runtime-state.qmd).

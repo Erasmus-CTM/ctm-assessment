@@ -17,7 +17,7 @@
     "math-exercise": {
       "repository": "Erasmus-CTM/math-exercise",
       "branch": "main",
-      "commit": "6261f8b8979178e59a2b4ebc0d9f52339c3beba9"
+      "commit": "6f5e8d52e63076cd6e9b4a1c96296ca25a4a7bdc"
     },
     "ctm-checkers": {
       "repository": "Erasmus-CTM/ctm-checkers",

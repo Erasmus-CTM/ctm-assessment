@@ -28,11 +28,28 @@ Now delete `, skiprows=1` and run again. Python stops with `could not convert st
 
 **Make it your own.** Use your own numbers in the setup cell. Ask students for the start position, the second value that `np.polyfit` returns.
 
+## What happens when a student presses Stop?
+
+**Stop keeps the code in the editor**, including changes made while a cell was running.
+On a page that supports interruption, Python tries to keep its variables and files.
+Work already completed before the interruption stays in memory.
+
+If the browser cannot interrupt Python or a task could still change the notebook,
+Python restarts. The page tells the student that variables were reset. Hidden
+`context: setup` cells run again, in order, before student code can run.
+That recreates the original data file in this example. Edits to the file and
+variables created by the student are lost. Write setup so that it can run again.
+
+The interactive cell the student stopped stays stopped, even with `autorun: true`.
+Students can run it again when ready. Run earlier cells again if their results
+are needed. After a restart, plots keep a static picture until the plotting
+cell runs again. **Reset** discards changes to a cell and stops its active run.
+
 ## Where files live
 
 - The working folder is `/home/pyodide`. Files you write without a folder name go there.
 - Every editor on the page sees the same files.
-- Files exist only while the page is open. Students lose them when they reload.
+- Files last for the current Python session. A reload or restart clears them.
   Their code is kept, so a setup cell can write the files again.
 - Files never leave the student's computer.
 
@@ -69,9 +86,20 @@ By default, the page loads what the code on the page imports, and nothing more.
 
 ## Keep students' code
 
-The browser keeps students' code, so it is there when they come back.
+With saving enabled, the browser saves a draft shortly after students pause typing.
+Give each editor a unique label so students can recover their work on the same device.
 The output is not saved, and neither are the files.
 See [Saved answers and progress](../pages/saving-and-progress.qmd) to turn saving off or to clear it between groups.
+
+## Take your code to Jupyter
+
+Try the data example above. Edit the calculation.
+Open **Settings**, choose **Answers & storage**, then **Export my answers**.
+Choose **Download Jupyter notebook (.ipynb)** and open the file in Jupyter.
+Run the first setup cell to create `measurements.csv` before you run the calculation.
+The editor text in the file includes your latest change, even if you skipped **Run**.
+
+For a mixed page, see [what the notebook includes and how to return for grading](../pages/saving-and-progress.qmd#continue-in-jupyter).
 
 ## Limits
 

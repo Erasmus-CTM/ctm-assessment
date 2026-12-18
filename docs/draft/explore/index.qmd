@@ -46,6 +46,7 @@ Both can be on the same page. A Python exercise runs in a separate, fresh interp
 | You want to | Read |
 |---|---|
 | Plot, animate or ask for input | [Examples](examples.qmd) |
+| Continue a lesson in Jupyter | [Download a notebook](files.qmd#take-your-code-to-jupyter) |
 | Give students data, or keep their work | [Data files and saving](files.qmd) |
 | Run the editor in an exam | [Exam mode](exam-mode.qmd) |
 | Look up an option | [Reference](reference.qmd) |

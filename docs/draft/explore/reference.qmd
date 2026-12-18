@@ -12,6 +12,12 @@ Use this page to look up an option. For how to use the options, start with the [
 
 For the Python editor, **Stop** is there during every run. `stop-after` sets when the page says that Python is still running. Students' code is saved by default (`save`). `local-storage` is an older name for it.
 
+See [what Stop preserves and when setup runs again](files.qmd#what-happens-when-a-student-presses-stop).
+An ordinary maths check uses a separate worker shared by ordinary questions.
+Stopping it also cancels waiting ordinary checks on that page. A custom maths
+check and a Python exercise each have their own worker. A student can withdraw
+a waiting Python check without interrupting the one already running.
+
 Two more settings belong to this list:
 
 | Setting | Value | Default | What it does | Example |
