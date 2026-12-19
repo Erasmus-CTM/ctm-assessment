@@ -184,6 +184,23 @@ test('a release stops before it is built or published when a shipped component i
   assert.ok(!publish.steps.some(step => step.uses && String(step.uses).startsWith('actions/checkout')), 'the publish job runs nothing of the repository');
 });
 
+test('release actions and sources are immutable before packaging', () => {
+  const workflow = load('release.yml');
+  for (const [jobName, job] of Object.entries(workflow.jobs)) {
+    for (const step of job.steps || []) {
+      if (step.uses) assert.match(String(step.uses), /^[^@\s]+@[0-9a-f]{40}$/, `release.yml:${jobName} action is pinned`);
+    }
+  }
+  const steps = workflow.jobs.release.steps;
+  const checkout = steps.find(step => String(step.uses || '').startsWith('actions/checkout@'));
+  assert.equal(checkout.with['persist-credentials'], false, 'the release checkout retains no write credential');
+  const clean = steps.find(step => step.name === 'Dependency setup left the tagged source clean');
+  const build = steps.find(step => step.name === 'Build and test the release from its pins');
+  assert.ok(steps.indexOf(clean) < steps.indexOf(build), 'the source check precedes packaging');
+  assert.match(clean.run, /git status --porcelain=v1 --untracked-files=all --ignored=matching/);
+  assert.match(clean.run, /exit 1/);
+});
+
 test('a job that installs Chromium with Playwright runs on a pinned Ubuntu release', () => {
   // ubuntu-latest moved to a release Playwright 1.55 does not support: "Install Chromium" failed in every nightly run.
   for (const file of fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(x => /\.ya?ml$/.test(x))) {
