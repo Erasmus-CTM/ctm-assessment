@@ -14,9 +14,11 @@ and runs the manual check below before the first exam.
   `serve.py` sends them:
 
   ```sh
-  python3 serve.py /srv/exam/python --bind 0.0.0.0 --port 8443 --cert exam.crt --key exam.key
+  python3 serve.py /srv/exam/python --bind 0.0.0.0 --port 8443 --cert /etc/ssl/exam.crt --key /etc/ssl/private/exam.key
   ```
 
+  Keep both TLS files outside `/srv/exam/python`: every regular file below the served directory is public. The
+  bundled server refuses to start when the private key resolves inside that directory.
   This gives a secure, cross-origin-isolated page: Run, cooperative Stop and `input()` work.
 - **Degraded:** plain HTTP on the LAN. Run works and Stop restarts Python (variables are reset). `input()` is not
   available; the page says so.

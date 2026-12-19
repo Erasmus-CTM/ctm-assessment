@@ -14,13 +14,15 @@ headers.
 You need Python 3.12 or newer on the server. You need no other package.
 
 ```sh
-python3 serve.py . --bind 0.0.0.0 --port 8443 --cert exam.crt --key exam.key
+python3 serve.py . --bind 0.0.0.0 --port 8443 --cert /etc/ssl/exam.crt --key /etc/ssl/private/exam.key
 ```
 
-Run this in the folder where you unpacked the ZIP. `exam.crt` and `exam.key`
-are the certificate and private key of your exam server. The server prints the
-address it serves, for example `https://0.0.0.0:8443`. Students use the
-server's host name instead of `0.0.0.0`.
+Run this in the folder where you unpacked the ZIP. The certificate and private
+key paths are outside that folder because every regular file below the served
+directory is public. The server refuses to start if the private key resolves
+inside it. The server prints the address it serves, for example
+`https://0.0.0.0:8443`. Students use the server's host name instead of
+`0.0.0.0`.
 
 Use **HTTPS with a certificate that every exam computer trusts.** Then the page
 gets everything it can do. A page on plain HTTP still works, but with less.
@@ -97,7 +99,7 @@ server {
   listen 443 ssl;
   server_name exam.example.org;
   ssl_certificate     /etc/ssl/exam.crt;
-  ssl_certificate_key /etc/ssl/exam.key;
+  ssl_certificate_key /etc/ssl/private/exam.key;
   root /srv/exam/python;
   include mime.types;
   types { text/javascript mjs; application/octet-stream whl; }
