@@ -14,13 +14,16 @@ import argparse
 import errno
 from functools import partial
 import hashlib
+import io
 import os
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
+import select
 import ssl
 import threading
+import time
 from urllib.parse import quote, unquote, urlsplit
 
 COMPRESSIBLE = {".wasm", ".js", ".mjs", ".json", ".css"}
@@ -29,6 +32,57 @@ MIME = {".wasm": "application/wasm", ".mjs": "text/javascript",
         ".zip": "application/zip"}
 IMMUTABLE = "public, max-age=31536000, immutable"
 ASSET_SEGMENT = "_ctm-assets"
+
+
+class _DeadlineReader(io.RawIOBase):
+    """Apply one monotonic deadline across every socket read in a header block."""
+
+    def __init__(self, source, connection):
+        super().__init__()
+        self.source = source
+        self.connection = connection
+        self.deadline = None
+
+    def readable(self):
+        return True
+
+    def start(self, timeout):
+        self.deadline = time.monotonic() + timeout
+
+    def readinto(self, buffer):
+        if self.deadline is not None:
+            remaining = self.deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("request header deadline exceeded")
+            # Socket timeouts otherwise restart whenever another byte arrives.
+            self.connection.settimeout(remaining)
+        return self.source.readinto(buffer)
+
+    def close(self):
+        try:
+            self.source.close()
+        finally:
+            super().close()
+
+
+def _tls_handshake(connection, timeout):
+    """Complete a nonblocking TLS handshake within one monotonic deadline."""
+    deadline = time.monotonic() + timeout
+    connection.setblocking(False)
+    while True:
+        try:
+            connection.do_handshake()
+            return
+        except ssl.SSLWantReadError:
+            readers, writers = [connection], []
+        except ssl.SSLWantWriteError:
+            readers, writers = [], [connection]
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("TLS handshake deadline exceeded")
+        readable, writable, _ = select.select(readers, writers, [], remaining)
+        if not readable and not writable:
+            raise TimeoutError("TLS handshake deadline exceeded")
 
 
 class DigestCache:
@@ -111,10 +165,38 @@ def byte_range(value, size):
 class OfflineHandler(SimpleHTTPRequestHandler):
     """Serve contained regular files only, with headers also on error paths."""
 
-    # Keep-alive: a page loads hundreds of assets. An idle connection is
-    # closed after `timeout` seconds so it cannot hold a thread for ever.
+    # Keep-alive: a page loads hundreds of assets. Each request line and its
+    # complete headers share this deadline, so intermittent bytes cannot keep
+    # a connection slot forever. The same duration preserves the idle limit.
     protocol_version = "HTTP/1.1"
     timeout = 60
+    header_timeout = 60
+    rbufsize = 0
+
+    def setup(self):
+        super().setup()
+        self._deadline_reader = _DeadlineReader(self.rfile, self.connection)
+        self.rfile = io.BufferedReader(self._deadline_reader)
+
+    def _finish_header_read(self):
+        if self._deadline_reader.deadline is not None:
+            self._deadline_reader.deadline = None
+            self.connection.settimeout(self.timeout)
+
+    def handle_one_request(self):
+        self._deadline_reader.start(self.header_timeout)
+        try:
+            super().handle_one_request()
+        finally:
+            # Covers an incomplete/oversized request line, which never reaches
+            # parse_request. A normal parse clears the deadline before serving.
+            self._finish_header_read()
+
+    def parse_request(self):
+        try:
+            return super().parse_request()
+        finally:
+            self._finish_header_read()
 
     def send_error(self, code, message=None, explain=None):
         # parse_request can reject a malformed version before assigning it.
@@ -331,9 +413,8 @@ class TLSServer(OfflineServer):
         return self.context.wrap_socket(connection, server_side=True, do_handshake_on_connect=False), address
 
     def finish_request(self, request, client_address):
-        request.settimeout(self.handshake_timeout)
         try:
-            request.do_handshake()
+            _tls_handshake(request, self.handshake_timeout)
         except (OSError, ssl.SSLError):
             return
         request.settimeout(None)
