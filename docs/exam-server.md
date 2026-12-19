@@ -25,8 +25,12 @@ for CI; it does not prove the exam's network/browser configuration works.
 For a network dry run use the host's trusted certificate and private key:
 
 ```sh
-python scripts/serve-offline.py /srv/exam/_site-exam --bind 0.0.0.0 --port 8443 --cert /etc/ssl/exam.crt --key /etc/ssl/exam.key
+python scripts/serve-offline.py /srv/exam/_site-exam --bind 0.0.0.0 --port 8443 --cert /etc/ssl/exam.crt --key /etc/ssl/private/exam.key
 ```
+
+Every regular file below the served directory is public. Keep the TLS files
+outside that tree; the bundled server resolves `--key` and refuses to start if
+the private key is inside it.
 
 The same file ships in the offline website ZIP as `serve.py`, so exam IT can
 serve the site without configuring headers themselves. It speaks HTTP/1.1

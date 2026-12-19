@@ -4,11 +4,14 @@ import gzip
 import hashlib
 import http.client
 import importlib.util
+from io import StringIO
 from pathlib import Path
 import tempfile
 import socket
+import sys
 import threading
 import unittest
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
     "serve_offline", Path(__file__).resolve().parents[1] / "scripts" / "serve-offline.py")
@@ -393,6 +396,37 @@ class OfflineHTTPTests(unittest.TestCase):
             self.check_headers(headers)
 
 
+class OfflineMainTests(unittest.TestCase):
+    def test_private_key_inside_document_root_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            key = root / "exam.key"
+            key.write_text("private", encoding="utf-8")
+            argv = ["serve.py", str(root), "--cert", str(root / "exam.crt"), "--key", str(key)]
+            with patch.object(sys, "argv", argv), \
+                    patch.object(sys, "stderr", new_callable=StringIO) as stderr, \
+                    self.assertRaises(SystemExit) as raised:
+                MODULE.main()
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("--key must be outside the served directory", stderr.getvalue())
+
+    def test_private_key_outside_document_root_starts_tls(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            root = base / "site"
+            root.mkdir()
+            cert, key = base / "exam.crt", base / "exam.key"
+            argv = ["serve.py", str(root), "--cert", str(cert), "--key", str(key)]
+            with patch.object(sys, "argv", argv), \
+                    patch.object(MODULE.ssl, "SSLContext") as context_type, \
+                    patch.object(MODULE, "TLSServer") as server_type:
+                server_type.return_value.server_port = 8443
+                server_type.return_value.serve_forever.side_effect = KeyboardInterrupt
+                MODULE.main()
+        context_type.return_value.load_cert_chain.assert_called_once_with(str(cert), str(key.resolve()))
+        server_type.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -407,9 +441,11 @@ class OfflineHTTPSTests(unittest.TestCase):
         if not shutil.which("openssl"):
             self.skipTest("openssl unavailable")
         self.temp = tempfile.TemporaryDirectory()
-        root = Path(self.temp.name)
+        base = Path(self.temp.name)
+        root = base / "site"
+        root.mkdir()
         (root / "index.html").write_text("<h1>Exam</h1>", encoding="utf-8")
-        cert, key = root / "cert.pem", root / "key.pem"
+        cert, key = base / "cert.pem", base / "key.pem"
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
                         "-subj", "/CN=127.0.0.1", "-keyout", str(key), "-out", str(cert)],
                        check=True, capture_output=True)

@@ -358,8 +358,11 @@ def main():
         parser.error(f"not a directory: {directory}")
     handler = partial(OfflineHandler, directory=str(directory))
     if args.cert:
+        key = Path(args.key).resolve()
+        if key.is_relative_to(directory):
+            parser.error("--key must be outside the served directory; every file below it is public")
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        context.load_cert_chain(args.cert, args.key)
+        context.load_cert_chain(args.cert, str(key))
         server, scheme = TLSServer((args.bind, args.port), handler, context, connections=args.connections), "https"
     else:
         server, scheme = OfflineServer((args.bind, args.port), handler, connections=args.connections), "http"
