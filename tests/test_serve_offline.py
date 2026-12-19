@@ -135,6 +135,44 @@ class OfflineHTTPTests(unittest.TestCase):
                 close.assert_called_once_with(None)
             server.slots.release()
 
+    def test_connection_slot_is_released_after_handler(self):
+        from unittest.mock import patch
+        request, address = object(), ("127.0.0.1", 1234)
+        with MODULE.OfflineServer(("127.0.0.1", 0), QuietHandler, connections=1) as server:
+            self.assertTrue(server.slots.acquire(blocking=False))
+            with patch.object(MODULE.ThreadingHTTPServer, "process_request_thread", autospec=True) as handle:
+                server.process_request_thread(request, address)
+                handle.assert_called_once_with(server, request, address)
+            self.assertTrue(server.slots.acquire(blocking=False))
+            server.slots.release()
+
+    def test_header_deadline_shrinks_across_reads(self):
+        from unittest.mock import Mock, patch
+        source, connection = Mock(), Mock()
+        source.readinto.return_value = 1
+        reader = MODULE._DeadlineReader(source, connection)
+        try:
+            with patch.object(MODULE.time, "monotonic", side_effect=[100, 104, 109, 111]):
+                reader.start(10)
+                self.assertEqual(reader.readinto(bytearray(1)), 1)
+                self.assertEqual(reader.readinto(bytearray(1)), 1)
+                with self.assertRaises(TimeoutError):
+                    reader.readinto(bytearray(1))
+            self.assertEqual([call.args[0] for call in connection.settimeout.call_args_list], [6, 1])
+        finally:
+            reader.close()
+
+    def test_tls_handshake_deadline_shrinks_across_records(self):
+        from unittest.mock import Mock, patch
+        connection = Mock()
+        connection.do_handshake.side_effect = [MODULE.ssl.SSLWantReadError(), MODULE.ssl.SSLWantReadError()]
+        with patch.object(MODULE.time, "monotonic", side_effect=[100, 104, 111]), \
+                patch.object(MODULE.select, "select", return_value=([connection], [], [])) as ready:
+            with self.assertRaises(TimeoutError):
+                MODULE._tls_handshake(connection, 10)
+        connection.setblocking.assert_called_once_with(False)
+        ready.assert_called_once_with([connection], [], [], 6)
+
     def test_coarse_timestamp_does_not_cache_stale_content(self):
         import os
         path = self.root / "coarse.js"

@@ -47,6 +47,8 @@ not an exam-browser fallback.
 
 The supplied server caps open connections at 256 by default. A browser may open several connections.
 Size the limit with `--connections` after testing the room. Further connections close when the limit is reached.
+TLS handshakes must finish within 30 seconds, and each request line plus its complete headers must
+finish within 60 seconds; sending intermittent bytes does not extend either deadline.
 The server rechecks file contents on coarse timestamp filesystems. Its Content Security Policy limits
 resource loads to the local site and browser data and blob URLs. Quarto, Python and the editor still
 need generated scripts. Keep the site on a dedicated origin and keep the exam network restrictions in place.
