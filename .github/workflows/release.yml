@@ -33,23 +33,34 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - name: Every shipped component is the head of its branch
         run: python3 tools/ci/check-component-pins.py --require-heads
       - name: The tag names the package version; every component is pinned
         run: python scripts/release-check.py --tag "$GITHUB_REF_NAME" --notes "$RUNNER_TEMP/notes.md" --remote --manifest "$RUNNER_TEMP/release-manifest.json"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
           cache: npm
       - run: python -m pip install sympy==1.13.3 'networkx>=3.4' 'PyYAML>=6' numpy matplotlib pandas  # SymPy: the version Pyodide 0.28.3 ships
-      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b
         with:
           version: '1.8.27'
+      - name: Dependency setup left the tagged source clean
+        run: |
+          status="$(git status --porcelain=v1 --untracked-files=all --ignored=matching)"
+          if [ -n "$status" ]; then
+            printf '%s\n' "$status"
+            exit 1
+          fi
       - name: Build and test the release from its pins
         run: |
           set -o pipefail
@@ -67,7 +78,7 @@ jobs:
           mkdir release-files
           cp .feedback-workspace/ctm-assessment.tar.gz .feedback-workspace/ctm-assessment.zip .feedback-workspace/resolved-repos.json release-files/
           cp "$RUNNER_TEMP/release-manifest.json" "$RUNNER_TEMP/notes.md" release-files/
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-files
           path: release-files
@@ -85,7 +96,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: release-files
           path: release-files
