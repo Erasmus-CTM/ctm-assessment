@@ -18,15 +18,15 @@ measurements establish the observed effect; no speed threshold is assumed.
 The workflow rebuilds the approved vendor lock from the exact inputs and checks its original SHA-256. It no longer needs a retained Actions artifact. It reproduces the reviewed vendor selections with the canonical
 composer, then binds the worker, plugin and service worker to exact component
 pins. The complete 3,230-file lock has SHA256
-`e1009ee6e045f3fc8a1b7081bb013b3d3c487926b0b96c7b686f3f25b05fa484`
-for ctm-libs `e55afa2` and pyodide-interaktiv `f1e74fb`. The exam site has no
+`efac2522b0782d46c0b22a6761ff550bc01df283825c036e59a0f3b35607a558`
+for ctm-libs `e55afa2` and pyodide-interaktiv `2e3516b`. The exam site has no
 release yet, so on AC's instruction this lock is re-pinned with the package
 instead of waiting for a separate approval: rebuilt locally with
 `p13_assets.bind_application` from the reviewed vendor inputs against #80’s approved `73d8b6fb…` baseline, with the
 same shape as the 6 December approval of `5d1df034…` for ctm-libs `3916076`
 and pyodide-interaktiv `239036f`. It stays re-pinnable until AC confirms a
 release (the previous approvals and re-pins, `0b9a9ad1…`, `ceb6dffc…`, `435b02e6…`, `e0b2926a…`, `760f98e7…`, `d95d51b2…`, `e7dcee77…`, `5d1df034…`, `76b80cae…`, `c169a36d…`, `8af17960…`, `2c52f5f0…`,
-`09a18eb9…`, `252f271a…`, `1fb2077…`, `d93fc099…`, `21f2d407…`, `708f6274…`, `f3fd8b66…`, `f7cc45f4…`, `cddf2b33…` and `f3801b8e…`, are superseded). All vendor subset hashes and
+`09a18eb9…`, `252f271a…`, `1fb2077…`, `d93fc099…`, `21f2d407…`, `708f6274…`, `f3fd8b66…`, `f7cc45f4…`, `cddf2b33…`, `f3801b8e…` and `e1009ee6…`, are superseded). All vendor subset hashes and
 payloads remain unchanged. The small receipt is `integration/p13-complete-assets.json`; raw locks and logs
 remain CI artifacts. The frozen older inspector and its receipts are retained.
 Deployment verification (`verify_deployment` in `scripts/p13_assets.py`) checks

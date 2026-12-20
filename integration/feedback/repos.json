@@ -27,7 +27,7 @@
     "pyodide-interaktiv": {
       "repository": "Erasmus-CTM/pyodide-interaktiv",
       "branch": "release/1.10",
-      "commit": "f1e74fbe65dce713cc7bcecca040bf55dbaeaffd",
+      "commit": "2e3516b2bae8433a9761bd7ec6ca6cca9c0b767b",
       "ships-copies": [
         "ai-feedback",
         "ctm-libs"

@@ -18,11 +18,12 @@ local function policySummaryTarget(source)
   local maxIssues=source:match('max%-issues="(%d+)"') or ''
   local integration='plain-text'
   -- The opening line: the older `{math-exercise}`, or the class among the attributes of the dot form (`{#q .math-exercise key="v"}`).
+  -- Pyodide cells are written the same two ways: `{.pyodide-python}` or the older `{pyodide-python}`.
   local opening=source:match('^```[^\n]*') or ''
   local function opens(name) return opening:find('{'..name..'}',1,true) or opening:find('%.'..name:gsub('%-','%%-')..'[%s}]') end
   if opens('math-exercise') then integration='math-exercise'
   elseif opens('py-exercise') then integration='py-exercise'
-  elseif source:find('```{pyodide%-python}') then integration='pyodide-interaktiv' end
+  elseif opens('pyodide-python') then integration='pyodide-interaktiv' end
   local id=source:match('#|%s*label:%s*([^\n]+)') or source:match('{[^}]*#([%w_%-]+)') or ''
   local name=source:match('#|%s*feedback%-policy:%s*([^\n]+)') or source:match('feedback%-policy="([^"]+)"') or ''
   id=id:gsub('^%s*["\']',''):gsub('["\']%s*$','')
@@ -125,10 +126,10 @@ local function code(el)
   if not quarto.doc.is_format('html') then return end
   local opening
   -- The panel shows the opening the author wrote: `{.math-exercise}` / `{.py-exercise}` (dot form, with whatever else is on the fence
-  -- line) or the older `{math-exercise}`. Only the exercises have a dot form; `{pyodide-python}` stays as the pyodide extension spells it.
+  -- line) or the older `{math-exercise}`. Pyodide cells likewise show `{.pyodide-python}` or the older `{pyodide-python}`.
   for _, name in ipairs({'math-exercise','py-exercise','pyodide-python'}) do
     if el.classes:includes('{'..name..'}') then opening='{'..name..'}'
-    elseif el.classes:includes(name) then opening=name=='pyodide-python' and '{'..name..'}' or fenceOpening(el) end
+    elseif el.classes:includes(name) then opening=fenceOpening(el) end
   end
   local jsx=el.classes:includes('jsxgraph')
   if jsx then

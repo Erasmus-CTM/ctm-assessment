@@ -3,7 +3,7 @@
 -- The documentation has one rule: an example runs on the page and its source is right below, so
 -- what you read is what runs. This filter runs before the package's filters (see _quarto.yml), so it
 -- sees the block as the author wrote it. It adds, under each block:
---   * a ```{.math-exercise}, ```{.py-exercise} (or the older ```{math-exercise}), ```{pyodide-python}, ```{.stack-question} or ```{.jsxgraph} block,
+--   * a ```{.math-exercise}, ```{.py-exercise}, ```{.pyodide-python} (or the older ```{math-exercise}, ```{pyodide-python}), ```{.stack-question} or ```{.jsxgraph} block,
 --     shown with the same id, classes and attributes (Pandoc keeps no order between them: the class comes first, then the other
 --     classes, the id and the key="value" pairs)
 --   * a ::: {.example-file src="_examples/policy.yml" lang="yaml"} div, which becomes the file's text
@@ -52,8 +52,7 @@ local function opening_of(el)
     -- The older form {math-exercise} (and the Pyodide cell) is a class with braces in its name.
     if el.classes:includes('{' .. name .. '}') then return '{' .. name .. '}' end
     if el.classes:includes(name) then
-      -- The dot form {.math-exercise} keeps whatever else the author put on the line. Only the Pyodide cell has no dot form.
-      if name == 'pyodide-python' then return '{' .. name .. '}' end
+      -- The dot form {.math-exercise} or {.pyodide-python} keeps whatever else the author put on the line.
       return attributes_of(el, name)
     end
   end

@@ -216,7 +216,7 @@ assert with_tax(80) == 100
 assert with_tax(40) == 50
 ```
 
-```{pyodide-python}
+```{.pyodide-python}
 #| task: Print the price of a book costing 80 before 25% tax.
 #| feedback-context: tax-notes
 print(80)  # finish this
