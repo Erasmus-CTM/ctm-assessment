@@ -15,20 +15,32 @@ explicit Python imports still request their required local packages. The
 reviewed frontend commit is explicit in the workflow. Timing and request
 measurements establish the observed effect; no speed threshold is assumed.
 
-The workflow rebuilds the approved vendor lock from the exact inputs and checks its original SHA-256. It no longer needs a retained Actions artifact. It reproduces the reviewed vendor selections with the canonical
+The workflow rebuilds the approved vendor lock from the exact inputs and checks its SHA-256,
+so it needs no stored Actions artifact. It reproduces the reviewed vendor selections with the canonical
 composer, then binds the worker, plugin and service worker to exact component
-pins. The complete 3,230-file lock has SHA256
+pins. The current complete lock has 3,230 files and SHA-256
 `efac2522b0782d46c0b22a6761ff550bc01df283825c036e59a0f3b35607a558`
-for ctm-libs `e55afa2` and pyodide-interaktiv `2e3516b`. The exam site has no
-release yet, so on AC's instruction this lock is re-pinned with the package
-instead of waiting for a separate approval: rebuilt locally with
-`p13_assets.bind_application` from the reviewed vendor inputs against #80’s approved `73d8b6fb…` baseline, with the
-same shape as the 6 December approval of `5d1df034…` for ctm-libs `3916076`
-and pyodide-interaktiv `239036f`. It stays re-pinnable until AC confirms a
-release (the previous approvals and re-pins, `0b9a9ad1…`, `ceb6dffc…`, `435b02e6…`, `e0b2926a…`, `760f98e7…`, `d95d51b2…`, `e7dcee77…`, `5d1df034…`, `76b80cae…`, `c169a36d…`, `8af17960…`, `2c52f5f0…`,
-`09a18eb9…`, `252f271a…`, `1fb2077…`, `d93fc099…`, `21f2d407…`, `708f6274…`, `f3fd8b66…`, `f7cc45f4…`, `cddf2b33…`, `f3801b8e…` and `e1009ee6…`, are superseded). All vendor subset hashes and
-payloads remain unchanged. The small receipt is `integration/p13-complete-assets.json`; raw locks and logs
-remain CI artifacts. The frozen older inspector and its receipts are retained.
+for ctm-libs `e55afa2` and pyodide-interaktiv `2e3516b`. Its small receipt is
+`integration/p13-complete-assets.json` (the SHA-256, the number of files and the two
+application commits); raw locks and logs remain CI artifacts, and the frozen older inspector
+and its receipts are retained. The workflow stops when
+the receipt's `application_refs` differ from the ctm-libs and pyodide-interaktiv pins in
+`integration/feedback/repos.json`.
+
+Until the exam site has its first release, the lock moves with those two pins. To re-pin it:
+
+1. Move both pins together:
+   `python scripts/setup-feedback-integration.py --update-pins --only ctm-libs,pyodide-interaktiv`.
+2. Build the proposed lock and its diff against the approved vendor lock: dispatch
+   `p13-lock-review.yml` on the branch (artifact `unapproved-p13-lock-review`), or run
+   `scripts/review-p13-assets.py` with checkouts of the two pinned commits.
+3. Review the summary and the diff. Only the application files of the two components (their
+   commit-named paths and bytes), `manifest.json` and `THIRD-PARTY-NOTICES.md` should change;
+   the vendor subset hashes and payloads stay the same.
+4. Write the new SHA-256, file count and commits into `integration/p13-complete-assets.json`
+   and into the paragraph above. `tests/test_public_text.py` fails while this page names
+   another SHA-256 than the receipt.
+
 Deployment verification (`verify_deployment` in `scripts/p13_assets.py`) checks
 three things. Every file under `_ctm-assets/` must match the complete lock. The
 eight application scripts that Quarto copies into the site (four from ctm-libs,

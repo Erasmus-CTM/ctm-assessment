@@ -229,5 +229,41 @@ class NoReviewCitations(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+# A guide describes the package as it is now. A dated approval ("Approved by AC on 16 October 2026") is a work log, which belongs
+# in the CHANGELOG or the git history, not in the documentation.
+APPROVAL_LOG = re.compile(r'(?i:\bapproved by\b)[^.]{0,80}?\b(?:on|in|of) (?:the )?(?:\d{1,2}(?:st|nd|rd|th)? ' + MONTH
+                          + r'|' + MONTH + r' \d{1,2}\b|\d{4}-\d{2}-\d{2})')
+
+
+class CurrentDocumentation(unittest.TestCase):
+    def test_the_approval_log_rule_finds_dated_approvals_only(self):
+        for logged in ('Approved by AC on 16 October 2026, with the clarification', 'approved by the owner on 2026-10-16',
+                       'Approved by two reviewers in the 3 Nov meeting', 'approved by AC on October 16, 2026'):
+            with self.subTest(logged=logged):
+                self.assertIsNotNone(APPROVAL_LOG.search(logged), logged)
+        for fine in ('Approval by a person stays the default.', 'Variants approved by a teacher are published.',
+                     'approved by a person. On 16 October the page changed', 'the approved lock of 3,230 files'):
+            with self.subTest(fine=fine):
+                self.assertIsNone(APPROVAL_LOG.search(fine), fine)
+
+    def test_no_guide_keeps_a_dated_approval_log(self):
+        found = []
+        for path in TEXTS:
+            if path.relative_to(ROOT).parts[0] != 'docs':
+                continue
+            for match in APPROVAL_LOG.finditer(re.sub(r'\s+', ' ', path.read_text(encoding='utf-8'))):
+                found.append(f'{path.relative_to(ROOT)}: {match.group(0)}')
+        self.assertEqual(found, [])
+
+    def test_the_exam_zip_guide_names_the_lock_of_the_receipt(self):
+        receipt = json.loads((ROOT / 'integration/p13-complete-assets.json').read_text(encoding='utf-8'))
+        text = (ROOT / 'docs/exam-site-zip.md').read_text(encoding='utf-8')
+        self.assertEqual(set(re.findall(r'\b[0-9a-f]{64}\b', text)), {receipt['sha256']},
+                         're-pinned lock: write the SHA-256 of integration/p13-complete-assets.json into docs/exam-site-zip.md')
+        self.assertIn(f'{receipt["files"]:,} files', re.sub(r'\s+', ' ', text))
+        for name, commit in receipt['application_refs'].items():
+            self.assertRegex(re.sub(r'\s+', ' ', text), re.escape(name) + r' `' + commit[:7], name)
+
+
 if __name__ == '__main__':
     unittest.main()

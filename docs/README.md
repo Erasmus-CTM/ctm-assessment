@@ -26,8 +26,7 @@ Start with the [authoring guide](authoring.md) to adapt an activity to your teac
 - Asset composition and locks: [composition](assets-composition.md), [complete candidate](complete-assets-candidate.md),
   [npm](npm-subset-lock.md), [Python](python-subset-lock.md) and [board](board-subset-lock.md) subsets,
   [standard library availability](stdlib-availability.md), [example assets](example-assets.md)
-- [Demo component activation](demo-component-activation.md),
-  [source and diagram context fix](source-and-diagram-context-fix.md)
+- [Demo component activation](demo-component-activation.md)
 - [Acknowledgements and funding](acknowledgements.md)
 
 ## Project records

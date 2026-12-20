@@ -189,6 +189,21 @@ the listed ones come first, the others belong to other exercises; up to
 1,500 characters), so the request knows where the exercise stands; before,
 explicit selection replaced that prose.
 
+A JSXGraph board can be part of the context too: list it as
+`jsxgraph:BOARD-ID` (the board's `assessment_id`), for example
+`context: notes, jsxgraph:slope-board` or `context="jsxgraph:slope-board"` on a
+writing activity. When the student asks for feedback, the board's current
+picture and its state (as JSON) go with the request. The student's typed answer
+or text stays the response that gets feedback. The board needs
+`ai: {render: true}` so that it can give a picture. With an AI service set up,
+the picture is sent with the request; when Feedback prepares a prompt to copy,
+it shows the picture with a download link, so the student can attach it in the
+chat. Context without a board, and `context: none`, send no picture.
+
+A mathematics exercise starts with empty fields unless it sets `initial-values`.
+Use that option only for an exercise that deliberately starts from a draft,
+such as two exercises that compare feedback policies on the same attempt.
+
 ### Reuse one block across different integrations
 
 ````markdown
