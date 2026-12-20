@@ -291,27 +291,54 @@ class NoReviewCitations(unittest.TestCase):
         self.assertEqual(found, [])
 
 
-# A guide describes the package as it is now. A dated approval ("Approved by AC on 16 October 2026") is a work log, which belongs
-# in the CHANGELOG or the git history, not in the documentation.
-APPROVAL_LOG = re.compile(r'(?i:\bapproved by\b)[^.]{0,80}?\b(?:on|in|of) (?:the )?(?:\d{1,2}(?:st|nd|rd|th)? ' + MONTH
-                          + r'|' + MONTH + r' \d{1,2}\b|\d{4}-\d{2}-\d{2})')
+# A guide describes the package as it is now. A dated approval or decision is a work log, which belongs in the CHANGELOG or the git
+# history, not in a guide: "Approved by AC on 16 October 2026", "AC approved this on 16 October 2026", "Approved by AC,
+# 16 October 2026", a heading such as "Decisions (AC, 23 Oct 2026)" and a dated "(25 Oct 2026; binding)". The dated project
+# records that docs/README.md lists under "Project records" keep their dates: that index introduces them as decisions at the time
+# they were written.
+DATE = r'(?:\d{1,2}(?:st|nd|rd|th)? ' + MONTH + r'\b|' + MONTH + r' \d{1,2}\b|\d{4}-\d{2}-\d{2}\b)'
+APPROVAL_LOG = re.compile(
+    r'(?i:\bapproved\b)[^.]{0,80}?\b' + DATE
+    # who decided, then when: "(AC, 23 Oct 2026)", "(the owner, 25 Oct; binding)"
+    + r'|\((?:[A-Z]{2,3}|(?i:the owner|the maintainers?)),\s+' + DATE + r'[^)]*\)'
+    # a dated binding decision: "(25 Oct 2026; binding)"
+    + r'|\([^)]*' + DATE + r'[^)]*(?i:\bbinding\b)[^)]*\)|\([^)]*(?i:\bbinding\b)[^)]*' + DATE + r'[^)]*\)')
+
+
+def project_records():
+    """The files that docs/README.md lists under its heading "Project records"."""
+    index = (ROOT / 'docs' / 'README.md').read_text(encoding='utf-8')
+    section = re.search(r'(?m)^## Project records\n(.*?)(?=^## |\Z)', index, re.S)
+    return {(ROOT / 'docs' / link).resolve() for link in re.findall(r'\]\(([^)#\s]+\.md)\)', section.group(1))} if section else set()
 
 
 class CurrentDocumentation(unittest.TestCase):
     def test_the_approval_log_rule_finds_dated_approvals_only(self):
         for logged in ('Approved by AC on 16 October 2026, with the clarification', 'approved by the owner on 2026-10-16',
-                       'Approved by two reviewers in the 3 Nov meeting', 'approved by AC on October 16, 2026'):
+                       'Approved by two reviewers in the 3 Nov meeting', 'approved by AC on October 16, 2026',
+                       'AC approved this on 16 October 2026', 'Approved by AC, 16 October 2026',
+                       '### 12.11 Approved YAML contract corrections (AC, 25 Oct; binding)', '## 1. Decisions (AC, 23 Oct 2026)',
+                       "## 11. AC's answers (25 Oct 2026; binding)", 'the rule (binding since 2 Nov)', '(the owner, 3 March 2026)'):
             with self.subTest(logged=logged):
                 self.assertIsNotNone(APPROVAL_LOG.search(logged), logged)
         for fine in ('Approval by a person stays the default.', 'Variants approved by a teacher are published.',
-                     'approved by a person. On 16 October the page changed', 'the approved lock of 3,230 files'):
+                     'approved by a person. On 16 October the page changed', 'the approved lock of 3,230 files',
+                     'Quarto 1.8.27 (released 3 November 2025)', '(UTF-8, 12 lines)', 'a binding (keyboard shortcut) for 3 keys',
+                     'An approved variant keeps its seed.'):
             with self.subTest(fine=fine):
                 self.assertIsNone(APPROVAL_LOG.search(fine), fine)
 
+    def test_the_project_records_are_read_from_the_documentation_index(self):
+        records = project_records()
+        self.assertIn((ROOT / 'docs' / 'similar-problems.md').resolve(), records)
+        for guide in ('exam-site-zip.md', 'reference.md', 'authoring.md'):
+            self.assertNotIn((ROOT / 'docs' / guide).resolve(), records, guide)
+
     def test_no_guide_keeps_a_dated_approval_log(self):
         found = []
+        records = project_records()
         for path in TEXTS:
-            if path.relative_to(ROOT).parts[0] != 'docs':
+            if path.relative_to(ROOT).parts[0] != 'docs' or path.resolve() in records:
                 continue
             for match in APPROVAL_LOG.finditer(re.sub(r'\s+', ' ', path.read_text(encoding='utf-8'))):
                 found.append(f'{path.relative_to(ROOT)}: {match.group(0)}')
