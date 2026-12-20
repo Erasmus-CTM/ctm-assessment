@@ -69,7 +69,9 @@ ctm-libs or pyodide-interaktiv, because those must equal the `application_refs` 
 the receipt; re-pin them together with the lock instead. It also stops when the
 trailer names ctm-assessment, because the exam site is built from the pull request's
 own checkout. `main` and release tags always build from the pins in
-`integration/feedback/repos.json`.
+`integration/feedback/repos.json`. `exam-evidence.json` names the component commits
+that were built under `components`, and those that differ from the pins under
+`review_refs` (empty for a build from the pins).
 
 The canonical carried installer and profile writer render `offline,exam`.
 The exam profile sets `ctm-assessment: exam: true`, so AI feedback and similar-problem generation are off whatever another level says, and a build without local assets stops; answer saving and export remain on. Exam output is text
