@@ -1,0 +1,69 @@
+---
+title: Notebook and exercise worker acceptance, maths first and interleaved
+lang: en
+---
+
+```{math-exercise}
+#| label: math-proof
+#| context: none
+Compute $2+2$: _[4]
+```
+
+```{py-exercise}
+#| label: python-state
+import csv, decimal
+csv.field_size_limit(8)
+decimal.getcontext().prec = 3
+with open("practice.csv", "w") as f:
+    f.write("name")
+## TESTS ##
+assert csv.field_size_limit() == 8
+assert decimal.getcontext().prec == 3
+```
+
+```{math-exercise}
+#| label: loop-proof
+#| mode: custom
+#| context: none
+#| checker: |
+#|   def check(response, symbols):
+#|       while True:
+#|           pass
+Enter a value: ___[]
+```
+
+```{pyodide-python}
+#| label: ide-proof
+#| autorun: false
+import csv, decimal
+from pathlib import Path
+assert not Path("practice.csv").exists()
+Path("lesson.csv").write_text("name")
+csv.field_size_limit(9)
+lesson_context = decimal.getcontext()
+lesson_context.prec = 4
+lesson_value = 42
+print("IDE_VISIBLE", lesson_value)
+```
+
+```{math-exercise}
+#| label: partial-proof
+#| partial-credit: true
+#| context: none
+Compute $2+2$: _[4] and $3+3$: _[6].
+```
+
+```{py-exercise}
+#| label: python-proof
+import csv
+from decimal import Decimal
+from pathlib import Path
+print("LEARNER_VISIBLE")
+## TESTS ##
+print("PRIVATE_AUTHORED_SENTINEL")
+assert next(csv.reader(["longerfield"]))[0] == "longerfield"
+assert str(Decimal(1) / Decimal(3)) == "0.3333333333333333333333333333"
+assert "lesson_value" not in globals()
+assert not Path("practice.csv").exists()
+assert not Path("lesson.csv").exists()
+```

@@ -1,7 +1,7 @@
 name: Rendered offline Python website ZIP
 on:
   pull_request:
-    paths: [integration/offline-ide/**, integration/p13-worker/**, tools/p13-shared-worker.mjs, integration/feedback/repos.json, integration/p13*.json, integration/assets-licences/**, scripts/*p13*.py, tests/test_p13*.py, tools/p13-loading.cjs, scripts/ctm_assets.py, scripts/serve-offline.py, tools/offline-check.mjs, tools/offline-ide-exercises.mjs, _extensions/ctm-assessment/**, tools/p13-seb-profile.mjs, tools/p13-webkit-stop.mjs, tools/p13-stop-idle.mjs, tests/p13-stop-idle.test.cjs, tools/p13-cpu.mjs, tests/p13-cpu.test.cjs, tools/p13-controls.mjs, tools/p13-serve.mjs, tests/p13-serve.test.cjs, tests/p13-controls.browser.cjs, .github/workflows/exam-site-zip.yml, .github/workflows/exam-site-zip-release.yml, docs/exam-site-zip.md]
+    paths: [integration/offline-ide/**, integration/p13-worker*/**, tools/p13-shared-worker.mjs, integration/feedback/repos.json, integration/p13*.json, integration/assets-licences/**, scripts/*p13*.py, tests/test_p13*.py, tools/p13-loading.cjs, scripts/ctm_assets.py, scripts/serve-offline.py, tools/offline-check.mjs, tools/offline-ide-exercises.mjs, _extensions/ctm-assessment/**, tools/p13-seb-profile.mjs, tools/p13-webkit-stop.mjs, tools/p13-stop-idle.mjs, tests/p13-stop-idle.test.cjs, tools/p13-cpu.mjs, tests/p13-cpu.test.cjs, tools/p13-controls.mjs, tools/p13-serve.mjs, tests/p13-serve.test.cjs, tests/p13-controls.browser.cjs, .github/workflows/exam-site-zip.yml, .github/workflows/exam-site-zip-release.yml, docs/exam-site-zip.md]
   workflow_dispatch:
   # A release tag: exam-site-zip-release.yml calls this workflow, then attaches the accepted ZIP to the release.
   # This file has read-only permissions only, because it runs on pull requests.
@@ -163,14 +163,19 @@ jobs:
           CTM_TIMING_P13=1 CTM_INTEGRATION_SITE="$RUNNER_TEMP/python-site/_site" \
             node integration/feedback/loading-timing.cjs "$RUNNER_TEMP/p13-loading-timing.json"
       - name: Build and test concurrent IDE, Python and mathematics consumers
+        # The same cells in three orders: the notebook first (p13-worker), maths first and interleaved, and the Python
+        # exercises first with the notebook last. The test finds each cell by its component and label, and runs every page
+        # with and without isolation headers: six verdicts before and after Stop, no exercise worker left after a round.
         run: |
-          python scripts/build-course.py --path integration/p13-worker --dest "$RUNNER_TEMP/p13-mixed" \
-            --workspace "$RUNNER_TEMP/mixed-package" --review-refs "$CTM_REVIEW_REFS" --no-render
-          python scripts/install-p13-site-assets.py --assets-dir "$RUNNER_TEMP/prebuilt-assets" \
-            --project "$RUNNER_TEMP/p13-mixed" --course-key p13-mixed
-          (cd "$RUNNER_TEMP/p13-mixed" && quarto render --profile offline,exam)
-          P13_MIXED_SITE="$RUNNER_TEMP/p13-mixed/_site-exam" P13_MIXED_REPORT="$RUNNER_TEMP/p13-shared-worker.json" \
-            node tools/p13-shared-worker.mjs
+          for fixture in p13-worker p13-worker-maths-first p13-worker-python-first; do
+            python scripts/build-course.py --path "integration/$fixture" --dest "$RUNNER_TEMP/p13-mixed/$fixture" \
+              --workspace "$RUNNER_TEMP/mixed-package" --review-refs "$CTM_REVIEW_REFS" --no-render
+            python scripts/install-p13-site-assets.py --assets-dir "$RUNNER_TEMP/prebuilt-assets" \
+              --project "$RUNNER_TEMP/p13-mixed/$fixture" --course-key p13-mixed
+            (cd "$RUNNER_TEMP/p13-mixed/$fixture" && quarto render --profile offline,exam)
+            P13_MIXED_SITE="$RUNNER_TEMP/p13-mixed/$fixture/_site-exam" P13_MIXED_FIXTURE="$fixture" \
+              P13_MIXED_REPORT="$RUNNER_TEMP/p13-shared-worker-$fixture.json" node tools/p13-shared-worker.mjs
+          done
       - name: Grade the exercise page offline, served by the ZIP's own serve.py
         run: |
           OFFLINE_SITE="$RUNNER_TEMP/deployed" OFFLINE_REPORT="$RUNNER_TEMP/offline-exercises-root.json" \
@@ -322,7 +327,7 @@ jobs:
           path: |
             ${{ runner.temp }}/python-offline-checks.json
             ${{ runner.temp }}/p13-loading-timing.json
-            ${{ runner.temp }}/p13-shared-worker.json
+            ${{ runner.temp }}/p13-shared-worker-*.json
             ${{ runner.temp }}/offline-exercises-*.json
             ${{ runner.temp }}/python-ide.png
             ${{ runner.temp }}/plain.log

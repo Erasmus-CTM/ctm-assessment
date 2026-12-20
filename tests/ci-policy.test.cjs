@@ -463,6 +463,26 @@ test('a pull request that changes the Stop check or its test runs the exam ZIP w
   for (const file of ['tools/p13-stop-idle.mjs', 'tests/p13-stop-idle.test.cjs', 'tools/p13-webkit-stop.mjs']) assert.ok(paths.includes(file), file);
 });
 
+test('the exam ZIP workflow tests the mixed-worker page in every fixture order, and a change to a fixture runs it', () => {
+  const workflow = load('exam-site-zip.yml');
+  const step = workflow.jobs.website.steps.find(step => step.name === 'Build and test concurrent IDE, Python and mathematics consumers');
+  assert.ok(step, 'the mixed-worker step');
+  const fixtures = fs.readdirSync(path.join(ROOT, 'integration')).filter(name => /^p13-worker/.test(name)).sort();
+  assert.deepEqual(fixtures, ['p13-worker', 'p13-worker-maths-first', 'p13-worker-python-first']);
+  const loop = step.run.match(/^for fixture in ([^;]+); do$/m);
+  assert.ok(loop, 'the step loops over the fixtures');
+  assert.deepEqual(loop[1].trim().split(/\s+/).sort(), fixtures, 'every fixture, and only those');
+  const body = step.run.replace(/\\\n\s*/g, ' ');
+  for (const needle of ['--path "integration/$fixture"', '--project "$RUNNER_TEMP/p13-mixed/$fixture"', '(cd "$RUNNER_TEMP/p13-mixed/$fixture" && quarto render --profile offline,exam)',
+    'P13_MIXED_SITE="$RUNNER_TEMP/p13-mixed/$fixture/_site-exam"', 'P13_MIXED_REPORT="$RUNNER_TEMP/p13-shared-worker-$fixture.json" node tools/p13-shared-worker.mjs'])
+    assert.ok(body.includes(needle), needle);
+  assert.ok(!/P13_EXTRA_ROUNDS/.test(step.run), 'the default run; extra rounds are for a longer session by hand');
+  const evidence = workflow.jobs.website.steps.find(step => step.name === 'Preserve acceptance evidence');
+  assert.ok(evidence.with.path.includes('${{ runner.temp }}/p13-shared-worker-*.json'), 'every report is kept');
+  assert.ok(workflow.on.pull_request.paths.includes('integration/p13-worker*/**'), 'a change to any fixture runs the workflow');
+  assert.ok(workflow.on.pull_request.paths.includes('tools/p13-shared-worker.mjs'));
+});
+
 test('the exam ZIP builds pass the review refs on, and the guard keeps the locked application at its pins', () => {
   const {spawnSync} = require('node:child_process');
   const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');

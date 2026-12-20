@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The exam ZIP workflow tests the page that mixes a notebook cell, two Python exercises and three maths exercises in three orders: the notebook first (`integration/p13-worker/`), the maths exercises first and interleaved (`integration/p13-worker-maths-first/`), and the Python exercises first with the notebook last (`integration/p13-worker-python-first/`). `tools/p13-shared-worker.mjs` finds each cell by its component and label instead of its place on the page, and runs each page with and without isolation headers. Every run expects the same six results before and after **Stop**, and no Python or custom maths worker still running at the end of a round (tests and CI only, no change to the package).
+
 - The package build checks the licence notices inside `ctm-assessment.zip` (`tools/ci/check-distributed-notices.py`, run by `examples-pages.yml` after the build). Every file that a component's NOTICE lists under "Vendored and derived files" must come with the licence texts that its entry names, and the Anthropic SDK bundle, Sortable, `coi-serviceworker.js`, JSXGraph and MathJax, wherever the ZIP holds them, must be named in a NOTICE that ships with them. The package's NOTICE now names the JSXGraph files that the jsxgraph extension carries (`resources/js/jsxgraphcore.js` and `resources/css/jsxgraph.css`, JSXGraph 1.14.2, LGPL-3.0-or-later or MIT, with both texts in `resources/upstream/`), which no NOTICE named before.
 
 - The source shown under an example keeps backslashes in the options of its opening line, such as a TeX name (`label="\\alpha"`) or a value that ends in a backslash, so the copied line gives the same options. This holds on the examples page and in the documentation.
