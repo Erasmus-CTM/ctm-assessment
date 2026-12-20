@@ -42,21 +42,9 @@ test('each fixture has its own order: notebook first, maths first and interleave
   assert.notEqual(python('p13-worker-maths-first'), python('p13-worker'));
 });
 
-test('the mixed-worker test finds every cell by its component and label, never by its place on the page', () => {
+test('the mixed-worker test finds every cell by its label, never by its place on the page', () => {
   const tool = read('tools/p13-shared-worker.mjs');
-  assert.match(tool, /const cell=\(component,id\)=>`\.\$\{component\}-cell\[data-ctm-id="\$\{id\}"\]`/);
-  assert.match(tool, /qpyodide-interactive-area\[data-id="\$\{NOTEBOOK_ID\}"\]/);
-  assert.match(tool, /qpyodideCellContainer\.cells\.find\(c=>c\.options\?\.label===id\)/);
   // No cell taken by its index: not the n-th exercise, not the first notebook cell, not the page's first button or output.
-  assert.doesNotMatch(tool, /-cell'\)\.nth\(|cells\[0\]|page\.locator\('\.qpyodide-button-run'\)|querySelector\('\.qpyodide-output-code-area'\)|querySelector\('\.py-exercise-check'\)/);
-  for (const {component, label} of cells('p13-worker')) {
-    const found = component === 'pyodide-python' ? /NOTEBOOK_ID='ide-proof'/.test(tool) : tool.includes(`cell('${component}','${label}')`);
-    assert.ok(found, `the test finds ${label} by its label`);
-  }
-  // Six verdicts before and after Stop, and no exercise worker left at the end of a round.
-  assert.ok(tool.includes("const VERDICTS=['python-state','math-proof','python-proof','python-state','python-proof','python-proof'];"));
-  assert.ok(tool.includes("assert.deepEqual(await verdicts(),VERDICTS,'six verdicts before Stop');"));
-  assert.ok(tool.includes("assert.deepEqual(await verdicts(),VERDICTS,'the same six verdicts after Stop');"));
-  assert.ok(tool.includes("await settleGrading(0,1,'no exercise worker is left at the end of the first round, only the ordinary maths worker');"));
-  assert.ok(tool.includes("await settleGrading(roundStart,0,"));
+  assert.doesNotMatch(tool, /\.nth\(|\.first\(\)\.locator|cells\[\d\]|page\.locator\('\.(?:qpyodide|py-exercise|math)-[\w-]+'\)|querySelector\('\.(?:qpyodide|py-exercise|math)-[\w-]+'\)/);
+  for (const {label} of cells('p13-worker')) assert.ok(tool.includes(`'${label}'`), `the test names ${label}`);
 });

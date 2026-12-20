@@ -50,18 +50,30 @@ try{
     await page.waitForFunction(selectors=>globalThis.qpyodideCellsReady&&selectors.every(selector=>{const button=document.querySelector(selector+' .py-exercise-check');return button&&!button.disabled;}),[PYTHON,STATE],{timeout:180000});
     const python=page.locator(PYTHON),state=page.locator(STATE),notebook=page.locator(NOTEBOOK);
     const workerCount=()=>page.evaluate(()=>__p13Workers.filter(x=>x==='ctm-grading'||x.includes('pyodide-worker-core.js')).length);
-    // The grading workers (Python checks, the custom maths check and the ordinary maths worker) that are still running,
-    // of those started since the index `since`. Playwright lists the workers that have not ended.
-    async function gradingAlive(since=0){
-      const started=await page.evaluate(index=>__p13Started.slice(index),since),live=new Set(page.workers().map(worker=>worker.url()));
-      return started.filter(worker=>worker.name==='ctm-grading'&&live.has(worker.url)).length;
+    // The ordinary maths worker: math-exercise starts it when the page loads, before py-exercise starts the worker of its
+    // first check, and the page keeps it for its next maths check. The notebook's Python worker is running once the cells
+    // are ready. Both live as long as the page, and so does Monaco's editor service.
+    const startedAtLoad=await page.evaluate(()=>__p13Started);
+    const ordinaryMaths=startedAtLoad.find(worker=>worker.name==='ctm-grading')?.url;
+    const notebookWorker=startedAtLoad.find(worker=>worker.url.includes('pyodide-worker-core.js'))?.url;
+    assert.ok(ordinaryMaths,'the page starts its ordinary maths worker when it loads');
+    assert.ok(notebookWorker,'the notebook has its Python worker when the cells are ready');
+    // The URLs of the workers still running besides the notebook's and the editor's: the ordinary maths worker and every
+    // worker that an exercise started, whatever its name. Playwright lists the workers that have not ended, one entry each.
+    function gradingAlive(){
+      const alive=page.workers().map(worker=>worker.url()).filter(url=>!url.endsWith('#editorWorkerService'));
+      const notebookAt=alive.indexOf(notebookWorker);
+      if(notebookAt>=0)alive.splice(notebookAt,1);
+      return alive.sort();
     }
-    async function settleGrading(since,expected,message){
-      let alive=await gradingAlive(since);
-      for(const end=Date.now()+15000;alive!==expected&&Date.now()<end;alive=await gradingAlive(since))await page.waitForTimeout(250);
-      assert.equal(alive,expected,message);
+    // Wait until only the ordinary maths worker is left, the same one the page started at load, and return the number of
+    // exercise workers left (zero when the check passes).
+    async function settleGrading(message){
+      let alive=gradingAlive();
+      for(const end=Date.now()+15000;alive.join()!==ordinaryMaths&&Date.now()<end;alive=gradingAlive())await page.waitForTimeout(250);
+      assert.deepEqual(alive,[ordinaryMaths],message);
+      return alive.filter(url=>url!==ordinaryMaths).length;
     }
-    const startedCount=()=>page.evaluate(()=>__p13Started.length);
     // The notebook cell, by its label: its editor, its Run button and its output.
     const notebookCode=code=>page.evaluate(({id,code})=>qpyodideCellContainer.cells.find(c=>c.options?.label===id).primaryUnit.editor.setValue(code),{id:NOTEBOOK_ID,code});
     const notebookRun=()=>notebook.locator('.qpyodide-button-run').first().click();
@@ -110,12 +122,14 @@ try{
     // Six verdicts, whatever the order of the cells on the page: five Python checks and one maths check.
     const VERDICTS=['python-state','math-proof','python-proof','python-state','python-proof','python-proof'];
     const verdicts=()=>page.evaluate(()=>__p13Results.map(result=>result.id));
-    assert.deepEqual(await verdicts(),VERDICTS,'six verdicts before Stop');
+    const verdictsBefore=await verdicts();
+    assert.deepEqual(verdictsBefore,VERDICTS,'six verdicts before Stop');
     await loop.locator('.math-stop-btn').click();
     await loop.locator('.math-fb-err').waitFor();
     assert.equal(await page.evaluate(()=>__p13Results.length),count+1,'Stop cannot grade the stopped operation or replay Python work');
     const afterStop=await page.evaluate(()=>__p13Results.length);
-    assert.deepEqual(await verdicts(),VERDICTS,'the same six verdicts after Stop');
+    const verdictsAfter=await verdicts();
+    assert.deepEqual(verdictsAfter,VERDICTS,'the same six verdicts after Stop');
     await page.waitForFunction(()=>qpyodideCellsReady,null,{timeout:180000});
     await notebookCode('print("IDE_AFTER_STOP", lesson_value, Path("lesson.csv").read_text())');
     await notebookRun();
@@ -127,7 +141,7 @@ try{
     assert.equal(await workerCount(),8,'only the custom and Python checks needed new workers');
     // The end of the first round: every Python check and the stopped custom check ended its worker; only the ordinary
     // maths worker, which the page keeps for its next maths check, is still running.
-    await settleGrading(0,1,'no exercise worker is left at the end of the first round, only the ordinary maths worker');
+    const exerciseWorkersLeft=[await settleGrading('no exercise worker is left at the end of the first round, only the ordinary maths worker')];
     assert.ok(!(await page.evaluate(()=>CTMExport.open().markdown)).includes('PRIVATE_AUTHORED_SENTINEL'));
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
     assert.deepEqual(downloads.slice(firstDownloads),[],'custom and ordinary maths must reuse downloaded files');
@@ -138,15 +152,14 @@ try{
       await context.setOffline(true);
       try{
         for(let i=0;i<rounds;i++){
-          const correct=i%2===0,roundStart=await startedCount();
+          const correct=i%2===0;
           await check(correct?state:python,correct?'python-state':'python-proof');
           await math.locator('.math-input').fill(correct?'4':'5');
           await math.locator('.math-input').press('Control+Enter');
           await math.locator(correct?'.math-fb-ok':'.math-fb-wrong').waitFor({timeout:180000});
           assert.equal(await workerCount(),9+i);
           assert.equal(await page.evaluate(()=>mainPyodide===initialNotebook),true);
-          await settleGrading(roundStart,0,'round '+(i+1)+': no worker that the round started is left at its end');
-          await settleGrading(0,1,'round '+(i+1)+': only the ordinary maths worker is left');
+          exerciseWorkersLeft.push(await settleGrading('round '+(i+1)+': no exercise worker is left at its end, only the ordinary maths worker'));
           remaining.push(page.workers().length);
         }
         assert.deepEqual(downloads.slice(firstDownloads),[]);
@@ -233,7 +246,7 @@ try{
     await check(state,'python-state');
     assert.equal(numpyRequests(),failedRequests+1,'successful retries share the downloaded package');
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-    report.push({fixture,isolated,verdicts:VERDICTS.length,gradingWorkersLeft:0,restoredPartial:true,restoredStarter:true,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,packageRetry:true,restoredAnswer:lastAnswer,workersAfterRound:remaining,checkTimings:timings,ok:true});
+    report.push({fixture,isolated,verdictsBefore,verdictsAfter,exerciseWorkersLeft,restoredPartial:true,restoredStarter:true,workerCount:completedWorkers,verdictsBeforeStop:count+1,verdictsAfterStop:afterStop,independentRetries:true,packageRetry:true,restoredAnswer:lastAnswer,workersAfterRound:remaining,checkTimings:timings,ok:true});
   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
  }
 }finally{fs.writeFileSync(process.env.P13_MIXED_REPORT||'/tmp/p13-shared-worker.json',JSON.stringify({browser:browser.version(),results:report},null,2)+'\n');await browser.close();}
