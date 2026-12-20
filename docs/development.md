@@ -527,3 +527,13 @@ Source: GitHub Actions**. The deployment job uses only `pages: write` and
 The JSXGraph tab includes a right-triangle length task checked by math-exercise
 and a circle/square task asking for German names through plain-text feedback.
 
+
+### Feedback after a component update
+
+From the assessment checkout, run `node tools/check-feedback-assets.cjs COURSE`
+against a disposable installed course with its verified P13 bundle in
+`_ctm-assets`. This requires Playwright Chromium. The test serves installed
+files through intercepted requests. It checks readable TeX when assets are
+absent, remote or misconfigured, then loads the actual local stylesheet and
+module. Run the combined browser smoke test separately for the exercise
+buttons and mocked provider responses.

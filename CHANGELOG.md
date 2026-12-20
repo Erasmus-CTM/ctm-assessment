@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Feedback uses the course’s local KaTeX files when available. Other pages keep formulas readable as TeX without loading a remote feedback module.
+
 - Notebook downloads include reference tables and printed examples. Values stay under the right headings, and students can distinguish absolute values from norms. Feedback keeps derivative signs in the teacher’s instructions.
 
 - Selecting a progress number brings the question heading and instructions into view when the exercise has its own short section. Keyboard focus stays on the exercise.

@@ -10,7 +10,7 @@ function project(source, {privateIndex=true,cdn=false}={}) {
   const dir=C.tempdir('ctm-author-imports-');
   C.install(dir,{withAlias:false}); C.installProbe(dir);
   const assessment=C.installPackage(dir);
-  for(const file of ['ctm-assessment.lua','author-imports.lua','author-imports.py','author-imports-end.lua'])
+  for(const file of ['ctm-assessment.lua','ctm-resize.js','ctm-resize.css','author-imports.lua','author-imports.py','author-imports-end.lua'])
     fs.copyFileSync(path.join(extension,file),path.join(assessment,file));
   const table=JSON.parse(fs.readFileSync(path.join(C.library,'assets.json'),'utf8'));
   const runtime=fs.readFileSync(path.join(C.library,'runtime/pyodide-runtime.js'),'utf8');

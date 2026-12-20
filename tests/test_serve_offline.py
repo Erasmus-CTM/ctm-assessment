@@ -1,4 +1,5 @@
 """Exercise the actual HTTP server, not a second model of its headers."""
+from contextlib import closing
 from functools import partial
 import gzip
 import hashlib
@@ -78,6 +79,22 @@ class OfflineHTTPTests(unittest.TestCase):
             self.assertEqual(headers["Access-Control-Allow-Origin"], "*")
         else:
             self.assertNotIn("Access-Control-Allow-Origin", headers)
+
+    def test_course_reload_after_asset_range_on_one_connection(self):
+        with closing(http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)) as client:
+            client.request("GET", "/_ctm-assets/pyodide/1.0/package.whl", headers={"Range": "bytes=0-127"})
+            response = client.getresponse()
+            self.assertEqual(response.status, 206)
+            self.assertEqual(response.read(), self.wheel[:128])
+            connection = client.sock
+            self.assertIsNotNone(connection)
+            for method in ("HEAD", "GET"):
+                client.request(method, "/")
+                page = client.getresponse()
+                self.assertEqual(page.status, 200)
+                self.check_headers(dict(page.getheaders()))
+                self.assertEqual(page.read(), b"" if method == "HEAD" else b"<h1>Exam</h1>")
+                self.assertIs(client.sock, connection)
 
     def test_html_quarto_and_asset_cache_boundaries(self):
         for path in ["/", "/site_libs/quarto.js"]:
