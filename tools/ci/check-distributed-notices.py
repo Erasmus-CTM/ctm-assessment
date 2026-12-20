@@ -9,9 +9,12 @@ named in a NOTICE that ships with it, and the licence text that the NOTICE point
     its details point to: a path under LICENSES/ or a `*.LICENSE` file, relative to the folder of the NOTICE (or a path
     that starts with _extensions/). Each listed file must point to at least one such text.
 (b) The known vendored files (the Anthropic SDK bundle, Sortable, coi-serviceworker.js, JSXGraph and MathJax), wherever
-    the ZIP holds them, must each be named in a NOTICE that covers them: a NOTICE in their folder or in a folder above it
-    inside the same extension, or one of the notices that the package carries in _extensions/ctm-assessment/licenses/
-    (the package's own NOTICE and those of components whose folder has none).
+    the ZIP holds them, must each be named in a NOTICE that covers them. In an extension folder that ships a NOTICE of
+    its own (anywhere inside it), only a NOTICE in the file's folder or in a folder above it inside that extension
+    covers it. The notices that the package carries in _extensions/ctm-assessment/licenses/ (the package's own NOTICE
+    and those of components whose folder has none) cover only the extension folders that ship no NOTICE. A NOTICE
+    with a "Vendored and derived files" section names a file only as an entry of that section, so that check (a)
+    checks its licence texts too.
 
 The ZIP must have at least one NOTICE with a "Vendored and derived files" section, so that a renamed section cannot
 make check (a) pass by checking nothing. Exit 1 with one line per problem.
@@ -131,18 +134,36 @@ def named(name, text):
     return re.search(r'(?<![\w.-])' + re.escape(name) + r'(?![\w-]|\.\w)', text, re.IGNORECASE) is not None
 
 
+def own_notices(extension, files):
+    """The NOTICEs that an extension folder ships itself, anywhere inside it (the package's licenses/ folder left out)."""
+    return [notice for notice in files if notice.startswith(extension) and is_notice(notice) and not notice.startswith(PACKAGE_NOTICES)]
+
+
 def covering_notices(path, files):
-    """The NOTICEs that cover a file: those in its folder or a folder above it inside its extension, then the package's."""
+    """The NOTICEs that cover a file: those in its folder or a folder above it inside its extension, and the package's
+    only when the extension folder ships no NOTICE of its own."""
     extension = extension_of(path)
-    own = []
+    chain = []
     if extension:
         folder = PurePosixPath(path).parent
         while str(folder) + '/' != extension and len(folder.parts) > 2:
-            own.append(folder)
+            chain.append(folder)
             folder = folder.parent
-        own.append(folder)
-    near = [notice for notice in sorted(files) if is_notice(notice) and PurePosixPath(notice).parent in own and not notice.startswith(PACKAGE_NOTICES)]
+        chain.append(folder)
+    near = [notice for notice in sorted(files) if is_notice(notice) and PurePosixPath(notice).parent in chain and not notice.startswith(PACKAGE_NOTICES)]
+    if extension and own_notices(extension, files):
+        return near
     return near + sorted(notice for notice in files if notice.startswith(PACKAGE_NOTICES) and is_notice(notice))
+
+
+def names_file(notice, path, read):
+    """Whether a NOTICE names a file: as an entry of its "Vendored and derived files" section when it has one, else
+    anywhere in its text."""
+    body = sections(read(notice)).get(SECTION) if not notice.startswith(PACKAGE_NOTICES) else None
+    if body is None:
+        return named(PurePosixPath(path).name, read(notice))
+    folder = str(PurePosixPath(notice).parent)
+    return any(resolve(subject.split()[0], folder) == path for subject, _ in entries(body))
 
 
 def check_known_vendored(files, read):
@@ -156,9 +177,12 @@ def check_known_vendored(files, read):
             continue
         seen.append((what, path))
         notices = covering_notices(path, files)
-        if not any(named(PurePosixPath(path).name, read(notice)) for notice in notices):
-            problems.append(f'{path} ({what}) is not named in any NOTICE that ships with it '
-                            f'({", ".join(notices) or "the ZIP has none for it"})')
+        if not any(names_file(notice, path, read) for notice in notices):
+            extension = extension_of(path)
+            where = (', '.join(notices) if notices else
+                     f'{extension} ships a NOTICE, but none in this file\'s folder or above it' if extension and own_notices(extension, files)
+                     else 'the ZIP has none for it')
+            problems.append(f'{path} ({what}) is not named in any NOTICE that ships with it ({where})')
     return problems, seen
 
 

@@ -107,7 +107,8 @@ coi-serviceworker.js, the copy of integration/assets-licences/coi-serviceworker-
 scripts/test-package.py checks this in the installed course. tools/ci/check-distributed-notices.py checks the
 built ctm-assessment.zip: every file listed under "Vendored and derived files" in a component's NOTICE has the licence
 texts that the entry names in the ZIP, and the Anthropic SDK bundle, Sortable, coi-serviceworker.js, JSXGraph and MathJax,
-wherever the ZIP holds them, are named in a NOTICE that ships with them (in their extension folder, or this NOTICE).
+wherever the ZIP holds them, are named in a NOTICE inside their own extension folder (as an entry of its "Vendored and
+derived files" section when it has one). This NOTICE counts only for an extension folder that ships none, such as jsxgraph's.
 
 3. Archives that the offline package copies
 -------------------------------------------

@@ -148,6 +148,45 @@ class DistributedNotices(unittest.TestCase):
         files['_extensions/math-exercise/NOTICE'] = 'vendor/jsxgraphcore.min.js: JSXGraph, LGPL-3.0-or-later OR MIT\n'
         self.assertEqual(self.problems(files), [])
 
+    def test_the_package_notice_does_not_cover_an_extension_that_ships_its_own(self):
+        # The package NOTICE names coi-serviceworker.js and anthropic-sdk.js (its summary of ctm-libs), but ctm-libs ships a
+        # NOTICE of its own, so only that NOTICE covers ctm-libs' files.
+        files = good_files()
+        files['_extensions/ctm-assessment/licenses/ctm-assessment-NOTICE.txt'] = (
+            PACKAGE_NOTICE + '- Erasmus-CTM/ctm-libs: coi-serviceworker.js (MIT), Sortable.js (MIT), anthropic-sdk.js\n')
+        self.assertEqual(self.problems(files), [])
+        for name, entry in (('coi-serviceworker.js', 'runtime/coi-serviceworker.js\n'), ('anthropic-sdk.js', 'feedback/anthropic-sdk.js\n')):
+            changed = dict(files)
+            start = LIBS_NOTICE.index(entry)
+            end = LIBS_NOTICE.index('\n\n', start) + 2
+            changed['_extensions/ctm-libs/NOTICE'] = LIBS_NOTICE[:start] + LIBS_NOTICE[end:]
+            problems = self.problems(changed)
+            self.assertEqual(len(problems), 1, (name, problems))
+            self.assertTrue(problems[0].startswith(f'_extensions/ctm-libs/{entry.strip()} ('), problems)
+            self.assertIn('(_extensions/ctm-libs/NOTICE)', problems[0])
+
+    def test_a_nested_notice_of_the_extension_shuts_out_the_package_notice_too(self):
+        # ctm-stack ships NOTICEs in stack-board/ and native/ only; a vendored file elsewhere in ctm-stack is not covered
+        # by the package NOTICE, even when that names it.
+        files = good_files()
+        files['_extensions/ctm-stack/vendor/sortable.min.js'] = '/*! Sortable */'
+        files['_extensions/ctm-assessment/licenses/ctm-assessment-NOTICE.txt'] = PACKAGE_NOTICE + 'sortable.min.js\n'
+        problems = self.problems(files)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('_extensions/ctm-stack/ ships a NOTICE, but none in this file\'s folder or above it', problems[0])
+
+    def test_a_vendored_section_names_a_file_only_as_its_entry(self):
+        # When the whole entry goes, check (a) no longer checks the file's licence texts; a mention elsewhere in the same
+        # NOTICE does not cover the file.
+        files = good_files()
+        start = LIBS_NOTICE.index('runtime/coi-serviceworker.js\n')
+        end = LIBS_NOTICE.index('\n\n', start) + 2
+        files['_extensions/ctm-libs/NOTICE'] = (LIBS_NOTICE[:start] + LIBS_NOTICE[end:]
+                                                + '\n3. Interfaces\n-------------\n\nruntime/coi-serviceworker.js is loaded by the page.\n')
+        problems = self.problems(files)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertTrue(problems[0].startswith('_extensions/ctm-libs/runtime/coi-serviceworker.js (coi-serviceworker) is not named'), problems)
+
     def test_mathjax_and_the_other_known_files_are_found_wherever_they_are(self):
         for path, what in (('_extensions/ctm-stack/vendor/mathjax/tex-chtml.js', 'MathJax'),
                            ('_extensions/py-exercise/mml-svg.js', 'MathJax'),
