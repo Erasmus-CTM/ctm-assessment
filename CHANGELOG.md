@@ -401,7 +401,7 @@ Towards **1.0.0**:
   standalone pyodide-interaktiv, the `ctm-assessment:` saving, export, progress,
   storage, asset and variant keys, the languages per component, and what a
   build without AI feedback needs; no release is claimed before one is tagged.
-- Complete consolidation U3c: ctm-libs no longer ships the ai-feedback
+- Complete consolidation: ctm-libs no longer ships the ai-feedback
   extension alias. Keep pyodide-interaktiv's standalone forwarder outside
   the package, and retain the stale-version check with migration advice.
   Tests use `CTM_LIBS_EXTENSION` for shared feedback files.

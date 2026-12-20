@@ -174,12 +174,12 @@ def breach(line):
 
 
 # Finding codes in parentheses, "(F98)" or "(P98, P99)", and in the CHANGELOG's coming release any code of a review in
-# parentheses ("(QQ-1)", "(Q8, Z24)"). The CHANGELOG sections of released versions are history and are not checked; in
-# README, CHANGELOG and the documentation "audit" is used only for the offline checker's request audit (its function,
-# prefix and binding).
-FINDING_CODES = re.compile(r'\([FNP]\d{2}(?:(?:, ?|/| and )[FNP]\d{2})*\)')
+# parentheses ("(QQ-1)", "(Q8, Z24)"). "(P13)" alone is the name of the offline exam site here ("the exam site (P13)"), not a
+# code. The CHANGELOG sections of released versions are history and are not checked; in README, CHANGELOG and the documentation
+# "audit" is used only for the offline checker's request audit (its function, prefix and binding).
+FINDING_CODES = re.compile(r'\((?!P13\))[FNP]\d{2}(?:(?:, ?|/| and )[FNP]\d{2})*\)')
 LISTED_CODE = r'(?:' + CODE + r'|(?<![-\w])[A-Z]-\d{1,2})'
-REVIEW_CODES = re.compile(r'\(' + LISTED_CODE + r'(?:(?:, ?|/| and )' + LISTED_CODE + r')*\)')
+REVIEW_CODES = re.compile(r'\((?!P13\))' + LISTED_CODE + r'(?:(?:, ?|/| and )' + LISTED_CODE + r')*\)')
 PROSE_AUDIT = re.compile(r'(?i:\baudits?\b)(?! (?:script|function|prefix|binding|restart|acknowledg|log|trail|entry|record|event|mode|flag|field))')
 
 
@@ -246,7 +246,8 @@ class NoReviewCitations(unittest.TestCase):
         for cited in ('(QQ-1)', '(Q8, Z24)', '(Z-07/Q3)', '(Q4)', '(ZZ-9)', '(Z-8)'):
             with self.subTest(cited=cited):
                 self.assertRegex(cited, REVIEW_CODES)
-        for fine in ('(F1 key)', '(P13 lock)', 'section F98 of the form', '(A4 paper)', '(UTF-8)', '(BSD-3)', '(H1 heading)', '(page 12)'):
+        for fine in ('(F1 key)', '(P13 lock)', 'section F98 of the form', '(A4 paper)', '(UTF-8)', '(BSD-3)', '(H1 heading)', '(page 12)',
+                     'the exam site (P13)'):
             with self.subTest(fine=fine):
                 self.assertNotRegex(fine, FINDING_CODES)
                 self.assertNotRegex(fine, REVIEW_CODES)
