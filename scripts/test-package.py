@@ -355,7 +355,7 @@ assert answer() == 2
         return subprocess.run([sys.executable, str(migrate), '--project', str(course), *flags], capture_output=True, text=True)
     old_filters = 'project:\n  type: default\n  render: [mixed.qmd]\nfilters: [Erasmus-CTM/math-exercise, Erasmus-CTM/ai-feedback, Erasmus-CTM/py-exercise]\n'
     (course / '_quarto.yml').write_text(old_filters, encoding='utf-8')
-    folders = lambda: sorted(str(p.relative_to(extensions)) for p in extensions.rglob('_extension.yml'))  # noqa: E731
+    folders = lambda: sorted(p.relative_to(extensions).as_posix() for p in extensions.rglob('_extension.yml'))  # noqa: E731
     installed_before = folders()
     checked = migrate_project('--check')
     assert checked.returncode == 1 and 'Erasmus-CTM/math-exercise' in checked.stdout, checked.stdout + checked.stderr
@@ -399,7 +399,7 @@ assert answer() == 2
 # the same folders and the same files as the .tar.gz.
 if archive_zip is not None:
     def installed(root):
-        return {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        return {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in sorted((root / '_extensions').rglob('*')) if path.is_file()}
     with tempfile.TemporaryDirectory(prefix='ctm-install-tar-', dir=archive.parent) as tar_dir:
         with tempfile.TemporaryDirectory(prefix='ctm-install-zip-', dir=archive.parent) as zip_dir:

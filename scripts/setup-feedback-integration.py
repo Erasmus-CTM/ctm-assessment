@@ -190,7 +190,7 @@ def tracked_extensions(source, local, own):
     if local:
         files = subprocess.check_output(['git', '-C', str(source), 'ls-files', '_extensions'], text=True).splitlines()
     else:
-        files = [str(p.relative_to(source)) for p in (source / '_extensions').rglob('*') if p.is_file()] if (source / '_extensions').is_dir() else []
+        files = [p.relative_to(source).as_posix() for p in (source / '_extensions').rglob('*') if p.is_file()] if (source / '_extensions').is_dir() else []
     shipped = set()
     for name in files:
         parts = Path(name).parts
@@ -322,14 +322,14 @@ def check_one_home(extensions, extensions_root):
             for path in sorted((extensions_root / folder).rglob('*')):
                 if not path.is_file():
                     continue
-                where = f'{folder}/{path.relative_to(extensions_root / folder)}'
+                where = f'{folder}/{path.relative_to(extensions_root / folder).as_posix()}'
                 if path.suffix == '.whl':
                     problems.append(f'{where} is a wheel outside ctm-checkers')
                     continue
                 if CHECKER_DEFINITIONS.search(path.read_bytes()):
                     problems.append(f'{where} defines checker code')
     for folder in extensions.get('math-exercise', []):
-        extra = sorted(str(path.relative_to(extensions_root / folder)) for path in (extensions_root / folder).rglob('*.py')
+        extra = sorted(path.relative_to(extensions_root / folder).as_posix() for path in (extensions_root / folder).rglob('*.py')
                        if path.name not in MATH_EXERCISE_PYTHON or path.parent != extensions_root / folder)
         problems += [f'{folder}/{path} is Python besides the approved component authoring wrappers' for path in extra]
     if problems:
@@ -609,7 +609,7 @@ def main():
                                  'repos.json expects it (check the pin or the branch).')
             destination = extensions_root / folder
             shutil.copytree(extension, destination, ignore=build_files)
-            hashes[folder] = {str(p.relative_to(destination)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(destination.rglob('*')) if p.is_file()}
+            hashes[folder] = {p.relative_to(destination).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(destination.rglob('*')) if p.is_file()}
     produce_native_authoring(sources, extensions_root, hashes)
     # The one deliberate shared copy (ctm-libs' bootstrap in every component)
     # stays byte-identical; copies that moved into ctm-libs are gone.

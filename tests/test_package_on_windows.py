@@ -2,7 +2,10 @@
 
 Python on Windows opens a file with the Windows code page unless the script names an encoding, and that code page cannot
 read every UTF-8 character of a course. The scripts that build, install and test the package name UTF-8 for every text
-file they open; the small course the Windows job installs into has characters that the code page reads wrongly."""
+file they open; the small course the Windows job installs into has characters that the code page reads wrongly.
+
+A path made relative with `relative_to` and turned into text with str() or an f-string has backslashes on Windows, so it
+never equals or starts with a '/'-joined name. The scripts write such paths with `.as_posix()`."""
 import ast
 import re
 import subprocess
@@ -44,11 +47,41 @@ def unnamed_encodings(path):
     return found
 
 
+def native_relative_paths(path):
+    """(line, expression) of every `relative_to(...)` result in PATH that becomes text with str(), os.fspath() or an
+    f-string instead of `.as_posix()` (on Windows that text has backslashes)."""
+    tree = ast.parse(path.read_text(encoding='utf-8'))
+    parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    found = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'relative_to'):
+            continue
+        parent = parents.get(node)
+        as_text = isinstance(parent, ast.FormattedValue) or (
+            isinstance(parent, ast.Call) and node in parent.args and ast.unparse(parent.func) in ('str', 'os.fspath'))
+        if as_text:
+            found.append((node.lineno, ast.unparse(parent)[:100]))
+    return sorted(found)
+
+
 class PackageOnWindows(unittest.TestCase):
     def test_the_scripts_name_utf8_for_every_text_file_they_open(self):
         for name in SCRIPTS:
             with self.subTest(script=name):
                 self.assertEqual(unnamed_encodings(ROOT / name), [], name + ' opens a text file without naming its encoding')
+
+    def test_the_scripts_write_relative_paths_with_forward_slashes(self):
+        for name in SCRIPTS:
+            with self.subTest(script=name):
+                self.assertEqual(native_relative_paths(ROOT / name), [], name + ' turns a relative path into text with the system separator')
+
+    def test_the_check_finds_a_relative_path_written_with_the_system_separator(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sample = Path(temp) / 'sample.py'
+            sample.write_text("import os\nfrom pathlib import Path\nroot, p = Path('a'), Path('a/b/c')\nstr(p.relative_to(root))\n"
+                              "f'{p.relative_to(root)}'\nos.fspath(p.relative_to(root))\np.relative_to(root).as_posix()\n"
+                              "p.relative_to(root).parts\nroot / p.relative_to(root)\nstr(p.relative_to(root).as_posix())\n", encoding='utf-8')
+            self.assertEqual([line for line, _ in native_relative_paths(sample)], [4, 5, 6])
 
     def test_the_check_finds_a_read_without_an_encoding(self):
         with tempfile.TemporaryDirectory() as temp:
