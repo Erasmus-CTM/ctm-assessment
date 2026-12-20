@@ -52,3 +52,12 @@ test('the Anthropic SDK bundle\'s texts are ctm-libs\' (no copies here), NOTICE 
   assert.ok(builder.includes("'coi-serviceworker-MIT.txt'") && !builder.includes("'anthropic-sdk-MIT.txt'") && !builder.includes("'anthropic-sdk-qs-BSD-3-Clause.txt'"));
   assert.ok(read('scripts/test-package.py').includes('Nathan LaFreniere'));
 });
+
+test('NOTICE names the pinned jsxgraph-quarto commit and the JSXGraph files that its extension folder ships', () => {
+  const pin = JSON.parse(read('integration/feedback/repos.json')).repositories.jsxgraph.commit;
+  assert.match(pin, /^[0-9a-f]{40}$/);
+  assert.ok(notice.includes('jsxgraph/jsxgraph-quarto, commit ' + pin + ' (repos.json)'), 'the pin of repos.json');
+  for (const needle of ['resources/js/jsxgraphcore.js', 'resources/css/jsxgraph.css', 'resources/upstream/LICENSE.LGPL',
+    'resources/upstream/LICENSE.MIT', 'LGPL-3.0-or-later OR MIT', 'tools/ci/check-distributed-notices.py'])
+    assert.ok(notice.includes(needle), needle + ' is not in NOTICE');
+});

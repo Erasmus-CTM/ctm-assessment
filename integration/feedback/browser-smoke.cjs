@@ -221,6 +221,32 @@ const server = http.createServer((req, res) => {
       '', String.raw`\\[\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}\\]`, '',
       '<img src=x onerror=alert(1)>'
     ].join('\n');
+    // Math exercises may already use KaTeX. Observe only new requests
+    // during feedback, and inspect only the mock provider's response.
+    const remoteMath = [];
+    page.on('request', request => {
+      const url = new URL(request.url());
+      if (/\/katex(?:@|\/|\.mjs)/i.test(url.pathname) && url.origin !== new URL(page.url()).origin)
+        remoteMath.push(url.href);
+    });
+    async function checkFeedbackMath(id) {
+      const body = page.locator('#' + id + ' .ai-feedback-body');
+      const mode = await page.evaluate(() => window.CTM_ASSETS.mode);
+      const math = body.locator('.ai-feedback-math');
+      await math.nth(8).waitFor({state: 'attached'});
+      assert.equal(await math.count(), 9);
+      assert.equal(await body.locator('.ai-feedback-math[data-display="true"]').count(), 3);
+      await body.locator('.katex').nth(8).waitFor({state: 'attached'});
+      assert.equal(await body.locator('.katex').count(), 9);
+      assert.equal(await body.locator('.katex-display').count(), 3);
+      if (mode === 'local') assert.deepEqual(remoteMath, []);
+      else {
+        assert.equal(mode, 'cdn');
+        for (const url of remoteMath) {
+          assert.ok(url.startsWith('https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/'), url);
+        }
+      }
+    }
     await page.route('https://feedback-test.invalid/v1/chat/completions', async route => {
       if (route.request().method() === 'POST') apiRequest = route.request().postDataJSON();
       await route.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'POST, OPTIONS'}, body: JSON.stringify({choices: [{finish_reason: 'stop', message: {content: mathReply}}]})});
@@ -229,8 +255,7 @@ const server = http.createServer((req, res) => {
     const executionCount = await page.evaluate(() => window.__feedbackExecutionCount);
     await page.locator('#task-price .py-exercise-feedback').click();
     await page.locator('#task-price .ai-feedback-body').waitFor();
-    await page.waitForFunction(() => document.querySelectorAll('#task-price .ai-feedback-body .katex').length === 9);
-    assert.equal(await page.locator('#task-price .ai-feedback-body .katex-display').count(), 3);
+    await checkFeedbackMath('task-price');
     assert.equal(await page.locator('#task-price .ai-feedback-body code').first().textContent(), '$literal$');
     assert.equal(await page.locator('#task-price .ai-feedback-body pre code').textContent(), 'print("$not_math$")');
     assert.equal(await page.locator('#task-price .ai-feedback-body img').count(), 0);
@@ -257,7 +282,7 @@ const server = http.createServer((req, res) => {
       let runs = await page.evaluate(() => window.__feedbackExecutionCount);
       await feedback.click();
       await cell.locator('.ai-feedback-body').waitFor();
-      await page.waitForFunction(id => document.querySelectorAll('#' + id + ' .ai-feedback-body .katex').length === 9, example.id);
+      await checkFeedbackMath(example.id);
       assert.equal(await page.evaluate(() => window.__feedbackExecutionCount), runs);
       assert.equal(await cell.locator('.katex-error').count(), 0);
       let request = JSON.parse(apiRequest.messages[1].content);
@@ -318,7 +343,7 @@ const server = http.createServer((req, res) => {
       const ask = async () => {
         const runs = await page.evaluate(() => window.__pyodideRunCount);
         await feedback.click(); await cell.locator('.ai-feedback-body').waitFor();
-        await page.waitForFunction(id => document.querySelectorAll('#'+id+' .ai-feedback-body .katex').length === 9, example.id);
+        await checkFeedbackMath(example.id);
         assert.equal(await page.evaluate(() => window.__pyodideRunCount), runs);
         assert.equal(await cell.locator('.katex-error').count(),0);
         assert.doesNotMatch(JSON.stringify(apiRequest), /For course authors|TODO_AUTHOR|test-only/);

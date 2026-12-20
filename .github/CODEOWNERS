@@ -46,7 +46,9 @@
 /tests/test_review_dependencies.py               @aacchhee
 /tests/test_build_course.py                      @aacchhee
 /tests/test_install_project.py                   @aacchhee
+/tests/test_package_on_windows.py                @aacchhee
 /tests/test_licence_notices.py                   @aacchhee
+/tests/test_check_distributed_notices.py         @aacchhee
 /tests/notices.test.cjs                          @aacchhee
 /tests/test_public_text.py                       @aacchhee
 

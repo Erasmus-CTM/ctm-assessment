@@ -231,7 +231,9 @@ archive). A new Pyodide version changes `indexURL` in ctm-libs'
 `tools/ci/review-dependencies.py` is the one copy every CTM repository's CI
 uses (fetched from this repository at a pinned commit): a head commit's
 trailer `CTM-Review-Refs: {"ctm-libs": "<sha>", "ctm-checkers": "<sha>"}`
-selects dependency commits for a coordinated review; `main` ignores it.
+selects dependency commits for a coordinated review; `main` ignores it. The
+exam ZIP build refuses a trailer that names ctm-libs or pyodide-interaktiv (see
+[Offline Python website ZIP](exam-site-zip.md)).
 
 ### Comparing rendered pages
 
@@ -527,3 +529,13 @@ Source: GitHub Actions**. The deployment job uses only `pages: write` and
 The JSXGraph tab includes a right-triangle length task checked by math-exercise
 and a circle/square task asking for German names through plain-text feedback.
 
+
+### Feedback after a component update
+
+From the assessment checkout, run `node tools/check-feedback-assets.cjs COURSE`
+against a disposable installed course with its verified P13 bundle in
+`_ctm-assets`. This requires Playwright Chromium. The test serves installed
+files through intercepted requests. It checks readable TeX when assets are
+absent, remote or misconfigured, then loads the actual local stylesheet and
+module. Run the combined browser smoke test separately for the exercise
+buttons and mocked provider responses.

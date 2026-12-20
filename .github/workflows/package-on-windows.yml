@@ -1,0 +1,82 @@
+name: Package on Windows
+
+# The package on Windows, where most teachers build their courses. First the package is built as `quarto add` gets it (the
+# ZIP) and installed into fresh courses by scripts/test-package.py (setup-feedback-integration.py --test-package). Then
+# scripts/install-project.py installs it into a small course (integration/windows-course), as a course does, and Quarto
+# renders that course. Quarto is the version the package requires (integration/feedback/repos.json). Python on Windows
+# opens a file with the Windows code page unless a script names UTF-8; the course's text has characters that code page
+# reads wrongly. Read-only: it writes nowhere and uploads nothing.
+on:
+  pull_request:
+    paths:
+      - 'integration/feedback/repos.json'
+      - 'integration/windows-course/**'
+      - '_extensions/ctm-assessment/**'
+      - 'scripts/setup-feedback-integration.py'
+      - 'scripts/test-package.py'
+      - 'scripts/install-project.py'
+      - 'tools/ci/review-dependencies.py'
+      - '.github/workflows/package-on-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ctm-assessment-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Install and render the package on Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      # The components a pull request names in its CTM-Review-Refs trailer, as in the other package builds.
+      - name: Select explicit review dependencies (main keeps normal defaults)
+        env:
+          REVIEW_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python tools/ci/review-dependencies.py
+      - run: python -m pip install sympy==1.13.3 'networkx>=3.4' 'PyYAML>=6'  # SymPy: the version Pyodide 0.28.3 ships; the author tests grade with it
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: '1.8.27'
+      - name: Build the package and install its ZIP into fresh courses
+        run: python scripts/setup-feedback-integration.py --workspace "$RUNNER_TEMP/ctm" --review-refs "$CTM_REVIEW_REFS" --test-package
+      - name: Install the package into a small course with install-project.py and render it
+        run: |
+          python -c "import shutil, sys; shutil.copytree(sys.argv[1], sys.argv[2])" integration/windows-course "$RUNNER_TEMP/windows-course"
+          python scripts/install-project.py --project "$RUNNER_TEMP/windows-course" --workspace "$RUNNER_TEMP/ctm" --review-refs "$CTM_REVIEW_REFS"
+          quarto render "$RUNNER_TEMP/windows-course"
+      - name: Check the rendered course and the installed commits
+        run: |
+          python - "$RUNNER_TEMP/windows-course" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          course = Path(sys.argv[1])
+          pins = json.loads(Path('integration/feedback/repos.json').read_text(encoding='utf-8'))['repositories']
+          wanted = {name: spec['commit'] for name, spec in pins.items() if spec.get('commit')}
+          wanted.update(json.loads(os.environ.get('CTM_REVIEW_REFS') or '{}'))
+          record = json.loads((course / '.private-extensions/resolved-repos.json').read_text(encoding='utf-8'))
+          installed = {name: entry['commit'] for name, entry in record['repositories'].items() if name in wanted}
+          assert installed == wanted, f'the installed components are not the pinned commits: {installed} != {wanted}'
+          pages = {'index.html': ['ai-feedback-activity', 'math-exercise-cell', 'py-exercise-cell', 'qpyodide-insertion-location-', '<iframe'],
+                   'pages/uke1.html': ['math-exercise-cell', 'py-exercise-cell']}
+          for page, markers in pages.items():
+              html = (course / '_site' / page).read_text(encoding='utf-8')
+              # The page title, read from the course's UTF-8 files: "Øvingskurs" and "Uke 1 – «Øving»".
+              title = '\u00d8vingskurs' if page == 'index.html' else 'Uke 1 \u2013 \u00ab\u00d8ving\u00bb'
+              missing = [marker for marker in markers + [title] if marker not in html]
+              assert not missing, f'{page}: {missing} missing after install-project.py and quarto render'
+          print('Installed and rendered on Windows:', ', '.join(f'{name} {commit[:7]}' for name, commit in sorted(installed.items())))
+          PY

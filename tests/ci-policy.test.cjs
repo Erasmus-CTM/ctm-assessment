@@ -136,6 +136,20 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.ok(workflow.jobs.source.steps.some(step => step.run === "python -m unittest discover -s tests -p 'test_*.py'"));
 });
 
+test('the package build checks the licence notices inside the built ZIP before it is uploaded', () => {
+  const steps = load('examples-pages.yml').jobs.build.steps;
+  const index = name => steps.findIndex(step => step.name === name);
+  const check = steps[index('Check the licence notices inside the built package ZIP')];
+  assert.ok(check, 'the notice check step');
+  assert.equal(check.run, 'python tools/ci/check-distributed-notices.py .feedback-workspace/ctm-assessment.zip');
+  assert.equal(check.if, undefined, 'it runs whenever the package is built');
+  assert.ok(!check['continue-on-error'], 'a missing notice fails the build');
+  assert.ok(index('Render and exercise the examples') < index(check.name), 'after the package build');
+  const upload = steps.findIndex(step => step.with && step.with.name === 'ctm-assessment-package');
+  assert.ok(index(check.name) < upload, 'before the package is uploaded');
+  assert.ok(fs.existsSync(path.join(ROOT, 'tools/ci/check-distributed-notices.py')));
+});
+
 test('the examples site is published without the head check; it may lag behind the component heads between releases', () => {
   const workflow = load('examples-pages.yml');
   assert.ok(!JSON.stringify(workflow).includes('--require-heads'), 'no head check in the examples-site workflow');
@@ -387,6 +401,14 @@ test('the documentation workflow builds and tests, publishes nothing, and has re
   const code = text.replace(/^\s*#.*$/gm, '');
   assert.doesNotMatch(code, /git push|gh-pages|publish-pages|--remote|github\.token|GITHUB_TOKEN|GH_TOKEN|deployments|environment:|\bpreview\b/);
   assert.match(code, /build\.py --skip-install --profile draft/);
+  // The test of the examples site's _filters/example-source.lua runs on every pull request, after Quarto is set up, and fails
+  // instead of skipping when Quarto is missing.
+  const steps = workflow.jobs.build.steps;
+  const quarto = steps.findIndex(step => String(step.uses).startsWith('quarto-dev/quarto-actions/setup'));
+  const filter = steps.findIndex(step => /-p 'test_example_source_filter\.py'/.test(String(step.run)));
+  assert.ok(quarto >= 0 && filter > quarto, 'the filter test runs after Quarto is set up');
+  assert.equal(steps[filter].if, undefined, 'the filter test runs in every build of the job');
+  assert.equal(steps[filter].env.CTM_REQUIRE_QUARTO, '1');
 });
 
 test('the Pages deploy publishes the examples site, the documentation and its Maxima runtime in one artifact, from main', () => {
@@ -447,4 +469,174 @@ test('nothing publishes a branch: no gh-pages publisher, check or setting is lef
 test('a pull request that changes the Stop check or its test runs the exam ZIP workflow', () => {
   const paths = load('exam-site-zip.yml').on.pull_request.paths;
   for (const file of ['tools/p13-stop-idle.mjs', 'tests/p13-stop-idle.test.cjs', 'tools/p13-webkit-stop.mjs']) assert.ok(paths.includes(file), file);
+});
+
+test('the exam ZIP workflow tests the mixed-worker page in every fixture order, and a change to a fixture runs it', () => {
+  const workflow = load('exam-site-zip.yml');
+  const step = workflow.jobs.website.steps.find(step => step.name === 'Build and test concurrent IDE, Python and mathematics consumers');
+  assert.ok(step, 'the mixed-worker step');
+  const fixtures = fs.readdirSync(path.join(ROOT, 'integration')).filter(name => /^p13-worker/.test(name)).sort();
+  assert.deepEqual(fixtures, ['p13-worker', 'p13-worker-maths-first', 'p13-worker-python-first']);
+  const loop = step.run.match(/^for fixture in ([^;]+); do$/m);
+  assert.ok(loop, 'the step loops over the fixtures');
+  assert.deepEqual(loop[1].trim().split(/\s+/).sort(), fixtures, 'every fixture, and only those');
+  const body = step.run.replace(/\\\n\s*/g, ' ');
+  for (const needle of ['--path "integration/$fixture"', '--project "$RUNNER_TEMP/p13-mixed/$fixture"', '(cd "$RUNNER_TEMP/p13-mixed/$fixture" && quarto render --profile offline,exam)',
+    'P13_MIXED_SITE="$RUNNER_TEMP/p13-mixed/$fixture/_site-exam"', 'P13_MIXED_REPORT="$RUNNER_TEMP/p13-shared-worker-$fixture.json" node tools/p13-shared-worker.mjs'])
+    assert.ok(body.includes(needle), needle);
+  assert.ok(!/P13_EXTRA_ROUNDS/.test(step.run), 'the default run; extra rounds are for a longer session by hand');
+  const evidence = workflow.jobs.website.steps.find(step => step.name === 'Preserve acceptance evidence');
+  assert.ok(evidence.with.path.includes('${{ runner.temp }}/p13-shared-worker-*.json'), 'every report is kept');
+  assert.ok(workflow.on.pull_request.paths.includes('integration/p13-worker*/**'), 'a change to any fixture runs the workflow');
+  assert.ok(workflow.on.pull_request.paths.includes('tools/p13-shared-worker.mjs'));
+});
+
+test('the exam ZIP builds pass the review refs on, and the guard keeps the locked application at its pins', () => {
+  const {spawnSync} = require('node:child_process');
+  const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+  const steps = load('exam-site-zip.yml').jobs.website.steps;
+  const builds = steps.filter(step => /scripts\/build-course\.py/.test(String(step.run)));
+  assert.equal(builds.length, 2, 'the offline IDE and the mixed-worker builds');
+  for (const step of builds) {
+    const calls = String(step.run).replace(/\\\n\s*/g, ' ').split('\n').filter(line => /scripts\/build-course\.py/.test(line));
+    for (const call of calls) assert.ok(call.includes('--review-refs "$CTM_REVIEW_REFS"'), step.name + ': ' + call);
+  }
+  const index = name => steps.findIndex(step => step.name === name);
+  const guard = steps[index('Keep the exam application at its pins')];
+  assert.ok(guard, 'the guard step exists');
+  assert.ok(index('Select reviewed component sources') < index(guard.name), 'after the refs are read');
+  assert.ok(index(guard.name) < steps.indexOf(builds[0]), 'before the first build');
+  const script = guard.run.split("<<'PYTHON'\n")[1].split('\nPYTHON')[0];
+  const run = (refs, ref = 'refs/pull/1/merge') => spawnSync(python, ['-'], {input: script, encoding: 'utf8',
+    env: {...process.env, CTM_REVIEW_REFS: JSON.stringify(refs), GITHUB_REF: ref}});
+  const sha = 'a'.repeat(40);
+  assert.equal(run({}).status, 0);
+  assert.equal(run({'math-exercise': sha, 'ctm-checkers': sha}).status, 0, 'other components may follow a review');
+  for (const name of ['ctm-libs', 'pyodide-interaktiv']) {
+    const result = run({[name]: sha, 'math-exercise': sha});
+    assert.notEqual(result.status, 0, name);
+    assert.match(result.stderr, new RegExp(name + '.*application_refs'));
+  }
+  // install-project.py refuses ctm-assessment in --review-refs; the guard says so before the first build.
+  const own = run({'ctm-assessment': sha, 'math-exercise': sha});
+  assert.notEqual(own.status, 0, 'ctm-assessment');
+  assert.match(own.stderr, /names ctm-assessment: the exam site is built from this checkout/);
+  assert.equal(run({}, 'refs/tags/v1.0.0').status, 0, 'a release builds from the pins');
+  assert.notEqual(run({'math-exercise': sha}, 'refs/tags/v1.0.0').status, 0, 'a tagged commit cannot name review refs');
+});
+
+test('a pull request that changes the package build, the installer or the pins builds, installs and renders the package on Windows', () => {
+  const {spawnSync} = require('node:child_process');
+  const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+  const workflow = load('package-on-windows.yml');
+  assert.deepEqual(triggers(workflow), ['pull_request', 'workflow_dispatch']);
+  assert.deepEqual(workflow.permissions, {contents: 'read'});
+  for (const file of ['integration/feedback/repos.json', 'integration/windows-course/**', '_extensions/ctm-assessment/**',
+    'scripts/setup-feedback-integration.py', 'scripts/test-package.py', 'scripts/install-project.py', '.github/workflows/package-on-windows.yml']) {
+    assert.ok(workflow.on.pull_request.paths.includes(file), file);
+  }
+  assert.deepEqual(Object.keys(workflow.jobs), ['package']);
+  const job = workflow.jobs.package;
+  assert.equal(job['runs-on'], 'windows-latest');
+  assert.equal(job.permissions, undefined, 'the read-only top-level permissions');
+  assert.ok(!job.steps.some(step => /upload-artifact|upload-pages-artifact|deploy-pages/.test(String(step.uses || ''))), 'it uploads nothing');
+  const quarto = job.steps.find(step => String(step.uses || '').startsWith('quarto-dev/quarto-actions/setup'));
+  const required = JSON.parse(fs.readFileSync(path.join(ROOT, 'integration/feedback/repos.json'), 'utf8')).quarto;
+  assert.equal(quarto.with.version, required, 'the Quarto version the package requires');
+  const runs = job.steps.map(step => String(step.run || ''));
+  const at = pattern => runs.findIndex(run => pattern.test(run));
+  assert.ok(at(/python tools\/ci\/review-dependencies\.py/) >= 0, 'the review refs of a pull request');
+  const build = at(/scripts\/setup-feedback-integration\.py .*--test-package/);
+  const install = at(/scripts\/install-project\.py --project "\$RUNNER_TEMP\/windows-course"/);
+  assert.ok(build >= 0 && install > build, 'the package test, then the course install');
+  assert.match(runs[build], /--review-refs "\$CTM_REVIEW_REFS"/);
+  assert.match(runs[install], /integration\/windows-course "\$RUNNER_TEMP\/windows-course"/);
+  assert.match(runs[install], /--review-refs "\$CTM_REVIEW_REFS"/);
+  assert.match(runs[install], /quarto render "\$RUNNER_TEMP\/windows-course"/);
+  // The check of the rendered course, run here on a stand-in for it.
+  const check = runs[at(/Installed and rendered on Windows/)];
+  const script = check.split("<<'PY'\n")[1].split('\nPY')[0];
+  const course = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'windows-course-'));
+  try {
+    const pins = JSON.parse(fs.readFileSync(path.join(ROOT, 'integration/feedback/repos.json'), 'utf8')).repositories;
+    const record = {repositories: Object.fromEntries(Object.entries(pins).filter(([, spec]) => spec.commit).map(([name, spec]) => [name, {commit: spec.commit}]))};
+    fs.mkdirSync(path.join(course, '.private-extensions'));
+    fs.writeFileSync(path.join(course, '.private-extensions/resolved-repos.json'), JSON.stringify(record));
+    fs.mkdirSync(path.join(course, '_site/pages'), {recursive: true});
+    const page = (file, text) => fs.writeFileSync(path.join(course, '_site', file), text, 'utf8');
+    page('index.html', '<title>Øvingskurs</title> ai-feedback-activity math-exercise-cell py-exercise-cell qpyodide-insertion-location-1 <iframe');
+    page('pages/uke1.html', '<title>Uke 1 – «Øving»</title> math-exercise-cell py-exercise-cell');
+    const run = (refs = {}) => spawnSync(python, ['-', course], {input: script, cwd: ROOT, encoding: 'utf8', env: {...process.env, CTM_REVIEW_REFS: JSON.stringify(refs)}});
+    let result = run();
+    assert.equal(result.status, 0, result.stderr);
+    result = run({'math-exercise': 'a'.repeat(40)});
+    assert.notEqual(result.status, 0, 'a review ref that was not installed');
+    page('pages/uke1.html', '<title>Uke 1 – «Øving»</title> math-exercise-cell');
+    result = run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /pages\/uke1\.html: \['py-exercise-cell'\] missing/);
+  } finally {
+    fs.rmSync(course, {recursive: true, force: true});
+  }
+});
+
+test('after a release tag, a read-only job checks the released ZIP against its SHA256SUMS with the commands of the exam guide', () => {
+  const release = load('exam-site-zip-release.yml');
+  const job = release.jobs['verify-release-zip'];
+  assert.ok(job, 'the job exists');
+  assert.match(String(job.if), /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+  assert.deepEqual(needs(job), ['publish-release-zip'], 'after the upload');
+  assert.deepEqual(writes(job.permissions), [], 'read-only');
+  assert.deepEqual([...job.strategy.matrix.os].sort(), ['macos-latest', 'ubuntu-latest', 'windows-latest']);
+  assert.ok(!job.steps.some(step => String(step.uses || '').startsWith('actions/checkout')), 'nothing of the repository runs');
+  const run = job.steps.map(step => String(step.run || '')).join('\n');
+  assert.match(run, /gh release download "\$TAG"/);
+  assert.match(run, /cmp SHA256SUMS "\$RUNNER_TEMP\/accepted\/SHA256SUMS"/, 'the release serves the checksums of the accepted build');
+  // The guide tells exam IT how to check the ZIP on each system; the job uses the same commands.
+  const guide = fs.readFileSync(path.join(ROOT, 'docs/draft/exams/build-exam-site.qmd'), 'utf8');
+  for (const command of ['sha256sum -c SHA256SUMS', 'shasum -a 256 -c SHA256SUMS', 'certutil -hashfile']) {
+    assert.ok(run.includes(command), command);
+    assert.ok(guide.includes(command), 'the guide names ' + command);
+  }
+});
+
+test('the release check fails on a changed ZIP and on checksums of another build, on each system', {skip: process.platform === 'win32'}, () => {
+  const {spawnSync} = require('node:child_process');
+  const crypto = require('node:crypto');
+  const os = require('node:os');
+  const step = load('exam-site-zip-release.yml').jobs['verify-release-zip'].steps.find(item => item.run).run;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-check-'));
+  const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  try {
+    const served = path.join(root, 'served'), accepted = path.join(root, 'accepted'), bin = path.join(root, 'bin');
+    for (const folder of [served, accepted, bin]) fs.mkdirSync(folder);
+    const sums = () => ['python-offline-website.zip', 'exam-evidence.json'].map(name => sha(path.join(served, name)) + '  ' + name + '\n').join('');
+    fs.writeFileSync(path.join(served, 'python-offline-website.zip'), crypto.randomBytes(4096));
+    fs.writeFileSync(path.join(served, 'exam-evidence.json'), '{"files": {}}\n');
+    fs.writeFileSync(path.join(served, 'SHA256SUMS'), sums());
+    fs.copyFileSync(path.join(served, 'SHA256SUMS'), path.join(accepted, 'SHA256SUMS'));
+    // Stand-ins: gh serves the release; certutil prints as Windows does (CRLF, upper case); shasum is sha256sum.
+    const tool = (name, body) => fs.writeFileSync(path.join(bin, name), '#!/bin/bash\n' + body + '\n', {mode: 0o755});
+    tool('gh', `cp "${served}"/* .`);
+    tool('certutil', `h=$(sha256sum "$2" | cut -d' ' -f1 | tr 'a-f' 'A-F'); printf 'SHA256 hash of %s:\\r\\n%s\\r\\nCertUtil: -hashfile command completed successfully.\\r\\n' "$2" "$h"`);
+    tool('shasum', 'shift 2; sha256sum "$@"');
+    const check = system => {
+      const work = fs.mkdtempSync(path.join(root, 'work-'));
+      return spawnSync('bash', ['-c', step], {cwd: work, encoding: 'utf8', env: {...process.env, PATH: bin + path.delimiter + process.env.PATH,
+        RUNNER_OS: system, RUNNER_TEMP: root, TAG: 'v1.0.0', GITHUB_REPOSITORY: 'owner/repo'}});
+    };
+    for (const system of ['Linux', 'macOS', 'Windows']) {
+      const result = check(system);
+      assert.equal(result.status, 0, system + ': ' + result.stdout + result.stderr);
+    }
+    const zip = path.join(served, 'python-offline-website.zip');
+    const bytes = fs.readFileSync(zip);
+    bytes[100] ^= 0xff;
+    fs.writeFileSync(zip, bytes);
+    for (const system of ['Linux', 'macOS', 'Windows']) assert.notEqual(check(system).status, 0, system + ': a changed ZIP');
+    fs.writeFileSync(path.join(served, 'SHA256SUMS'), sums());
+    for (const system of ['Linux', 'Windows']) assert.notEqual(check(system).status, 0, system + ': the checksums of another build');
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
 });

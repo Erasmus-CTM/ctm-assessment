@@ -63,3 +63,47 @@ jobs:
             fi
           done
           gh release upload "$TAG" python-offline-website.zip SHA256SUMS exam-evidence.json README-IT.txt --repo "$GITHUB_REPOSITORY"
+
+  verify-release-zip:
+    # Read-only, after the upload: download what the release now serves and check it the way the exam guide tells IT to
+    # (sha256sum on Linux, shasum on macOS, certutil on Windows), and check that its SHA256SUMS is the accepted build's.
+    # It runs only for a release tag; nothing of the repository runs.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [publish-release-zip]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: p13-zip-candidate
+          path: ${{ runner.temp }}/accepted
+      - name: Check the released ZIP against its SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir released
+          cd released
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern python-offline-website.zip --pattern SHA256SUMS --pattern exam-evidence.json
+          # The release serves the SHA256SUMS of the build that passed the tests.
+          cmp SHA256SUMS "$RUNNER_TEMP/accepted/SHA256SUMS"
+          case "$RUNNER_OS" in
+            Linux) sha256sum -c SHA256SUMS ;;
+            macOS) shasum -a 256 -c SHA256SUMS ;;
+            Windows)
+              for name in python-offline-website.zip exam-evidence.json; do
+                expected=$(grep -E "  $name\$" SHA256SUMS | cut -d' ' -f1 | tr -d '\r')
+                actual=$(certutil -hashfile "$name" SHA256 | sed -n 2p | tr -d ' \r' | tr 'A-F' 'a-f')
+                if [ -z "$expected" ] || [ "$actual" != "$expected" ]; then
+                  echo "::error::$name: certutil gives $actual, SHA256SUMS says $expected"; exit 1
+                fi
+                echo "$name: OK"
+              done ;;
+          esac

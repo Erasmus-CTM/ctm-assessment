@@ -13,15 +13,21 @@ Small changes get small, fast checks. Broad campaigns run only when the owner as
 | `examples-pages.yml` | Every pull request, and every push to `main` and `feature/**` | The fast tier (below). On `main` it also renders the examples site, builds the documentation and publishes both. |
 | `docs-draft.yml` | Every pull request that is open, and every night at 03:17 UTC | Builds and tests the documentation. [Documentation maintenance](docs-maintenance.qmd) lists the checks. |
 | `exam-site-zip.yml` | A pull request that touches the exam site, the pins or the asset lock | Builds the offline exam site and tests the extracted ZIP with every outside request refused. |
+| `package-on-windows.yml` | A pull request that touches the pins, the package build, `test-package.py`, `install-project.py` or the extension `ctm-assessment` | On Windows with Quarto 1.8.27: builds the package, installs its ZIP into fresh courses (`setup-feedback-integration.py --test-package`), then installs it into the small course `integration/windows-course` with `install-project.py` and renders that course. |
 | `track-components.yml` | Every night at 02:30 UTC | Builds and tests the package against the tip of each part's branch. Its `heads` job fails when a pin is behind its branch. |
 | `weekly.yml` | Sundays at 03:30 UTC | Builds the package at its pins with every test, and renders the demo course with the pinned package and with `main`. |
 | `release.yml` | A tag `vMAJOR.MINOR.PATCH` | [Checks and publishes a release](repins-and-releases.qmd#release). |
+| `exam-site-zip-release.yml` | A tag `vMAJOR.MINOR.PATCH` | Builds and tests the exam ZIP as a pull request does, and attaches it to the release. A read-only job then downloads the ZIP from the release and checks it against its `SHA256SUMS` on Linux, macOS and Windows, with the commands that the exam guide gives IT. |
 
 The nightly and weekly runs never deploy and block no pull request. A red `heads` job means that a pin is behind its branch, and the failed run is how the owner hears of it. A red `follow-branches` job means that the pins cannot move to the branch tips yet. A red weekly run means that a test fails at the pins, or that `main` would change or break the demo site.
 
 ## The fast tier
 
 The `source` job of `examples-pages.yml` runs `npm test` and the Python unit tests. It needs no Quarto, no browser and no download, and takes about two minutes. A pull request that changes `repos.json`, `setup-feedback-integration.py` or `test-package.py` also builds the package and runs the tests of every part (`--test`, about 15 minutes). The browser tests stay manual.
+
+When `examples-pages.yml` builds the package, it also checks the licence notices inside the built `ctm-assessment.zip` (`tools/ci/check-distributed-notices.py`). A file that a part's NOTICE lists under "Vendored and derived files" needs the licence texts that its entry names, in the ZIP. The Anthropic SDK bundle, Sortable, `coi-serviceworker.js`, JSXGraph and MathJax must be named in a NOTICE in their own extension folder, or in the package NOTICE. The build fails otherwise.
+
+Python on Windows reads a file with the Windows code page unless the script names UTF-8, and that code page cannot read every letter of a Norwegian course. The scripts that build, install and test the package name UTF-8 for every text file they open; `tests/test_package_on_windows.py` fails on one that does not. On your own machine, `python scripts/setup-feedback-integration.py --test-package` runs the package test that the Windows job runs.
 
 The asset contract checks (`assets*.yml`) run on every pull request. The offline server, the JSXGraph renderer calibration and `similar-problems.yml` run on the pull requests that touch their files.
 

@@ -1,8 +1,8 @@
 name: Draft documentation
 
 # Builds docs/draft with the package from this same commit and checks it: the build (a CTM filter warning fails it), the tests of the
-# documentation, the public-text check, Vale, an offline link check and, nightly or for a pull request that carries the label
-# docs-smoke, the browser smoke test (live Python, STACK and JSXGraph blocks on real pages).
+# documentation, the test of the examples site's source panel filter, the public-text check, Vale, an offline link check and, nightly
+# or for a pull request that carries the label docs-smoke, the browser smoke test (live Python, STACK and JSXGraph blocks on real pages).
 # This workflow publishes nothing and writes nothing: every job has read-only permissions. The documentation is published only by
 # examples-pages.yml, from main, together with the examples site (it calls this workflow for the build, then uploads the one
 # GitHub Pages artifact; there it runs only the build and the tests). If a docs job fails on main, the examples site is still deployed
@@ -82,6 +82,12 @@ jobs:
         env:
           CTM_DOCS_REQUIRE_BUILD: '1'
         run: python -m unittest discover -s docs/draft/_tools/tests
+      # The examples site's own source panel filter (_filters/example-source.lua) needs Quarto for its test, and only this job has
+      # Quarto on every pull request (examples-pages.yml renders the examples site on main and for a re-pin).
+      - name: Test the source panel filter of the examples site
+        env:
+          CTM_REQUIRE_QUARTO: '1'
+        run: python -m unittest discover -s tests -p 'test_example_source_filter.py'
       # Only the tests of the documentation text; the others of this file check the package's own files and have their own workflows.
       - name: Public text (nothing removed comes back), including the generated pages
         if: ${{ !inputs.light }}

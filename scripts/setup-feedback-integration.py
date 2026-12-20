@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -91,6 +92,29 @@ def source_inventory(folder):
     return inventory
 
 
+def drop_bytecode(folder):
+    """Remove every `__pycache__` folder and `.pyc` file under a snapshot.
+
+    The inventory comparison leaves bytecode out (component tests may write
+    it), and Python reads bytecode even with PYTHONDONTWRITEBYTECODE set: a
+    `__pycache__` entry whose header fits the source, or a `.pyc` without a
+    source, would run instead of the pinned code. Symlinks are removed, never
+    followed."""
+    for current, folders, files in os.walk(folder):
+        here = Path(current)
+        for name in list(folders):
+            if name == '__pycache__':
+                path = here / name
+                if path.is_symlink():
+                    path.unlink()
+                else:
+                    shutil.rmtree(path)
+                folders.remove(name)
+        for name in files:
+            if name.endswith('.pyc'):
+                (here / name).unlink()
+
+
 def commit_inventory(repo, sha):
     """{path: Git blob id} of the commit's tree as GitHub lists it, or None when
     that list cannot be had. It is the inventory that does not live in the cache:
@@ -124,10 +148,11 @@ def snapshot(repo, sha, cache):
     # the pinned source is); otherwise it is fetched again.
     elif marker.exists():
         try:
-            recorded = json.loads(marker.read_text())
+            recorded = json.loads(marker.read_text(encoding='utf-8'))
         except (OSError, ValueError):
             recorded = {}
         if recorded.get('commit') == sha and source_inventory(target) == inventory:
+            drop_bytecode(target)  # never part of the inventory, so never reused
             return target
         if recorded.get('commit') == sha:
             print(f'Cached source of {repo} @ {sha[:12]} differs from the commit; fetching it again.', flush=True)
@@ -142,7 +167,7 @@ def snapshot(repo, sha, cache):
         if inventory is not None and source_inventory(temp) != inventory:
             raise RuntimeError(f'The downloaded source of {repo} @ {sha[:12]} does not match the commit\'s file list on GitHub')
         # Do not treat generated metadata as part of upstream source.
-        (temp / SNAPSHOT_MARKER).write_text(json.dumps({'repository': repo, 'commit': sha}))
+        (temp / SNAPSHOT_MARKER).write_text(json.dumps({'repository': repo, 'commit': sha}), encoding='utf-8')
         if target.exists():
             shutil.rmtree(target)  # A different commit with the same short name, a partial copy or a copy that differs: replaced only now that the new one is complete.
         temp.rename(target)
@@ -166,7 +191,7 @@ def tracked_extensions(source, local, own):
     if local:
         files = subprocess.check_output(['git', '-C', str(source), 'ls-files', '_extensions'], text=True).splitlines()
     else:
-        files = [str(p.relative_to(source)) for p in (source / '_extensions').rglob('*') if p.is_file()] if (source / '_extensions').is_dir() else []
+        files = [p.relative_to(source).as_posix() for p in (source / '_extensions').rglob('*') if p.is_file()] if (source / '_extensions').is_dir() else []
     shipped = set()
     for name in files:
         parts = Path(name).parts
@@ -197,6 +222,19 @@ def extension_folders(config):
     return folders
 
 
+def check_native_notices(script, folder):
+    """Use the installed extension's checks on the files students will receive, including cached copies."""
+    stage = runpy.run_path(str(script))
+    stage['check_licence_texts'](folder)
+    pin = json.loads((script.parent / 'native' / 'release.json').read_text(encoding='utf-8'))
+    record = (folder / pin['record']).read_bytes()
+    if hashlib.sha256(record).hexdigest() != pin['recordSha256']:
+        raise ValueError('The runtime release record differs from the installed STACK release')
+    if (folder / 'SOURCE-OFFER.txt').read_text(encoding='utf-8') != stage['source_offer'](pin, json.loads(record)):
+        raise ValueError('The runtime source offer differs from the installed STACK release')
+    return folder
+
+
 def stage_stack_native(extensions_root, workspace, given=None):
     """The staged Maxima runtime (the release that ctm-stack's native/release.json names) that the tests' native STACK cards
     use, or None when the packaged ctm-stack has no native staging. Since 1.0
@@ -208,12 +246,12 @@ def stage_stack_native(extensions_root, workspace, given=None):
         return None
     given = given or os.environ.get('CTM_STACK_NATIVE_PACKAGE')
     if given:
-        return Path(given).resolve()
+        return check_native_notices(script, Path(given).resolve())
     native = extensions_root / 'ctm-stack' / 'native'
-    key = hashlib.sha256(b''.join((native / name).read_bytes() for name in ('release.json', 'stack-pin.json'))).hexdigest()[:16]
+    key = hashlib.sha256(script.read_bytes() + b''.join((native / name).read_bytes() for name in ('release.json', 'stack-pin.json'))).hexdigest()[:16]
     target = workspace / 'stack-native' / key
     if (target / '.ctm-staged').is_file():
-        return target
+        return check_native_notices(script, target)
     if target.exists():
         shutil.rmtree(target)  # an interrupted staging
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -221,7 +259,8 @@ def stage_stack_native(extensions_root, workspace, given=None):
     if temp.exists():
         shutil.rmtree(temp)
     run([sys.executable, script, '--download', '--output', temp])
-    (temp / '.ctm-staged').write_text(key + '\n')
+    check_native_notices(script, temp)
+    (temp / '.ctm-staged').write_text(key + '\n', encoding='utf-8')
     temp.rename(target)
     return target
 
@@ -298,14 +337,14 @@ def check_one_home(extensions, extensions_root):
             for path in sorted((extensions_root / folder).rglob('*')):
                 if not path.is_file():
                     continue
-                where = f'{folder}/{path.relative_to(extensions_root / folder)}'
+                where = f'{folder}/{path.relative_to(extensions_root / folder).as_posix()}'
                 if path.suffix == '.whl':
                     problems.append(f'{where} is a wheel outside ctm-checkers')
                     continue
                 if CHECKER_DEFINITIONS.search(path.read_bytes()):
                     problems.append(f'{where} defines checker code')
     for folder in extensions.get('math-exercise', []):
-        extra = sorted(str(path.relative_to(extensions_root / folder)) for path in (extensions_root / folder).rglob('*.py')
+        extra = sorted(path.relative_to(extensions_root / folder).as_posix() for path in (extensions_root / folder).rglob('*.py')
                        if path.name not in MATH_EXERCISE_PYTHON or path.parent != extensions_root / folder)
         problems += [f'{folder}/{path} is Python besides the approved component authoring wrappers' for path in extra]
     if problems:
@@ -424,14 +463,18 @@ def main():
     parser.add_argument('--review-refs', default='{}', help='Explicit JSON dependency SHA map for coordinated review builds; normal defaults stay unchanged')
     parser.add_argument('--source', action='append', default=[], metavar='NAME=PATH', help='Use a local Git checkout for a repository; record SHA and dirty files')
     parser.add_argument('--package-only', action='store_true', help='Build the installable package only, without rendering the example site (course installs; used by install-project.py)')
+    parser.add_argument('--test-package', action='store_true', help='Build the installable package as --package-only does, write it as a ZIP and install that ZIP into fresh courses with scripts/test-package.py (the package test without the example site, as on Windows)')
     parser.add_argument('--test', action='store_true', help='Run repository and common-page tests after rendering')
     parser.add_argument('--browser', action='store_true', help='Also run real Chromium/Pyodide/Monaco smoke tests (requires Playwright browser)')
     args = parser.parse_args()
     if args.package_only and (args.test or args.browser):
         raise SystemExit('--package-only cannot be combined with --test or --browser (they test the rendered site).')
+    if args.test_package and (args.package_only or args.test or args.browser):
+        raise SystemExit('--test-package builds and tests the package without the example site; it cannot be combined with --package-only, --test or --browser.')
+    package_only = args.package_only or args.test_package
     if args.only and not args.update_pins:
         raise SystemExit('--only selects the repositories that --update-pins re-pins; use it with --update-pins.')
-    config = json.loads((TEMPLATE / 'repos.json').read_text())
+    config = json.loads((TEMPLATE / 'repos.json').read_text(encoding='utf-8'))
     if args.keep_pins is not None and len(args.keep_pins) > 1:
         raise SystemExit('--keep-pins is given once, with the names separated by commas: a second flag must not replace or widen the first.')
     keep = {name.strip() for name in ((args.keep_pins or [''])[0]).split(',') if name.strip()}
@@ -482,7 +525,7 @@ def main():
                                  'merge the pinned work first or change the branch in repos.json.')
             print(f'{name}: {old or "unpinned"} -> {sha}')
             spec['commit'] = sha
-        (TEMPLATE / 'repos.json').write_text(json.dumps(config, indent=2) + '\n')
+        (TEMPLATE / 'repos.json').write_text(json.dumps(config, indent=2) + '\n', encoding='utf-8')
         print('Updated integration/feedback/repos.json. Now run: python scripts/setup-feedback-integration.py --test --browser')
         return
     quarto_version = subprocess.check_output(['quarto', '--version'], text=True).strip()
@@ -547,7 +590,7 @@ def main():
     distribution = workspace / 'ctm-assessment'
     if distribution.exists():
         shutil.rmtree(distribution)  # Generated package inside the marked workspace only.
-    if args.package_only:
+    if package_only:
         # Course installs need only the extensions: no example site, no example
         # assets to download. The files and their record are the same as in a
         # full build, which copies the site's _extensions into the package.
@@ -561,7 +604,7 @@ def main():
         if (ROOT / 'feedback').is_dir():
             shutil.copytree(ROOT / 'feedback', site / 'feedback')
         shutil.copytree(ROOT / 'assets', site / 'assets')
-        for name, spec in json.loads((ROOT / 'assets/sources.json').read_text()).items():
+        for name, spec in json.loads((ROOT / 'assets/sources.json').read_text(encoding='utf-8')).items():
             asset = site / 'assets' / name
             if not asset.exists():
                 download(spec['url'], asset)
@@ -581,7 +624,7 @@ def main():
                                  'repos.json expects it (check the pin or the branch).')
             destination = extensions_root / folder
             shutil.copytree(extension, destination, ignore=build_files)
-            hashes[folder] = {str(p.relative_to(destination)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(destination.rglob('*')) if p.is_file()}
+            hashes[folder] = {p.relative_to(destination).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(destination.rglob('*')) if p.is_file()}
     produce_native_authoring(sources, extensions_root, hashes)
     # The one deliberate shared copy (ctm-libs' bootstrap in every component)
     # stays byte-identical; copies that moved into ctm-libs are gone.
@@ -613,8 +656,8 @@ def main():
         if foreign:
             raise SystemExit(f'{name} ships its own copy of {", ".join(foreign)}; use the pinned component instead.')
     result = {'version': package_version(), 'quarto': quarto_version, 'quarto_required': config['quarto'], 'follow_branches': args.follow_branches, 'repositories': revisions, 'extension_sha256': hashes}
-    (workspace / 'resolved-repos.json').write_text(json.dumps(result, indent=2) + '\n')
-    if not args.package_only:
+    (workspace / 'resolved-repos.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+    if not package_only:
         shutil.copy2(workspace / 'resolved-repos.json', site / 'resolved-repos.json')
         run(['quarto', 'render'], cwd=site, env=base_env)
         # Build a single installable distribution with one copy of each dependency.
@@ -623,9 +666,18 @@ def main():
     # `quarto add` installs only _extensions/: keep the record with the umbrella.
     shutil.copy2(workspace / 'resolved-repos.json', distribution / '_extensions' / 'ctm-assessment' / 'resolved-repos.json')
     shutil.copy2(ROOT / 'LICENSE', distribution / 'LICENSE')
-    if args.package_only:
+    if package_only:
         print('Package:', distribution)
         print('Revision and file record:', workspace / 'resolved-repos.json')
+        if args.test_package:
+            # The ZIP is the archive that `quarto add <URL>` installs on every system, Windows included.
+            # test-package.py reads ctm-checkers' example STACK question and installs the last standalone
+            # ai-feedback (0.8.1) next to the package.
+            archive_zip = shutil.make_archive(str(workspace / 'ctm-assessment'), 'zip', root_dir=distribution)
+            legacy = snapshot(*LEGACY_AI_FEEDBACK, cache)
+            env = dict(base_env, CTM_CHECKERS_SOURCE=str(sources['ctm-checkers']),
+                       CTM_LEGACY_AI_FEEDBACK=str(legacy / '_extensions' / 'ai-feedback'))
+            run([sys.executable, ROOT / 'scripts/test-package.py', archive_zip], env=env)
         return
     archive = shutil.make_archive(str(workspace / 'ctm-assessment'), 'gztar', root_dir=distribution)
     shutil.copy2(archive, site / '_site' / 'ctm-assessment.tar.gz')
@@ -645,7 +697,7 @@ def main():
                    CTM_LIBS_EXTENSION=str(libs),
                    CTM_CHECKERS_EXTENSION=str(extensions_root / 'ctm-checkers'), CTM_CHECKERS_SOURCE=str(sources['ctm-checkers']))
         checker_extension = extensions_root / 'ctm-checkers'
-        checker_manifest = json.loads((checker_extension / 'checkers.json').read_text())
+        checker_manifest = json.loads((checker_extension / 'checkers.json').read_text(encoding='utf-8'))
         env['CTM_CHECKERS_WHEEL'] = str(checker_extension / checker_manifest['wheel'])
         env['CTM_VARIANTS_NATIVE'] = str(checker_extension / 'native-authoring')
         # math-exercise's equivalence tests render pages with ::: {.equiv} cells, which need ctm-stack (helpers/ctm-stack.mjs reads this).
@@ -659,7 +711,11 @@ def main():
         if args.test:
             legacy = snapshot(*LEGACY_AI_FEEDBACK, cache)
             env['CTM_LEGACY_AI_FEEDBACK'] = str(legacy / '_extensions' / 'ai-feedback')
-            run(['python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'], cwd=ROOT, env=env)
+            # Quarto skips a fixture project nested under the hidden workspace
+            # and can select the examples website above it instead.
+            with tempfile.TemporaryDirectory(prefix='ctm-package-tests-') as temp:
+                run(['python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'],
+                    cwd=ROOT, env=dict(env, TMPDIR=temp, TEMP=temp, TMP=temp))
             run(['python', ROOT / 'scripts/test-package.py', archive, archive_zip], env=env)
             run(['python', sources['ctm-libs'] / 'scripts/sync-feedback-defaults.py', '--check'], env=env)
             run(['python', sources['ctm-libs'] / 'scripts/check-locales.py'], env=env)

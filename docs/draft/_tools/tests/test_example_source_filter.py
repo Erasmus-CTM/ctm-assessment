@@ -1,5 +1,6 @@
 """The example-source filter shows the source under each live block, and only there."""
 import html
+import json
 import re
 import shutil
 import subprocess
@@ -200,6 +201,10 @@ Q: Print 2*3.
 ```{pyodide-python}
 print(1)
 ```
+
+```{#angle .math-exercise label="\\\\alpha" note="a\\\\\\"b\\\\"}
+Q: Name the angle.
+```
 '''
 
 
@@ -223,6 +228,18 @@ class ExampleSourceDotForm(unittest.TestCase):
     def test_the_python_exercise_keeps_its_dot_form(self):
         self.assertIn('```{.py-exercise #area}\nQ: Print 2*3.\n```', self.text)
         self.assertNotIn('```{py-exercise', self.text)
+
+    def test_backslashes_and_quotes_in_attributes_are_shown_as_pandoc_reads_them(self):
+        # The author wrote label="\\alpha" (the value \alpha) and note="a\\\"b\\" (the value a\"b\, ending in a backslash).
+        opening = re.search(r'```(\{[^\n]*\})\nQ: Name the angle\.', self.text)
+        self.assertIsNotNone(opening, 'the block with backslashes in its attributes has no source')
+        self.assertIn('label="\\\\alpha"', opening.group(1))
+        self.assertIn('note="a\\\\\\"b\\\\"', opening.group(1))
+        # Read back by Pandoc, the shown fence line gives the values the author wrote.
+        shown = subprocess.run(['quarto', 'pandoc', '-f', 'markdown', '-t', 'json'], input='```' + opening.group(1) + '\nx\n```\n',
+                               capture_output=True, text=True, check=True)
+        attributes = dict(json.loads(shown.stdout)['blocks'][0]['c'][0][2])
+        self.assertEqual(attributes, {'label': '\\alpha', 'note': 'a\\"b\\'})
 
     def test_the_older_form_and_pyodide_cells_are_shown_as_before(self):
         self.assertIn('```{math-exercise}\nQ: Add 1+2.\n```', self.text)

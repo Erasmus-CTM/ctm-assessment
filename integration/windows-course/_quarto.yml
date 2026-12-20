@@ -1,0 +1,19 @@
+# A small course for the Windows check (.github/workflows/package-on-windows.yml):
+# scripts/install-project.py installs the package into it and Quarto renders it.
+# The text has Norwegian letters, an accented capital and typographic quotes, whose
+# UTF-8 bytes Windows reads wrongly (or not at all) when a file is opened without
+# naming UTF-8. The pages have one cell of each component, in a subfolder too.
+project:
+  type: website
+
+lang: nb
+
+filters:
+  - ctm-assessment
+
+website:
+  title: "Øvingskurs – «Á» og ”sitat”"
+  sidebar:
+    contents:
+      - index.qmd
+      - pages/uke1.qmd

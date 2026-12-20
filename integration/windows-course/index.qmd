@@ -1,0 +1,34 @@
+---
+title: "Øvingskurs"
+---
+
+Et lite kurs med én celle av hver komponent. Svar med eksakte verdier – «Á» og ”sitat”.
+
+::: {.ai-feedback}
+Forklar hva halvparten av 1 er.
+:::
+
+```{.math-exercise}
+#| label: to-pluss-to
+#| context: none
+Regn ut 2+2: _[4]
+```
+
+```{.py-exercise}
+#| label: returner-to
+#| task: Returner to.
+def svar():
+    return 0
+## TESTS ##
+assert svar() == 2
+```
+
+```{pyodide-python}
+#| task: Skriv ut to.
+print("Ærlig talt: ”to”")
+```
+
+```{.jsxgraph width="400" height="250"}
+var board = JXG.JSXGraph.initBoard(BOARDID, {boundingbox: [-2,2,2,-2]});
+board.create('circle', [[0,0],1]);
+```

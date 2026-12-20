@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- Formulas in feedback display online and offline. Python tests can explain what a function returned. Maths exercises can give a hint or ask students to solve a problem without particular functions. The exam package checks the licence texts and source offer for Maxima. This update includes ctm-libs `0c21aa4`, ctm-checkers `d3a698d`, py-exercise `a14721f`, math-exercise `7963696`, ctm-stack `bbe53e3` and pyodide-interaktiv `d1fc04a`.
+
+- The package is now tested on Windows, where most teachers build their courses. `package-on-windows.yml` runs on a pull request that changes the pins, the package build, `test-package.py`, `install-project.py` or the extension `ctm-assessment`. With Quarto 1.8.27 it builds the package and installs its ZIP into fresh courses (`python scripts/setup-feedback-integration.py --test-package`, which also runs on any other system). Then it installs the package into a small Norwegian course (`integration/windows-course/`) with `install-project.py` and renders it. The scripts that build, install and test the package now read and write every text file as UTF-8, so a course text with letters such as Á or a closing quote ” no longer depends on the Windows code page; the same holds for `tools/ci/review-dependencies.py`, which reads the commit message of a pull request. The file record in `resolved-repos.json` and the package test name files with forward slashes on every system, so a build on Windows records the same names as one on Linux and its checks compare the same paths. After a release tag, a read-only job downloads the exam ZIP from the release and checks it against its `SHA256SUMS` on Linux, macOS and Windows, with the commands the exam guide gives IT, and checks that this `SHA256SUMS` is the one of the build that passed the tests.
+
+- The exam ZIP workflow tests the page that mixes a notebook cell, two Python exercises and three maths exercises in three orders: the notebook first (`integration/p13-worker/`), the maths exercises first and interleaved (`integration/p13-worker-maths-first/`), and the Python exercises first with the notebook last (`integration/p13-worker-python-first/`). `tools/p13-shared-worker.mjs` finds each cell by its component and label instead of its place on the page, and runs each page with and without isolation headers. Every run expects the same six results before and after **Stop**. At the end of a round the only worker still running, besides the notebook's and the editor's, must be the ordinary maths worker that the page started when it loaded, so a Python or custom maths worker left behind is found whatever its name. The report records the measured results and the number of exercise workers left (tests and CI only, no change to the package).
+
+- The package build checks the licence notices inside `ctm-assessment.zip` (`tools/ci/check-distributed-notices.py`, run by `examples-pages.yml` after the build). Every file that a component's NOTICE lists under "Vendored and derived files" must come with the licence texts that its entry names, and the Anthropic SDK bundle, Sortable, `coi-serviceworker.js`, JSXGraph and MathJax, wherever the ZIP holds them, must be named in a NOTICE inside their own extension folder: as an entry of its "Vendored and derived files" section when it has one. The package's own notices count only for an extension folder that ships no NOTICE, such as jsxgraph's. The package's NOTICE now names the JSXGraph files that the jsxgraph extension carries (`resources/js/jsxgraphcore.js` and `resources/css/jsxgraph.css`, JSXGraph 1.14.2, LGPL-3.0-or-later or MIT, with both texts in `resources/upstream/`), which no NOTICE named before.
+
+- The source shown under an example keeps backslashes in the options of its opening line, such as a TeX name (`label="\\alpha"`) or a value that ends in a backslash, so the copied line gives the same options. This holds on the examples page and in the documentation. The tests of both filters render such a page on every pull request (`docs-draft.yml`).
+
+- The notes for the coming 1.0.0 describe each change without internal tracking codes, and `tests/test_public_text.py` keeps such codes and dated review labels out of current text (no change to the package).
+
+- The reference now explains diagrams as feedback context ("The same learning context in all four integrations" in `docs/reference.md`): a JSXGraph board listed in `context` as `jsxgraph:BOARD-ID` sends its current picture and state with a feedback request, and a prompt prepared for copying shows the picture with a download link. Only an exercise that deliberately starts from a draft sets `initial-values`; other mathematics exercises start empty. This replaces the separate note on copyable source and diagram context. The exam ZIP guide gives the current lock and the steps to re-pin it instead of a list of earlier locks. Tests check that no guide keeps a dated approval or decision note, in whatever word order ("Approved by … on 16 October", "(AC, 23 Oct 2026)", "(25 Oct; binding)"), and that the guide names the lock recorded in `integration/p13-complete-assets.json`. The dated designs that `docs/README.md` lists under "Project records" keep their dates.
+
+- A pull request's exam ZIP build now uses the component commits that its `CTM-Review-Refs` trailer names, for math-exercise, py-exercise, ctm-checkers, ctm-stack and JSXGraph. The build stops if the trailer names ctm-libs or pyodide-interaktiv, which must stay at the pins that the exam lock records, or ctm-assessment, which is the pull request's own checkout (the guard now says so before the first build), and a release tag always builds from the pins. `exam-evidence.json` names the component commits that the build installed, read from the course's `resolved-repos.json`, and lists under `review_refs` those that differ from the pins, so the evidence of a pull request built from review commits no longer names the pinned ones. `docs/exam-site-zip.md` explains this.
+
+- A cached copy of a component is cleared of Python bytecode (`__pycache__` folders and `.pyc` files) before the builder reuses it, so `scripts/setup-feedback-integration.py --test` always runs the pinned source and never bytecode left in the cache.
+
+- Interactive Python cells can be written ` ```{.pyodide-python} ` (with the dot), which newer Quarto renders without sending the page to Jupyter. Cells written the older way keep working, and changing a cell to the dot form keeps its label and the students' saved code. The notebook uses pyodide-interaktiv `2e3516b2`, which reads both forms.
+
+- Feedback uses the course’s local KaTeX files when available. Other pages keep formulas readable as TeX without loading a remote feedback module.
+
 - Notebook downloads include reference tables and printed examples. Values stay under the right headings, and students can distinguish absolute values from norms. Feedback keeps derivative signs in the teacher’s instructions.
 
 - Selecting a progress number brings the question heading and instructions into view when the exercise has its own short section. Keyboard focus stays on the exercise.
@@ -204,7 +226,7 @@ Towards **1.0.0**:
 - **JSXGraph from upstream:** the package pins jsxgraph/jsxgraph-quarto
   5cd0d1e (`main`), upstream's merge of the fixes proposed from the fork
   (upstream #2). Its tree equals the fork pin 49a1c7d, so no shipped byte
-  changes (D8, M14). An upstream release tag on it is still needed for 1.0.0.
+  changes. An upstream release tag on it is still needed for 1.0.0.
 - **Offline exam website:** a third page, **Exercises** (a math-exercise and a
   py-exercise on the shared worker), graded in CI with every external request
   refused and served by the ZIP's own `serve.py`
@@ -213,29 +235,29 @@ Towards **1.0.0**:
   the accepted ZIP to the GitHub release. New [SEB guide](docs/exam-seb.md)
   for exam IT with AC's manual check form.
 - **Offline server** (`scripts/serve-offline.py`, shipped as `serve.py`):
-  HTTP/1.1 keep-alive with an idle timeout, one digest per file version (M17),
-  and asset headers at any path prefix (R-03).
+  HTTP/1.1 keep-alive with an idle timeout, one digest per file version,
+  and asset headers at any path prefix.
 - **Release chain:** `release-check.py` requires the version's CHANGELOG
-  section to name every pin (M6); `--remote` requires a release tag on every
-  pinned commit and agreeing component CI pins (H3) and writes the release
+  section to name every pin; `--remote` requires a release tag on every
+  pinned commit and agreeing component CI pins and writes the release
   manifest, attached to the release. `install-project.py --release` binds a Git
-  checkout to the clean tag (R-04). Cached component sources are reused only
-  while they match the inventory recorded at extraction (R-01).
+  checkout to the clean tag. Cached component sources are reused only
+  while they match the inventory recorded at extraction.
 - **Removed:** the review-ref and option alias `ai-feedback` for ctm-libs
   (accepted until 0.13), `--refresh` and the one-off workflow
-  `current-closure-store-d2.yml` (L8, M24).
+  `current-closure-store-d2.yml`.
 - **Components for review** (branches `claude/nice-dirac-uz5r4x`, named by
   this branch's `CTM-Review-Refs` trailer; the package re-pins them when they
   merge):
-  - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic
-    (GR-1); learner answers admitted by token, no Python evaluation (A-01/M3).
-  - ctm-libs: bounded AI feedback streams with an explicit end (P01, P02);
-    `ctm-assessment: exam: true` (M18), set by the generated exam profile; a
-    local build stops at STACK questions (X-2); one installation per page by
-    code identity (B1).
-  - math-exercise: a restored practice key is computed again (GR-4); every
-    answer field has an accessible name (UX-1).
-  - ctm-stack: native Maxima is the online default (D4), after a SymPy/Maxima
+  - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic;
+    learner answers admitted by token, no Python evaluation.
+  - ctm-libs: bounded AI feedback streams with an explicit end;
+    `ctm-assessment: exam: true`, set by the generated exam profile; a
+    local build stops at STACK questions; one installation per page by
+    code identity.
+  - math-exercise: a restored practice key is computed again; every
+    answer field has an accessible name.
+  - ctm-stack: native Maxima is the online default, after a SymPy/Maxima
     parity check over the example questions; runtime-v3 staging ships in the
     extension; the package tests stage it and render a default-CAS card. Native
     Maxima offers a question's Moodle deployed seeds first. A "Native STACK"
@@ -381,7 +403,7 @@ Towards **1.0.0**:
   standalone pyodide-interaktiv, the `ctm-assessment:` saving, export, progress,
   storage, asset and variant keys, the languages per component, and what a
   build without AI feedback needs; no release is claimed before one is tagged.
-- Complete consolidation U3c: ctm-libs no longer ships the ai-feedback
+- Complete consolidation: ctm-libs no longer ships the ai-feedback
   extension alias. Keep pyodide-interaktiv's standalone forwarder outside
   the package, and retain the stale-version check with migration advice.
   Tests use `CTM_LIBS_EXTENSION` for shared feedback files.

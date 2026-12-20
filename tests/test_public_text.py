@@ -145,7 +145,9 @@ CITES_REVIEW = re.compile(
     r"(?i:\baudit(?:'s| found| of| finding| report| repository| text)\b|\b(?:private|independent|outside|security) audit\b)"
     r"|\b" + BARE_MONTH + r"\b(?: \d{1,4})? [Aa]udit\b|\b" + MONTH + r" \d{1,4} [Aa]udit\b"
     r"|\b\d{1,2} " + MONTH + r"\w* [Aa]udit\b"
-    r"|(?i:\b(?:an|the|this|that) audit\b(?! (?:script|function|restart|acknowledg|log|trail|entry|record|event|mode|flag|field)))")
+    r"|(?i:\b(?:an|the|this|that) audit\b(?! (?:script|function|restart|acknowledg|log|trail|entry|record|event|mode|flag|field)))"
+    # an audit labelled by an ISO date or a part number ("Audit 2030-01-02, part 2: ...", "part 2 of the audit")
+    r"|(?i:\baudit,? (?:of |on )?\d{4}-\d{2}-\d{2}\b|\b\d{4}-\d{2}-\d{2},? audit\b|\baudit,? part \d+\b|\bpart \d+ of the audit\b)")
 # A review named by a code or a date. Case matters here: the codes are capital letters.
 REVIEW_CODE = re.compile(
     r"\breviews? (?:of )?[A-Z]\d+[a-z]?\b"
@@ -171,6 +173,24 @@ def breach(line):
     return None
 
 
+# Finding codes in parentheses, "(F98)" or "(P98, P99)", and in the CHANGELOG's coming release any code of a review in
+# parentheses ("(QQ-1)", "(Q8, Z24)"). "(P13)" alone is the name of the offline exam site here ("the exam site (P13)"), not a
+# code. The CHANGELOG sections of released versions are history and are not checked; in README, CHANGELOG and the documentation
+# "audit" is used only for the offline checker's request audit (its function, prefix and binding).
+FINDING_CODES = re.compile(r'\((?!P13\))[FNP]\d{2}(?:(?:, ?|/| and )[FNP]\d{2})*\)')
+LISTED_CODE = r'(?:' + CODE + r'|(?<![-\w])[A-Z]-\d{1,2})'
+REVIEW_CODES = re.compile(r'\((?!P13\))' + LISTED_CODE + r'(?:(?:, ?|/| and )' + LISTED_CODE + r')*\)')
+PROSE_AUDIT = re.compile(r'(?i:\baudits?\b)(?! (?:script|function|prefix|binding|restart|acknowledg|log|trail|entry|record|event|mode|flag|field))')
+
+
+def current_lines(path):
+    """(number, line) of the text that describes the code now: the CHANGELOG up to its first released version."""
+    for number, line in enumerate(path.read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+        if path.name == 'CHANGELOG.md' and path.parent == ROOT and re.match(r'## \d', line):
+            return
+        yield number, line
+
+
 def tracked_text_files():
     try:
         names = subprocess.run(['git', 'ls-files'], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split('\n')
@@ -190,7 +210,9 @@ class NoReviewCitations(unittest.TestCase):
                       'as in review X1 Y2', 'the reviews Q9 and Q9b', 'the review of Q3', 'a Q1 review note', 'see Q2 S4', 'Q2b M7',
                       'M9 of the 4 Apr review', 'the step-7 review', 'a round-4 review', 'the review findings', 'the design record says',
                       'an independent model review', 'per finding H1', 'fixes M2 from the review', 'after the review, H1 and M2 are fixed',
-                      'an audit', 'the audit asked for this', 'see the ctm-xaudits repo', 'in the private repository'):
+                      'an audit', 'the audit asked for this', 'see the ctm-xaudits repo', 'in the private repository',
+                      '# Audit 2030-01-02 part 2: Q14 escapes the label', '(audit part 2, Q13)', 'the 2030-01-02 audit',
+                      'part 3 of the audit', 'Audit 2030-01-02, part 4'):
             with self.subTest(cited=cited):
                 self.assertIsNotNone(breach(cited), cited)
         for fine in ('request audit acknowledgement timeout', 'window.__storeAudit = {depth: 0}', 'an audited context route', 'the audit script runs first',
@@ -217,6 +239,47 @@ class NoReviewCitations(unittest.TestCase):
                     found.append(f'{path.relative_to(ROOT)}:{number}: {why}')
         self.assertEqual(found, [])
 
+    def test_the_code_rules_find_finding_codes_and_leave_other_parentheses_alone(self):
+        for cited in ('streams with an explicit end (P98, P99);', 'escapes the label (F98).', '(N97)', '(F96/F95)'):
+            with self.subTest(cited=cited):
+                self.assertRegex(cited, FINDING_CODES)
+        for cited in ('(QQ-1)', '(Q8, Z24)', '(Z-07/Q3)', '(Q4)', '(ZZ-9)', '(Z-8)'):
+            with self.subTest(cited=cited):
+                self.assertRegex(cited, REVIEW_CODES)
+        for fine in ('(F1 key)', '(P13 lock)', 'section F98 of the form', '(A4 paper)', '(UTF-8)', '(BSD-3)', '(H1 heading)', '(page 12)',
+                     'the exam site (P13)'):
+            with self.subTest(fine=fine):
+                self.assertNotRegex(fine, FINDING_CODES)
+                self.assertNotRegex(fine, REVIEW_CODES)
+        for cited in ('the audit asked for it', 'see Audit 2', 'audits of the code'):
+            with self.subTest(cited=cited):
+                self.assertRegex(cited, PROSE_AUDIT)
+        for fine in ('The same audit function is inserted', 'no early audit prefix', 'an audited context route', 'unaudited documents'):
+            with self.subTest(fine=fine):
+                self.assertNotRegex(fine, PROSE_AUDIT)
+
+    def test_no_current_text_cites_finding_codes(self):
+        this = Path(__file__).resolve()
+        found = []
+        for path in tracked_text_files():
+            if path.resolve() == this:
+                continue
+            for number, line in current_lines(path):
+                for match in FINDING_CODES.finditer(line):
+                    found.append(f'{path.relative_to(ROOT)}:{number}: {match.group(0)}')
+        for number, line in current_lines(ROOT / 'CHANGELOG.md'):
+            for match in REVIEW_CODES.finditer(line):
+                found.append(f'CHANGELOG.md:{number}: {match.group(0)}')
+        self.assertEqual(found, [])
+
+    def test_public_prose_does_not_mention_an_audit(self):
+        found = []
+        for path in TEXTS:
+            for number, line in current_lines(path):
+                if PROSE_AUDIT.search(line):
+                    found.append(f'{path.relative_to(ROOT)}:{number}: {line.strip()}')
+        self.assertEqual(found, [])
+
     def test_no_tracked_text_names_a_private_repository(self):
         found = []
         this = Path(__file__).resolve()
@@ -227,6 +290,69 @@ class NoReviewCitations(unittest.TestCase):
                 if PRIVATE_REPOSITORY.search(line):
                     found.append(f'{path.relative_to(ROOT)}:{number}')
         self.assertEqual(found, [])
+
+
+# A guide describes the package as it is now. A dated approval or decision is a work log, which belongs in the CHANGELOG or the git
+# history, not in a guide: "Approved by AC on 16 October 2026", "AC approved this on 16 October 2026", "Approved by AC,
+# 16 October 2026", a heading such as "Decisions (AC, 23 Oct 2026)" and a dated "(25 Oct 2026; binding)". The dated project
+# records that docs/README.md lists under "Project records" keep their dates: that index introduces them as decisions at the time
+# they were written.
+DATE = r'(?:\d{1,2}(?:st|nd|rd|th)? ' + MONTH + r'\b|' + MONTH + r' \d{1,2}\b|\d{4}-\d{2}-\d{2}\b)'
+APPROVAL_LOG = re.compile(
+    r'(?i:\bapproved\b)[^.]{0,80}?\b' + DATE
+    # who decided, then when: "(AC, 23 Oct 2026)", "(the owner, 25 Oct; binding)"
+    + r'|\((?:[A-Z]{2,3}|(?i:the owner|the maintainers?)),\s+' + DATE + r'[^)]*\)'
+    # a dated binding decision: "(25 Oct 2026; binding)"
+    + r'|\([^)]*' + DATE + r'[^)]*(?i:\bbinding\b)[^)]*\)|\([^)]*(?i:\bbinding\b)[^)]*' + DATE + r'[^)]*\)')
+
+
+def project_records():
+    """The files that docs/README.md lists under its heading "Project records"."""
+    index = (ROOT / 'docs' / 'README.md').read_text(encoding='utf-8')
+    section = re.search(r'(?m)^## Project records\n(.*?)(?=^## |\Z)', index, re.S)
+    return {(ROOT / 'docs' / link).resolve() for link in re.findall(r'\]\(([^)#\s]+\.md)\)', section.group(1))} if section else set()
+
+
+class CurrentDocumentation(unittest.TestCase):
+    def test_the_approval_log_rule_finds_dated_approvals_only(self):
+        for logged in ('Approved by AC on 16 October 2026, with the clarification', 'approved by the owner on 2026-10-16',
+                       'Approved by two reviewers in the 3 Nov meeting', 'approved by AC on October 16, 2026',
+                       'AC approved this on 16 October 2026', 'Approved by AC, 16 October 2026',
+                       '### 12.11 Approved YAML contract corrections (AC, 25 Oct; binding)', '## 1. Decisions (AC, 23 Oct 2026)',
+                       "## 11. AC's answers (25 Oct 2026; binding)", 'the rule (binding since 2 Nov)', '(the owner, 3 March 2026)'):
+            with self.subTest(logged=logged):
+                self.assertIsNotNone(APPROVAL_LOG.search(logged), logged)
+        for fine in ('Approval by a person stays the default.', 'Variants approved by a teacher are published.',
+                     'approved by a person. On 16 October the page changed', 'the approved lock of 3,230 files',
+                     'Quarto 1.8.27 (released 3 November 2025)', '(UTF-8, 12 lines)', 'a binding (keyboard shortcut) for 3 keys',
+                     'An approved variant keeps its seed.'):
+            with self.subTest(fine=fine):
+                self.assertIsNone(APPROVAL_LOG.search(fine), fine)
+
+    def test_the_project_records_are_read_from_the_documentation_index(self):
+        records = project_records()
+        self.assertIn((ROOT / 'docs' / 'similar-problems.md').resolve(), records)
+        for guide in ('exam-site-zip.md', 'reference.md', 'authoring.md'):
+            self.assertNotIn((ROOT / 'docs' / guide).resolve(), records, guide)
+
+    def test_no_guide_keeps_a_dated_approval_log(self):
+        found = []
+        records = project_records()
+        for path in TEXTS:
+            if path.relative_to(ROOT).parts[0] != 'docs' or path.resolve() in records:
+                continue
+            for match in APPROVAL_LOG.finditer(re.sub(r'\s+', ' ', path.read_text(encoding='utf-8'))):
+                found.append(f'{path.relative_to(ROOT)}: {match.group(0)}')
+        self.assertEqual(found, [])
+
+    def test_the_exam_zip_guide_names_the_lock_of_the_receipt(self):
+        receipt = json.loads((ROOT / 'integration/p13-complete-assets.json').read_text(encoding='utf-8'))
+        text = (ROOT / 'docs/exam-site-zip.md').read_text(encoding='utf-8')
+        self.assertEqual(set(re.findall(r'\b[0-9a-f]{64}\b', text)), {receipt['sha256']},
+                         're-pinned lock: write the SHA-256 of integration/p13-complete-assets.json into docs/exam-site-zip.md')
+        self.assertIn(f'{receipt["files"]:,} files', re.sub(r'\s+', ' ', text))
+        for name, commit in receipt['application_refs'].items():
+            self.assertRegex(re.sub(r'\s+', ' ', text), re.escape(name) + r' `' + commit[:7], name)
 
 
 if __name__ == '__main__':

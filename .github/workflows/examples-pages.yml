@@ -97,6 +97,9 @@ jobs:
           set -o pipefail
           tests=(); [ "${{ github.event_name }}" = push ] || tests=(--test)
           python scripts/setup-feedback-integration.py --review-refs "$CTM_REVIEW_REFS" "${tests[@]}" 2>&1 | tee "$RUNNER_TEMP/build.log"
+      # Every vendored file of the package ZIP is named in a NOTICE that ships with it, with the licence texts that NOTICE names.
+      - name: Check the licence notices inside the built package ZIP
+        run: python tools/ci/check-distributed-notices.py .feedback-workspace/ctm-assessment.zip
       - name: Install Chromium
         if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 5

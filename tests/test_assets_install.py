@@ -232,6 +232,18 @@ class Preparation(unittest.TestCase):
         self.assertIn(b'exam: true', edits["_quarto-exam.yml"].data)
         self.assertEqual(edits[".gitignore"].previous_sha256, assets.digest(b"keep\n"))
 
+    def test_carried_refresh_keeps_existing_exam_storage_and_private_index(self):
+        profile = self.project / "_quarto-exam.yml"
+        profile.write_bytes(b"ctm-assessment:\n  save: answers\n  storage-key: semester-1\n")
+        before = self.state()
+        with patch("urllib.request.build_opener", side_effect=AssertionError("offline")):
+            plan = self.prepare(course_key="renamed-directory")
+        self.assertNotIn(profile.name, [edit.path for edit in plan.profile_plan])
+        self.assertEqual(self.state(), before)
+        self.assertEqual(plan.staged_private_index.read_bytes(), self.index_bytes)
+        self.assertFalse(plan.staged_private_index.is_relative_to(plan.staged_bundle))
+        self.assertEqual(assets.inventory(plan.staged_bundle), self.lock["files"])
+
     def test_repeated_plan_and_noncarried_canonical_build_are_equal(self):
         before = self.state()
         first = self.prepare()
