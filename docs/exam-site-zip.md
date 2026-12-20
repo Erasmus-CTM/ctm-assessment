@@ -98,8 +98,9 @@ For a release tag (`vX.Y.Z`) the accepted ZIP, `SHA256SUMS`, `exam-evidence.json
 `README-IT.txt` are attached to that GitHub release.
 A read-only job then downloads them from the release and checks the ZIP and
 `exam-evidence.json` against `SHA256SUMS` on Linux, macOS and Windows, with the
-commands the IT text gives (`sha256sum`, `shasum`, `certutil`), and checks that
-this `SHA256SUMS` is the one of the accepted build.
+commands that the exam guide (`docs/draft/exams/build-exam-site.qmd`) gives IT
+(`sha256sum`, `shasum`, `certutil`), and checks that this `SHA256SUMS` is the one
+of the accepted build.
 
 Plain LAN HTTP supports Run and terminate/restart Stop; a restart resets Python
 variables but preserves editor text and saved answers. Because the answers are saved in the browser, every candidate
