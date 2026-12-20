@@ -86,6 +86,20 @@ class DistributedNotices(unittest.TestCase):
     def problems(self, files):
         return notices.check(self.zip(files))[0]
 
+    def test_the_runtime_needs_its_own_notices(self):
+        files = good_files()
+        folder = 'course/_ctm-stack-native/'
+        for name in ('release-manifest.json', 'package.json'):
+            files[folder + name] = '{}'
+        missing = self.problems(files)
+        self.assertEqual(len(missing), 7)
+        for message in missing:
+            self.assertIn(folder, message)
+            files[message.split(': ')[-1]] = 'text'
+        self.assertFalse(self.problems(files))
+        files[folder + 'SOURCE-OFFER.txt'] = ' '
+        self.assertIn('SOURCE-OFFER.txt', str(self.problems(files)))
+
     def test_a_complete_package_passes(self):
         problems, summary = notices.check(self.zip(good_files()))
         self.assertEqual(problems, [])

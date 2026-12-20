@@ -202,6 +202,19 @@ def check(archive_path):
             problems.append(f'No NOTICE in the ZIP has a "{SECTION}" section, so nothing was checked against its licence texts')
         known_problems, seen = check_known_vendored(files, read)
         problems.extend(known_problems)
+        # A course ZIP may also include one or more staged Maxima packages.
+        for marker in sorted(files):
+            if not marker.endswith('/release-manifest.json'):
+                continue
+            folder = marker.rsplit('/', 1)[0] + '/'
+            if folder + 'package.json' not in files:
+                continue
+            for notice in ('LICENSES/ECL-LICENSE.txt', 'LICENSES/LGPL-2.1-or-later.txt',
+                           'LICENSES/Maxima-COPYING.txt', 'LICENSES/GPL-2.0-only.txt',
+                           'LICENSES/GPL-3.0-or-later.txt', 'BUILD-NOTICES.md', 'SOURCE-OFFER.txt'):
+                name = folder + notice
+                if name not in files or not read(name).strip():
+                    problems.append(f'Missing or empty STACK runtime notice: {name}')
     summary = [f'{checked} listed file(s) in {sections_found} "{SECTION}" section(s)',
                f'{len(seen)} known vendored file(s): ' + (', '.join(f'{path} ({what})' for what, path in seen) or 'none')]
     return problems, summary

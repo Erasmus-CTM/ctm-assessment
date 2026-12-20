@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -221,6 +222,19 @@ def extension_folders(config):
     return folders
 
 
+def check_native_notices(script, folder):
+    """Use the installed extension's checks on the files students will receive, including cached copies."""
+    stage = runpy.run_path(str(script))
+    stage['check_licence_texts'](folder)
+    pin = json.loads((script.parent / 'native' / 'release.json').read_text(encoding='utf-8'))
+    record = (folder / pin['record']).read_bytes()
+    if hashlib.sha256(record).hexdigest() != pin['recordSha256']:
+        raise ValueError('The runtime release record differs from the installed STACK release')
+    if (folder / 'SOURCE-OFFER.txt').read_text(encoding='utf-8') != stage['source_offer'](pin, json.loads(record)):
+        raise ValueError('The runtime source offer differs from the installed STACK release')
+    return folder
+
+
 def stage_stack_native(extensions_root, workspace, given=None):
     """The staged Maxima runtime (the release that ctm-stack's native/release.json names) that the tests' native STACK cards
     use, or None when the packaged ctm-stack has no native staging. Since 1.0
@@ -232,12 +246,12 @@ def stage_stack_native(extensions_root, workspace, given=None):
         return None
     given = given or os.environ.get('CTM_STACK_NATIVE_PACKAGE')
     if given:
-        return Path(given).resolve()
+        return check_native_notices(script, Path(given).resolve())
     native = extensions_root / 'ctm-stack' / 'native'
-    key = hashlib.sha256(b''.join((native / name).read_bytes() for name in ('release.json', 'stack-pin.json'))).hexdigest()[:16]
+    key = hashlib.sha256(script.read_bytes() + b''.join((native / name).read_bytes() for name in ('release.json', 'stack-pin.json'))).hexdigest()[:16]
     target = workspace / 'stack-native' / key
     if (target / '.ctm-staged').is_file():
-        return target
+        return check_native_notices(script, target)
     if target.exists():
         shutil.rmtree(target)  # an interrupted staging
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -245,6 +259,7 @@ def stage_stack_native(extensions_root, workspace, given=None):
     if temp.exists():
         shutil.rmtree(temp)
     run([sys.executable, script, '--download', '--output', temp])
+    check_native_notices(script, temp)
     (temp / '.ctm-staged').write_text(key + '\n', encoding='utf-8')
     temp.rename(target)
     return target

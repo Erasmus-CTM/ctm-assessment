@@ -236,18 +236,16 @@ const server = http.createServer((req, res) => {
       await math.nth(8).waitFor({state: 'attached'});
       assert.equal(await math.count(), 9);
       assert.equal(await body.locator('.ai-feedback-math[data-display="true"]').count(), 3);
-      if (mode === 'local') {
-        await body.locator('.katex').nth(8).waitFor({state: 'attached'});
-        assert.equal(await body.locator('.katex').count(), 9);
-        assert.equal(await body.locator('.katex-display').count(), 3);
-      } else {
+      await body.locator('.katex').nth(8).waitFor({state: 'attached'});
+      assert.equal(await body.locator('.katex').count(), 9);
+      assert.equal(await body.locator('.katex-display').count(), 3);
+      if (mode === 'local') assert.deepEqual(remoteMath, []);
+      else {
         assert.equal(mode, 'cdn');
-        assert.equal(await body.locator('.katex').count(), 0);
-        const expressions = await math.allTextContents();
-        assert.equal(expressions[0], String.raw`$\pi \times r^2$`);
-        assert.ok(expressions.every(text => text.trim() && mathReply.includes(text)));
+        for (const url of remoteMath) {
+          assert.ok(url.startsWith('https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/'), url);
+        }
       }
-      assert.deepEqual(remoteMath, []);
     }
     await page.route('https://feedback-test.invalid/v1/chat/completions', async route => {
       if (route.request().method() === 'POST') apiRequest = route.request().postDataJSON();

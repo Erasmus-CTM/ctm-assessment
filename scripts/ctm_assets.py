@@ -1180,7 +1180,7 @@ def write_private_lock(lock: dict, destination: Path) -> Path:
 NPM_SELECTION = {
     "font-awesome": {"files": ("js/all.min.js",)},
     "katex": {"prefixes": ("dist/",),
-              "files": ("dist/katex.mjs", "dist/katex.min.css", "dist/contrib/auto-render.mjs")},
+              "files": ("dist/katex.min.js", "dist/katex.mjs", "dist/katex.min.css", "dist/contrib/auto-render.mjs")},
     "mathjax3": {"prefixes": ("es5/",), "files": ("es5/tex-chtml-full.js",)},
     "monaco-editor": {"prefixes": ("min/",),
                       "files": ("min/vs/loader.js", "min/vs/editor/editor.main.js",
