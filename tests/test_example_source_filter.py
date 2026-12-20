@@ -61,7 +61,7 @@ class AttributeValues(unittest.TestCase):
         shutil.copy(FILTER, work / '_filters' / 'example-source.lua')
         (work / '_quarto.yml').write_text('project:\n  type: default\nfilters:\n  - _filters/example-source.lua\n', encoding='utf-8')
         (work / 'page.qmd').write_text(PAGE, encoding='utf-8')
-        done = subprocess.run([QUARTO, 'render', 'page.qmd', '--to', 'html', '--output-dir', 'out'], cwd=work, capture_output=True, text=True)
+        done = subprocess.run([QUARTO, 'render', '.', '--to', 'html', '--output-dir', 'out'], cwd=work, capture_output=True, text=True)
         if done.returncode:
             raise AssertionError(done.stderr[-2000:])
         page = (work / 'out' / 'page.html').read_text(encoding='utf-8')

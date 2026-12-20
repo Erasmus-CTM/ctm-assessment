@@ -32,6 +32,7 @@ ctm-assessment:
   exam: false       # exam build: no AI feedback or similar problems, local assets required (default false)
   storage-key: my-course  # the course's name in browser storage (default: the site's root path)
   assets: cdn       # browser libraries from jsDelivr (cdn, default) or the site (local)
+  csp: false        # true limits scripts to this site and the library addresses used by CTM
   variants:
     approval: required  # publish only approved question variants (default required; or agent, or optional)
   tab-links: true   # links into tabs and reveals (default true)
