@@ -1,4 +1,8 @@
-"""_filters/example-source.lua: the source panel under an example shows the fence line that the author can copy."""
+"""_filters/example-source.lua: the source panel under an example shows the fence line that the author can copy.
+
+The test needs Quarto only: the filter reads two files of the installed ctm-libs (its feedback switch and the policy
+defaults), and the fixture course holds a small stand-in for them. docs-draft.yml runs it on every pull request with
+CTM_REQUIRE_QUARTO=1, so that a missing Quarto fails it instead of skipping it."""
 import html
 import json
 import os
@@ -12,7 +16,12 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 FILTER = ROOT / '_filters' / 'example-source.lua'
 QUARTO = shutil.which(os.environ.get('QUARTO_BIN', 'quarto'))
-LIBS = os.environ.get('CTM_LIBS_EXTENSION')
+REQUIRED = os.environ.get('CTM_REQUIRE_QUARTO') == '1'
+# The two files of ctm-libs that the filter reads: lua/ctm.lua (AI feedback is on) and feedback/feedback-defaults.yml.
+LIBS_STAND_IN = {
+    'lua/ctm.lua': 'return {settings = {load = function() end}, feedback = {enabled = function() return true end}}\n',
+    'feedback/feedback-defaults.yml': 'max-issues: 3\n',
+}
 
 # label="\\alpha" is the value \alpha (a TeX name); note="a\\\"b\\" is the value a\"b\, which ends in a backslash.
 PAGE = r'''---
@@ -37,14 +46,17 @@ def fence_values(opening):
     return dict(json.loads(read.stdout)['blocks'][0]['c'][0][2])
 
 
-@unittest.skipUnless(QUARTO and LIBS, 'Quarto and CTM_LIBS_EXTENSION (setup-feedback-integration.py --test sets it) are needed')
+@unittest.skipUnless(QUARTO or REQUIRED, 'Quarto is needed')
 class AttributeValues(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not QUARTO:
+            raise AssertionError('Quarto is needed (CTM_REQUIRE_QUARTO=1)')
         work = Path(tempfile.mkdtemp(prefix='ctm-example-source-'))
         cls.addClassCleanup(shutil.rmtree, work, True)
-        # The filter reads the policy defaults and the feedback switch from the installed ctm-libs.
-        shutil.copytree(LIBS, work / '_extensions' / 'ctm-libs')
+        for name, text in LIBS_STAND_IN.items():
+            (work / '_extensions' / 'ctm-libs' / name).parent.mkdir(parents=True, exist_ok=True)
+            (work / '_extensions' / 'ctm-libs' / name).write_text(text, encoding='utf-8')
         (work / '_filters').mkdir()
         shutil.copy(FILTER, work / '_filters' / 'example-source.lua')
         (work / '_quarto.yml').write_text('project:\n  type: default\nfilters:\n  - _filters/example-source.lua\n', encoding='utf-8')

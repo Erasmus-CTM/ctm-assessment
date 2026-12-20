@@ -401,6 +401,14 @@ test('the documentation workflow builds and tests, publishes nothing, and has re
   const code = text.replace(/^\s*#.*$/gm, '');
   assert.doesNotMatch(code, /git push|gh-pages|publish-pages|--remote|github\.token|GITHUB_TOKEN|GH_TOKEN|deployments|environment:|\bpreview\b/);
   assert.match(code, /build\.py --skip-install --profile draft/);
+  // The test of the examples site's _filters/example-source.lua runs on every pull request, after Quarto is set up, and fails
+  // instead of skipping when Quarto is missing.
+  const steps = workflow.jobs.build.steps;
+  const quarto = steps.findIndex(step => String(step.uses).startsWith('quarto-dev/quarto-actions/setup'));
+  const filter = steps.findIndex(step => /-p 'test_example_source_filter\.py'/.test(String(step.run)));
+  assert.ok(quarto >= 0 && filter > quarto, 'the filter test runs after Quarto is set up');
+  assert.equal(steps[filter].if, undefined, 'the filter test runs in every build of the job');
+  assert.equal(steps[filter].env.CTM_REQUIRE_QUARTO, '1');
 });
 
 test('the Pages deploy publishes the examples site, the documentation and its Maxima runtime in one artifact, from main', () => {

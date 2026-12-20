@@ -8,7 +8,7 @@
 
 - The package build checks the licence notices inside `ctm-assessment.zip` (`tools/ci/check-distributed-notices.py`, run by `examples-pages.yml` after the build). Every file that a component's NOTICE lists under "Vendored and derived files" must come with the licence texts that its entry names, and the Anthropic SDK bundle, Sortable, `coi-serviceworker.js`, JSXGraph and MathJax, wherever the ZIP holds them, must be named in a NOTICE inside their own extension folder: as an entry of its "Vendored and derived files" section when it has one. The package's own notices count only for an extension folder that ships no NOTICE, such as jsxgraph's. The package's NOTICE now names the JSXGraph files that the jsxgraph extension carries (`resources/js/jsxgraphcore.js` and `resources/css/jsxgraph.css`, JSXGraph 1.14.2, LGPL-3.0-or-later or MIT, with both texts in `resources/upstream/`), which no NOTICE named before.
 
-- The source shown under an example keeps backslashes in the options of its opening line, such as a TeX name (`label="\\alpha"`) or a value that ends in a backslash, so the copied line gives the same options. This holds on the examples page and in the documentation.
+- The source shown under an example keeps backslashes in the options of its opening line, such as a TeX name (`label="\\alpha"`) or a value that ends in a backslash, so the copied line gives the same options. This holds on the examples page and in the documentation. The tests of both filters render such a page on every pull request (`docs-draft.yml`).
 
 - The notes for the coming 1.0.0 describe each change without internal tracking codes, and `tests/test_public_text.py` keeps such codes and dated review labels out of current text (no change to the package).
 
