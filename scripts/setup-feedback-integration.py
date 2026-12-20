@@ -711,7 +711,11 @@ def main():
         if args.test:
             legacy = snapshot(*LEGACY_AI_FEEDBACK, cache)
             env['CTM_LEGACY_AI_FEEDBACK'] = str(legacy / '_extensions' / 'ai-feedback')
-            run(['python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'], cwd=ROOT, env=env)
+            # Quarto skips a fixture project nested under the hidden workspace
+            # and can select the examples website above it instead.
+            with tempfile.TemporaryDirectory(prefix='ctm-package-tests-') as temp:
+                run(['python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'],
+                    cwd=ROOT, env=dict(env, TMPDIR=temp, TEMP=temp, TMP=temp))
             run(['python', ROOT / 'scripts/test-package.py', archive, archive_zip], env=env)
             run(['python', sources['ctm-libs'] / 'scripts/sync-feedback-defaults.py', '--check'], env=env)
             run(['python', sources['ctm-libs'] / 'scripts/check-locales.py'], env=env)
