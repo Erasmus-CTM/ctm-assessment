@@ -136,6 +136,20 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.ok(workflow.jobs.source.steps.some(step => step.run === "python -m unittest discover -s tests -p 'test_*.py'"));
 });
 
+test('the package build checks the licence notices inside the built ZIP before it is uploaded', () => {
+  const steps = load('examples-pages.yml').jobs.build.steps;
+  const index = name => steps.findIndex(step => step.name === name);
+  const check = steps[index('Check the licence notices inside the built package ZIP')];
+  assert.ok(check, 'the notice check step');
+  assert.equal(check.run, 'python tools/ci/check-distributed-notices.py .feedback-workspace/ctm-assessment.zip');
+  assert.equal(check.if, undefined, 'it runs whenever the package is built');
+  assert.ok(!check['continue-on-error'], 'a missing notice fails the build');
+  assert.ok(index('Render and exercise the examples') < index(check.name), 'after the package build');
+  const upload = steps.findIndex(step => step.with && step.with.name === 'ctm-assessment-package');
+  assert.ok(index(check.name) < upload, 'before the package is uploaded');
+  assert.ok(fs.existsSync(path.join(ROOT, 'tools/ci/check-distributed-notices.py')));
+});
+
 test('the examples site is published without the head check; it may lag behind the component heads between releases', () => {
   const workflow = load('examples-pages.yml');
   assert.ok(!JSON.stringify(workflow).includes('--require-heads'), 'no head check in the examples-site workflow');

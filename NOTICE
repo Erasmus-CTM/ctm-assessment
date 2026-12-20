@@ -86,18 +86,28 @@ integration/feedback/repos.json pins the commit of each component. Their notices
 - Erasmus-CTM/math-exercise and Erasmus-CTM/py-exercise: no vendored third-party file; see their NOTICE.
 - jsxgraph/jsxgraph-quarto, commit 5cd0d1eeb85817922a75155aef135bec4c243a55 (repos.json), file LICENSE: "The MIT License",
   "Copyright 2026 JSXGraph group, Center for Mobile Learning with Digital Technology, University of Bayreuth, Germany".
+  Its extension folder (_extensions/jsxgraph/) also holds JSXGraph itself: resources/js/jsxgraphcore.js and
+  resources/css/jsxgraph.css, unmodified from package/distrib/ of the npm package jsxgraph 1.14.2 (upstream-runtime.json in
+  that folder names the release, its commit and the SHA-256 of each file). Copyright: "Copyright 2008-2026 Matthias Ehmann,
+  Michael Gerhaeuser, Carsten Miller, Bianca Valentin, Andreas Walter, Alfred Wassermann, Peter Wilfahrt" (header of
+  jsxgraphcore.js, which also carries the notices of the code it includes, for example the UTF-8 decoder by Bjoern Hoehrmann,
+  MIT). Licence, as written there: "JSXGraph is free software dual licensed under the GNU LGPL or MIT License"
+  (LGPL-3.0-or-later OR MIT); texts: resources/upstream/LICENSE.LGPL and resources/upstream/LICENSE.MIT in the same folder.
 
 Where the package carries them. `quarto add` installs only _extensions/, so the builder
 (scripts/setup-feedback-integration.py, ship_licence_notices) leaves each component's
 extension folder as it is, with the NOTICE and licence texts the component keeps inside it
 (ctm-libs: NOTICE, LICENSE, LICENSES/; ctm-checkers: LICENSE, NOTICE, GPL-3.0-STACK.txt;
 ctm-stack: LICENSE, native/NOTICE, stack-board/; math-exercise and py-exercise: LICENSE;
-pyodide-interaktiv: NOTICE, LICENSE, LICENSES/),
+pyodide-interaktiv: NOTICE, LICENSE, LICENSES/; jsxgraph: LICENSE, resources/upstream/),
 and adds to _extensions/ctm-assessment/licenses/: this NOTICE (ctm-assessment-NOTICE.txt),
 the repository's LICENSE of each component whose folder has none, the NOTICE of each component
 whose folder has none, and, when the pinned ctm-libs lacks the MIT text of
 coi-serviceworker.js, the copy of integration/assets-licences/coi-serviceworker-MIT.txt.
-scripts/test-package.py checks this in the installed course.
+scripts/test-package.py checks this in the installed course. tools/ci/check-distributed-notices.py checks the
+built ctm-assessment.zip: every file listed under "Vendored and derived files" in a component's NOTICE has the licence
+texts that the entry names in the ZIP, and the Anthropic SDK bundle, Sortable, coi-serviceworker.js, JSXGraph and MathJax,
+wherever the ZIP holds them, are named in a NOTICE that ships with them (in their extension folder, or this NOTICE).
 
 3. Archives that the offline package copies
 -------------------------------------------

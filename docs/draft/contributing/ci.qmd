@@ -23,6 +23,8 @@ The nightly and weekly runs never deploy and block no pull request. A red `heads
 
 The `source` job of `examples-pages.yml` runs `npm test` and the Python unit tests. It needs no Quarto, no browser and no download, and takes about two minutes. A pull request that changes `repos.json`, `setup-feedback-integration.py` or `test-package.py` also builds the package and runs the tests of every part (`--test`, about 15 minutes). The browser tests stay manual.
 
+When `examples-pages.yml` builds the package, it also checks the licence notices inside the built `ctm-assessment.zip` (`tools/ci/check-distributed-notices.py`). A file that a part's NOTICE lists under "Vendored and derived files" needs the licence texts that its entry names, in the ZIP. The Anthropic SDK bundle, Sortable, `coi-serviceworker.js`, JSXGraph and MathJax must be named in a NOTICE in their own extension folder, or in the package NOTICE. The build fails otherwise.
+
 The asset contract checks (`assets*.yml`) run on every pull request. The offline server, the JSXGraph renderer calibration and `similar-problems.yml` run on the pull requests that touch their files.
 
 ## Publishing
