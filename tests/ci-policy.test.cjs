@@ -448,3 +448,33 @@ test('a pull request that changes the Stop check or its test runs the exam ZIP w
   const paths = load('exam-site-zip.yml').on.pull_request.paths;
   for (const file of ['tools/p13-stop-idle.mjs', 'tests/p13-stop-idle.test.cjs', 'tools/p13-webkit-stop.mjs']) assert.ok(paths.includes(file), file);
 });
+
+test('the exam ZIP builds pass the review refs on, and the guard keeps the locked application at its pins', () => {
+  const {spawnSync} = require('node:child_process');
+  const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+  const steps = load('exam-site-zip.yml').jobs.website.steps;
+  const builds = steps.filter(step => /scripts\/build-course\.py/.test(String(step.run)));
+  assert.equal(builds.length, 2, 'the offline IDE and the mixed-worker builds');
+  for (const step of builds) {
+    const calls = String(step.run).replace(/\\\n\s*/g, ' ').split('\n').filter(line => /scripts\/build-course\.py/.test(line));
+    for (const call of calls) assert.ok(call.includes('--review-refs "$CTM_REVIEW_REFS"'), step.name + ': ' + call);
+  }
+  const index = name => steps.findIndex(step => step.name === name);
+  const guard = steps[index('Keep the exam application at its pins')];
+  assert.ok(guard, 'the guard step exists');
+  assert.ok(index('Select reviewed component sources') < index(guard.name), 'after the refs are read');
+  assert.ok(index(guard.name) < steps.indexOf(builds[0]), 'before the first build');
+  const script = guard.run.split("<<'PYTHON'\n")[1].split('\nPYTHON')[0];
+  const run = (refs, ref = 'refs/pull/1/merge') => spawnSync(python, ['-'], {input: script, encoding: 'utf8',
+    env: {...process.env, CTM_REVIEW_REFS: JSON.stringify(refs), GITHUB_REF: ref}});
+  const sha = 'a'.repeat(40);
+  assert.equal(run({}).status, 0);
+  assert.equal(run({'math-exercise': sha, 'ctm-checkers': sha}).status, 0, 'other components may follow a review');
+  for (const name of ['ctm-libs', 'pyodide-interaktiv']) {
+    const result = run({[name]: sha, 'math-exercise': sha});
+    assert.notEqual(result.status, 0, name);
+    assert.match(result.stderr, new RegExp(name + '.*application_refs'));
+  }
+  assert.equal(run({}, 'refs/tags/v1.0.0').status, 0, 'a release builds from the pins');
+  assert.notEqual(run({'math-exercise': sha}, 'refs/tags/v1.0.0').status, 0, 'a tagged commit cannot name review refs');
+});

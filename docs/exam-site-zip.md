@@ -48,6 +48,15 @@ checks establish which bytes passed the tests. They do not authenticate the
 person who approved the release. Repository and upstream
 licence texts and source references are included.
 
+A pull request can build its exam site against unmerged component commits that a
+`CTM-Review-Refs` trailer on its head commit names (see
+[Review refs in CI](development.md#review-refs-in-ci)). Such a trailer can change only
+the components outside the locked application: math-exercise, py-exercise,
+ctm-checkers, ctm-stack and JSXGraph. The build stops when the trailer names
+ctm-libs or pyodide-interaktiv, because those must equal the `application_refs` of
+the receipt; re-pin them together with the lock instead. `main` and release tags
+always build from the pins in `integration/feedback/repos.json`.
+
 The canonical carried installer and profile writer render `offline,exam`.
 The exam profile sets `ctm-assessment: exam: true`, so AI feedback and similar-problem generation are off whatever another level says, and a build without local assets stops; answer saving and export remain on. Exam output is text
 and PNG only: returned HTML stays literal, and executable animations and canvas

@@ -26,6 +26,22 @@ jobs:
         env:
           REVIEW_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 tools/ci/review-dependencies.py
+      - name: Keep the exam application at its pins
+        # A CTM-Review-Refs trailer may change the components that are not part of the locked application
+        # (math-exercise, py-exercise, ctm-checkers, ctm-stack, JSXGraph) for a pull request's exam build.
+        # ctm-libs and pyodide-interaktiv must equal the receipt's application_refs, and a release tag builds from the pins.
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+          refs = json.loads(os.environ.get('CTM_REVIEW_REFS') or '{}')
+          locked = sorted({'ctm-libs', 'pyodide-interaktiv'} & set(refs))
+          if locked:
+              raise SystemExit('CTM-Review-Refs names ' + ' and '.join(locked) + ': the exam site takes ctm-libs and pyodide-interaktiv '
+                               'from integration/feedback/repos.json, which must equal the application_refs of integration/p13-complete-assets.json. '
+                               'Re-pin them together with the lock instead.')
+          if refs and os.environ['GITHUB_REF'].startswith('refs/tags/'):
+              raise SystemExit('A release tag builds the exam site from the pins: the tagged commit must not carry a CTM-Review-Refs trailer.')
+          PYTHON
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -78,7 +94,7 @@ jobs:
       - name: Install the pinned Python frontend and exercise components
         run: |
           python scripts/build-course.py --path integration/offline-ide \
-            --dest "$RUNNER_TEMP/python-site" --workspace "$RUNNER_TEMP/package" --no-render
+            --dest "$RUNNER_TEMP/python-site" --workspace "$RUNNER_TEMP/package" --review-refs "$CTM_REVIEW_REFS" --no-render
       - name: Verify and install complete assets; create standard profiles
         run: |
           python scripts/install-p13-site-assets.py --assets-dir "$RUNNER_TEMP/prebuilt-assets" \
@@ -149,7 +165,7 @@ jobs:
       - name: Build and test concurrent IDE, Python and mathematics consumers
         run: |
           python scripts/build-course.py --path integration/p13-worker --dest "$RUNNER_TEMP/p13-mixed" \
-            --workspace "$RUNNER_TEMP/mixed-package" --no-render
+            --workspace "$RUNNER_TEMP/mixed-package" --review-refs "$CTM_REVIEW_REFS" --no-render
           python scripts/install-p13-site-assets.py --assets-dir "$RUNNER_TEMP/prebuilt-assets" \
             --project "$RUNNER_TEMP/p13-mixed" --course-key p13-mixed
           (cd "$RUNNER_TEMP/p13-mixed" && quarto render --profile offline,exam)

@@ -231,7 +231,9 @@ archive). A new Pyodide version changes `indexURL` in ctm-libs'
 `tools/ci/review-dependencies.py` is the one copy every CTM repository's CI
 uses (fetched from this repository at a pinned commit): a head commit's
 trailer `CTM-Review-Refs: {"ctm-libs": "<sha>", "ctm-checkers": "<sha>"}`
-selects dependency commits for a coordinated review; `main` ignores it.
+selects dependency commits for a coordinated review; `main` ignores it. The
+exam ZIP build refuses a trailer that names ctm-libs or pyodide-interaktiv (see
+[Offline Python website ZIP](exam-site-zip.md)).
 
 ### Comparing rendered pages
 
