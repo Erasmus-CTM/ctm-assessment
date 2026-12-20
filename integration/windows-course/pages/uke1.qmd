@@ -1,0 +1,20 @@
+---
+title: "Uke 1 – «Øving»"
+---
+
+En side i en undermappe, der stiene til skriptene er relative.
+
+```{.math-exercise}
+#| label: tre-ganger-tre
+#| context: none
+Regn ut 3·3: _[9]
+```
+
+```{.py-exercise}
+#| label: returner-ni
+#| task: Returner ni.
+def svar():
+    return 0
+## TESTS ##
+assert svar() == 9
+```

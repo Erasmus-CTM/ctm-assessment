@@ -12,7 +12,7 @@ SHA = {'ctm-libs': '1' * 40, 'ctm-checkers': '2' * 40}
 
 
 class ReviewDependencies(unittest.TestCase):
-    def run_script(self, message, ref='refs/pull/1/merge'):
+    def run_script(self, message, ref='refs/pull/1/merge', locale=None):
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / 'repo'
             subprocess.run(['git', 'init', '-q', str(repo)], check=True)
@@ -21,9 +21,10 @@ class ReviewDependencies(unittest.TestCase):
             env_file, output_file = Path(temp) / 'env', Path(temp) / 'output'
             env = dict(os.environ, GITHUB_ENV=str(env_file), GITHUB_OUTPUT=str(output_file), GITHUB_REF=ref)
             env.pop('REVIEW_COMMIT', None)
-            result = subprocess.run([sys.executable, str(SCRIPT)], cwd=repo, env=env, capture_output=True, text=True)
-            written = env_file.read_text() if env_file.exists() else ''
-            outputs = output_file.read_text() if output_file.exists() else ''
+            result = subprocess.run([sys.executable, str(SCRIPT)], cwd=repo, env=dict(env, **(locale or {})),
+                                    capture_output=True, encoding='utf-8', errors='replace')
+            written = env_file.read_text(encoding='utf-8') if env_file.exists() else ''
+            outputs = output_file.read_text(encoding='utf-8') if output_file.exists() else ''
             return result, written, outputs
 
     def test_a_trailer_names_dependency_commits_including_ctm_checkers(self):
@@ -37,6 +38,13 @@ class ReviewDependencies(unittest.TestCase):
         result, _, _ = self.run_script('Change\n\nCTM-Review-Refs: {"ai-feedback": "%s"}' % SHA['ctm-libs'])
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('known dependencies', result.stderr)
+
+    def test_a_commit_message_with_characters_outside_the_code_page_is_read(self):
+        # Windows reads a program's output with its code page unless told otherwise; the C locale stands in for it here.
+        result, env, _ = self.run_script('Rett \u201dsitat\u201d i \u00d8ving\n\nCTM-Review-Refs: ' + json.dumps(SHA),
+                                         locale={'LC_ALL': 'C', 'PYTHONUTF8': '0', 'PYTHONCOERCECLOCALE': '0'})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(env.split('=', 1)[1]), SHA)
 
     def test_main_ignores_the_trailer(self):
         result, env, _ = self.run_script('Change\n\nCTM-Review-Refs: ' + json.dumps(SHA), ref='refs/heads/main')

@@ -512,3 +512,119 @@ test('the exam ZIP builds pass the review refs on, and the guard keeps the locke
   assert.equal(run({}, 'refs/tags/v1.0.0').status, 0, 'a release builds from the pins');
   assert.notEqual(run({'math-exercise': sha}, 'refs/tags/v1.0.0').status, 0, 'a tagged commit cannot name review refs');
 });
+
+test('a pull request that changes the package build, the installer or the pins builds, installs and renders the package on Windows', () => {
+  const {spawnSync} = require('node:child_process');
+  const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+  const workflow = load('package-on-windows.yml');
+  assert.deepEqual(triggers(workflow), ['pull_request', 'workflow_dispatch']);
+  assert.deepEqual(workflow.permissions, {contents: 'read'});
+  for (const file of ['integration/feedback/repos.json', 'integration/windows-course/**', '_extensions/ctm-assessment/**',
+    'scripts/setup-feedback-integration.py', 'scripts/test-package.py', 'scripts/install-project.py', '.github/workflows/package-on-windows.yml']) {
+    assert.ok(workflow.on.pull_request.paths.includes(file), file);
+  }
+  assert.deepEqual(Object.keys(workflow.jobs), ['package']);
+  const job = workflow.jobs.package;
+  assert.equal(job['runs-on'], 'windows-latest');
+  assert.equal(job.permissions, undefined, 'the read-only top-level permissions');
+  assert.ok(!job.steps.some(step => /upload-artifact|upload-pages-artifact|deploy-pages/.test(String(step.uses || ''))), 'it uploads nothing');
+  const quarto = job.steps.find(step => String(step.uses || '').startsWith('quarto-dev/quarto-actions/setup'));
+  const required = JSON.parse(fs.readFileSync(path.join(ROOT, 'integration/feedback/repos.json'), 'utf8')).quarto;
+  assert.equal(quarto.with.version, required, 'the Quarto version the package requires');
+  const runs = job.steps.map(step => String(step.run || ''));
+  const at = pattern => runs.findIndex(run => pattern.test(run));
+  assert.ok(at(/python tools\/ci\/review-dependencies\.py/) >= 0, 'the review refs of a pull request');
+  const build = at(/scripts\/setup-feedback-integration\.py .*--test-package/);
+  const install = at(/scripts\/install-project\.py --project "\$RUNNER_TEMP\/windows-course"/);
+  assert.ok(build >= 0 && install > build, 'the package test, then the course install');
+  assert.match(runs[build], /--review-refs "\$CTM_REVIEW_REFS"/);
+  assert.match(runs[install], /integration\/windows-course "\$RUNNER_TEMP\/windows-course"/);
+  assert.match(runs[install], /--review-refs "\$CTM_REVIEW_REFS"/);
+  assert.match(runs[install], /quarto render "\$RUNNER_TEMP\/windows-course"/);
+  // The check of the rendered course, run here on a stand-in for it.
+  const check = runs[at(/Installed and rendered on Windows/)];
+  const script = check.split("<<'PY'\n")[1].split('\nPY')[0];
+  const course = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'windows-course-'));
+  try {
+    const pins = JSON.parse(fs.readFileSync(path.join(ROOT, 'integration/feedback/repos.json'), 'utf8')).repositories;
+    const record = {repositories: Object.fromEntries(Object.entries(pins).filter(([, spec]) => spec.commit).map(([name, spec]) => [name, {commit: spec.commit}]))};
+    fs.mkdirSync(path.join(course, '.private-extensions'));
+    fs.writeFileSync(path.join(course, '.private-extensions/resolved-repos.json'), JSON.stringify(record));
+    fs.mkdirSync(path.join(course, '_site/pages'), {recursive: true});
+    const page = (file, text) => fs.writeFileSync(path.join(course, '_site', file), text, 'utf8');
+    page('index.html', '<title>Øvingskurs</title> ai-feedback-activity math-exercise-cell py-exercise-cell qpyodide-insertion-location-1 <iframe');
+    page('pages/uke1.html', '<title>Uke 1 – «Øving»</title> math-exercise-cell py-exercise-cell');
+    const run = (refs = {}) => spawnSync(python, ['-', course], {input: script, cwd: ROOT, encoding: 'utf8', env: {...process.env, CTM_REVIEW_REFS: JSON.stringify(refs)}});
+    let result = run();
+    assert.equal(result.status, 0, result.stderr);
+    result = run({'math-exercise': 'a'.repeat(40)});
+    assert.notEqual(result.status, 0, 'a review ref that was not installed');
+    page('pages/uke1.html', '<title>Uke 1 – «Øving»</title> math-exercise-cell');
+    result = run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /pages\/uke1\.html: \['py-exercise-cell'\] missing/);
+  } finally {
+    fs.rmSync(course, {recursive: true, force: true});
+  }
+});
+
+test('after a release tag, a read-only job checks the released ZIP against its SHA256SUMS with the commands of the exam guide', () => {
+  const release = load('exam-site-zip-release.yml');
+  const job = release.jobs['verify-release-zip'];
+  assert.ok(job, 'the job exists');
+  assert.match(String(job.if), /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+  assert.deepEqual(needs(job), ['publish-release-zip'], 'after the upload');
+  assert.deepEqual(writes(job.permissions), [], 'read-only');
+  assert.deepEqual([...job.strategy.matrix.os].sort(), ['macos-latest', 'ubuntu-latest', 'windows-latest']);
+  assert.ok(!job.steps.some(step => String(step.uses || '').startsWith('actions/checkout')), 'nothing of the repository runs');
+  const run = job.steps.map(step => String(step.run || '')).join('\n');
+  assert.match(run, /gh release download "\$TAG"/);
+  assert.match(run, /cmp SHA256SUMS "\$RUNNER_TEMP\/accepted\/SHA256SUMS"/, 'the release serves the checksums of the accepted build');
+  // The guide tells exam IT how to check the ZIP on each system; the job uses the same commands.
+  const guide = fs.readFileSync(path.join(ROOT, 'docs/draft/exams/build-exam-site.qmd'), 'utf8');
+  for (const command of ['sha256sum -c SHA256SUMS', 'shasum -a 256 -c SHA256SUMS', 'certutil -hashfile']) {
+    assert.ok(run.includes(command), command);
+    assert.ok(guide.includes(command), 'the guide names ' + command);
+  }
+});
+
+test('the release check fails on a changed ZIP and on checksums of another build, on each system', {skip: process.platform === 'win32'}, () => {
+  const {spawnSync} = require('node:child_process');
+  const crypto = require('node:crypto');
+  const os = require('node:os');
+  const step = load('exam-site-zip-release.yml').jobs['verify-release-zip'].steps.find(item => item.run).run;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-check-'));
+  const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  try {
+    const served = path.join(root, 'served'), accepted = path.join(root, 'accepted'), bin = path.join(root, 'bin');
+    for (const folder of [served, accepted, bin]) fs.mkdirSync(folder);
+    const sums = () => ['python-offline-website.zip', 'exam-evidence.json'].map(name => sha(path.join(served, name)) + '  ' + name + '\n').join('');
+    fs.writeFileSync(path.join(served, 'python-offline-website.zip'), crypto.randomBytes(4096));
+    fs.writeFileSync(path.join(served, 'exam-evidence.json'), '{"files": {}}\n');
+    fs.writeFileSync(path.join(served, 'SHA256SUMS'), sums());
+    fs.copyFileSync(path.join(served, 'SHA256SUMS'), path.join(accepted, 'SHA256SUMS'));
+    // Stand-ins: gh serves the release; certutil prints as Windows does (CRLF, upper case); shasum is sha256sum.
+    const tool = (name, body) => fs.writeFileSync(path.join(bin, name), '#!/bin/bash\n' + body + '\n', {mode: 0o755});
+    tool('gh', `cp "${served}"/* .`);
+    tool('certutil', `h=$(sha256sum "$2" | cut -d' ' -f1 | tr 'a-f' 'A-F'); printf 'SHA256 hash of %s:\\r\\n%s\\r\\nCertUtil: -hashfile command completed successfully.\\r\\n' "$2" "$h"`);
+    tool('shasum', 'shift 2; sha256sum "$@"');
+    const check = system => {
+      const work = fs.mkdtempSync(path.join(root, 'work-'));
+      return spawnSync('bash', ['-c', step], {cwd: work, encoding: 'utf8', env: {...process.env, PATH: bin + path.delimiter + process.env.PATH,
+        RUNNER_OS: system, RUNNER_TEMP: root, TAG: 'v1.0.0', GITHUB_REPOSITORY: 'owner/repo'}});
+    };
+    for (const system of ['Linux', 'macOS', 'Windows']) {
+      const result = check(system);
+      assert.equal(result.status, 0, system + ': ' + result.stdout + result.stderr);
+    }
+    const zip = path.join(served, 'python-offline-website.zip');
+    const bytes = fs.readFileSync(zip);
+    bytes[100] ^= 0xff;
+    fs.writeFileSync(zip, bytes);
+    for (const system of ['Linux', 'macOS', 'Windows']) assert.notEqual(check(system).status, 0, system + ': a changed ZIP');
+    fs.writeFileSync(path.join(served, 'SHA256SUMS'), sums());
+    for (const system of ['Linux', 'Windows']) assert.notEqual(check(system).status, 0, system + ': the checksums of another build');
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});

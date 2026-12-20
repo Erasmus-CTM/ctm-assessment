@@ -44,6 +44,14 @@ Open `http://localhost:8000/example.html`. Serve the site over HTTP. Monaco and 
 
 In VS Code, **Terminal → Run Task…** has "Run tests" (a quick subset) and "Build the package and run all tests".
 
+## Test the package without the example site
+
+```sh
+python scripts/setup-feedback-integration.py --test-package
+```
+
+This builds only the package, as `install-project.py` does, writes it as `ctm-assessment.zip` and runs `scripts/test-package.py` on that ZIP. It needs Quarto and the Python packages above, but no Node and no example site, and works on Windows too. `package-on-windows.yml` runs it on Windows.
+
 ## Run the fast tests only
 
 These tests need no Quarto, no browser and no download. CI runs them on every pull request in about two minutes.

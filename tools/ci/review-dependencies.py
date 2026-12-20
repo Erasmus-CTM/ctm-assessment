@@ -15,7 +15,8 @@ import subprocess
 refs = {}
 if os.environ.get('GITHUB_REF') != 'refs/heads/main':
     commit = os.environ.get('REVIEW_COMMIT') or 'HEAD'
-    message = subprocess.check_output(['git', 'log', '-1', '--format=%B', commit], text=True)
+    # Git prints UTF-8; on Windows the default code page cannot read every character of a commit message.
+    message = subprocess.check_output(['git', 'log', '-1', '--format=%B', commit], encoding='utf-8', errors='replace')
     trailers = [line.removeprefix('CTM-Review-Refs: ') for line in message.splitlines() if line.startswith('CTM-Review-Refs: ')]
     if len(trailers) > 1:
         raise SystemExit('Use one CTM-Review-Refs trailer')
@@ -25,8 +26,8 @@ if os.environ.get('GITHUB_REF') != 'refs/heads/main':
         if not isinstance(refs, dict) or any(name not in allowed or not isinstance(ref, str) or not re.fullmatch(r'[0-9a-f]{40}', ref) for name, ref in refs.items()):
             raise SystemExit('Review refs must map known dependencies to full commit SHAs')
 print('Explicit review dependencies: ' + json.dumps(refs, sort_keys=True))
-with open(os.environ['GITHUB_ENV'], 'a') as env:
+with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
     env.write('CTM_REVIEW_REFS=' + json.dumps(refs) + '\n')
-with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
     for name, ref in refs.items():
         output.write(name + '=' + ref + '\n')
