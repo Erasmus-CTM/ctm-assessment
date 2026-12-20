@@ -145,7 +145,9 @@ CITES_REVIEW = re.compile(
     r"(?i:\baudit(?:'s| found| of| finding| report| repository| text)\b|\b(?:private|independent|outside|security) audit\b)"
     r"|\b" + BARE_MONTH + r"\b(?: \d{1,4})? [Aa]udit\b|\b" + MONTH + r" \d{1,4} [Aa]udit\b"
     r"|\b\d{1,2} " + MONTH + r"\w* [Aa]udit\b"
-    r"|(?i:\b(?:an|the|this|that) audit\b(?! (?:script|function|restart|acknowledg|log|trail|entry|record|event|mode|flag|field)))")
+    r"|(?i:\b(?:an|the|this|that) audit\b(?! (?:script|function|restart|acknowledg|log|trail|entry|record|event|mode|flag|field)))"
+    # an audit labelled by an ISO date or a part number ("Audit 2030-01-02, part 2: ...", "part 2 of the audit")
+    r"|(?i:\baudit,? (?:of |on )?\d{4}-\d{2}-\d{2}\b|\b\d{4}-\d{2}-\d{2},? audit\b|\baudit,? part \d+\b|\bpart \d+ of the audit\b)")
 # A review named by a code or a date. Case matters here: the codes are capital letters.
 REVIEW_CODE = re.compile(
     r"\breviews? (?:of )?[A-Z]\d+[a-z]?\b"
@@ -171,6 +173,24 @@ def breach(line):
     return None
 
 
+# Finding codes in parentheses, "(F98)" or "(P98, P99)", and in the CHANGELOG's coming release any code of a review in
+# parentheses ("(QQ-1)", "(Q8, Z24)"). The CHANGELOG sections of released versions are history and are not checked; in
+# README, CHANGELOG and the documentation "audit" is used only for the offline checker's request audit (its function,
+# prefix and binding).
+FINDING_CODES = re.compile(r'\([FNP]\d{2}(?:(?:, ?|/| and )[FNP]\d{2})*\)')
+LISTED_CODE = r'(?:' + CODE + r'|(?<![-\w])[A-Z]-\d{1,2})'
+REVIEW_CODES = re.compile(r'\(' + LISTED_CODE + r'(?:(?:, ?|/| and )' + LISTED_CODE + r')*\)')
+PROSE_AUDIT = re.compile(r'(?i:\baudits?\b)(?! (?:script|function|prefix|binding|restart|acknowledg|log|trail|entry|record|event|mode|flag|field))')
+
+
+def current_lines(path):
+    """(number, line) of the text that describes the code now: the CHANGELOG up to its first released version."""
+    for number, line in enumerate(path.read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+        if path.name == 'CHANGELOG.md' and path.parent == ROOT and re.match(r'## \d', line):
+            return
+        yield number, line
+
+
 def tracked_text_files():
     try:
         names = subprocess.run(['git', 'ls-files'], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split('\n')
@@ -190,7 +210,9 @@ class NoReviewCitations(unittest.TestCase):
                       'as in review X1 Y2', 'the reviews Q9 and Q9b', 'the review of Q3', 'a Q1 review note', 'see Q2 S4', 'Q2b M7',
                       'M9 of the 4 Apr review', 'the step-7 review', 'a round-4 review', 'the review findings', 'the design record says',
                       'an independent model review', 'per finding H1', 'fixes M2 from the review', 'after the review, H1 and M2 are fixed',
-                      'an audit', 'the audit asked for this', 'see the ctm-xaudits repo', 'in the private repository'):
+                      'an audit', 'the audit asked for this', 'see the ctm-xaudits repo', 'in the private repository',
+                      '# Audit 2030-01-02 part 2: Q14 escapes the label', '(audit part 2, Q13)', 'the 2030-01-02 audit',
+                      'part 3 of the audit', 'Audit 2030-01-02, part 4'):
             with self.subTest(cited=cited):
                 self.assertIsNotNone(breach(cited), cited)
         for fine in ('request audit acknowledgement timeout', 'window.__storeAudit = {depth: 0}', 'an audited context route', 'the audit script runs first',
@@ -215,6 +237,46 @@ class NoReviewCitations(unittest.TestCase):
                 why = breach(line)
                 if why:
                     found.append(f'{path.relative_to(ROOT)}:{number}: {why}')
+        self.assertEqual(found, [])
+
+    def test_the_code_rules_find_finding_codes_and_leave_other_parentheses_alone(self):
+        for cited in ('streams with an explicit end (P98, P99);', 'escapes the label (F98).', '(N97)', '(F96/F95)'):
+            with self.subTest(cited=cited):
+                self.assertRegex(cited, FINDING_CODES)
+        for cited in ('(QQ-1)', '(Q8, Z24)', '(Z-07/Q3)', '(Q4)', '(ZZ-9)', '(Z-8)'):
+            with self.subTest(cited=cited):
+                self.assertRegex(cited, REVIEW_CODES)
+        for fine in ('(F1 key)', '(P13 lock)', 'section F98 of the form', '(A4 paper)', '(UTF-8)', '(BSD-3)', '(H1 heading)', '(page 12)'):
+            with self.subTest(fine=fine):
+                self.assertNotRegex(fine, FINDING_CODES)
+                self.assertNotRegex(fine, REVIEW_CODES)
+        for cited in ('the audit asked for it', 'see Audit 2', 'audits of the code'):
+            with self.subTest(cited=cited):
+                self.assertRegex(cited, PROSE_AUDIT)
+        for fine in ('The same audit function is inserted', 'no early audit prefix', 'an audited context route', 'unaudited documents'):
+            with self.subTest(fine=fine):
+                self.assertNotRegex(fine, PROSE_AUDIT)
+
+    def test_no_current_text_cites_finding_codes(self):
+        this = Path(__file__).resolve()
+        found = []
+        for path in tracked_text_files():
+            if path.resolve() == this:
+                continue
+            for number, line in current_lines(path):
+                for match in FINDING_CODES.finditer(line):
+                    found.append(f'{path.relative_to(ROOT)}:{number}: {match.group(0)}')
+        for number, line in current_lines(ROOT / 'CHANGELOG.md'):
+            for match in REVIEW_CODES.finditer(line):
+                found.append(f'CHANGELOG.md:{number}: {match.group(0)}')
+        self.assertEqual(found, [])
+
+    def test_public_prose_does_not_mention_an_audit(self):
+        found = []
+        for path in TEXTS:
+            for number, line in current_lines(path):
+                if PROSE_AUDIT.search(line):
+                    found.append(f'{path.relative_to(ROOT)}:{number}: {line.strip()}')
         self.assertEqual(found, [])
 
     def test_no_tracked_text_names_a_private_repository(self):

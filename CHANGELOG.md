@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The notes for the coming 1.0.0 describe each change without internal tracking codes, and `tests/test_public_text.py` keeps such codes and dated review labels out of current text (no change to the package).
+
 - The reference now explains diagrams as feedback context ("The same learning context in all four integrations" in `docs/reference.md`): a JSXGraph board listed in `context` as `jsxgraph:BOARD-ID` sends its current picture and state with a feedback request, and a prompt prepared for copying shows the picture with a download link. Only an exercise that deliberately starts from a draft sets `initial-values`; other mathematics exercises start empty. This replaces the separate note on copyable source and diagram context. The exam ZIP guide gives the current lock and the steps to re-pin it instead of a list of earlier locks. Tests check that no guide keeps a dated approval note and that the guide names the lock recorded in `integration/p13-complete-assets.json`.
 
 - A pull request's exam ZIP build now uses the component commits that its `CTM-Review-Refs` trailer names, for math-exercise, py-exercise, ctm-checkers, ctm-stack and JSXGraph. The build stops if the trailer names ctm-libs or pyodide-interaktiv, which must stay at the pins that the exam lock records, and a release tag always builds from the pins. `docs/exam-site-zip.md` explains this.
@@ -214,7 +216,7 @@ Towards **1.0.0**:
 - **JSXGraph from upstream:** the package pins jsxgraph/jsxgraph-quarto
   5cd0d1e (`main`), upstream's merge of the fixes proposed from the fork
   (upstream #2). Its tree equals the fork pin 49a1c7d, so no shipped byte
-  changes (D8, M14). An upstream release tag on it is still needed for 1.0.0.
+  changes. An upstream release tag on it is still needed for 1.0.0.
 - **Offline exam website:** a third page, **Exercises** (a math-exercise and a
   py-exercise on the shared worker), graded in CI with every external request
   refused and served by the ZIP's own `serve.py`
@@ -223,29 +225,29 @@ Towards **1.0.0**:
   the accepted ZIP to the GitHub release. New [SEB guide](docs/exam-seb.md)
   for exam IT with AC's manual check form.
 - **Offline server** (`scripts/serve-offline.py`, shipped as `serve.py`):
-  HTTP/1.1 keep-alive with an idle timeout, one digest per file version (M17),
-  and asset headers at any path prefix (R-03).
+  HTTP/1.1 keep-alive with an idle timeout, one digest per file version,
+  and asset headers at any path prefix.
 - **Release chain:** `release-check.py` requires the version's CHANGELOG
-  section to name every pin (M6); `--remote` requires a release tag on every
-  pinned commit and agreeing component CI pins (H3) and writes the release
+  section to name every pin; `--remote` requires a release tag on every
+  pinned commit and agreeing component CI pins and writes the release
   manifest, attached to the release. `install-project.py --release` binds a Git
-  checkout to the clean tag (R-04). Cached component sources are reused only
-  while they match the inventory recorded at extraction (R-01).
+  checkout to the clean tag. Cached component sources are reused only
+  while they match the inventory recorded at extraction.
 - **Removed:** the review-ref and option alias `ai-feedback` for ctm-libs
   (accepted until 0.13), `--refresh` and the one-off workflow
-  `current-closure-store-d2.yml` (L8, M24).
+  `current-closure-store-d2.yml`.
 - **Components for review** (branches `claude/nice-dirac-uz5r4x`, named by
   this branch's `CTM-Review-Refs` trailer; the package re-pins them when they
   merge):
-  - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic
-    (GR-1); learner answers admitted by token, no Python evaluation (A-01/M3).
-  - ctm-libs: bounded AI feedback streams with an explicit end (P01, P02);
-    `ctm-assessment: exam: true` (M18), set by the generated exam profile; a
-    local build stops at STACK questions (X-2); one installation per page by
-    code identity (B1).
-  - math-exercise: a restored practice key is computed again (GR-4); every
-    answer field has an accessible name (UX-1).
-  - ctm-stack: native Maxima is the online default (D4), after a SymPy/Maxima
+  - ctm-checkers: inclusive tolerance boundaries decided in decimal arithmetic;
+    learner answers admitted by token, no Python evaluation.
+  - ctm-libs: bounded AI feedback streams with an explicit end;
+    `ctm-assessment: exam: true`, set by the generated exam profile; a
+    local build stops at STACK questions; one installation per page by
+    code identity.
+  - math-exercise: a restored practice key is computed again; every
+    answer field has an accessible name.
+  - ctm-stack: native Maxima is the online default, after a SymPy/Maxima
     parity check over the example questions; runtime-v3 staging ships in the
     extension; the package tests stage it and render a default-CAS card. Native
     Maxima offers a question's Moodle deployed seeds first. A "Native STACK"

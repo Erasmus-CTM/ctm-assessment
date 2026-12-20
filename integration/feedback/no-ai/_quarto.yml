@@ -1,6 +1,6 @@
 # Fixture of no-ai-build.test.cjs: every component on one page, AI feedback
 # asked for everywhere. `--profile no-ai` (_quarto-no-ai.yml) or
-# CTM_FEEDBACK=off build the same source without AI feedback (P22).
+# CTM_FEEDBACK=off build the same source without AI feedback.
 project:
   type: website
   render: [all.qmd, asks.qmd, plain.qmd]
