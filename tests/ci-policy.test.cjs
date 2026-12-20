@@ -517,6 +517,10 @@ test('the exam ZIP builds pass the review refs on, and the guard keeps the locke
     assert.notEqual(result.status, 0, name);
     assert.match(result.stderr, new RegExp(name + '.*application_refs'));
   }
+  // install-project.py refuses ctm-assessment in --review-refs; the guard says so before the first build.
+  const own = run({'ctm-assessment': sha, 'math-exercise': sha});
+  assert.notEqual(own.status, 0, 'ctm-assessment');
+  assert.match(own.stderr, /names ctm-assessment: the exam site is built from this checkout/);
   assert.equal(run({}, 'refs/tags/v1.0.0').status, 0, 'a release builds from the pins');
   assert.notEqual(run({'math-exercise': sha}, 'refs/tags/v1.0.0').status, 0, 'a tagged commit cannot name review refs');
 });

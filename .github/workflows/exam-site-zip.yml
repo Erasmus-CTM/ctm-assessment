@@ -29,11 +29,15 @@ jobs:
       - name: Keep the exam application at its pins
         # A CTM-Review-Refs trailer may change the components that are not part of the locked application
         # (math-exercise, py-exercise, ctm-checkers, ctm-stack, JSXGraph) for a pull request's exam build.
-        # ctm-libs and pyodide-interaktiv must equal the receipt's application_refs, and a release tag builds from the pins.
+        # ctm-libs and pyodide-interaktiv must equal the receipt's application_refs, ctm-assessment is this checkout,
+        # and a release tag builds from the pins.
         run: |
           python3 - <<'PYTHON'
           import json, os
           refs = json.loads(os.environ.get('CTM_REVIEW_REFS') or '{}')
+          if 'ctm-assessment' in refs:
+              raise SystemExit('CTM-Review-Refs names ctm-assessment: the exam site is built from this checkout of ctm-assessment, '
+                               'which a trailer cannot replace. Remove ctm-assessment from the trailer.')
           locked = sorted({'ctm-libs', 'pyodide-interaktiv'} & set(refs))
           if locked:
               raise SystemExit('CTM-Review-Refs names ' + ' and '.join(locked) + ': the exam site takes ctm-libs and pyodide-interaktiv '
