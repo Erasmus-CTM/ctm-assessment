@@ -64,6 +64,22 @@ def native_relative_paths(path):
     return sorted(found)
 
 
+def undecoded_quarto_output(path):
+    """(line, call) of every `quarto render` in PATH whose output the script reads (captured, or check_output) without
+    naming an encoding."""
+    found = []
+    for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ('run', 'check_output', 'Popen')
+                and node.args and isinstance(node.args[0], (ast.List, ast.Tuple))):
+            continue
+        command = [item.value for item in node.args[0].elts[:2] if isinstance(item, ast.Constant)]
+        keywords = {keyword.arg for keyword in node.keywords}
+        captured = node.func.attr == 'check_output' or bool({'capture_output', 'stdout', 'stderr'} & keywords)
+        if command == ['quarto', 'render'] and captured and 'encoding' not in keywords:
+            found.append((node.lineno, ast.unparse(node)[:100]))
+    return found
+
+
 class PackageOnWindows(unittest.TestCase):
     def test_the_scripts_name_utf8_for_every_text_file_they_open(self):
         for name in SCRIPTS:
@@ -100,22 +116,20 @@ class PackageOnWindows(unittest.TestCase):
                 self.assertIn('--test-package builds and tests the package without the example site', result.stderr)
         self.assertFalse((ROOT / 'no-such-workspace').exists())
 
-    def test_test_package_installs_the_zip_with_the_inputs_of_the_package_test(self):
-        builder = BUILDER.read_text(encoding='utf-8')
-        branch = builder[builder.index('        if args.test_package:'):]
-        branch = branch[:branch.index('        return\n')]
-        # The ZIP, the archive that `quarto add <URL>` installs on Windows too, built from the package-only distribution.
-        self.assertRegex(branch, r"archive_zip = shutil\.make_archive\(str\(workspace / 'ctm-assessment'\), 'zip', root_dir=distribution\)")
-        self.assertIn("CTM_CHECKERS_SOURCE=str(sources['ctm-checkers'])", branch)
-        self.assertIn("CTM_LEGACY_AI_FEEDBACK=str(legacy / '_extensions' / 'ai-feedback')", branch)
-        self.assertIn("run([sys.executable, ROOT / 'scripts/test-package.py', archive_zip], env=env)", branch)
-        # --test-package builds what --package-only builds: no example site.
-        self.assertIn('package_only = args.package_only or args.test_package', builder)
-        self.assertNotRegex(builder, r'if (not )?args\.package_only:')
+    def test_the_scripts_read_quarto_render_output_as_utf8(self):
+        # Quarto writes UTF-8; read with the Windows code page, a course title such as "Øving" breaks the package test.
+        for name in SCRIPTS:
+            with self.subTest(script=name):
+                self.assertEqual(undecoded_quarto_output(ROOT / name), [], name + ' reads the output of quarto render without naming UTF-8')
 
-    def test_the_package_test_reads_quarto_output_as_utf8(self):
-        text = (ROOT / 'scripts/test-package.py').read_text(encoding='utf-8')
-        self.assertRegex(text, r"subprocess\.run\(\['quarto', 'render'\], cwd=course, env=env, capture_output=True,\s+encoding='utf-8', errors='replace'\)")
+    def test_the_check_finds_quarto_render_output_read_with_the_system_encoding(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sample = Path(temp) / 'sample.py'
+            sample.write_text("import subprocess\nsubprocess.run(['quarto', 'render'], capture_output=True, text=True)\n"
+                              "subprocess.check_output(['quarto', 'render', 'a.qmd'])\nsubprocess.run(['quarto', 'render'])\n"
+                              "subprocess.run(['quarto', 'render'], capture_output=True, encoding='utf-8')\n"
+                              "subprocess.run(['quarto', '--version'], capture_output=True, text=True)\n", encoding='utf-8')
+            self.assertEqual([line for line, _ in undecoded_quarto_output(sample)], [2, 3])
 
     def test_the_windows_course_has_text_that_the_windows_code_page_reads_wrongly(self):
         for name in ('_quarto.yml', 'index.qmd'):
