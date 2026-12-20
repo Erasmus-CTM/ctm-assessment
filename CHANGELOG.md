@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The source shown under an example keeps backslashes in the options of its opening line, such as a TeX name (`label="\\alpha"`) or a value that ends in a backslash, so the copied line gives the same options. This holds on the examples page and in the documentation.
+
 - The notes for the coming 1.0.0 describe each change without internal tracking codes, and `tests/test_public_text.py` keeps such codes and dated review labels out of current text (no change to the package).
 
 - The reference now explains diagrams as feedback context ("The same learning context in all four integrations" in `docs/reference.md`): a JSXGraph board listed in `context` as `jsxgraph:BOARD-ID` sends its current picture and state with a feedback request, and a prompt prepared for copying shows the picture with a download link. Only an exercise that deliberately starts from a draft sets `initial-values`; other mathematics exercises start empty. This replaces the separate note on copyable source and diagram context. The exam ZIP guide gives the current lock and the steps to re-pin it instead of a list of earlier locks. Tests check that no guide keeps a dated approval note and that the guide names the lock recorded in `integration/p13-complete-assets.json`.

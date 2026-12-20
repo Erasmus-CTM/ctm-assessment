@@ -113,13 +113,17 @@ local function meta(m)
     end
   end
 end
+-- An attribute value between double quotes as Pandoc reads it back: a backslash first, then a quote, is escaped.
+local function quoted(value)
+  return (tostring(value):gsub('\\','\\\\'):gsub('"','\\"'))
+end
 -- The opening of a dot-form block as the author wrote it: id, classes and attributes of the fence line, so that what the panel
 -- shows is what can be copied. The older form `{math-exercise}` has no attributes.
 local function fenceOpening(el)
   local args={}
   if el.identifier~='' then table.insert(args,'#'..el.identifier) end
   for _,class in ipairs(el.classes) do table.insert(args,'.'..class) end
-  for key,value in pairs(el.attributes) do table.insert(args,key..'="'..tostring(value):gsub('"','\\"')..'"') end
+  for key,value in pairs(el.attributes) do table.insert(args,key..'="'..quoted(value)..'"') end
   return '{'..table.concat(args,' ')..'}'
 end
 local function code(el)
@@ -136,7 +140,7 @@ local function code(el)
     local args={'.jsxgraph'}
     for _,class in ipairs(el.classes) do if class~='jsxgraph' then table.insert(args,'.'..class) end end
     if el.identifier~='' then table.insert(args,'#'..el.identifier) end
-    for key,value in pairs(el.attributes) do table.insert(args,key..'="'..tostring(value):gsub('"','\\"')..'"') end
+    for key,value in pairs(el.attributes) do table.insert(args,key..'="'..quoted(value)..'"') end
     opening='{'..table.concat(args,' ')..'}'
   end
   if not opening then return end

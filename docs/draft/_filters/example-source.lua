@@ -43,7 +43,8 @@ local function attributes_of(el, first)
   local args = {'.' .. first}
   for _, class in ipairs(el.classes) do if class ~= first then table.insert(args, '.' .. class) end end
   if el.identifier ~= '' then table.insert(args, '#' .. el.identifier) end
-  for key, value in pairs(el.attributes) do table.insert(args, key .. '="' .. tostring(value):gsub('"', '\\"') .. '"') end
+  -- A backslash, then a quote, is escaped, so that Pandoc reads the shown value back as the same value.
+  for key, value in pairs(el.attributes) do table.insert(args, key .. '="' .. tostring(value):gsub('\\', '\\\\'):gsub('"', '\\"') .. '"') end
   return '{' .. table.concat(args, ' ') .. '}'
 end
 
