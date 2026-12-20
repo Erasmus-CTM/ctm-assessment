@@ -91,6 +91,29 @@ def source_inventory(folder):
     return inventory
 
 
+def drop_bytecode(folder):
+    """Remove every `__pycache__` folder and `.pyc` file under a snapshot.
+
+    The inventory comparison leaves bytecode out (component tests may write
+    it), and Python reads bytecode even with PYTHONDONTWRITEBYTECODE set: a
+    `__pycache__` entry whose header fits the source, or a `.pyc` without a
+    source, would run instead of the pinned code. Symlinks are removed, never
+    followed."""
+    for current, folders, files in os.walk(folder):
+        here = Path(current)
+        for name in list(folders):
+            if name == '__pycache__':
+                path = here / name
+                if path.is_symlink():
+                    path.unlink()
+                else:
+                    shutil.rmtree(path)
+                folders.remove(name)
+        for name in files:
+            if name.endswith('.pyc'):
+                (here / name).unlink()
+
+
 def commit_inventory(repo, sha):
     """{path: Git blob id} of the commit's tree as GitHub lists it, or None when
     that list cannot be had. It is the inventory that does not live in the cache:
@@ -128,6 +151,7 @@ def snapshot(repo, sha, cache):
         except (OSError, ValueError):
             recorded = {}
         if recorded.get('commit') == sha and source_inventory(target) == inventory:
+            drop_bytecode(target)  # never part of the inventory, so never reused
             return target
         if recorded.get('commit') == sha:
             print(f'Cached source of {repo} @ {sha[:12]} differs from the commit; fetching it again.', flush=True)

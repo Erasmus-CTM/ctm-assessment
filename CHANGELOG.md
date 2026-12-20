@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A cached copy of a component is cleared of Python bytecode (`__pycache__` folders and `.pyc` files) before the builder reuses it, so `scripts/setup-feedback-integration.py --test` always runs the pinned source and never bytecode left in the cache.
+
 - Interactive Python cells can be written ` ```{.pyodide-python} ` (with the dot), which newer Quarto renders without sending the page to Jupyter. Cells written the older way keep working, and changing a cell to the dot form keeps its label and the students' saved code. The notebook uses pyodide-interaktiv `2e3516b2`, which reads both forms.
 
 - Feedback uses the course’s local KaTeX files when available. Other pages keep formulas readable as TeX without loading a remote feedback module.

@@ -435,6 +435,45 @@ class SnapshotCache(unittest.TestCase):
             self.assertEqual(self.downloads, 3, 'an added file is fetched again')
             self.assertFalse((target / 'extra.lua').exists())
 
+    def test_planted_bytecode_is_removed_from_a_reused_snapshot(self):
+        # The inventory leaves bytecode out, and PYTHONDONTWRITEBYTECODE stops
+        # writing it, not reading it: bytecode planted in the cache would run
+        # instead of the pinned source.
+        import io, importlib.util, marshal, os, subprocess, sys, tarfile
+        payload = io.BytesIO()
+        with tarfile.open(fileobj=payload, mode='w:gz') as tar:
+            for name, data in (('repo-abc/lib.lua', b'return 1\n'), ('repo-abc/mod.py', b'VALUE = 1\n')):
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        self.archive = payload.getvalue()
+        self.tree = tree_of(self.archive)
+        sha = '9' * 40
+
+        def value(folder):
+            # -I: no PYTHON* variables (no cache prefix), -B: write nothing.
+            code = 'import sys; sys.path.insert(0, sys.argv[1]); import mod; print(mod.VALUE)'
+            return subprocess.run([sys.executable, '-I', '-B', '-c', code, str(folder)], check=True,
+                                  capture_output=True, text=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1')).stdout.strip()
+
+        with patch.object(builder, 'download', side_effect=self.download):
+            target = builder.snapshot('Org/repo', sha, self.cache)
+            source = (target / 'mod.py').stat()
+            planted = compile('VALUE = 2\n', str(target / 'mod.py'), 'exec')
+            header = importlib.util.MAGIC_NUMBER + (0).to_bytes(4, 'little') \
+                + (int(source.st_mtime) & 0xFFFFFFFF).to_bytes(4, 'little') + (source.st_size & 0xFFFFFFFF).to_bytes(4, 'little')
+            cached = target / '__pycache__' / Path(importlib.util.cache_from_source(str(target / 'mod.py'))).name
+            cached.parent.mkdir()
+            cached.write_bytes(header + marshal.dumps(planted))
+            (target / 'nested' / '__pycache__').mkdir(parents=True)
+            (target / 'nested' / '__pycache__' / 'other.pyc').write_bytes(b'bytecode')
+            (target / 'sourceless.pyc').write_bytes(importlib.util.MAGIC_NUMBER + bytes(12) + marshal.dumps(planted))
+            self.assertEqual(value(target), '2', 'the planted bytecode runs when it is left in place')
+            self.assertEqual(builder.snapshot('Org/repo', sha, self.cache), target)
+        self.assertEqual(self.downloads, 1, 'the source still matches, so the snapshot is reused')
+        self.assertEqual([p for p in target.rglob('*') if p.name == '__pycache__' or p.suffix == '.pyc'], [])
+        self.assertEqual(value(target), '1', 'the pinned source runs')
+
     def test_edited_bytes_with_a_rewritten_marker_are_fetched_again(self):
         # A file list in the marker, rewritten to fit the edited bytes, does not make them the pinned source.
         sha = 'e' * 40
