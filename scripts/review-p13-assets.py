@@ -32,7 +32,7 @@ def main():
     raw = a.json_bytes(lock)
     (args.output/'proposed-complete-lock.json').write_bytes(raw)
     diff = ''.join(difflib.unified_diff(oldraw.decode().splitlines(True),raw.decode().splitlines(True),
-        fromfile='approved-73d8b6fb-complete-lock.json',tofile='UNAPPROVED-P13-complete-lock.json'))
+        fromfile=f'approved-{APPROVED[:8]}-complete-lock.json',tofile='UNAPPROVED-P13-complete-lock.json'))
     (args.output/'complete-lock.diff').write_text(diff)
     built,carried = args.output/'proposed-built',args.output/'proposed-carried'
     with patch.object(a.urllib.request,'build_opener',side_effect=AssertionError('Unexpected network during materialization')):

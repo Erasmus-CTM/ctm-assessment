@@ -13,7 +13,7 @@ KINDS = {"python": "private-partial-python-assets-lock",
          "npm": "private-partial-npm-assets-lock",
          "board": "private-partial-board-assets-lock"}
 SOURCES = {"composer": "63980a231771f63a4d20000f9fafadea73b136c9",
-           "board": "bf56684f53885c74ee2f7a2aa5827758b436fc12",
+           "board": "93b6af842e9f9dc7ae1a6d0659451f675e98ab21",
            "ctm-libs": "6f464e687e47282b3faebed27317c48dd8ad70ff"}
 
 

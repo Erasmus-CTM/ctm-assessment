@@ -171,7 +171,7 @@ ASSET_NAMES = {
 
 
 def url_version(url):
-    """The version in a CDN address such as .../jsxgraph@1.14.2/distrib/..., or ''."""
+    """The version in a CDN address such as .../jsxgraph@1.14.4/distrib/..., or ''."""
     found = re.search(r'@(\d+(?:\.\d+)+)', url or '')
     return found.group(1) if found else ''
 

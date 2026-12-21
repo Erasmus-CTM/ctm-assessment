@@ -16,6 +16,7 @@ assert.ok(site, 'Run scripts/setup-feedback-integration.py --browser.');
 const extension = path.join(path.dirname(site), '_extensions', 'jsxgraph');
 assert.ok(fs.existsSync(extension), 'JSXGraph extension not found next to the site: ' + extension);
 
+const release = require('../assets-board-metadata.json').archives.find(entry => entry.id === 'jsxgraph');
 const board = (attrs, box, keep, extra = '') => '```{.jsxgraph ' + attrs + '}\n'
   + `var b = JXG.JSXGraph.initBoard(BOARDID, {boundingbox:${JSON.stringify(box)}, axis:false, keepaspectratio:${keep}, showNavigation:false, showCopyright:false});\n`
   + "var A = b.create('point',[1,0]), B = b.create('point',[2,0]);\n"
@@ -204,6 +205,7 @@ const contains = (outer, inner) => outer[0] <= inner[0] + 1e-6 && outer[1] >= in
     // The visible board has started; it finds its container through BOARDID.
     await page.waitForFunction(() => document.querySelectorAll('iframe').length === 16);
     await (await frame('named')).waitForFunction(() => typeof window.__probe === 'function');
+    assert.equal(await (await frame('named')).evaluate(() => JXG.version), release.version);
     assert.deepEqual(await probe('named'), {found: true, strict: true, w: 400}, "BOARDID everywhere; a leading 'use strict' stays a directive");
     // Visible boards whose code waits for DOMContentLoaded or uses document.write
     // run as before; the parent page finishes loading.
@@ -219,8 +221,7 @@ const contains = (outer, inner) => outer[0] <= inner[0] + 1e-6 && outer[1] >= in
     await page.waitForTimeout(400);
     const panel = await probe('panel');
     assert.ok(panel.w === panel.cw && panel.cw > 0, 'panel: ' + JSON.stringify(panel));
-    // JSXGraph 1.14.1 starts hidden boards without a valid view. The extension
-    // preserves the requested view until their first real size. Check that
+    // Hidden boards must keep their requested view until their first real size. Check that
     // their code ran here; the finite view and exact dimensions are checked
     // after showing them below, alongside assessment while still hidden.
     for (const id of ['tabbed', 'collapsed']) {

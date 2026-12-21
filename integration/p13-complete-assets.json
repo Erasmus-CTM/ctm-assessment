@@ -1,7 +1,7 @@
 {
   "v": 1,
-  "sha256": "ee2956d3fb22fb9fb68461c2ab71710f42b40e8afc8aeb22f9e29449a3f80092",
-  "files": 3230,
+  "sha256": "0e7261e6df74ac1d6bc080973d74ad3ad3dde5f80d44902f59dcce5dcf0ebfec",
+  "files": 3236,
   "application_refs": {
     "ctm-libs": "0c21aa4414d0de22706e40969afddf14a134c51f",
     "pyodide-interaktiv": "d1fc04afae7051b4303f55a8bbefd056db80c53c"

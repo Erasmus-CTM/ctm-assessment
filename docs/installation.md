@@ -91,7 +91,7 @@ full commit SHA (below).
 
 In the browser, learners' pages load Pyodide, Monaco, KaTeX and JSXGraph from
 jsDelivr, each at one exact version: the libraries in ctm-libs' `assets.json`
-(for example KaTeX 0.16.47, Monaco 0.46.0), the boards' JSXGraph 1.14.2 and
+(for example KaTeX 0.16.47, Monaco 0.46.0), the boards' JSXGraph 1.14.4 and
 MathJax 4.1.3 in `_extensions/ctm-assessment/jsxgraph-pins.yml`, and Pyodide at
 the version named by ctm-libs' runtime, 0.28.3 (pyodide-interaktiv uses the
 same by default). The scripts and styles of ctm-libs and the

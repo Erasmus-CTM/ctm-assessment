@@ -1,9 +1,8 @@
-name: JSXGraph 1.14.2 complete lock review candidate
+name: JSXGraph 1.14.4 complete lock review candidate
 on:
   workflow_call:
 permissions:
   contents: read
-  actions: read
 jobs:
   preview:
     runs-on: ubuntu-24.04
@@ -25,16 +24,36 @@ jobs:
           ref: 6f464e687e47282b3faebed27317c48dd8ad70ff
           path: .asset-sources/libs
           persist-credentials: false
-      - uses: actions/download-artifact@v7
+      - uses: actions/setup-node@v7
         with:
-          name: prebuilt-offline-assets
-          run-id: '40387028513'
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/approved-assets
-      - name: Regenerate canonical Python, npm and release board subsets
+          node-version: '24'
+      - uses: actions/checkout@v7
+        with:
+          repository: Erasmus-CTM/ctm-assessment
+          ref: a4c2c3624ca69b4fa80cd6540fada9abce835ea9
+          path: .asset-sources/baseline
+          persist-credentials: false
+      - name: Reproduce the previous vendor receipt and retain its verified selections
         run: |
-          python .asset-sources/composer/scripts/ctm_assets.py python-lock --metadata .asset-sources/composer/integration/assets-metadata.json --cache "$RUNNER_TEMP/asset-cache" --licence-policy .asset-sources/composer/integration/assets-python-licences.json --output "$RUNNER_TEMP/partials/python-lock.json"
-          python .asset-sources/composer/scripts/ctm_assets.py npm-lock --metadata .asset-sources/composer/integration/assets-metadata.json --libs .asset-sources/libs/_extensions/ctm-libs --cache "$RUNNER_TEMP/asset-cache" --output "$RUNNER_TEMP/partials/npm-lock.json"
+          python - <<'PYTHON'
+          import os, shutil, sys
+          from pathlib import Path
+          from types import SimpleNamespace
+          sys.path.insert(0, '.asset-sources/baseline/scripts')
+          from p13_vendor import vendor_lock
+          temp = Path(os.environ['RUNNER_TEMP'])
+          baseline = temp / 'approved-assets'
+          (baseline / 'inspection').mkdir(parents=True)
+          _, raw = vendor_lock(SimpleNamespace(library_root=Path('.asset-sources/libs'),
+                                              cache=temp / 'asset-cache', output=baseline))
+          (baseline / 'inspection/complete-lock.json').write_bytes(raw)
+          (temp / 'partials').mkdir()
+          for name in ('python', 'npm'):
+              shutil.copyfile(baseline / f'private-partial-{name}-assets-lock.json',
+                              temp / f'partials/{name}-lock.json')
+          PYTHON
+      - name: Regenerate the candidate board selection
+        run: |
           python scripts/ctm_board_assets.py --metadata integration/assets-board-metadata.json --pins _extensions/ctm-assessment/jsxgraph-pins.yml --cache "$RUNNER_TEMP/asset-cache" --output "$RUNNER_TEMP/partials/board-lock.json"
       - name: Generate unapproved complete preview, full diff and zero-download carry evidence
         run: |

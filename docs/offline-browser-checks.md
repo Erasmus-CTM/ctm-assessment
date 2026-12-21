@@ -50,8 +50,8 @@ only; it does not claim full course acceptance without these integration probes.
 ## Evidence scopes
 
 The workflow has read-only repository permissions. It obtains the exact
-JSXGraph 1.14.1 npm test runtime from the registry, verifies its SHA-512 against
-official dist.integrity, and serves it locally. No browser request uses a CDN.
+JSXGraph 1.14.4 npm test runtime from the registry, verifies its SHA-512 against
+the official dist.integrity and the board archive pin, and serves it locally. No browser request uses a CDN.
 This fixture version is not a product repin or a replacement asset lock.
 The canonical server is checked out at PR27's explicit head.
 

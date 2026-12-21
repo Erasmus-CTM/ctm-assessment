@@ -25,10 +25,16 @@ outside `_ctm-assets` and generated sites. Discovery partials and availability
 data stay in the runner. This workflow performs no course installation and
 does not establish runtime/fork or full offline course/browser acceptance.
 
-The fixed record in `integration/assets-complete-reviewed-digests.json` was
-reviewed independently from successful discovery jobs 119872057770 and
-119871890521 at inspector source 82747c86. It binds the three partials,
-canonical private-index bytes and previously reviewed availability report.
-The subsequent workflow regenerates them and must match that record before
-calling the complete composer. A changed source/input digest requires a new
-independent discovery review; the workflow never updates its own record.
+The frozen board producer for JSXGraph 1.14.4 is `93b6af8`. A board update
+must include the exact producer commit, archive metadata and board digest. Both
+`integration/assets-complete-reviewed-digests.json` and
+`integration/p13-assets-reviewed-digests.json` must identify the same selections.
+The Python, core npm and import-index digests retain the independent review
+from discovery jobs 119872057770 and 119871890521 at inspector source
+`82747c86`. A changed source or input digest requires a new independent review.
+
+For a board update, the optional lock comparison in `assets-board-inspection.yml`
+rebuilds the previous vendor lock from pinned sources, verifies both complete
+SHA-256 values and compares the inventories. Only the JSXGraph distribution,
+manifest and notices should change. Review the full diff before merging the
+new receipts. The workflow never updates them.
