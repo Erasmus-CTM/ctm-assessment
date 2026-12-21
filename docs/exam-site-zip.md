@@ -19,8 +19,8 @@ The workflow rebuilds the approved vendor lock from the exact inputs and checks 
 so it needs no stored Actions artifact. It reproduces the reviewed vendor selections with the canonical
 composer, then binds the worker, plugin and service worker to exact component
 pins. The current complete lock has 3,230 files and SHA-256
-`ee2956d3fb22fb9fb68461c2ab71710f42b40e8afc8aeb22f9e29449a3f80092`
-for ctm-libs `0c21aa4` and pyodide-interaktiv `d1fc04a`. Its small receipt is
+`14e1e6722bebf99188efe59a1d05c11a46ed697caf3f0fc02acb201feb1a245b`
+for ctm-libs `926a431` and pyodide-interaktiv `d1fc04a`. Its small receipt is
 `integration/p13-complete-assets.json` (the SHA-256, the number of files and the two
 application commits); raw locks and logs remain CI artifacts, and the frozen older inspector
 and its receipts are retained. The workflow stops when
