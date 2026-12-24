@@ -35,6 +35,13 @@ def run(args, cwd=None, env=None):
     subprocess.run(list(map(str, args)), cwd=cwd, env=env, check=True)
 
 
+def run_outside(args, env):
+    """Runs a test command of this repository with a temporary folder outside it: Quarto skips a
+    fixture project nested under the hidden workspace and can select the examples website above it."""
+    with tempfile.TemporaryDirectory(prefix='ctm-package-tests-') as temp:
+        run(args, cwd=ROOT, env=dict(env, TMPDIR=temp, TEMP=temp, TMP=temp))
+
+
 def git(path, *args):
     return subprocess.check_output(['git', '-C', str(path), *args], text=True).strip()
 
@@ -716,18 +723,14 @@ def main():
         if args.test:
             legacy = snapshot(*LEGACY_AI_FEEDBACK, cache)
             env['CTM_LEGACY_AI_FEEDBACK'] = str(legacy / '_extensions' / 'ai-feedback')
-            # Quarto skips a fixture project nested under the hidden workspace
-            # and can select the examples website above it instead.
-            with tempfile.TemporaryDirectory(prefix='ctm-package-tests-') as temp:
-                run(['python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'],
-                    cwd=ROOT, env=dict(env, TMPDIR=temp, TEMP=temp, TMP=temp))
+            run_outside(['python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'], env)
+            run_outside(['npm', 'test'], env)
             run(['python', ROOT / 'scripts/test-package.py', archive, archive_zip], env=env)
             run(['python', sources['ctm-libs'] / 'scripts/sync-feedback-defaults.py', '--check'], env=env)
             run(['python', sources['ctm-libs'] / 'scripts/check-locales.py'], env=env)
             # The packaged ctm-checkers folder (wheel and page script) is the one
             # its source builds.
             run(['python', sources['ctm-checkers'] / 'tools/build.py', '--check'], env=env)
-            run(['npm', 'test'], cwd=ROOT, env=env)
             env['JSXGRAPH_EXTENSION'] = str(site / '_extensions' / 'jsxgraph')
             # The components' tests render single files in temporary folders, and
             # a single file finds CTM Assessment in the _extensions of any folder
@@ -748,9 +751,9 @@ def main():
                 run(['python', '-m', 'unittest', 'discover', '-s', 'tests'], cwd=sources['py-exercise'], env=component_env)
             finally:
                 shutil.rmtree(component_tmp, ignore_errors=True)
-            run(['npm', 'run', 'test:integration'], cwd=ROOT, env=env)
+            run_outside(['npm', 'run', 'test:integration'], env)
         if args.browser:
-            run(['npm', 'run', 'test:browser'], cwd=ROOT, env=env)
+            run_outside(['npm', 'run', 'test:browser'], env)
     print('Common page:', site / '_site' / 'example.html')
     print('Revision and file record:', workspace / 'resolved-repos.json')
     print('Serve with: python -m http.server 8000 --directory ' + str(site / '_site'))
