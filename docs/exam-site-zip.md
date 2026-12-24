@@ -140,7 +140,7 @@ The exam IDE is pyodide-interaktiv: the learner writes and runs code, and the ha
 the learner copies into the exam's answer field. What the examiner reads is that text, which the examiner
 grades; no checker's verdict is part of the evidence.
 
-**math-exercise and py-exercise are practice tools, not exam tools.** Their grading
+**math-exercise, py-exercise and choice-exercise are practice tools, not exam tools.** Their grading
 runs in the learner's browser. A fresh Python exercise worker prevents ordinary
 changes to files, names and library settings from affecting another Check.
 The notebook cells share their page interpreter. Ordinary math checks share a
@@ -151,7 +151,7 @@ and module scripts on pages with those exercises.
 Saved answers and results live in the browser. These
 working-state boundaries do not make a browser-side verdict evidence of learning.
 
-So: **do not use a verdict of math-exercise or py-exercise, shown on the page or exported, as exam evidence.**
+So: **do not use a verdict of math-exercise, py-exercise or choice-exercise, shown on the page or exported, as exam evidence.**
 Grade the hand-in text. The **Exercises** page of this website is a check that the checkers run offline
 (`tools/offline-ide-exercises.mjs`); leave it out of the navigation of a real exam if the exam does not need it.
 

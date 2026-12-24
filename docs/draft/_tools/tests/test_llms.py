@@ -58,7 +58,7 @@ class Written(unittest.TestCase):
 
     def test_the_full_file_joins_the_agent_guide_the_quick_starts_and_the_reference_pages(self):
         for page in ('agents/index', 'agents/rules', 'agents/validate', 'agents/recipes', 'start/install', 'start/first-page',
-                     'start/course-repo', 'math/reference', 'python/reference', 'stack/reference', 'explore/reference',
+                     'start/course-repo', 'math/reference', 'python/reference', 'choice/reference', 'stack/reference', 'explore/reference',
                      'feedback/reference', 'jsxgraph/reference'):
             self.assertIn('Source: %smd/%s.md' % (llms.BASE_URL, page), self.full, page)
         self.assertNotIn('Source: %smd/math/variants.md' % llms.BASE_URL, self.full)

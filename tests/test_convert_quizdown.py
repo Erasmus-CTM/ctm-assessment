@@ -1,0 +1,427 @@
+"""`_extensions/choice-exercise/convert-quizdown.py`: quizdown blocks become choice-exercise blocks.
+
+The pages here are small synthetic ones. The converted questions are read by question.lua as well (with Quarto),
+because a block that only looks right would stop the course's next render.
+"""
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+EXTENSION = Path(__file__).resolve().parents[1] / '_extensions/choice-exercise'
+spec = importlib.util.spec_from_file_location('convert_quizdown', EXTENSION / 'convert-quizdown.py')
+converter = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(converter)
+
+QUARTO = shutil.which(os.environ.get('QUARTO_BIN', 'quarto'))
+
+
+def text(value):
+    return textwrap.dedent(value).lstrip('\n')
+
+
+# A page with everything that changes and much that must not.
+PAGE = text('''
+    ---
+    title: Matrices
+    filters: [quizdown]
+    ---
+
+    ## Before
+
+    Text with `code`, $x$ and a [link](other.qmd).
+
+    ```python
+    # not a question
+    ```
+
+    ```quizdown
+    # Which matrix is singular?
+
+    > Look at the columns.
+
+    1. [ ] the identity matrix
+        > Its determinant is 1.
+    2. [x] the zero matrix
+    3. [ ] a rotation
+
+    # Which numbers are prime?
+    Read:
+    - only divisors 1 and itself
+    - greater than 1
+
+    - [x] 2
+    - [x] 3
+    - [ ] `4`
+    ```
+
+    ## After
+    Last line without a newline''')
+CONVERTED = text('''
+    ```{.choice-exercise}
+    #| label: matrices-1
+    # Which matrix is singular?
+
+    > Look at the columns.
+
+    1. [ ] the identity matrix
+        > Its determinant is 1.
+    2. [x] the zero matrix
+    3. [ ] a rotation
+    ```
+
+    ```{.choice-exercise}
+    #| label: matrices-2
+    # Which numbers are prime?
+    Read:
+
+    - only divisors 1 and itself
+    - greater than 1
+
+    - [x] 2
+    - [x] 3
+    - [ ] `4`
+    ```
+''')
+
+
+class ConvertQuizdown(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='convert-quizdown-')
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def write(self, name, content):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content if isinstance(content, bytes) else content.encode('utf-8'))
+        return path
+
+    def run_on(self, *paths, write=True):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(converter.main([*map(str, paths), *(['--write'] if write else [])]), 0)
+        return out.getvalue()
+
+    def convert(self, content, name='matrices.qmd'):
+        """The converted page and the report."""
+        path = self.write(name, text(content))
+        report = self.run_on(path)
+        return path.read_bytes().decode('utf-8'), report
+
+    def blocks(self, page):
+        return re.findall(r'^(`{3,})\{\.choice-exercise\}\n(.*?)^\1$', page, re.M | re.S)
+
+    def test_a_block_becomes_one_block_for_each_question_and_the_rest_stays(self):
+        page, report = self.convert(PAGE)
+        before, after = PAGE.index('```quizdown'), PAGE.index('\n## After')
+        self.assertEqual(page, PAGE[:before] + CONVERTED + PAGE[after:])
+        self.assertIn('matrices.qmd: 2 converted, 0 left', report)
+        self.assertIn('2 questions in 1 pages converted.', report)
+        self.assertIn('Now remove quizdown from filters:', report)
+
+    def test_without_write_nothing_changes_and_the_report_is_the_same(self):
+        path, untouched = self.write('matrices.qmd', PAGE), self.write('plain.qmd', 'No questions.\n')
+        os.utime(path, (1, 1))
+        report = self.run_on(self.root, write=False)
+        self.assertEqual(path.read_bytes().decode('utf-8'), PAGE)
+        self.assertEqual(path.stat().st_mtime, 1)
+        self.assertIn('matrices.qmd: 2 converted, 0 left', report)
+        self.assertIn('2 questions in 1 pages can be converted (add --write).', report)
+        self.assertNotIn('Now remove', report)
+        self.assertNotIn(untouched.name, report)
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), ['matrices.qmd', 'plain.qmd'])
+
+    def test_a_second_run_changes_nothing(self):
+        path = self.write('matrices.qmd', PAGE + '\n\n' + text('''
+            ```quizdown
+            ---
+            shuffleAnswers: false
+            ---
+            # Order these
+
+            1. one
+            2. two
+
+            # And this?
+            1. [x] yes
+            2. [ ] no
+               > Hint: no.
+            ```
+        '''))
+        self.run_on(path)
+        once = path.read_bytes()
+        self.assertEqual(once.count(b'{.choice-exercise}'), 3)
+        self.assertIn(b'```quizdown', once)
+        report = self.run_on(path)
+        self.assertEqual(path.read_bytes(), once)
+        self.assertIn('0 converted, 1 left', report)
+
+    def test_windows_line_ends_stay(self):
+        path = self.write('matrices.qmd', PAGE.replace('\n', '\r\n'))
+        self.run_on(path)
+        content = path.read_bytes()
+        self.assertEqual(content.count(b'\n'), content.count(b'\r\n'))
+        self.assertNotIn(b'\r\r', content)
+        unix, _ = self.convert(PAGE, 'unix/matrices.qmd')
+        self.assertEqual(content.decode('utf-8').replace('\r\n', '\n'), unix)
+
+    def test_letters_outside_ascii_stay_and_labels_do_without_them(self):
+        page, _ = self.convert('''
+            Größe
+
+            ```quizdown
+            # Hva er størst? ✓ é
+            - [x] ∞
+            - [ ] ½
+            ```
+        ''', 'Größe & Maß.qmd')
+        self.assertIn('Größe\n', page)
+        self.assertIn('# Hva er størst? ✓ é\n- [x] ∞\n- [ ] ½\n', page)
+        self.assertIn('#| label: groe-ma-1\n', page)
+
+    def test_a_block_shown_as_an_example_stays(self):
+        for example in ('````markdown\n```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n````\n',
+                        '~~~\n```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n~~~\n',
+                        '````{.markdown filename="page.qmd"}\nText\n\n```{.quizdown}\n# Q\n1. [x] a\n2. [ ] b\n```\n\nText\n````\n'):
+            with self.subTest(example):
+                page, report = self.convert(example)
+                self.assertEqual(page, example)
+                self.assertIn('0 questions in 0 pages', report)
+                # The code block is over after its last line: a real block below it is converted.
+                page, _ = self.convert(example + '\n```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n')
+                self.assertEqual(page, example + '\n```{.choice-exercise}\n#| label: matrices-1\n# Q\n1. [x] a\n2. [ ] b\n```\n')
+
+    def test_headings_and_boxes_in_code_of_a_question_are_code(self):
+        page, _ = self.convert('''
+            ````quizdown
+            # What does this print?
+            ```python
+            # a comment
+            - [x] not an option
+            ```
+
+            - [x] nothing
+            - [ ] a comment
+            ````
+        ''')
+        self.assertEqual(page, text('''
+            ````{.choice-exercise}
+            #| label: matrices-1
+            # What does this print?
+            ```python
+            # a comment
+            - [x] not an option
+            ```
+
+            - [x] nothing
+            - [ ] a comment
+            ````
+        '''))
+
+    def test_a_list_to_put_in_order_and_a_question_without_a_right_answer_stay_in_quizdown(self):
+        page, report = self.convert('''
+            ```quizdown
+            ---
+            shuffle_answers: true
+            primary_color: red
+            ---
+            # First?
+            1. [x] a
+            2. [ ] b
+
+            # Order these
+
+            1. one
+            2. two
+
+            # Which one?
+
+            - [ ] a
+            - [ ] b
+            ```
+        ''')
+        self.assertEqual(page, text('''
+            ```{.choice-exercise}
+            #| label: matrices-1
+            # First?
+            1. [x] a
+            2. [ ] b
+            ```
+
+            ```quizdown
+            ---
+            shuffle_answers: true
+            primary_color: red
+            ---
+
+            # Order these
+
+            1. one
+            2. two
+            ```
+
+            ```quizdown
+            ---
+            shuffle_answers: true
+            primary_color: red
+            ---
+
+            # Which one?
+
+            - [ ] a
+            - [ ] b
+            ```
+        '''))
+        self.assertRegex(report, r'matrices\.qmd:10: stays a quizdown block: a list to put in order\. Use a \.parsons list')
+        self.assertRegex(report, r'matrices\.qmd:15: stays a quizdown block: no option is marked as right')
+        self.assertIn('1 questions in 1 pages converted; 2 stay in quizdown blocks.', report)
+        self.assertIn('Remove quizdown from filters: when no quizdown block is left.', report)
+
+    def test_settings_of_the_block(self):
+        block = '```quizdown\n---\n{}\n---\n# A\n1. [x] a\n2. [ ] b\n\n# B\n{}1. [x] a\n2. [ ] b\n```\n'
+        for settings, own, shuffled in (('shuffleAnswers: false', '', [False, False]), ('shuffle_answers: "false"', '', [False, False]),
+                                        ('shuffle_answers: true', '', [True, True]), ('primaryColor: red', '', [True, True]),
+                                        ('shuffleAnswers: false', '---\nshuffle_answers: true\n---\n', [False, True])):
+            with self.subTest(settings=settings, own=own):
+                page, report = self.convert(block.format(settings, own))
+                self.assertEqual(['#| shuffle: false\n' not in body for _, body in self.blocks(page)], shuffled)
+                self.assertNotIn('---', page)
+                self.assertNotIn('no counterpart', report)
+        page, report = self.convert(block.format('nQuestions: 1\nshuffle_questions: true\npassing_grade: 80', ''))
+        self.assertIn('matrices.qmd:1: nQuestions: 1, shuffleQuestions: true, passingGrade: 80 has no counterpart', report)
+        self.assertEqual(len(self.blocks(page)), 2, 'every question is kept')
+
+    def test_a_hint_under_the_last_option_becomes_a_hint_for_the_question(self):
+        for hint in ('> Hint: think.', '> **Tip**: think.', '> Hinweis: denk nach.'):
+            with self.subTest(hint):
+                page, report = self.convert(f'```quizdown\n# Q\n1. [ ] a\n   > Hint: a note on a.\n2. [x] b\n   {hint}\n   > Go on.\n```\n')
+                # At the margin and after an empty line it is a hint; the one under the first option is that option's note.
+                self.assertIn(f'1. [ ] a\n   > Hint: a note on a.\n2. [x] b\n\n{hint}\n> Go on.\n```', page)
+                self.assertIn('matrices.qmd:2: the hint under the last option is now a hint for the whole question.', report)
+        page, report = self.convert('```quizdown\n# Q\n1. [ ] a\n2. [x] b\n   > Right: hint hint.\n```\n')
+        self.assertIn('2. [x] b\n   > Right: hint hint.\n```', page)
+        self.assertNotIn('hint for the whole question', report)
+
+    def test_labels_are_unique_on_the_page_and_named_after_it(self):
+        content = '```{python}\n#| label: matrices-2\n1\n```\n\n' + '```quizdown\n# A\n1. [x] a\n2. [ ] b\n# B\n1. [x] a\n2. [ ] b\n```\n\n' * 2
+        page, _ = self.convert(content)
+        labels = re.findall(r'^#\| label: (\S+)$', page, re.M)
+        self.assertEqual(labels, ['matrices-2', 'matrices-1', 'matrices-3', 'matrices-4', 'matrices-5'])
+        page, _ = self.convert(content, 'Chapter 1/index.qmd')
+        self.assertIn('#| label: chapter-1-1\n', page)
+        # A course that is converted in two goes, with new quizdown blocks in between, keeps the first labels.
+        path = self.write('matrices.qmd', PAGE)
+        self.run_on(path)
+        first = path.read_text(encoding='utf-8')
+        self.write('matrices.qmd', first + '\n\n```quizdown\n# New\n1. [x] a\n2. [ ] b\n```\n')
+        self.run_on(path)
+        self.assertEqual(path.read_text(encoding='utf-8'), first + '\n\n```{.choice-exercise}\n#| label: matrices-3\n# New\n1. [x] a\n2. [ ] b\n```\n')
+
+    def test_indentation_inside_lists_and_divs_stays(self):
+        page, _ = self.convert('''
+            ::: {.callout-note}
+            - An item
+
+              ```quizdown
+              # Q
+
+              1. [x] a
+                  > A note.
+              2. [ ] b
+
+              # R
+              - [x] a
+              - [ ] b
+              ```
+
+              More text.
+            :::
+        ''')
+        self.assertEqual(page, text('''
+            ::: {.callout-note}
+            - An item
+
+              ```{.choice-exercise}
+              #| label: matrices-1
+              # Q
+
+              1. [x] a
+                  > A note.
+              2. [ ] b
+              ```
+
+              ```{.choice-exercise}
+              #| label: matrices-2
+              # R
+              - [x] a
+              - [ ] b
+              ```
+
+              More text.
+            :::
+        '''))
+
+    def test_what_cannot_be_converted_is_left_and_named(self):
+        for content, message in (('```quizdown\nno heading\n- [x] a\n```\n', r'matrices\.qmd:1: this quizdown block has no question'),
+                                 ('Text\n\n```quizdown\n# Q\n1. [x] a\n2. [ ] b\n', r'matrices\.qmd:3: the quizdown block is not closed')):
+            with self.subTest(content):
+                page, report = self.convert(content)
+                self.assertEqual(page, content)
+                self.assertRegex(report, message)
+        page, report = self.convert('```quizdown\nRead this first.\n\n# Q\n1. [x] a\n2. [ ] b\n```\n')
+        self.assertTrue(page.startswith('Read this first.\n\n```{.choice-exercise}\n'), page)
+        self.assertIn('text before the first question was moved above it', report)
+
+    def test_folders_are_searched_for_pages_but_not_for_built_or_installed_files(self):
+        question = '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n'
+        for name in ('a.qmd', 'sub/b.Rmd', 'sub/c.md', 'd.txt', '_site/e.qmd', '_extensions/x/f.md', 'sub/_freeze/g.md', '.quarto/h.md', 'node_modules/i.md'):
+            self.write(name, question)
+        self.assertIn('3 questions in 3 pages converted.', self.run_on(self.root))
+        changed = {str(p.relative_to(self.root).as_posix()) for p in self.root.rglob('*') if p.is_file() and p.read_text(encoding='utf-8') != question}
+        self.assertEqual(changed, {'a.qmd', 'sub/b.Rmd', 'sub/c.md'})
+        with self.assertRaisesRegex(SystemExit, 'missing.qmd does not exist'):
+            self.run_on(self.root / 'missing.qmd')
+
+    @unittest.skipUnless(QUARTO, 'Quarto required')
+    def test_question_lua_reads_the_converted_questions_as_quizdown_did(self):
+        page, _ = self.convert(PAGE.replace('3. [ ] a rotation', '3. [ ] a rotation\n    > Hint: which has determinant 0?'))
+        blocks = [body for _, body in self.blocks(page)]
+        script = self.write('read.lua', '''
+            local questions = dofile(arg[1])
+            local out = {}
+            for _, name in ipairs({table.unpack(arg, 2)}) do
+              local file = assert(io.open(name))
+              local question = questions.read((file:read("a"):gsub("#| label: [^\\n]*\\n", "")))
+              file:close()
+              local options, notes = {}, {}
+              for i, option in ipairs(question.options) do
+                options[i] = (option.correct and "+" or "-") .. option.text
+                notes[i] = option.note or ""
+              end
+              out[#out + 1] = {stem = question.stem, multiple = question.multiple, options = options, notes = notes,
+                hints = question.hints, problems = #question.problems, warnings = #question.warnings}
+            end
+            print(pandoc.json.encode(out))
+        ''')
+        files = [self.write(f'block-{i}.txt', body) for i, body in enumerate(blocks)]
+        result = subprocess.run([QUARTO, 'pandoc', 'lua', script, EXTENSION / 'question.lua', *files], capture_output=True, text=True, encoding='utf-8', timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        found = [dict(question, hints=list(question['hints'])) for question in json.loads(result.stdout)]  # Lua writes an empty list as {}
+        self.assertEqual(found, [
+            {'stem': '# Which matrix is singular?', 'multiple': False, 'options': ['-the identity matrix', '+the zero matrix', '-a rotation'],
+             'notes': ['Its determinant is 1.', '', ''], 'hints': ['Look at the columns.', 'Hint: which has determinant 0?'], 'problems': 0, 'warnings': 0},
+            {'stem': '# Which numbers are prime?\nRead:\n\n- only divisors 1 and itself\n- greater than 1', 'multiple': True, 'options': ['+2', '+3', '-`4`'],
+             'notes': ['', '', ''], 'hints': [], 'problems': 0, 'warnings': 0}])
+
+
+if __name__ == '__main__':
+    unittest.main()

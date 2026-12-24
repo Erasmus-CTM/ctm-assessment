@@ -23,6 +23,8 @@ website:
         href: math/index.qmd
       - text: "Python"
         href: python/index.qmd
+      - text: "Choice"
+        href: choice/index.qmd
       - text: "Explore"
         href: explore/index.qmd
       - text: "STACK"

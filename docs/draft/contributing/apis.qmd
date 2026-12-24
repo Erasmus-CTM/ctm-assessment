@@ -38,6 +38,7 @@ browser scripts, checker wheels and author tools together.
 | How does a part save answers or offer a variant chooser? | [Saved answers and copy API](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/store.md) and [Student variants](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/student-variants.md) |
 | How do the shared inputs work? | [Equivalence input](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/equiv-input.md) and [drag-and-drop input](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/parsons-input.md) |
 | How do math and Python exercises run their checks? | The development notes of [math-exercise](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/development.md) and [py-exercise](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/development.md) |
+| How does a multiple choice question work? | The comments at the top of `choice-exercise.lua`, `question.lua` and `choice-exercise.js` in [`_extensions/choice-exercise`](https://github.com/Erasmus-CTM/ctm-assessment/tree/main/_extensions/choice-exercise) |
 
 ## Checkers
 
@@ -68,4 +69,4 @@ For how a teacher reviews variants and what an agent may and may not do, see [Va
 
 ## Options
 
-ctm-libs, math-exercise, py-exercise and ctm-stack declare their options in the `options.yml` next to their extension. [Documentation maintenance](docs-maintenance.qmd#generated-tables) says how the reference tables follow from those files.
+ctm-libs, math-exercise, py-exercise, choice-exercise and ctm-stack declare their options in the `options.yml` next to their extension. [Documentation maintenance](docs-maintenance.qmd#generated-tables) says how the reference tables follow from those files.

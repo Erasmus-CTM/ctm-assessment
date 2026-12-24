@@ -1,0 +1,22 @@
+```{.choice-exercise}
+#| label: energy-1
+# A ball rolls down a slope without friction. What happens to the sum of its kinetic and potential energy?
+
+> Which forces do work on the ball?
+
+1. [ ] It grows, because the ball gets faster.
+    > What happens to the height of the ball at the same time?
+1. [x] It stays the same.
+1. [ ] It shrinks, because the ball gets lower.
+    > What happens to the speed of the ball at the same time?
+```
+
+```{.choice-exercise}
+#| label: energy-2
+# Which of these are units of energy?
+
+- [x] joule
+- [ ] watt
+    > Your electricity bill does not count watts alone. What are they multiplied by?
+- [x] kilowatt-hour
+```

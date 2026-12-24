@@ -10,7 +10,7 @@ changes and the list does not, tests/test_*.py fail.
     python docs/draft/_tools/generate.py [--project docs/draft]
 
 Writes: package-version.md, package-components.md, migrate-exit-codes.md,
-math-options.md, python-options.md, stack-options.md, explore-options.md,
+math-options.md, python-options.md, choice-options.md, stack-options.md, explore-options.md,
 feedback-options.md, feedback-policy-fields.md, settings-options.md, settings-overview.md,
 languages.md, reveal-titles.md, versions-and-sources.md, build-messages.md, agents-pinned-versions.md, agents-option-files.md.
 """
@@ -36,6 +36,7 @@ NAMESPACES = {
     'common': 'Shared buttons and messages',
     'math-exercise': 'Math exercises',
     'py-exercise': 'Python exercises',
+    'choice-exercise': 'Multiple choice questions',
     'pyodide-interaktiv': 'Python editor and cells (pyodide-interaktiv)',
     'ctm-stack': 'STACK questions',
     'feedback': 'AI feedback',
@@ -51,7 +52,8 @@ MIGRATE_EXIT_CODES = [
     (2, 'The package is not installed in this folder, or the folder is not safe to change. Nothing was changed.'),
     (3, 'The safe work is done, but some items are marked "Needs your attention". Move or edit those by hand.'),
 ]
-SHARED_ALSO_IN = {'math-exercise': 'math-exercise', 'py-exercise': 'py-exercise', 'ctm-stack': 'stack', 'pyodide-interaktiv': 'pyodide'}
+SHARED_ALSO_IN = {'math-exercise': 'math-exercise', 'py-exercise': 'py-exercise', 'choice-exercise': 'choice-exercise', 'ctm-stack': 'stack',
+                  'pyodide-interaktiv': 'pyodide'}
 
 
 def cell(text):
@@ -209,25 +211,36 @@ def versions(project):
     return out
 
 
+def package_parts(record):
+    """{part: its repository's entry in resolved-repos.json}. A repository is one part; an extension folder that it ships next to
+    its own, such as choice-exercise in ctm-assessment, is a part of its own from the same repository and commit."""
+    found = {}
+    for name, info in record['repositories'].items():
+        for part in dict.fromkeys([name, *(info.get('extensions') or [])]):
+            found[part] = info
+    return found
+
+
 def components_table(record):
     lines = ['| Part | Repository | Commit |', '|---|---|---|']
-    for name, info in record['repositories'].items():
+    for name, info in package_parts(record).items():
         commit = info.get('commit') or ''
         lines.append('| %s | %s | %s |' % (name, info.get('repository', ''), code(commit[:7]) if commit else '–'))
     return '\n'.join(lines) + '\n'
 
 
 SECTION_PARTS = {  # the part of the package whose `#|` options an exercise of this section can set
-    'ctm-assessment': ('math-exercise', 'py-exercise', 'ctm-stack'),
+    'ctm-assessment': ('math-exercise', 'py-exercise', 'choice-exercise', 'ctm-stack'),
     'math-exercise': ('math-exercise',),
     'py-exercise': ('py-exercise',),
+    'choice-exercise': ('choice-exercise',),
     'stack': ('ctm-stack',),
     'pyodide': ('pyodide-interaktiv',),
     'ai-feedback': (),
 }
 # A key that an exercise also has, but with another meaning there.
 OTHER_MEANING = {('ctm-assessment', 'variants'), ('ai-feedback', 'mode')}
-SECTION_ORDER = ['ctm-assessment', 'math-exercise', 'py-exercise', 'stack', 'pyodide', 'ai-feedback']
+SECTION_ORDER = ['ctm-assessment', 'math-exercise', 'py-exercise', 'choice-exercise', 'stack', 'pyodide', 'ai-feedback']
 
 
 def settings_overview(components):
@@ -287,6 +300,7 @@ def policy_fields():
 OPTION_FILES = [
     ('math-exercise', 'Math exercises', '../math/reference.qmd'),
     ('py-exercise', 'Python exercises', '../python/reference.qmd'),
+    ('choice-exercise', 'Multiple choice questions', '../choice/reference.qmd'),
     ('ctm-stack', 'STACK questions', '../stack/reference.qmd'),
     ('ctm-libs', 'Course settings and AI feedback', '../feedback/reference.qmd'),
 ]
@@ -296,12 +310,15 @@ def option_files(project):
     """The table of options.yml files: where they are in a course, the generated reference and the source at the pinned commit."""
     record = json.loads((project / '.private-extensions' / 'resolved-repos.json').read_text(encoding='utf-8'))
     lines = ['| Part | The file in your project | Generated reference | The file at the pinned commit |', '|---|---|---|---|']
+    shipped = package_parts(record)
     for name, title, link in OPTION_FILES:
-        info = record['repositories'][name]
+        if name not in shipped:
+            raise SystemExit('generate.py: no repository in resolved-repos.json ships the extension folder %s' % name)
+        info = shipped[name]
         if not (project / '_extensions' / name / 'options.yml').is_file():
             raise SystemExit('%s has no options.yml in the installed package' % name)
         url = 'https://github.com/%s/blob/%s/_extensions/%s/options.yml' % (info['repository'], info['commit'], name)
-        lines.append('| %s | `_extensions/%s/options.yml` | [%s](%s) | [`options.yml` of %s `%s`](%s) |' % (title, name, 'Options', link, name, info['commit'][:7], url))
+        lines.append('| %s | `_extensions/%s/options.yml` | [%s](%s) | [`options.yml` of %s `%s`](%s) |' % (title, name, 'Options', link, info['repository'].split('/')[-1], info['commit'][:7], url))
     lines.append('| Python editor (`pyodide-python`) | none | [Options](../explore/reference.qmd) | – |')
     return NOTE + '\n'.join(lines) + '\n'
 
@@ -350,6 +367,7 @@ def generate(project):
         'migrate-exit-codes.md': migrate_exit_codes(),
         'math-options.md': component_page(components, 'math-exercise', 'math-exercise', 'Math exercises'),
         'python-options.md': component_page(components, 'py-exercise', 'py-exercise', 'Python exercises'),
+        'choice-options.md': component_page(components, 'choice-exercise', 'choice-exercise', 'Multiple choice questions'),
         'stack-options.md': component_page(components, 'ctm-stack', 'stack', 'STACK questions'),
         'explore-options.md': component_page(components, 'pyodide-interaktiv', 'pyodide', 'Python editor'),
         'feedback-options.md': section_page(components, 'ctm-libs', 'ai-feedback', 'Write these under `ai-feedback:` in `_quarto.yml` or in the page header.'),

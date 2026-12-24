@@ -4,7 +4,7 @@
 
 ## Settings for all components
 
-Every CTM section (`ctm-assessment`, `math-exercise`, `py-exercise`,
+Every CTM section (`ctm-assessment`, `math-exercise`, `py-exercise`, `choice-exercise`,
 `pyodide` for pyodide-interaktiv, `stack` for STACK questions, `ai-feedback`)
 is read key by key across the levels Quarto knows, so a page
 that sets one key keeps the project's other keys of that section:
@@ -53,6 +53,7 @@ unsupported languages fall back to English.
 | Component texts | Languages |
 |---|---|
 | shared buttons and messages, math-exercise, py-exercise | en, de, nb |
+| choice-exercise | en, de, nb, nn |
 | reveals, the switch, Settings, saved answers, equivalence reasoning and drag-and-drop inputs | en, de, nb, nn |
 | AI feedback | en, de, nb, nn, es |
 | pyodide-interaktiv | en, de, nb, sv, da |

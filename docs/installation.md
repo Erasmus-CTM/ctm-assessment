@@ -5,7 +5,7 @@
 ## Install the tested package
 
 CTM Assessment combines **math-exercise, ctm-stack (STACK questions),
-py-exercise, pyodide-interaktiv and JSXGraph** ([jsxgraph/jsxgraph-quarto](https://github.com/jsxgraph/jsxgraph-quarto),
+py-exercise, choice-exercise (multiple choice), pyodide-interaktiv and JSXGraph** ([jsxgraph/jsxgraph-quarto](https://github.com/jsxgraph/jsxgraph-quarto),
 the upstream `main` at the commit pinned in `repos.json`) with **ctm-libs**, their internal library: settings, languages, the
 Python runtime of the page and AI feedback (formerly the ai-feedback
 extension). **ctm-checkers** is the Python checker library: from math-exercise
@@ -46,8 +46,8 @@ fetched when you render. `_extensions/ctm-assessment/resolved-repos.json`
 [example site](https://erasmus-ctm.github.io/ctm-assessment/resolved-repos.json))
 lists the package version, those commits and the SHA-256 of every installed
 file. The package installs the folders `ctm-assessment`, `ctm-libs`,
-`ctm-checkers`, `jsxgraph`, `math-exercise`, `ctm-stack`, `py-exercise` and
-`pyodide-interaktiv`; authors list only `ctm-assessment`.
+`ctm-checkers`, `jsxgraph`, `math-exercise`, `ctm-stack`, `py-exercise`,
+`choice-exercise` and `pyodide-interaktiv`; authors list only `ctm-assessment`.
 
 **Checks on the author's computer.** Install Python 3.12 for STACK questions,
 math exercises with `#| tests:` or generated variants, and Python exercises
@@ -127,7 +127,7 @@ instead (for example `filters: [jsxgraph, math-exercise]`) gets the versions by
 adding `metadata-files: [_extensions/ctm-assessment/jsxgraph-pins.yml]` to
 `_quarto.yml`.
 
-**Block form.** Write exercises as ` ```{.math-exercise} ` and ` ```{.py-exercise} `
+**Block form.** Write exercises as ` ```{.math-exercise} `, ` ```{.py-exercise} ` and ` ```{.choice-exercise} `,
 and Pyodide cells as ` ```{.pyodide-python} ` (with the dot). This renders on every
 supported Quarto, with no setting in the page.
 The older forms ` ```{math-exercise} ` and ` ```{py-exercise} ` still work on Quarto 1.8,
@@ -141,7 +141,7 @@ Give every option in a `#|` line at the top of the block: anything else on the o
 (an `#id`, other classes, `key=value`) is ignored.
 
 The single `ctm-assessment` filter runs the components in a tested order:
-ctm-libs, JSXGraph, math-exercise, ctm-stack, py-exercise, pyodide-interaktiv,
+ctm-libs, JSXGraph, math-exercise, ctm-stack, py-exercise, choice-exercise, pyodide-interaktiv,
 and last ctm-libs' end filter (it prints the page's message about AI feedback left out,
 below). Keep API keys out of the project. A credential such as `api-key`
 under a CTM section stops the render. Quarto may print metadata before this check.
@@ -192,6 +192,7 @@ python .private-extensions/ctm-assessment/scripts/install-project.py --project .
 Use the `NAME=SHA` form in Windows PowerShell 5.1, which removes the inner
 quotes of the JSON form. ctm-assessment itself cannot be set this way: the
 installer always builds the checkout it is part of, so fetch the ref you want.
+The same holds for choice-exercise, which is part of that checkout.
 The names are those of `repos.json`: `ctm-libs`, `math-exercise`,
 `ctm-checkers`, `ctm-stack`, `py-exercise`, `pyodide-interaktiv`, `jsxgraph`;
 `ai-feedback=` is still read as `ctm-libs`.
@@ -232,8 +233,9 @@ later, so every component uses the shared feedback switch.
 
 ## Components are parts of the package
 
-math-exercise and py-exercise are parts of CTM Assessment: found without the
-package, they stop the render with the install command. Their repositories
+math-exercise, py-exercise and choice-exercise are parts of CTM Assessment: found without the
+package, they stop the render with the install command. choice-exercise has no
+repository of its own; it is developed and tested in ctm-assessment. The other repositories
 keep their own tests and example builds for development, against a ctm-libs
 installation (`quarto add Erasmus-CTM/ctm-libs`) with `CTM_COMPONENT_DEV=1`;
 see each component's development guide. You can also install the notebook
@@ -288,7 +290,7 @@ package in two steps, run in the project folder:
 
 The script moves (it deletes nothing) every old CTM install under
 `_extensions/<owner>/` (`ctm-libs`, `ai-feedback`, `math-exercise`,
-`py-exercise`, `pyodide-interaktiv`, `ctm-stack`, `ctm-checkers`), an old
+`py-exercise`, `choice-exercise`, `pyodide-interaktiv`, `ctm-stack`, `ctm-checkers`), an old
 `_extensions/ai-feedback` and a leftover `_extensions/jsxgraph/jsxgraph` into
 `.ctm-migration-backup/<UTC time>/files/`, with their relative paths, and writes
 a `README.txt` there. It moves a folder only when it is a CTM component (its
@@ -298,7 +300,8 @@ carry a component's name, a component the package does not ship (`stack-sympy`:
 keep it, or remove it by hand), a symbolic link, and anything that resolves
 outside the project. The package's own folders (named by
 `_extensions/ctm-assessment/resolved-repos.json`) and other extensions such as
-quizdown stay too. The script stops with the install command when
+quizdown stay too ([another script](draft/choice/quizdown.qmd) turns quizdown questions into
+multiple choice exercises). The script stops with the install command when
 `_extensions/ctm-assessment` is missing. Run without `--project` it works on the
 project that holds it. Python 3.9 or later; nothing to install.
 

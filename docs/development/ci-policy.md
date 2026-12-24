@@ -106,7 +106,8 @@ must stay stable. This policy does not authorize changing or deploying that main
   py-exercise test against the current `main` of their Erasmus-CTM dependencies
   (an unmerged dependency branch through the `CTM-Review-Refs` trailer or the
   workflow input described in each repository's CI notes) and log the commits they
-  resolved. `check-component-pins.py` compares a component's pin file with
+  resolved. choice-exercise is part of this repository and has no pin: its tests here run
+  against the pinned ctm-libs. `check-component-pins.py` compares a component's pin file with
   `repos.json` only when it still names a commit; a component with no pin file,
   or one that names `main`, is not reported. Third-party pins (JSXGraph, Pyodide,
   npm, the runtime release, the STACK commit, the P13 asset lock) stay pinned.

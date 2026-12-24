@@ -1,0 +1,282 @@
+// choice-exercise in Chromium, on a page that Quarto renders (npm run test:browser): accessibility with axe-core in
+// light and dark, in every state that a student meets, and a visit with the keyboard only. All files come from this
+// computer; a small stand-in for MathJax marks the formulas that the page asks it to typeset.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const {chromium} = require('playwright');
+const {noQuarto, project, render, remove, FILTERS} = require('./choice-exercise.helpers.cjs');
+
+const skip = noQuarto;
+const AXE = require.resolve('axe-core/axe.min.js');
+const MATHJAX = `window.MathJax = {typeset: roots => roots.forEach(root => root.querySelectorAll('.math').forEach(math => { math.dataset.typeset = 'true'; }))};
+window.MathJax.typeset([document]);`;
+
+const PAGE = `---
+title: Questions
+---
+
+## Matrices
+
+[A link before the question](other.html)
+
+\`\`\`{.choice-exercise}
+#| label: singular
+#| shuffle: false
+# Determinants
+What is always true when $\\det A = 0$?
+
+> Look at the columns of \`A\`.
+
+1. [ ] $A$ is the zero matrix.
+   > NOTE-A: try $\\det B$ for another matrix.
+2. [x] The columns of $A$ are linearly dependent.
+   > NOTE-B: yes.
+3. [ ] $A$ has an inverse.
+
+EXPLANATION: see the [definition](other.html) of $\\det A$.
+\`\`\`
+
+\`\`\`{.choice-exercise}
+#| label: primes
+#| shuffle: false
+#| partial-credit: true
+Which numbers are prime?
+
+- [x] two
+- [x] three
+  > NOTE-D: only by one and three.
+- [ ] four
+  > NOTE-C: two times two.
+\`\`\`
+`;
+
+let dir, server, browser, origin;
+const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff': 'font/woff'};
+test.before(async () => {
+  if (skip) return;
+  // Quarto's default theme. Others can have weaker colours of their own: the blue Check button of cosmo has a contrast of 3.97.
+  dir = project({'_quarto.yml': 'project: {type: default, output-dir: _site}\nformat: {html: {theme: {light: default, dark: darkly}}}\n' + FILTERS,
+    'index.qmd': PAGE, 'changed.qmd': PAGE.replace('has an inverse', 'has no inverse')});
+  const {status, log} = render(dir);
+  assert.equal(status, 0, log);
+  const site = path.join(dir, '_site');
+  server = http.createServer((request, response) => {
+    // An answer is saved per page address: ?changed shows the same page after an edit by the author.
+    const url = new URL(request.url, 'http://localhost'), name = url.search === '?changed' ? '/changed.html' : decodeURIComponent(url.pathname);
+    const file = path.join(site, path.normalize(name));
+    if (!file.startsWith(site + path.sep) || !fs.existsSync(file)) { response.writeHead(404); return response.end(); }
+    response.writeHead(200, {'Content-Type': types[path.extname(file)] || 'application/octet-stream'});
+    response.end(fs.readFileSync(file));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  origin = 'http://127.0.0.1:' + server.address().port;
+  // No request leaves this computer, not even an early connection that Chromium makes for a CDN in the page.
+  browser = await chromium.launch({headless: true, args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'], ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath: process.env.CHROMIUM_EXECUTABLE} : {})});
+});
+test.after(async () => { await browser?.close(); server?.close(); if (dir) remove(dir); });
+
+// Opens the page as a new student: {page, single, multiple, errors}.
+async function visit(options = {}) {
+  const context = await browser.newContext({viewport: {width: 900, height: 1000}, serviceWorkers: 'block', ...options});
+  await context.route(url => url.origin !== origin, route => /\/mathjax@/.test(route.request().url())
+    ? route.fulfill({contentType: 'text/javascript', body: MATHJAX}) : route.abort());
+  const page = await context.newPage(), errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin + '/index.html');
+  if (options.javaScriptEnabled !== false) await page.locator('.choice-exercise-check').last().waitFor();
+  return {page, errors, single: page.locator('#choice-exercise-1'), multiple: page.locator('#choice-exercise-2'), close: () => context.close()};
+}
+const verdict = cell => cell.locator('.choice-exercise-verdict');
+const option = (cell, words) => cell.locator('.choice-exercise-option', {hasText: words}).locator('input');
+
+// Known problems, as [rule, element, only in this scheme]. Everything else on these elements still counts, and each run
+// names what it let pass. Remove a line when the problem is solved.
+const KNOWN = [
+  // The link colour of the theme is just strong enough on white (4.5), but not on the tint of the explanation (4.19).
+  ['color-contrast', '.choice-exercise-explained a', 'light'],
+  // Quarto gives every <summary> a grey of its own, too dark for a dark page.
+  ['color-contrast', 'summary', 'dark'],
+  // ctm-libs shows the request to copy on a light box in both schemes, so its text cannot be read on a dark page...
+  ['color-contrast', '.ai-feedback-prompt', 'dark'],
+  // ...and the box scrolls, but the keyboard cannot reach it.
+  ['scrollable-region-focusable', '.ai-feedback-prompt']
+];
+async function violations(page, scheme) {
+  if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({path: AXE});
+  return page.evaluate(async ([known, scheme]) => {
+    const {violations, passes} = await window.axe.run({include: [['.choice-exercise-cell']]}, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']}});
+    const all = violations.flatMap(v => v.nodes.map(n => ({text: `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message || n.failureSummary}`,
+      known: known.find(([rule, selector, only]) => rule === v.id && (!only || only === scheme) && document.querySelector(n.target[0]).matches(selector))})));
+    return {found: all.filter(f => !f.known).map(f => f.text), passed: all.filter(f => f.known).map(f => f.known.slice(0, 2).join(' on ')),
+      checked: passes.filter(p => p.id === 'color-contrast').flatMap(p => p.nodes.map(n => n.html))};
+  }, [KNOWN, scheme]);
+}
+
+for (const scheme of ['light', 'dark']) {
+  test('axe-core finds nothing new in any state: ' + scheme, {skip}, async t => {
+    const {page, single, multiple, errors, close} = await visit(), known = new Set();
+    const clean = async (state, ...seen) => {
+      // Colours that are still changing would be measured halfway.
+      await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
+      const {found, passed, checked} = await violations(page, scheme);
+      passed.forEach(problem => known.add(problem));
+      assert.deepEqual(found, [], scheme + ', ' + state);
+      for (const text of seen) assert.ok(checked.some(html => html.includes(text)), `${scheme}, ${state}: axe measured the contrast of "${text}"`);
+    };
+    const setScheme = async () => {
+      if (scheme === 'dark' && !await page.evaluate(() => document.body.classList.contains('quarto-dark'))) await page.evaluate(() => window.quartoToggleColorScheme());
+      await page.waitForFunction(dark => document.body.classList.contains('quarto-dark') === dark, scheme === 'dark');
+    };
+    await setScheme();
+    await single.locator('summary').click();
+    await clean('untouched, with the hint open', 'Look at the columns');
+    await single.locator('.choice-exercise-check').click();
+    await clean('checked without a choice', 'Choose an answer first.');
+    await option(single, 'zero matrix').check();
+    await option(multiple, 'two').check();
+    await option(multiple, 'four').check();
+    for (const cell of [single, multiple]) await cell.locator('.choice-exercise-check').click();
+    assert.deepEqual([await verdict(single).getAttribute('data-state'), await verdict(multiple).getAttribute('data-state')], ['wrong', 'wrong']);
+    await clean('wrong', '✗ Not correct yet. Try again.', 'NOTE-A', 'choice-exercise-mark');
+    await option(multiple, 'four').uncheck();
+    await multiple.locator('.choice-exercise-check').click();
+    assert.equal(await verdict(multiple).getAttribute('data-state'), 'partial');
+    await single.locator('textarea').fill('Because of the zeros.');
+    await single.locator('.choice-exercise-feedback').click();
+    await single.locator('.ai-feedback-output pre').waitFor();
+    await clean('partly right, and with feedback', '½ Partly correct');
+    await option(single, 'linearly dependent').check();
+    await single.locator('.choice-exercise-check').click();
+    assert.equal(await verdict(single).getAttribute('data-state'), 'correct');
+    await clean('solved', '✓ Correct!', 'NOTE-B', 'EXPLANATION', 'choice-exercise-mark');
+    await page.reload();
+    await setScheme();
+    await single.locator('.choice-exercise-saved', {hasText: 'Last checked'}).waitFor();
+    await clean('a second visit', 'Last checked');
+    await page.goto(origin + '/index.html?changed');
+    await setScheme();
+    await single.locator('.choice-exercise-saved summary').click();
+    assert.match(await single.locator('.choice-exercise-saved pre').innerText(), /linearly dependent/);
+    await clean('the question has changed', 'Outdated');
+    if (known.size) t.diagnostic('known problems, not solved: ' + [...known].join('; '));
+    assert.deepEqual(errors, []);
+    await close();
+  });
+}
+
+test('a student can do everything with the keyboard, and always sees where they are', {skip}, async () => {
+  const {page, single, multiple, errors, close} = await visit();
+  const press = async (...keys) => { for (const key of keys) await page.keyboard.press(key); };
+  const focused = () => page.evaluate(() => {
+    const element = document.activeElement, style = getComputedStyle(element);
+    return {name: element.labels?.[0]?.innerText.trim() || element.innerText?.trim() || element.className, type: element.type || element.localName,
+      cell: element.closest('.choice-exercise-cell')?.id, visible: (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== 'none'};
+  });
+  const expectFocus = async (name, type) => {
+    const at = await focused();
+    assert.match(at.name, name);
+    assert.equal(at.type, type);
+    assert.ok(at.visible, at.name + ': the focus can be seen');
+  };
+  await page.locator('main a', {hasText: 'A link before'}).focus();
+  await press('Tab');
+  await expectFocus(/zero matrix/, 'radio');
+  assert.equal(await single.locator('input:checked').count(), 0, 'reaching the options chooses nothing');
+  await press('Space');
+  // Arrow keys choose while they move, so nothing may be checked by moving.
+  await press('ArrowDown', 'ArrowDown');
+  await expectFocus(/has an inverse/, 'radio');
+  assert.equal(await verdict(single).innerText(), '');
+  await press('Control+Enter');
+  assert.match(await verdict(single).innerText(), /Not correct yet/);
+  await expectFocus(/has an inverse/, 'radio');
+  await press('ArrowUp');
+  assert.equal(await verdict(single).innerText(), '');
+  await expectFocus(/linearly dependent/, 'radio');
+  // The rest of the exercise, in the order on the screen.
+  await press('Tab');
+  await expectFocus(/^Hint$/, 'summary');
+  await press('Enter');
+  assert.ok(await single.locator('.ctm-reveal-body').isVisible());
+  await press('Tab');
+  await expectFocus(/Why did you choose this/, 'textarea');
+  await page.keyboard.type('The determinant');
+  await press('Enter');
+  assert.equal(await verdict(single).innerText(), '', 'Enter is a new line in the reason');
+  await page.keyboard.type('is zero.');
+  assert.equal(await single.locator('textarea').inputValue(), 'The determinant\nis zero.');
+  await press('Tab');
+  await expectFocus(/^Check$/, 'button');
+  await press('Enter');
+  assert.match(await verdict(single).innerText(), /✓ Correct!/);
+  await expectFocus(/^Check$/, 'button');
+  await press('Tab');
+  await expectFocus(/^Clear answer$/, 'button');
+  await press('Tab');
+  await expectFocus(/^Feedback$/, 'button');
+  await press('Enter');
+  await single.locator('.ai-feedback-output pre').waitFor();
+  assert.match(await single.locator('.ai-feedback-output pre').innerText(), /The determinant\\nis zero\./);
+  await press('Shift+Tab', 'Space');
+  assert.equal(await single.locator('input:checked').count(), 0);
+  assert.equal(await single.locator('textarea').inputValue(), '');
+  await expectFocus(/^Clear answer$/, 'button');
+  // Boxes: each has its own stop, and Space chooses.
+  await multiple.locator('input').first().focus();
+  await press('Space', 'Tab', 'Space', 'Tab');
+  await expectFocus(/four/, 'checkbox');
+  assert.equal(await multiple.locator('input:checked').count(), 2);
+  await press('Meta+Enter');
+  assert.match(await verdict(multiple).innerText(), /✓ Correct!/);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('screen readers get names, groups, the verdict and the note', {skip}, async () => {
+  const {page, single, multiple, close} = await visit();
+  const group = page.getByRole('group', {name: 'Choose one answer'});
+  assert.equal(await group.getByRole('radio').count(), 3);
+  assert.equal(await page.getByRole('group', {name: 'Choose all that apply'}).getByRole('checkbox').count(), 3);
+  // MathJax hides its formulas from the name of a box, so the option's own words name it.
+  assert.equal(await multiple.getByRole('status').innerText(), '');
+  const wrong = group.getByRole('radio', {name: 'A is the zero matrix.', exact: true});
+  await wrong.check();
+  await single.getByRole('button', {name: 'Check', exact: true}).click();
+  assert.match(await single.getByRole('status').innerText(), /Not correct yet[\s\S]*There is a note under your answer/);
+  const description = id => page.evaluate(id => document.getElementById(id)?.innerText, id);
+  assert.match(await description(await wrong.getAttribute('aria-describedby')), /NOTE-A/);
+  // With several notes, each box has its own.
+  for (const words of ['two', 'three']) await option(multiple, words).check();
+  await multiple.getByRole('button', {name: 'Check', exact: true}).click();
+  assert.match(await multiple.getByRole('status').innerText(), /Correct!/);
+  assert.match(await description(await option(multiple, 'four').getAttribute('aria-describedby')), /NOTE-C/);
+  assert.match(await description(await option(multiple, 'three').getAttribute('aria-describedby')), /NOTE-D/);
+  assert.match(await description(await group.getAttribute('aria-describedby')), /What is always true/);
+  await page.getByRole('textbox', {name: 'Why did you choose this?'}).first().waitFor();
+  await close();
+});
+
+test('formulas in a note and in the explanation are typeset when they appear', {skip}, async () => {
+  const {single, close} = await visit();
+  const count = selector => single.locator(selector + ' .math[data-typeset]').count();
+  await option(single, 'zero matrix').check();
+  await single.locator('.choice-exercise-check').click();
+  assert.equal(await count('.choice-exercise-shown-note'), 1);
+  assert.equal(await count('.choice-exercise-explained'), 0);
+  await option(single, 'linearly dependent').check();
+  await single.locator('.choice-exercise-check').click();
+  assert.equal(await count('.choice-exercise-explained'), 1);
+  await close();
+});
+
+test('without JavaScript the question can be read, and nothing tells the answer', {skip}, async () => {
+  const {page, single, close} = await visit({javaScriptEnabled: false});
+  const text = await page.locator('main').innerText();
+  for (const words of ['What is always true', 'linearly dependent', 'Which numbers are prime?', 'Please enable JavaScript']) assert.ok(text.includes(words), words);
+  assert.doesNotMatch(text, /NOTE-|EXPLANATION|"correct"/);
+  assert.equal(await single.getByRole('radio').count(), 3);
+  await close();
+});

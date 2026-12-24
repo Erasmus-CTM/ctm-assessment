@@ -1,0 +1,16 @@
+```{.choice-exercise}
+#| label: choice-converse
+#| feedback-policy: ask-for-an-example
+#| context: none
+"If $f$ has a derivative at $a$, then $f$ is continuous at $a$."
+Which statement says the same?
+
+1. [x] If $f$ is not continuous at $a$, then $f$ has no derivative at $a$.
+2. [ ] If $f$ is continuous at $a$, then $f$ has a derivative at $a$.
+   > Sketch $f(x)=|x|$ and look at $a=0$.
+3. [ ] If $f$ has no derivative at $a$, then $f$ is not continuous at $a$.
+   > Sketch $f(x)=|x|$ and look at $a=0$.
+
+"If P, then Q" says the same as "if not Q, then not P".
+Turn the arrow around without the two "not", and you have a different statement.
+```

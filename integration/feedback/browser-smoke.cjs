@@ -115,7 +115,7 @@ const server = http.createServer((req, res) => {
     assert.equal(comparison[0].task,comparison[1].task);
     assert.equal(comparison[0].full,false);assert.equal(comparison[1].full,true);
     const sources=page.locator('details[data-source-kind="exercise"]');
-    assert.equal(await sources.count(),24);
+    assert.equal(await sources.count(),24+await page.locator('.choice-exercise-cell').count(),'each exercise, multiple choice questions too, shows its source');
     assert.equal(await page.locator('details.math-example-source[open]').count(),0);
     const exerciseSource=page.locator('.tab-pane.active details[data-source-kind="exercise"]').first();
     const sourceGroup=exerciseSource.locator('..');
@@ -481,11 +481,25 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => AIFeedback.saveConfig({mode: 'copy', storage: 'session'}));
     report.checks.push('Python API feedback uses shared settings and current code without execution or hidden tests (mock provider)');
     report.checks.push('Feedback renders all four LaTeX delimiters and preserves literal code');
+    await page.getByRole('tab', {name:'Multiple choice', exact:true}).click();
+    const question = page.locator('.choice-exercise-cell[data-ctm-id="choice-singular"]');
+    const key = await question.evaluate(cell => JSON.parse(cell.querySelector('.choice-exercise-data').textContent).options.filter(option => option.correct).map(option => option.id));
+    await question.locator('.choice-exercise-option:not([data-option="' + key[0] + '"]) input').first().check();
+    await question.locator('.choice-exercise-check').click();
+    await question.locator('.choice-exercise-verdict[data-state="wrong"]').waitFor();
+    await question.locator('.choice-exercise-feedback').click();
+    await question.locator('pre.ai-feedback-prompt').waitFor();
+    assert.doesNotMatch(await question.locator('pre.ai-feedback-prompt').textContent(), /"label":"Correct answer"/);
+    await question.locator('.choice-exercise-option[data-option="' + key[0] + '"] input').check();
+    await question.locator('.choice-exercise-check').click();
+    await question.locator('.choice-exercise-verdict[data-state="correct"]').waitFor();
+    await question.locator('.choice-exercise-explained').waitFor({state:'visible'});
+    report.checks.push('A multiple choice question checks its answer, and its feedback request names no right answer before that');
     const scoped = await page.evaluate(() => window.__scopedPolicyCalls);
-    for (const integration of ['plain-text','math-exercise','py-exercise','pyodide-interaktiv']) {
+    for (const integration of ['plain-text','math-exercise','py-exercise','pyodide-interaktiv','choice-exercise']) {
       assert.ok(scoped.some(c => c.integration === integration && c.selection?.name === 'practice-feedback' && c.words === 160), integration + ': named page policy must reach the actual feedback request');
     }
-    report.checks.push('All four integrations apply the selected YAML page policy to real feedback requests');
+    report.checks.push('All five integrations apply the selected YAML page policy to real feedback requests');
     // Only notebook cells share the page interpreter.
     // Mathematics and Python checks must keep grading correctly in both cases.
     await page.evaluate(() => mainPyodide.runPythonAsync('symbols = None\nSymbol = None\nsympify = None\nMatrix = None\nsqrt = None'));

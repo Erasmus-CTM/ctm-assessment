@@ -40,8 +40,9 @@ What the render checks for you:
 | Two exercises with one label | `math-exercise: duplicate question id`, `duplicate STACK label`, or for other kinds the warning `Saved answers: not saved … (duplicate label)` |
 | Tests of math exercises | `math-exercise question tests failed` and the name of the test |
 | A key that looks like a credential | `looks like a credential. Remove it` |
-| A misspelled key under `ai-feedback:`, `ctm-assessment:` or `math-exercise:` | `unknown option`, with the list of known ones |
-| A misspelled `#|` option in a math or Python exercise | `... is not an option of math-exercise` (or `py-exercise`), with "did you mean" |
+| A misspelled key in a settings section, such as `ctm-assessment:` or `py-exercise:` | `unknown option`, with the list of known ones |
+| A misspelled `#|` option in an exercise, a STACK card or a Python editor cell | `... is not an option of math-exercise` (or another part), with "did you mean" |
+| A multiple choice question without a right option, with two in a numbered list, or with two questions in one block | `choice-exercise: correct this question in` and the page, then what to change |
 | A Python exercise whose model answer or typical mistake behaves wrongly | `py-exercise: the exercise does not agree with its model answer and typical mistakes` |
 | Raw HTML that has a Markdown form | `markdown-lint:` and the line |
 
@@ -75,6 +76,11 @@ The recipe for [a Python exercise](recipes.qmd#add-a-python-exercise) shows the 
 - Without the sections the render does not run the tests. Check them yourself in plain Python: copy a model solution and the lines under `## TESTS ##` into a scratch file, run it and see that it stops with no error. Do the same with the starting code. It must fail on at least one assert. Keep the scratch file outside the course folder and delete it afterwards.
 - An exercise whose answers import a package that the build's Python lacks, such as numpy, is not run. The render prints a note that names the package. Install it to have the exercise checked.
 - The page's source shows the sections when `code-tools` is on. Do not use `code-tools` on a page with model answers that students should not see.
+
+### Multiple choice questions
+
+The render checks the form of a question, not its content. So solve each question yourself, without looking at the marks.
+Check that every option without `[x]` is wrong in every case. Read each note next to its option. It must not name the right one.
 
 ### STACK questions
 

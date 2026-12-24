@@ -46,6 +46,7 @@ test('the files that decide what the exam ZIP and the package ship are owned', (
     'integration/feedback/jsxgraph-pins.yml', 'integration/feedback/repos.json', 'integration/p13-complete-assets.json', 'integration/offline-ide/_quarto.yml',
     'tests/test_p13_assets.py', 'tests/ci-policy.test.cjs', 'tests/codeowners.test.cjs', 'tests/p13-stop-idle.test.cjs', 'tests/test_release.py',
     'docs/draft/exams/safe-exam-browser.qmd', 'docs/draft/_tools/build.py', 'docs/draft/_tools/tests/test_build.py', 'tests/test_assemble_pages.py',
+    '_extensions/ctm-assessment/_extension.yml', '_extensions/choice-exercise/choice-exercise.lua',
     'NOTICE', 'LICENSE', 'package.json', 'package-lock.json', 'CHANGELOG.md',
     '.github/workflows/exam-site-zip.yml', '.github/CODEOWNERS',
   ]) assert.deepEqual(ownerOf(file), [OWNER], file);
@@ -70,7 +71,7 @@ test('no line is made redundant by a folder line that comes before it', () => {
 });
 
 test('every tracked file of the covered folders has an owner', () => {
-  const covered = file => /^(scripts|tools\/ci|integration)\//.test(file) || /^tools\/p13-/.test(file) || /^docs\/exam-[^/]*\.md$/.test(file)
+  const covered = file => /^(scripts|tools\/ci|integration|_extensions)\//.test(file) || /^tools\/p13-/.test(file) || /^docs\/exam-[^/]*\.md$/.test(file)
     || file === 'tools/offline-ide-exercises.mjs';
   const files = tracked().filter(covered);
   assert.ok(files.length > 30, 'the folders are not empty');

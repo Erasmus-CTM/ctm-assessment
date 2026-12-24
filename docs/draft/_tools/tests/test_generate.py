@@ -3,7 +3,9 @@ import ast
 import json
 import re
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 import yaml
 
@@ -15,6 +17,32 @@ import generate  # noqa: E402
 GEN = PROJECT / '_generated'
 # Fields the documentation names that the key lists of feedback-core.js do not hold: `extends` is read before the keys are checked.
 READ_BEFORE_KEYS = {'extends'}
+
+
+class Parts(unittest.TestCase):
+    """Which repository an extension folder comes from. Needs no installed package."""
+    RECORD = {'repositories': {
+        'ctm-libs': {'repository': 'Erasmus-CTM/ctm-libs', 'commit': 'a' * 40, 'extensions': ['ctm-libs']},
+        'py-exercise': {'repository': 'Erasmus-CTM/py-exercise', 'commit': 'b' * 40},
+        'ctm-assessment': {'repository': 'Erasmus-CTM/ctm-assessment', 'commit': 'c' * 40, 'extensions': ['ctm-assessment', 'choice-exercise']}}}
+
+    def test_a_folder_without_a_repository_of_its_own_belongs_to_the_one_that_ships_it(self):
+        parts = generate.package_parts(self.RECORD)
+        self.assertEqual(list(parts), ['ctm-libs', 'py-exercise', 'ctm-assessment', 'choice-exercise'])
+        self.assertEqual(parts['choice-exercise'], self.RECORD['repositories']['ctm-assessment'])
+        self.assertEqual(parts['py-exercise']['commit'], 'b' * 40)
+
+    def test_the_components_table_has_a_row_for_every_folder(self):
+        table = generate.components_table(self.RECORD)
+        self.assertIn('| choice-exercise | Erasmus-CTM/ctm-assessment | `ccccccc` |', table)
+        self.assertEqual(table.count('| ctm-assessment | Erasmus-CTM/ctm-assessment | `ccccccc` |'), 1)
+
+    def test_a_part_that_no_repository_ships_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / '.private-extensions').mkdir()
+            (Path(folder) / '.private-extensions' / 'resolved-repos.json').write_text(json.dumps({'repositories': {}}), encoding='utf-8')
+            with self.assertRaisesRegex(SystemExit, 'math-exercise'):
+                generate.option_files(Path(folder))
 
 
 class Generated(unittest.TestCase):
@@ -34,9 +62,8 @@ class Generated(unittest.TestCase):
             if (EXTENSIONS / 'ctm-assessment' / 'resolved-repos.json').exists() else json.loads((PROJECT / '.private-extensions' / 'resolved-repos.json').read_text(encoding='utf-8'))
         text = (GEN / 'package-components.md').read_text(encoding='utf-8')
         for name, info in record['repositories'].items():
-            self.assertIn('| %s |' % name, text)
-            if info.get('commit'):
-                self.assertIn(info['commit'][:7], text)
+            for part in {name, *(info.get('extensions') or [])}:
+                self.assertIn('| %s | %s | `%s` |' % (part, info['repository'], info['commit'][:7]), text)
 
     def test_migrate_exit_codes_are_the_ones_the_script_returns(self):
         source = (EXTENSIONS / 'ctm-assessment' / 'migrate-project.py').read_text(encoding='utf-8')
@@ -87,7 +114,10 @@ class Generated(unittest.TestCase):
             self.assertIn('`_extensions/%s/options.yml`' % name, text)
         record = json.loads((PROJECT / '.private-extensions' / 'resolved-repos.json').read_text(encoding='utf-8'))
         for name in installed:
-            info = record['repositories'][name]
+            # An extension folder can come from a repository with another name (choice-exercise is in ctm-assessment).
+            owners = [info for repository, info in record['repositories'].items() if name in (repository, *(info.get('extensions') or []))]
+            self.assertEqual(len(owners), 1, name)
+            info = owners[0]
             self.assertIn('https://github.com/%s/blob/%s/_extensions/%s/options.yml' % (info['repository'], info['commit'], name), text)
         for _, _, link in generate.OPTION_FILES:
             self.assertTrue((PROJECT / 'agents' / link).resolve().is_file(), link)

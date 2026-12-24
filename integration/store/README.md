@@ -22,6 +22,8 @@ Coverage:
 - changed ordinary, pool and Python sources show read-only saved answers and
   outdated tiles without running Python or Check;
 - Python/Pyodide Reset controls are independent;
+- a multiple choice question keeps its choices, reason, result and order of options, and offers
+  its old answer read-only after a change;
 - saving off keeps copy/export usable, and unavailable local storage falls back;
 - page/course deletion crosses two tabs and cancels pending writes.
 

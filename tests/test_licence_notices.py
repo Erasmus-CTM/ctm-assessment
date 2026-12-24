@@ -56,6 +56,32 @@ class ShipLicenceNotices(unittest.TestCase):
         setup.ship_licence_notices(root, sources, extensions, hashes)
         self.assertFalse((root / 'ctm-assessment' / 'licenses' / 'ctm-libs-NOTICE.txt').exists())
 
+    def test_every_folder_of_a_repository_gets_the_licence_and_the_notice_goes_once(self):
+        root, sources, extensions, hashes = self.package()
+        write(root / 'choice-exercise' / '_extension.yml')
+        extensions['ctm-assessment'] = ['ctm-assessment', 'choice-exercise']
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        licences = root / 'ctm-assessment' / 'licenses'
+        self.assertEqual((licences / 'choice-exercise.txt').read_text(), 'AGPL of ctm-assessment')
+        self.assertIn('licenses/choice-exercise.txt', hashes['ctm-assessment'])
+        self.assertTrue((licences / 'ctm-assessment.txt').is_file())
+        self.assertTrue((licences / 'ctm-assessment-NOTICE.txt').is_file())
+        self.assertFalse((licences / 'choice-exercise-NOTICE.txt').exists())
+
+    def test_a_second_folder_with_its_own_licence_gets_no_copy(self):
+        root, sources, extensions, hashes = self.package()
+        write(root / 'choice-exercise' / 'LICENSE', 'its own')
+        extensions['ctm-assessment'] = ['ctm-assessment', 'choice-exercise']
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        self.assertFalse((root / 'ctm-assessment' / 'licenses' / 'choice-exercise.txt').exists())
+
+    def test_the_notice_travels_when_only_a_second_folder_has_none(self):
+        root, sources, extensions, hashes = self.package(libs_notice=True)
+        write(root / 'more' / 'LICENSE', 'its own')
+        extensions['ctm-libs'] = ['ctm-libs', 'more']
+        setup.ship_licence_notices(root, sources, extensions, hashes)
+        self.assertEqual((root / 'ctm-assessment' / 'licenses' / 'ctm-libs-NOTICE.txt').read_text(), 'NOTICE of ctm-libs')
+
     def test_coi_serviceworker_without_its_licence_text_gets_the_mit_text_and_with_it_does_not(self):
         root, sources, extensions, hashes = self.package()
         setup.ship_licence_notices(root, sources, extensions, hashes)

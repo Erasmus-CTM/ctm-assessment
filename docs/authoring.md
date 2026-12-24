@@ -11,6 +11,7 @@ and then write a short program for the same calculation.
 | Write, translate or discuss a picture | Text and image activities |
 | Enter an expression or a numerical answer | Mathematics |
 | Complete a function and check its behavior | Python exercises |
+| Choose a method, a reason or a true statement | Multiple choice |
 | Experiment with code and examine the output | Python exploration |
 | Interpret or manipulate a diagram | JSXGraph examples |
 | Reuse a STACK question from Moodle | STACK questions |
@@ -18,6 +19,34 @@ and then write a short program for the same calculation.
 [Try the combined examples](https://erasmus-ctm.github.io/ctm-assessment/example.html).
 Open the source beneath a useful activity and copy it into your Quarto page.
 Change the question, starting answer and checks together.
+
+### Multiple choice
+
+Use it when the choice itself is what students should learn, such as which
+method fits. If students can type the answer, use a mathematics exercise.
+
+````markdown
+```{.choice-exercise}
+#| label: first-step
+Which first step helps you to solve $x^2-5x=0$?
+
+1. [x] Factor out $x$.
+2. [ ] Divide both sides by $x$.
+   > Is $x=0$ a solution? What happens to it when you divide?
+3. [ ] Take the square root of both sides.
+   > What is the square root of $x^2-5x$?
+
+$x(x-5)=0$ gives $x=0$ or $x=5$.
+```
+````
+
+Number the options when one is right, and write bullets when several can be.
+A `>` line above the options is a hint. Below an option it is a note that
+students see when they choose that option and press **Check**. The text at the
+end appears when the answer is right. The right answers can be read in the
+page source, so use these questions for practice.
+[More about multiple choice](draft/choice/index.qmd), also for questions written for
+[quizdown](draft/choice/quizdown.qmd).
 
 ### STACK questions
 
@@ -142,6 +171,7 @@ HTML that has a Markdown form, when the page renders.
 - [Writing and images](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/authoring.md)
 - [Mathematics](https://github.com/Erasmus-CTM/math-exercise/blob/main/docs/authoring.md)
 - [Python exercises](https://github.com/Erasmus-CTM/py-exercise/blob/main/docs/authoring.md)
+- [Multiple choice](draft/choice/writing.qmd)
 - [Python exploration](https://github.com/Erasmus-CTM/pyodide-interaktiv/blob/release/1.10/docs/authoring.md)
 
 ## Try the page as a student

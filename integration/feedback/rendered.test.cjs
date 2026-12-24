@@ -18,11 +18,13 @@ test('common page renders the active extensions and keeps local dependencies res
   assert.equal(doc.querySelectorAll('.ai-feedback-activity').length, 7);
   assert.equal(doc.querySelectorAll('.math-exercise-cell').length, 8);
   assert.equal(doc.querySelectorAll('.py-exercise-cell').length, 6);
-  assert.deepEqual([...doc.querySelectorAll('.panel-tabset > ul [role=tab]')].map(n => n.textContent.trim()), ['Plain text', 'Python', 'Mathematics', 'Pyodide', 'JSXGraph']);
+  const questions = doc.querySelectorAll('.choice-exercise-cell').length;
+  assert.ok(questions >= 2, 'choice-singular and choice-invertible');
+  assert.deepEqual([...doc.querySelectorAll('.panel-tabset > ul [role=tab]')].map(n => n.textContent.trim()), ['Plain text', 'Python', 'Mathematics', 'Pyodide', 'JSXGraph', 'Multiple choice']);
   const panels = doc.querySelectorAll('.panel-tabset > .tab-content > .tab-pane');
-  assert.equal(panels.length, 5);
+  assert.equal(panels.length, 6);
   for (const kind of ['exercise', 'policy']) {
-    assert.deepEqual([...panels].map(panel => panel.querySelectorAll(`details[data-source-kind="${kind}"]`).length), [6, 6, 7, 3, 2]);
+    assert.deepEqual([...panels].map(panel => panel.querySelectorAll(`details[data-source-kind="${kind}"]`).length), [6, 6, 7, 3, 2, questions]);
   }
   assert.equal(doc.querySelectorAll('details[data-source-kind="jsxgraph"]').length, 2);
   assert.equal(doc.querySelectorAll('details.math-example-source[open]').length, 0);
@@ -53,12 +55,14 @@ test('common page renders the active extensions and keeps local dependencies res
   assert.equal(panels[1].querySelectorAll('[id^="qpyodide-insertion-location-"]').length, 0);
   assert.ok(!fs.existsSync(path.join(site, 'py-exercise-example.html')), 'Python examples must use the same page');
   assert.equal(panels[3].querySelectorAll('[id^="qpyodide-insertion-location-"]').length, 3);
+  assert.equal(panels[5].querySelectorAll('.choice-exercise-cell').length, questions);
   for (const name of ['feedback-core.js', 'feedback-dom.js', 'ai-feedback.js']) {
     assert.equal([...doc.scripts].filter(s => s.src.endsWith('/' + name)).length, 1, name + ' must load once');
   }
   // D1: the components' scripts and ctm-libs' runtime are files, each loaded once, none inlined.
   for (const [name, file] of [['math-exercise', 'math-exercise.js'], ['py-exercise', 'py-exercise.js'], ['ctm-runtime', 'pyodide-runtime.js'],
-    ['ctm-locale', 'ctm-locale.js'], ['ctm-locale-math-exercise', 'math-exercise.js'], ['ctm-locale-py-exercise', 'py-exercise.js']]) {
+    ['ctm-locale', 'ctm-locale.js'], ['ctm-locale-math-exercise', 'math-exercise.js'], ['ctm-locale-py-exercise', 'py-exercise.js'],
+    ['choice-exercise', 'choice-exercise.js'], ['ctm-locale-choice-exercise', 'choice-exercise.js']]) {
     assert.equal(page.scriptsOf(doc, name, file).length, 1, name + '/' + file + ' must load once');
   }
   for (const marker of ['var ME_CFG =', 'function setupExercise(exerciseData)']) {
@@ -92,6 +96,9 @@ test('common page renders the active extensions and keeps local dependencies res
   // ctm-libs packages its library only: the ai-feedback alias of 0.9 and 0.10
   // is no longer packaged (step 3, U3b), and no folder of that name is built.
   assert.deepEqual(record.repositories['ctm-libs'].extensions, ['ctm-libs']);
+  // choice-exercise lives in this repository: a second folder of ctm-assessment, with the shared bootstrap.
+  assert.deepEqual(record.repositories['ctm-assessment'].extensions, ['ctm-assessment', 'choice-exercise']);
+  assert.equal(record.extension_sha256['choice-exercise']['ctm-bootstrap.lua'], record.extension_sha256['math-exercise']['ctm-bootstrap.lua']);
   assert.equal(record.extension_sha256['ai-feedback'], undefined);
   assert.ok(!fs.existsSync(path.join(path.dirname(site), '_extensions', 'ai-feedback')), 'no ai-feedback folder in the build');
   // pyodide-interaktiv 1.9 loads ctm-libs through the shared bootstrap; its loader is gone.

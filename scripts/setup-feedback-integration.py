@@ -18,8 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / 'integration' / 'feedback'
 # The components share one copy of ctm-libs' bootstrap (the file that finds
 # ctm-libs); each must equal the canonical copy in the ctm-libs repository.
+# These extension folders must have one, whichever repository owns them
+# (choice-exercise lives in this repository).
 BOOTSTRAP = 'ctm-bootstrap.lua'
-BOOTSTRAP_COMPONENTS = ('math-exercise', 'py-exercise', 'pyodide-interaktiv', 'ctm-stack')
+BOOTSTRAP_COMPONENTS = ('math-exercise', 'py-exercise', 'pyodide-interaktiv', 'ctm-stack', 'choice-exercise')
 # Copies that moved into ctm-libs in consolidation step 1; pyodide-interaktiv
 # dropped its loader with 1.9 (step 3), so no component keeps one.
 RETIRED_COPIES = ('feedback-loader.lua', 'shared/pyodide-runtime.js')
@@ -285,10 +287,10 @@ def check_shared_files(config, sources, extensions, hashes, pinned_libs=None):
             for path, digest in hashes[folder].items():
                 if Path(path).name == BOOTSTRAP:
                     digests[f'{folder}/{path}'] = digest
-    for name in BOOTSTRAP_COMPONENTS:
-        if name not in config['repositories']:
-            continue
-        digests.setdefault(f'{extensions[name][0]}/{BOOTSTRAP}', None)
+    packaged = {folder for folders in extensions.values() for folder in folders}
+    for folder in BOOTSTRAP_COMPONENTS:
+        if folder in packaged:
+            digests.setdefault(f'{folder}/{BOOTSTRAP}', None)
     differ = {path: digest for path, digest in digests.items() if digest not in accepted}
     if differ:
         raise SystemExit(f'Copies of {BOOTSTRAP} must equal ctm-libs\' bootstrap/{BOOTSTRAP} ({expected[:12]}'
@@ -403,10 +405,11 @@ EXTRA_LICENCE_TEXTS = (
 
 
 def ship_licence_notices(extensions_root, sources, extensions, hashes):
-    """Licence notices travel with the package (`quarto add` installs only _extensions/): each repository's
-    licence, and its NOTICE, when its main extension folder has none of its own (the package's own NOTICE
-    included), in ctm-assessment/licenses/. A ctm-libs without the licence text of coi-serviceworker.js gets the copy
-    that integration/assets-licences/ keeps."""
+    """Licence notices travel with the package (`quarto add` installs only _extensions/), in ctm-assessment/licenses/:
+    for every extension folder without a licence of its own the licence of its repository (`<folder>.txt`), and each
+    repository's NOTICE (`<repository>-NOTICE.txt`, once) when one of its folders has none (the package's own NOTICE
+    included). A ctm-libs without the licence text of coi-serviceworker.js gets the copy that
+    integration/assets-licences/ keeps."""
     notices = extensions_root / 'ctm-assessment' / 'licenses'
 
     def add(source_file, name):
@@ -415,13 +418,15 @@ def ship_licence_notices(extensions_root, sources, extensions, hashes):
         hashes['ctm-assessment'][f'licenses/{name}'] = hashlib.sha256((notices / name).read_bytes()).hexdigest()
 
     for name, source in sources.items():
-        own = [p for p in (extensions_root / extensions[name][0]).iterdir() if p.is_file()]
-        if not any(p.name.upper().startswith(('LICENSE', 'COPYING')) for p in own):
+        own = {folder: [p.name.upper() for p in (extensions_root / folder).iterdir() if p.is_file()] for folder in extensions[name]}
+        for folder, files in own.items():
+            if any(file.startswith(('LICENSE', 'COPYING')) for file in files):
+                continue
             found = sorted(p for p in source.iterdir() if p.is_file() and p.name.upper().startswith(('LICENSE', 'COPYING')))
             if not found:
                 raise SystemExit(f'{name} has no licence file to ship with the package.')
-            add(found[0], f'{name}.txt')
-        if not any(p.name.upper().startswith('NOTICE') for p in own) and (source / 'NOTICE').is_file():
+            add(found[0], f'{folder}.txt')
+        if (source / 'NOTICE').is_file() and not all(any(file.startswith('NOTICE') for file in files) for files in own.values()):
             add(source / 'NOTICE', f'{name}-NOTICE.txt')
     libs = extensions_root / 'ctm-libs'
     texts = None

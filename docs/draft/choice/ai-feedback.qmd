@@ -1,0 +1,111 @@
+---
+title: "AI feedback on a choice"
+description: "Students write why they chose an answer and get help with their reasoning, not the answer."
+engine: markdown
+ai-feedback:
+  policy-files: choice/policies/ask-for-an-example.yml
+---
+
+Your notes come first. They appear at once, cost nothing and are about a mistake you know.
+AI feedback is for what you cannot foresee: the student's own reason.
+
+A choice says little on its own. So students can write a sentence under **Why did you choose this?**
+The **Feedback** button sends the choice and the reason. The help is about the reason.
+Nobody has to write one, and the page does not grade it.
+
+The button is on by default. In copy mode, students paste the message into an AI chat they already use. For services and privacy, see [AI feedback](../feedback/index.qmd).
+
+## See what the AI gets
+
+*Calculus, week 5. Students separate what a definition says from what it does not say.*
+
+The line `context-text` tells the AI what students know. `context: none` keeps the text of this page out of the message. Leave it out in your course, so the AI can read your lesson text.
+
+{{< include ../_examples/choice-ai.qmd >}}
+
+**Try this.** Choose "$f$ has a derivative at $x=1$" and write "a continuous graph has no jumps, so it has a slope". Press **Feedback** and read the message.
+It holds the question, the options, your choice and your reason. It does not say which option is right.
+Press **Check** and then **Feedback** again. The message now says that the answer is not correct yet. It also holds the note on your option.
+
+**Make it your own.** Change `context-text` to what your students know. Leave the line out if your lesson text says it already.
+
+## What the message holds, and when
+
+| Part | In the message |
+|---|---|
+| The question and all options | Always, in the order the student sees them |
+| The choice and the reason | Always |
+| Your lesson text and `context-text` | Always, unless you turn the lesson text off. See [Lesson text](../feedback/context.qmd). |
+| The verdict | After **Check** of the same choice |
+| The note on a wrong option the student chose | After **Check** of the same choice |
+| Which options are right, all notes and the explanation | Only at a step that allows a full solution, or when the page has already marked the answer as correct |
+
+This matters in copy mode, because students read the message before they send it.
+
+## The four steps
+
+Each press of **Feedback** gives the next step. **Check** starts again at the first one.
+
+1. One question about the student's reason.
+2. The idea that makes the choice tempting, and where to look again.
+3. A test that students can apply to any option.
+4. The right answer and what is wrong with the others.
+
+Before the last step, the message tells the AI not to name, rank or rule out options. It also tells the AI not to talk about options the student did not choose.
+These rules stay in the message when you write your own steps. An AI can still work out the answer and say it. Do not rely on the rules in a test that counts.
+
+## Stop before the answer
+
+*Proofs, week 1. Students learn that an "if … then" sentence has a direction.*
+
+Your own policy can leave out the last step. Save this file as `feedback/ask-for-an-example.yml`:
+
+::: {.example-file src="choice/policies/ask-for-an-example.yml" lang="yaml"}
+:::
+
+Load it in the page header or in `_quarto.yml`:
+
+```yaml
+ai-feedback:
+  policy-files: feedback/ask-for-an-example.yml
+```
+
+Then name the policy in the question:
+
+{{< include ../_examples/choice-ai-policy.qmd >}}
+
+**Try this.** Choose an option and press **Feedback** three times. The third message repeats the second instruction. No step asks for the solution.
+
+**Make it your own.** To use the policy for all multiple choice questions, write it next to `policy-files`:
+
+```yaml
+ai-feedback:
+  policy-files: feedback/ask-for-an-example.yml
+  policy:
+    choice-exercise: ask-for-an-example
+```
+
+[Hints and policies](../feedback/hints-and-policies.qmd) has more recipes.
+
+## Use the reason well
+
+- Ask for the reason on one or two important questions on a page. Say so in the question: "Choose, and write one sentence about why."
+- A right choice can rest on a wrong reason. Students can press **Feedback** after "✓ Correct!" too.
+- With two options, a wrong answer shows the right one. There the reason is the only thing left to talk about.
+
+## Turn it off
+
+This removes the **Feedback** button and the field for the reason:
+
+```yaml
+choice-exercise:
+  feedback: false
+```
+
+To keep the button and drop the field, write `reason: false` instead. For one question, use `#| reason: false`.
+To keep the field without AI feedback, add `reason: true`. The text is then only for the student's own notes.
+
+## Good to know
+
+- Students can write up to 2000 characters. What they write does not change the verdict.
+- Do not put private notes in `context-text`. Students can read it in the message.

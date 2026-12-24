@@ -13,10 +13,10 @@ const page = require('./page-scripts.cjs');
 const site = process.env.CTM_INTEGRATION_SITE;
 
 // Code of ctm-libs or a component that must come from a file, never inline.
-const BUNDLES = /root\.CTMAssets\s*=|MathExerciseRuntime\s*=|CTMLocales\.add\(|root\.AIFeedback\s*=|root\.CTMWorker\s*=|var ME_CFG =|var MODULE_PY = \[|root\.PyExerciseFeedback\s*=|function setupExercise\(/;
+const BUNDLES = /root\.CTMAssets\s*=|MathExerciseRuntime\s*=|CTMLocales\.add\(|root\.AIFeedback\s*=|root\.CTMWorker\s*=|var ME_CFG =|var MODULE_PY = \[|root\.PyExerciseFeedback\s*=|function setupExercise\(|root\.ChoiceExercise\s*=/;
 // pyodide-interaktiv's modules (1.9 and later; 1.8 inlined them): a line of each.
 const PYODIDE_BUNDLES = /globalThis\.QP_L\s*=|globalThis\.qpyodideStorage\s*=|qpyodideStartupMessage\s*=\s*document\.createElement|globalThis\.QPYODIDE_WORKER_PLUGIN\s*=|globalThis\.qpyodideCellsReady\s*=|class CellContainer\b|qpyodideCellContainer\.addCell\(|function buildStorageSection\(|globalThis\.qpyodideCanvasPlots\s*=|root\.qpyodideFeedback\s*=/;
-// The mixed example page (activities, mathematics, Python, Pyodide, JSXGraph;
+// The mixed example page (activities, mathematics, Python, Pyodide, JSXGraph, multiple choice;
 // its tabsets load ctm-libs' links into tabs, on by default since step 4).
 const EXPECTED = [
   'ctm-assets/assets.js', 'ctm-layout/ctm-layout.js', 'ctm-layout/ctm-settings.js', 'ctm-layout/ctm-ui.css', 'ctm-coi-frame-startup/coi-frame-startup.js',
@@ -26,6 +26,8 @@ const EXPECTED = [
   'ctm-locale-math-exercise/math-exercise.js', 'ctm-locale-py-exercise/py-exercise.js',
   'ctm-matrix-input/ctm-matrix-input.css', 'math-exercise/math-exercise.css', 'ctm-matrix-input/ctm-matrix-input.js', 'math-exercise/math-exercise.js',
   'py-exercise-feedback/py-exercise-feedback.js', 'py-exercise/py-exercise.css', 'py-exercise/py-exercise.js',
+  // choice-exercise; ctm-reveal opens the hints of its questions.
+  'ctm-locale-choice-exercise/choice-exercise.js', 'ctm-reveal/ctm-reveal.js', 'choice-exercise/choice-exercise.css', 'choice-exercise/choice-exercise.js',
   // The package's own size switch for code editors and large text areas (ctm-assessment.lua).
   'ctm-resize/ctm-resize.js', 'ctm-resize/ctm-resize.css',
 ];
@@ -86,6 +88,7 @@ test('each CTM script and style is one cacheable file per page, after its config
     }
     // The package's math-exercise grades with ctm-checkers (0.11 and later), which adds its page script.
     if (file === 'example.html') assert.deepEqual([...ours].sort(), [...EXPECTED, 'ctm-checkers/ctm-checkers.js', ...PYODIDE].sort());
+    else assert.deepEqual(ours.filter(name => name.includes('choice-exercise')), [], file + ' has no question and loads nothing for one');
   }
   // Library files in the head; each component's script after its inline configuration.
   const html = fs.readFileSync(path.join(site, 'example.html'), 'utf8');
@@ -98,6 +101,8 @@ test('each CTM script and style is one cacheable file per page, after its config
   assert.ok(mathScript > head && at('window.__mathExerciseConfig =') < mathScript, 'math-exercise.js after its configuration');
   assert.ok(pyScript > head && at('window.__pyExerciseConfig =') < pyScript && pyFeedback < pyScript, 'py-exercise.js after its configuration and adapter');
   assert.ok(at('window.__aiFeedbackPolicies =') < mathScript);
+  // choice-exercise.js reads the settings of each question from the question itself.
+  assert.ok(html.search(/quarto-contrib\/choice-exercise-\d[^/"]*\/choice-exercise\.js"/) > html.lastIndexOf('class="choice-exercise-data"'), 'choice-exercise.js after its questions');
 });
 
 // Serves data: URLs only (embedded files); nothing is fetched from the network.
@@ -113,7 +118,8 @@ test('with embed-resources a page with every script, a Pyodide cell included, is
       + 'filters: [ctm-assessment]\npy-exercise:\n  feedback: true\n---\n\n::: {.ai-feedback #act}\nWrite.\n:::\n\n'
       + '```{math-exercise}\n#| label: m\nCompute $2+2$: _[4]\n```\n\n'
       + '```{py-exercise}\n#| task: Return two.\ndef answer():\n    return 0\n## TESTS ##\nassert answer() == 2\n```\n\n'
-      + '```{pyodide-python}\nprint(6 * 7)\n```\n');
+      + '```{pyodide-python}\nprint(6 * 7)\n```\n\n'
+      + '```{.choice-exercise}\n#| label: c\nWhich number is even?\n\n1. [x] 4\n2. [ ] 5\n```\n');
     const render = spawnSync(process.env.QUARTO_BIN || 'quarto', ['render', 'page.qmd'], {cwd: dir, encoding: 'utf8', timeout: 300000});
     assert.equal(render.status, 0, render.stderr);
     const html = fs.readFileSync(path.join(dir, 'page.html'), 'utf8');
@@ -130,6 +136,7 @@ test('with embed-resources a page with every script, a Pyodide cell included, is
     const rejected = [];
     const w = new JSDOM(html, {url: 'https://example.invalid/page.html', runScripts: 'dangerously', resources: new Offline(), pretendToBeVisual: true,
       beforeParse(window) {
+        window.TextEncoder = TextEncoder;  // CTMStore measures a record with it
         const add = window.document.addEventListener.bind(window.document);
         window.document.addEventListener = (type, listener, options) => add(type, typeof listener !== 'function' ? listener : function (...args) {
           const result = listener.apply(this, args);
@@ -146,6 +153,10 @@ test('with embed-resources a page with every script, a Pyodide cell included, is
       assert.equal(typeof w.CTMLocales.table('py-exercise', 'en').stop, 'string');
       assert.equal(w.AIFeedback.version, version);
       assert.equal(typeof w.PyExerciseFeedback.attach, 'function');
+      const question = w.document.querySelector('.choice-exercise-cell');
+      question.querySelector('.choice-exercise-option input').click();
+      question.querySelector('.choice-exercise-check').click();
+      assert.notEqual(question.querySelector('.choice-exercise-verdict').textContent, '', 'a question checks its answer without a network');
       assert.deepEqual(JSON.parse(JSON.stringify(w.__mathExerciseConfig)), {lang: 'en', stopAfter: 20});
       assert.equal(w.document.querySelector('#act button.ai-feedback-button').textContent, 'Feedback');
       // pyodide-interaktiv: ctm-libs' worker (a classic script) ran; its own

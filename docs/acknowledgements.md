@@ -18,3 +18,6 @@ Erasmus-CTM/pyodide-interaktiv, under the same license.
 [`NOTICE`](../NOTICE) lists the licence texts kept in `integration/assets-licences/`, the components that
 the package assembles (each with its own NOTICE: ctm-libs, ctm-checkers, ctm-stack, pyodide-interaktiv, math-exercise, py-exercise,
 jsxgraph-quarto) and the archives and Python packages that the offline package copies, with their copyright lines and licences.
+
+Multiple choice questions are written much as in [quizdown](https://github.com/bonartm/quizdown-js) by Malte Bonart, so that teachers can
+keep the questions they have. CTM Assessment uses none of its code.

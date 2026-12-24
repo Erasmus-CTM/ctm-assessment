@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Pages can hold multiple choice questions: ` ```{.choice-exercise} `. One or several options can be right. A wrong choice shows the note that the teacher wrote for it, and students can try again as often as they like. After the right answer they see all notes and an explanation. Students can write why they chose an answer, and **Feedback** responds to that reason. The right answer is in a feedback request only at a step that allows a full solution or after a correct answer. Choices and reasons are saved, exported and counted in the progress panel. A PDF or Word file prints the question with empty boxes. The buttons come in English, German, Norwegian Bokmål and Norwegian Nynorsk. The right answers can be read in the page source, so the questions are for practice. `choice-exercise:` in `_quarto.yml` or in a page holds the settings. The component is part of this repository and needs ctm-libs with interface level 6.
+
+- `python3 _extensions/choice-exercise/convert-quizdown.py PATH` turns quizdown questions into multiple choice exercises. Without `--write` it only reports. Lists to put in order and questions without a right option stay as they are, and the report names them.
+
+- The examples page has a tab **Multiple choice** with four questions about linear algebra and calculus. The documentation has a section on multiple choice: when to use it, how to write options and notes, what students and the AI see, and how to come from quizdown. The source shown under an example now has a longer fence when the example holds a code block, so that the copied text works.
+
+- The documentation now says that the build also warns about a misspelled option of a STACK card, and about a misspelled key under `py-exercise:`, `stack:` or `pyodide:`.
+
 - Question numbers wrap to fit the space available. Grey means untried, red means zero credit, yellow means partial credit and green means full credit. A dark line shows the fraction earned on a partially correct answer. This update includes ctm-libs `926a431`.
 
 - Formulas in feedback display online and offline. Python tests can explain what a function returned. Maths exercises can give a hint or ask students to solve a problem without particular functions. The exam package checks the licence texts and source offer for Maxima. This update includes ctm-libs `0c21aa4`, ctm-checkers `d3a698d`, py-exercise `a14721f`, math-exercise `7963696`, ctm-stack `bbe53e3` and pyodide-interaktiv `d1fc04a`.

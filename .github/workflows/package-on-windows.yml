@@ -12,6 +12,7 @@ on:
       - 'integration/feedback/repos.json'
       - 'integration/windows-course/**'
       - '_extensions/ctm-assessment/**'
+      - '_extensions/choice-exercise/**'
       - 'scripts/setup-feedback-integration.py'
       - 'scripts/test-package.py'
       - 'scripts/install-project.py'
@@ -70,7 +71,7 @@ jobs:
           record = json.loads((course / '.private-extensions/resolved-repos.json').read_text(encoding='utf-8'))
           installed = {name: entry['commit'] for name, entry in record['repositories'].items() if name in wanted}
           assert installed == wanted, f'the installed components are not the pinned commits: {installed} != {wanted}'
-          pages = {'index.html': ['ai-feedback-activity', 'math-exercise-cell', 'py-exercise-cell', 'qpyodide-insertion-location-', '<iframe'],
+          pages = {'index.html': ['ai-feedback-activity', 'math-exercise-cell', 'py-exercise-cell', 'qpyodide-insertion-location-', '<iframe', 'choice-exercise-cell'],
                    'pages/uke1.html': ['math-exercise-cell', 'py-exercise-cell']}
           for page, markers in pages.items():
               html = (course / '_site' / page).read_text(encoding='utf-8')

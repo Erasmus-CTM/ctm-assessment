@@ -15,6 +15,7 @@ you can undo it.
 |---|---|
 | It uses `math-exercise`, `py-exercise`, `ctm-libs`, `ai-feedback` or `jsxgraph` added one by one | Follow the steps below. |
 | It uses `pyodide-interaktiv` and you want to keep it as it is | Nothing. It keeps working. For its own setup, read the [pyodide-interaktiv README](https://github.com/Erasmus-CTM/pyodide-interaktiv#readme). To use new features, follow the steps below. |
+| It has quizdown questions | Keep them, or [turn them into multiple choice exercises](../choice/quizdown.qmd). The steps below do not touch them. |
 | It already uses `filters: [ctm-assessment]` | Nothing to move. See [Update](update.qmd). |
 | You are not sure | Install the package, then run the script with `--check --filters`. It only reports. |
 

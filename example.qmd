@@ -10,8 +10,8 @@ ai-feedback:
 
 Try these activities as a student, then borrow an idea for your teaching.
 Some activities offer a draft to improve; ordinary mathematics fields start blank.
-Choose a topic below, enter or edit an answer and ask for feedback. For code or mathematics, use **Check** or **Run**
-to see what your work does.
+Choose a topic below, enter, edit or choose an answer and ask for feedback. For code, mathematics or multiple choice, use
+**Check** or **Run** to see what your work does.
 
 With **Copy prompt**, Feedback prepares a message to paste into an AI chat you
 already use. If your course has arranged feedback directly on this page, use
@@ -42,6 +42,10 @@ beneath it when you want to make a version for your own students.
 ## JSXGraph {#jsxgraph}
 
 {{< include examples/_jsxgraph.qmd >}}
+
+## Multiple choice {#multiple-choice}
+
+{{< include examples/_choice.qmd >}}
 
 ::::::
 

@@ -1,0 +1,16 @@
+```{.choice-exercise}
+#| label: choice-method
+Which first step helps you to find $\displaystyle\int x\,e^{x^2}\,dx$?
+
+> Look for a function in the integrand whose derivative also stands there,
+> up to a constant factor.
+
+1. [x] Substitute $u=x^2$.
+2. [ ] Integrate by parts, and integrate the factor $e^{x^2}$.
+   > For this step you need an antiderivative of $e^{x^2}$. Can you write one down?
+3. [ ] Integrate $x$ and $e^{x^2}$ separately and multiply the results.
+   > Test this rule on $\displaystyle\int x\cdot x\,dx$. Do you get $x^3/3+C$?
+
+With $u=x^2$ you have $du=2x\,dx$.
+So the integral is $\tfrac12\displaystyle\int e^u\,du=\tfrac12e^{x^2}+C$.
+```

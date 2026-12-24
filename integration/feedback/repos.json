@@ -41,7 +41,11 @@
     },
     "ctm-assessment": {
       "repository": "Erasmus-CTM/ctm-assessment",
-      "branch": "main"
+      "branch": "main",
+      "extensions": [
+        "ctm-assessment",
+        "choice-exercise"
+      ]
     },
     "ctm-stack": {
       "repository": "Erasmus-CTM/ctm-stack",

@@ -6,6 +6,7 @@ engine: markdown
 
 Most exercises ask for one typed answer. These inputs ask for more.
 Each one works inside a [math exercise](../math/index.qmd). The first three also work in a [STACK question](../stack/index.qmd).
+To let students choose between options, write a [multiple choice question](../choice/index.qmd).
 
 | Students... | Read |
 |---|---|

@@ -1,0 +1,134 @@
+---
+title: "Write a question"
+description: "Write the question, the options, a hint, notes and an explanation in plain Markdown."
+engine: markdown
+---
+
+Write each question in its own `{.choice-exercise}` block.
+Everything in the block is Markdown: text, math, code, images, links and tables.
+The order decides what each part is:
+
+1. `#| key: value` lines
+2. the question
+3. a hint, on lines that start with `>`
+4. the options, each with its note
+5. the explanation
+
+Only the question and the options are required.
+
+## One right answer: numbers
+
+Number the options when exactly one is right. Put `[x]` before the right one and `[ ]` before the others.
+Students get round buttons and can choose one.
+
+```markdown
+1. [x] The right answer.
+2. [ ] A wrong answer.
+3. [ ] Another wrong answer.
+```
+
+You may write `1.` before every option. Students do not see the numbers.
+
+## Several right answers: bullets
+
+*Linear algebra, week 4. Students test sets against a definition.*
+
+Write bullets when more than one option can be right. Students get square boxes and can tick any number.
+
+{{< include ../_examples/choice-several.qmd >}}
+
+**Try this.** Tick "The line $y=3x$" and "The line $y=3x+1$" and press **Check**. You see "✗ Not correct yet. Look at each option again." and one note.
+The page does not say that a right option is missing. Students must look at each option again.
+
+**Make it your own.** Mark at least one option with `[x]`. You can mark only one: students still see boxes, so they do not know how many are right.
+If none of the statements may be true, add the option "None of these".
+
+## Hint, notes and explanation
+
+The place decides what a quote is.
+
+- **Hint.** A `>` line *above* the options. Students open it when they want it, before they answer.
+- **Note.** A `>` line directly *below* an option. Indent it, so that it belongs to the option.
+- **Explanation.** Text *below* the options, not indented and without `>`. Leave an empty line before it.
+
+After a wrong answer, students see only the notes on the wrong options they chose.
+After the right answer, they see every note and the explanation. So a note on a right option is worth writing too.
+[Good options and notes](options-and-notes.qmd) says what to put in them.
+
+## Code in a question
+
+*Programming, week 3. Students explain a result that surprises many beginners.*
+
+Start and end the block with **four** backticks when the question holds a code block. Then the three backticks inside do not close it.
+You can also keep three backticks outside and write `~~~` around the code.
+
+{{< include ../_examples/choice-code.qmd >}}
+
+**Try this.** Choose "`b = a` makes a copy, and `append` changes both lists" and press **Check**. The note names a line that students can add and run.
+
+**Make it your own.** Do not ask what the code prints. Students can run the code and type the result. Ask why.
+
+## Choose the order of the options
+
+Each student gets the options in their own order. The order stays the same when the student comes back.
+So refer to an option by its words, never by its place. "The second answer" is another one for each student.
+
+| You write | Students get |
+|---|---|
+| nothing | Their own order |
+| `#| shuffle: false` | Your order. Use it for numbers, dates or steps that have a natural order. |
+| `#| shuffle: keep-last` | Their own order, but your last option stays last |
+
+*Real analysis, week 2. Students learn that a definition says less than they think.*
+
+`keep-last` is for an option such as "None of these". Students expect it at the end.
+
+{{< include ../_examples/choice-none-of-these.qmd >}}
+
+**Try this.** Reload the page. The order is the same. In the settings behind the gear button, delete your answers in this course and reload. You may now get another order.
+
+**Make it your own.** Use "None of these" only when students must judge every other option. Here it is the right answer.
+
+## Give credit for a part
+
+*Calculus, week 10. Students decide for each series on its own.*
+
+By default an answer with several right options is right or not right.
+With `#| partial-credit: true`, students also see how far they have come.
+
+{{< include ../_examples/choice-partial.qmd >}}
+
+**Try this.** Tick $1/n^2$ only. You see "½ Partly correct (50 %)". Tick $1/n$ as well. The wrong choice takes the credit away again, and you see "✗ Not correct yet."
+
+The score is the share of the right options that students ticked, minus the share of the wrong options that they ticked. It is never below 0. So a student who ticks everything gets 0.
+
+**Make it your own.** Leave the option out when every statement needs a careful look. The score tells students something about the options they did not get right.
+
+## Set an option for the whole page
+
+Write the settings in the page header, or in `_quarto.yml` for all pages:
+
+```yaml
+choice-exercise:
+  shuffle: false
+  partial-credit: true
+```
+
+A `#|` line in a question wins over the page. [The reference](reference.qmd) lists every option.
+
+## When the page does not build
+
+The render stops when a question cannot work, and names the page and the question. For example:
+
+- `week4 has no right option. Mark it with [x].`
+- `week4 has 2 right options in a numbered list, where students can choose only one.` Use bullets, or remove one `[x]`.
+- `week4 has more than one question, the second at …` Start a new block for each question.
+
+[When something goes wrong](../help/troubleshooting.qmd) has more messages.
+
+## Good to know
+
+- Do not change a label after students have used the page. Their answers are saved under it.
+- If you change the question, the options or the right answer, students see that the exercise has changed. A change to a hint, a note or the explanation keeps their answer.
+- A heading inside the block becomes bold text. It does not appear in the table of contents.
+- The same option twice stops the render, because students could not tell the two apart.

@@ -1,0 +1,17 @@
+```{.choice-exercise}
+#| label: choice-subspaces
+Which of these sets are subspaces of $\mathbb{R}^2$?
+
+- [x] The line $y=3x$.
+- [x] The set that holds only the zero vector.
+- [ ] The line $y=3x+1$.
+  > Is the zero vector in this set?
+- [ ] All vectors $(x,y)$ with $x\ge0$ and $y\ge0$.
+  > Take a vector in the set and multiply it by $-1$.
+- [ ] All vectors that lie on one of the two axes.
+  > Add $(1,0)$ and $(0,1)$.
+
+A subspace holds the zero vector, all sums of its vectors and all multiples of them.
+In $\mathbb{R}^2$ that leaves $\{\mathbf 0\}$, the lines through the origin
+and the whole plane.
+```

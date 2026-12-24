@@ -28,7 +28,7 @@ Quarto asks if you trust the authors. Answer yes. Use the address that ends in
 `.zip`. It works on Windows too.
 
 Quarto adds an `_extensions` folder. It holds every part of the package: math
-checks, Python exercises, JSXGraph boards, STACK questions and AI feedback. Do
+checks, Python exercises, multiple choice, JSXGraph boards, STACK questions and AI feedback. Do
 not edit it. Do not run `quarto add` for any of these parts on their own.
 
 ## Write a page
@@ -44,7 +44,7 @@ filters: [ctm-assessment]
 
 `filters: [ctm-assessment]` switches everything on. List only this one filter.
 
-An exercise starts with a dot: `{.math-exercise}` and `{.py-exercise}`.
+An exercise starts with a dot: `{.math-exercise}`, `{.py-exercise}` and `{.choice-exercise}`.
 
 With more than one page, put the `filters:` line once in `_quarto.yml` instead of on each page.
 
@@ -125,3 +125,4 @@ You need no Python installation on the student's computer.
 - [Set up a course repository](course-repo.qmd). One shared version for everyone who edits the course, and a published site.
 - [Update the package](update.qmd) when a new version is out.
 - Already use `math-exercise`, `py-exercise` or `pyodide-interaktiv` on their own? See [Move an older project](migrate.qmd).
+- Already have questions for quizdown? See [Come from quizdown](../choice/quizdown.qmd).

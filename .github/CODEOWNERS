@@ -5,7 +5,7 @@
 
 # Whole folders: the scripts that build, install and check what ships (including the exam lock scripts and the pin setup), the CI
 # tools, the integration inputs (the component pins, the exam lock receipt and the reviewed digests, the asset lock inputs and
-# their licence texts, the offline IDE and worker), the exam tools and the extension. A file added later is covered without a new line.
+# their licence texts, the offline IDE and worker), the exam tools and the two extensions. A file added later is covered without a new line.
 /scripts/                                        @aacchhee
 /tools/ci/                                       @aacchhee
 /tools/p13-*                                     @aacchhee
@@ -13,6 +13,7 @@
 /tools/offline-ide-exercises.mjs                 @aacchhee
 /integration/                                    @aacchhee
 /_extensions/ctm-assessment/                     @aacchhee
+/_extensions/choice-exercise/                    @aacchhee
 
 # What the licence notices, the package and the release rest on, at the root
 /NOTICE                                          @aacchhee

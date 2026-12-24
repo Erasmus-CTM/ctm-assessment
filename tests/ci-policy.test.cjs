@@ -104,7 +104,7 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.equal(workflow.jobs.source.outputs.repin, '${{ steps.changes.outputs.repin }}');
   const changes = workflow.jobs.source.steps.find(step => step.id === 'changes');
   assert.equal(changes.if, "github.event_name == 'pull_request'");
-  for (const file of ['repos\\.json', 'setup-feedback-integration\\.py']) assert.ok(changes.run.includes(file), file);
+  for (const file of ['repos\\.json', 'setup-feedback-integration\\.py', '_extensions/choice-exercise/']) assert.ok(changes.run.includes(file), file);
   assert.equal(evaluate('push', 'refs/heads/feature/test', 'skipped'), false);
   assert.equal(evaluate('workflow_dispatch', 'refs/heads/feature/test', 'failure'), false);
   assert.equal(evaluate('workflow_dispatch', 'refs/heads/feature/test', 'success'), true);
@@ -113,7 +113,7 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   const render = build.find(step => step.name === 'Render and exercise the examples').run;
   assert.ok(render.includes('tests=(); [ "${{ github.event_name }}" = push ] || tests=(--test)'));
   assert.ok(render.includes('"${tests[@]}"'));
-  for (const name of ['Install Chromium', 'Test all five integration tabs']) assert.equal(build.find(step => step.name === name).if, "github.event_name == 'workflow_dispatch'");
+  for (const name of ['Install Chromium', 'Test all six integration tabs']) assert.equal(build.find(step => step.name === name).if, "github.event_name == 'workflow_dispatch'");
   // build needs the campaign job, which a push skips, and docs is skipped outside main: pages and deploy must not rely on the implicit success().
   const runs = (job, event, ref, results) => Boolean(value(workflow.jobs[job].if, {github: {event_name: event, ref}, needs: results}));
   const ok = {build: {result: 'success'}, docs: {result: 'success'}, pages: {result: 'success'}};
@@ -531,7 +531,7 @@ test('a pull request that changes the package build, the installer or the pins b
   const workflow = load('package-on-windows.yml');
   assert.deepEqual(triggers(workflow), ['pull_request', 'workflow_dispatch']);
   assert.deepEqual(workflow.permissions, {contents: 'read'});
-  for (const file of ['integration/feedback/repos.json', 'integration/windows-course/**', '_extensions/ctm-assessment/**',
+  for (const file of ['integration/feedback/repos.json', 'integration/windows-course/**', '_extensions/ctm-assessment/**', '_extensions/choice-exercise/**',
     'scripts/setup-feedback-integration.py', 'scripts/test-package.py', 'scripts/install-project.py', '.github/workflows/package-on-windows.yml']) {
     assert.ok(workflow.on.pull_request.paths.includes(file), file);
   }
@@ -564,7 +564,7 @@ test('a pull request that changes the package build, the installer or the pins b
     fs.writeFileSync(path.join(course, '.private-extensions/resolved-repos.json'), JSON.stringify(record));
     fs.mkdirSync(path.join(course, '_site/pages'), {recursive: true});
     const page = (file, text) => fs.writeFileSync(path.join(course, '_site', file), text, 'utf8');
-    page('index.html', '<title>Øvingskurs</title> ai-feedback-activity math-exercise-cell py-exercise-cell qpyodide-insertion-location-1 <iframe');
+    page('index.html', '<title>Øvingskurs</title> ai-feedback-activity math-exercise-cell py-exercise-cell qpyodide-insertion-location-1 <iframe choice-exercise-cell');
     page('pages/uke1.html', '<title>Uke 1 – «Øving»</title> math-exercise-cell py-exercise-cell');
     const run = (refs = {}) => spawnSync(python, ['-', course], {input: script, cwd: ROOT, encoding: 'utf8', env: {...process.env, CTM_REVIEW_REFS: JSON.stringify(refs)}});
     let result = run();

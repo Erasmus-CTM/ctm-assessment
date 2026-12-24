@@ -1,0 +1,92 @@
+---
+title: "Come from quizdown"
+description: "Keep your quizdown questions. A script turns them into multiple choice exercises, and this page says what it leaves out."
+engine: markdown
+---
+
+You can keep the way you write questions. Headings, `[x]`, hints and comments mean the same here.
+Three things change:
+
+- Each question is a block of its own, with a label.
+- The page shows all questions. Students check each one and try again.
+- Students' answers are saved, count towards progress and can get AI feedback.
+
+## Convert your pages
+
+You need Python 3.9 or later and [the installed package](../start/install.qmd).
+
+1. Commit your project, or make a copy of the folder.
+2. Open a terminal in the project folder and look at what would change:
+
+   ```bash
+   python3 _extensions/choice-exercise/convert-quizdown.py .
+   ```
+
+   On Windows, write `py` in place of `python3`. The `.` means the whole folder. You can name a page or a subfolder instead.
+3. Read the report. It names each question that stays as it is, and why.
+4. Run the command again with `--write` at the end. Now the files change.
+5. Make sure that `ctm-assessment` is in the list `filters:`. Remove `quizdown` from it when no quizdown block is left.
+6. Render the project and check each question once.
+
+## Before and after
+
+*Physics, week 5. Two questions about energy.*
+
+This is the page `energy.qmd`, for quizdown:
+
+````markdown
+```quizdown
+---
+shuffleQuestions: true
+---
+
+# A ball rolls down a slope without friction. What happens to the sum of its kinetic and potential energy?
+
+> Which forces do work on the ball?
+
+1. [ ] It grows, because the ball gets faster.
+    > What happens to the height of the ball at the same time?
+1. [x] It stays the same.
+1. [ ] It shrinks, because the ball gets lower.
+    > What happens to the speed of the ball at the same time?
+
+# Which of these are units of energy?
+
+- [x] joule
+- [ ] watt
+    > Your electricity bill does not count watts alone. What are they multiplied by?
+- [x] kilowatt-hour
+```
+````
+
+The script writes two blocks. The labels come from the name of the page:
+
+::: {.example-file src="_examples/choice-quizdown.qmd" lang="markdown"}
+{{< include ../_examples/choice-quizdown.qmd >}}
+:::
+
+**Try this.** Choose "It grows, because the ball gets faster" and press **Check**. The comment from quizdown is now a note. Students see it at once, not on a page at the end.
+
+**Make it your own.** Give important questions a better label, for example `energy-slope`. Do it before students use the page. Add an explanation below the options.
+
+## What the script does not convert
+
+| In quizdown | What happens |
+|---|---|
+| A list to put in order | It stays a quizdown block. Write it as a [drag-and-drop exercise](../inputs/drag-and-drop.qmd). |
+| A question without a right option | It stays a quizdown block. Mark an option with `[x]` and run the script again. |
+| `shuffleAnswers: false` | Becomes `#| shuffle: false`. |
+| `nQuestions`, `shuffleQuestions` | Dropped, and named in the report. The page shows every question in your order. |
+| `passingGrade` | Dropped, and named in the report. There is no pass mark. |
+| Colours and the language of the buttons | Dropped. The questions follow the theme and the `lang:` of your site. |
+| Text before the first question | Moves above the first question. |
+| "Hint:" below the last option | Becomes a hint for the whole question. |
+
+A page can hold both kinds of blocks while you move. List both filters until the last quizdown block is gone.
+
+## Good to know
+
+- The script changes `.qmd`, `.Rmd` and `.md` files. It never changes `_quarto.yml` or the list `filters:`.
+- In quizdown a numbered list has one right answer and a bulleted list has several. That is the same here. A numbered list with two `[x]` stops the render, and the message names the question.
+- quizdown shows the questions one at a time and gives a score at the end. Here all questions stand on the page. To count them, [start a quiz](students.qmd#count-solved-questions).
+- quizdown saves nothing, so students have no old answers to lose.

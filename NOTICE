@@ -84,6 +84,9 @@ integration/feedback/repos.json pins the commit of each component. Their notices
   9217dc9b376da1ec093d50d6091ba8d4772820a4, AGPL-3.0-or-later with a Quarto Rendered Output Exception, "Copyright (C) 2023-2026
   James J Balamuta"; see its NOTICE.
 - Erasmus-CTM/math-exercise and Erasmus-CTM/py-exercise: no vendored third-party file; see their NOTICE.
+- choice-exercise is part of this repository (_extensions/choice-exercise/), written by the CTM team, AGPL-3.0-or-later: no vendored
+  third-party file. Its way of writing questions follows quizdown (https://github.com/bonartm/quizdown-js, MIT, "Copyright (c) 2020-2021
+  Malte Bonart"); no code of quizdown is copied.
 - jsxgraph/jsxgraph-quarto, commit 5cd0d1eeb85817922a75155aef135bec4c243a55 (repos.json), file LICENSE: "The MIT License",
   "Copyright 2026 JSXGraph group, Center for Mobile Learning with Digital Technology, University of Bayreuth, Germany".
   Its extension folder (_extensions/jsxgraph/) also holds JSXGraph itself: resources/js/jsxgraphcore.js and
@@ -98,7 +101,7 @@ Where the package carries them. `quarto add` installs only _extensions/, so the 
 (scripts/setup-feedback-integration.py, ship_licence_notices) leaves each component's
 extension folder as it is, with the NOTICE and licence texts the component keeps inside it
 (ctm-libs: NOTICE, LICENSE, LICENSES/; ctm-checkers: LICENSE, NOTICE, GPL-3.0-STACK.txt;
-ctm-stack: LICENSE, native/NOTICE, stack-board/; math-exercise and py-exercise: LICENSE;
+ctm-stack: LICENSE, native/NOTICE, stack-board/; math-exercise, py-exercise and choice-exercise: LICENSE;
 pyodide-interaktiv: NOTICE, LICENSE, LICENSES/; jsxgraph: LICENSE, resources/upstream/),
 and adds to _extensions/ctm-assessment/licenses/: this NOTICE (ctm-assessment-NOTICE.txt),
 the repository's LICENSE of each component whose folder has none, the NOTICE of each component

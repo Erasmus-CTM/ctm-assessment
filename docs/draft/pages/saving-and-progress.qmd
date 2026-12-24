@@ -40,6 +40,7 @@ Both lead to the section **Answers & storage**.
 - Typed maths answers, lines of a calculation and the order students chose in a drag-and-drop question.
 - STACK answers and the version of the question the student worked on.
 - Python code from exercises and editor cells. The output is not saved.
+- The chosen options of a multiple choice question, and the reason a student wrote.
 - If you change an exercise after a student answered it, the student sees "The
   exercise has changed since you answered." They can choose **Show your saved
   answer**.
@@ -91,13 +92,13 @@ ctm-assessment:
 ```
 
 A component's own setting wins over `ctm-assessment:`. Use `math-exercise:`,
-`py-exercise:` or `pyodide:` with `save: none` to switch off one kind of
+`py-exercise:`, `choice-exercise:` or `pyodide:` with `save: none` to switch off one kind of
 exercise. `#| save: false` on an exercise wins over everything.
 
 ## Show progress
 
 Add `progress: true` to show a small panel with one numbered tile for each math
-or Python exercise. A tile fills as the student scores. A student can click a
+exercise, Python exercise and multiple choice question. A tile fills as the student scores. A student can click a
 tile to jump to the exercise, even if it is hidden in a tab or a reading
 step. For students using a keyboard, Tab to a number and press Enter or Space.
 

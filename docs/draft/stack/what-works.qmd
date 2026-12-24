@@ -40,6 +40,7 @@ You choose the test for each answer box when you write the question in Moodle. T
 | A chain of equivalent steps | Yes | No |
 | A point on a graph (JSXGraph) | Yes | No |
 
+For a choice between fixed options without random numbers, a [multiple choice question](../choice/index.qmd) on the page is simpler to write.
 A box that students fill from a drag and drop or a chain of steps has its own pages. See [Inputs](../inputs/index.qmd).
 A board goes in the question text. [Examples](examples.qmd#let-students-drag-a-point) has one.
 

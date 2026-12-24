@@ -23,9 +23,9 @@ library only), math-exercise, ctm-checkers (the Python
 checker library math-exercise grades with from 0.11 on: the generated
 `_extensions/ctm-checkers` folder with its wheel and page script),
 py-exercise, pyodide-interaktiv and JSXGraph (the upstream
-jsxgraph/jsxgraph-quarto extension). It records revisions and hashes, rejects
+jsxgraph/jsxgraph-quarto extension). choice-exercise is part of this repository (`_extensions/choice-exercise/`) and comes from the checkout. The builder records revisions and hashes, rejects
 any vendored copy of another component, checks that every `ctm-bootstrap.lua`
-(math-exercise's, py-exercise's and, from 1.9, pyodide-interaktiv's; a component
+(math-exercise's, py-exercise's, choice-exercise's and, from 1.9, pyodide-interaktiv's; a component
 may pass options, `standalone` and `api`, but never edits its copy) equals ctm-libs' own (with `--follow-branches`, a copy may also equal the
 pinned ctm-libs' file), keeps checker Python in one home (no packaged folder but
 ctm-checkers defines `_math_check` or `assess_basis` in any file or ships a

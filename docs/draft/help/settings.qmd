@@ -63,7 +63,7 @@ Every other page of the course saves nothing. See [Saved answers and progress](.
 
 `stop-after`, `lang` and `save` can be written under `ctm-assessment:` for all
 parts at once, or under the section of one part: `math-exercise:`,
-`py-exercise:`, `stack:` or `pyodide:`. The part's own spelling wins, at any
+`py-exercise:`, `choice-exercise:`, `stack:` or `pyodide:`. The part's own spelling wins, at any
 level. For example, `math-exercise: lang: de` in `_quarto.yml` keeps the math
 exercises German even on a page that says `ctm-assessment: lang: en`. To change it on one page, write `math-exercise: lang: en` on that page.
 
@@ -80,7 +80,7 @@ option of the same name, and "some exercises" that only some kinds of exercise h
 
 The table comes from the code. A key that is not in it is not a setting. For the
 exercise options (the `#|` lines), see the reference of each part:
-[math](../math/reference.qmd), [Python](../python/reference.qmd),
+[math](../math/reference.qmd), [Python](../python/reference.qmd), [multiple choice](../choice/reference.qmd),
 [STACK](../stack/reference.qmd), [Explore](../explore/reference.qmd) and
 [AI feedback](../feedback/reference.qmd).
 
@@ -98,9 +98,8 @@ A misspelled key does nothing, and what you see depends on where you wrote it.
 
 | Where you wrote it | What happens | What to do |
 |---|---|---|
-| Under `ctm-assessment:`, `ai-feedback:` or `math-exercise:` | A warning names the key and lists the valid ones. The key is ignored. | Use a name from the table above. |
-| In a `#|` line of a math or Python exercise | A warning names the option and, when one is close, the option you probably meant. The option is ignored. | Use the right name from the reference of that part. |
-| Under `py-exercise:`, `stack:` or `pyodide:`, or in a `#|` line of a STACK card | Nothing. The key is ignored without a message. | Compare the spelling with the table above or with the reference of that part. |
+| Under a section of the table above, such as `ctm-assessment:` or `py-exercise:` | A warning names the key and lists the valid ones. The key is ignored. | Use a name from the table above. |
+| In a `#|` line of an exercise, a STACK card or a Python editor cell | A warning names the option and, when one is close, the option you probably meant. The option is ignored. | Use the right name from the reference of that part. |
 
 For example, this header has a typo:
 

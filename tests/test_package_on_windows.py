@@ -139,7 +139,7 @@ class PackageOnWindows(unittest.TestCase):
                 with self.assertRaises(UnicodeDecodeError):
                     data.decode('cp1252')
         index = (COURSE / 'index.qmd').read_text(encoding='utf-8')
-        for cell in ('.math-exercise', '.py-exercise', 'pyodide-python', '.jsxgraph', '.ai-feedback'):
+        for cell in ('.math-exercise', '.py-exercise', '.choice-exercise', 'pyodide-python', '.jsxgraph', '.ai-feedback'):
             self.assertIn('{' + cell, index, cell)
         self.assertTrue((COURSE / 'pages/uke1.qmd').is_file(), 'a page in a subfolder')
         self.assertEqual(re.findall(r'(?m)^filters:\n  - (\S+)$', (COURSE / '_quarto.yml').read_text(encoding='utf-8')), ['ctm-assessment'])

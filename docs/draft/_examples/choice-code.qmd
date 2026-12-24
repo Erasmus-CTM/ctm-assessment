@@ -1,0 +1,20 @@
+````{.choice-exercise}
+#| label: choice-two-names
+This program prints `3`. Why?
+
+```python
+a = [1, 2]
+b = a
+b.append(3)
+print(len(a))
+```
+
+1. [x] `a` and `b` are two names for the same list.
+2. [ ] `b = a` makes a copy, and `append` changes both lists.
+   > Add the line `print(a is b)`. What does it say about the number of lists?
+3. [ ] `append` returns the longer list, and Python stores it in `a`.
+   > Try `print(b.append(4))`. What does `append` return?
+
+`b = a` makes no copy. Write `b = a.copy()` if you want a second list.
+Then the program prints `2`.
+````

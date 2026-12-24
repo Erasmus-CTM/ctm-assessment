@@ -36,4 +36,4 @@ site gives students a Python editor and nothing else.
 ## Two rules for every exam
 
 - **Every candidate starts with a fresh browser profile.** The site saves code in the browser and shows it again after a reload. The next person on the same profile would see it.
-- **Grade the text students hand in.** Math and Python exercises check answers in the student's own browser, so a student can change the result. Use them for practice, not as proof in an exam.
+- **Grade the text students hand in.** Math exercises, Python exercises and multiple choice questions check answers in the student's own browser, so a student can change the result. Use them for practice, not as proof in an exam.

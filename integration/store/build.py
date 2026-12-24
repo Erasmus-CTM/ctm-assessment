@@ -31,12 +31,12 @@ def main():
         "--workspace", dest / "package", "--review-refs", args.review_refs)
     # Both versions use the same canonical package, without a second resolver.
     shutil.copytree(before / "_extensions", after / "_extensions")
-    text = (after / "index.qmd").read_text(encoding="utf-8")
-    for change in json.loads((FIXTURE / "changes.json").read_text()):
+    for change in json.loads((FIXTURE / "changes.json").read_text(encoding="utf-8")):
+        page = after / change.get("file", "index.qmd")
+        text = page.read_text(encoding="utf-8")
         if text.count(change["before"]) != 1:
             raise SystemExit("A reviewed fixture change must match exactly once: " + change["before"])
-        text = text.replace(change["before"], change["after"])
-    (after / "index.qmd").write_text(text, encoding="utf-8")
+        page.write_text(text.replace(change["before"], change["after"]), encoding="utf-8")
     for target in (before, after):
         run("quarto", "render", cwd=target)
     shutil.copy2(before / ".private-extensions/resolved-repos.json", dest / "resolved-repos.json")
