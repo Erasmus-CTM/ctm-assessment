@@ -12,12 +12,12 @@
     "py-exercise": {
       "repository": "Erasmus-CTM/py-exercise",
       "branch": "main",
-      "commit": "a14721ffbf640cedbeb9222c5827de3e29ad71d8"
+      "commit": "6c1b010f21be910b5f4dfba5252a6a98a53d74d8"
     },
     "math-exercise": {
       "repository": "Erasmus-CTM/math-exercise",
       "branch": "main",
-      "commit": "fa6106d941a3595060df5a341535bea1327e39a7"
+      "commit": "ec3467db261f562a77b36d8dad3eda9027f66ec9"
     },
     "ctm-checkers": {
       "repository": "Erasmus-CTM/ctm-checkers",

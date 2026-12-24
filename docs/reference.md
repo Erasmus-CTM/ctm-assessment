@@ -92,6 +92,8 @@ should enter their own keys in Feedback settings. Unknown options under
   closed material: its content is context only for an exercise inside it.
 - **Other formats** (PDF, Word) show the blocks open, with the title in
   bold; `.solution` stays Quarto's Solution there, and `.embed` a link.
+  Exercises print without their answers and tests: a mathematics exercise as
+  the question with room to write, a Python exercise as its starter code.
 - **The switch** keeps its mode while the student stays in the course (the
   browser tab), opens the reading steps for printing and is hidden in print.
   `modes: false` leaves it out.
