@@ -397,7 +397,7 @@ test('a picture keeps its room beside an exercise, and the settings button and a
     }
     if (width > 390) {
       const [gear, number] = await Promise.all(['.ctm-settings-toolbar .ctm-icon-button', '.reveal > .slide-number'].map(place => page.locator(place).boundingBox()));
-      assert.ok(gear.x + gear.width <= number.x && gear.y < number.y + number.height, 'side by side');
+      assert.ok(gear.y + gear.height <= number.y && gear.x < number.x + number.width, 'one below the other');
       assert.ok(await page.locator('#write').evaluate(slide => slide.scrollWidth <= slide.clientWidth), 'no scrollbar across the slide');
       await page.locator('.ctm-settings-toolbar .ctm-icon-button').focus();
       await page.keyboard.press('Space');
