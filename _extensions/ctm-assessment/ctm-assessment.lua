@@ -6,7 +6,7 @@ local function pinnedJsxgraph()
   local file = io.open(quarto.utils.resolve_path("jsxgraph-pins.yml"), "r")
   if not file then return nil end
   local yaml = file:read("*a"); file:close()
-  return pandoc.read("---\n" .. yaml .. "\n---\n", "markdown").meta.jsxgraph
+  return pandoc.read("---\n" .. yaml .. "\n---\n", "markdown-citations").meta.jsxgraph
 end
 
 -- `quarto add jsxgraph/jsxgraph-quarto` in a project with this package lands in

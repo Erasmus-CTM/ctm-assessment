@@ -98,6 +98,9 @@ end
 local shortcodes = {}
 local function isShortcode(e) return e.attributes["__quarto_custom_type"] == "Shortcode" end
 
+-- Footnotes of a question whose text is not in the block: students would see `[^1]`.
+local lost = {}
+
 -- Markdown to blocks through Quarto. A heading becomes a bold line, so that it does not enter the table of contents.
 local function blocksOf(markdown)
   local blocks = pandoc.Blocks(quarto.utils.string_to_blocks(markdown))
@@ -108,6 +111,7 @@ local function blocksOf(markdown)
     if isShortcode(e) then shortcodes[e.attributes["__quarto_custom_id"]] = table.remove(sources, 1) or "{{< … >}}" end
   end
   blocks:walk({traverse = "topdown", Span = remember, Div = remember})
+  blocks:walk({Str = function(s) for name in s.text:gmatch("%[%^[^%]%s]+%]") do lost[name] = true end end})
   return blocks:walk({
     Header = function(h)
       if not html() then return pandoc.Para({pandoc.Strong(h.content)}) end
@@ -138,14 +142,19 @@ local function optionBlocks(markdown)
   return content
 end
 
--- The blocks with shortcodes as the author wrote them.
+-- The blocks with shortcodes as the author wrote them, and with the description of a picture as its text.
 local function written(blocks, markdown)
   local function source(e)
     if not isShortcode(e) then return nil end
     local text = shortcodes[e.attributes["__quarto_custom_id"]] or ""
     return markdown and pandoc.RawInline("markdown", text) or pandoc.Str(text)
   end
-  return pandoc.Blocks(blocks):walk({Span = source, Div = function(e) local s = source(e) return s and pandoc.Plain({s}) end})
+  return pandoc.Blocks(blocks):walk({Span = source, Div = function(e) local s = source(e) return s and pandoc.Plain({s}) end,
+    Image = function(e)
+      if #e.caption > 0 or not e.attributes["fig-alt"] then return nil end
+      e.caption = pandoc.Inlines(e.attributes["fig-alt"])
+      return e
+    end})
 end
 local function forAI(blocks)
   return (pandoc.write(pandoc.Pandoc(written(blocks, true)), AI_MARKDOWN, {wrap_text = "none"}):gsub("%s+$", ""))
@@ -192,11 +201,13 @@ local function fingerprint(blocks)
   })
   local out = {}
   local function put(value) out[#out + 1] = value end
+  -- In code every space and every line break counts.
+  local function code(e) put("`" .. e.text:gsub("%s", function(space) return "\\" .. space:byte() end) .. "`") end
   marked:walk({
     traverse = "topdown",
     Str = function(e) put(e.text) end, Space = function() put(" ") end, SoftBreak = function() put(" ") end,
     LineBreak = function() put(" ") end, Math = function(e) put("$" .. e.text .. "$") end,
-    Code = function(e) put("`" .. e.text .. "`") end, CodeBlock = function(e) put("`" .. e.text .. "`") end,
+    Code = code, CodeBlock = code,
     Image = function(e) put("![" .. e.src .. "]") end, RawInline = function(e) put(e.text) end,
     RawBlock = function(e) put(e.text) end, Para = function() put(" ") end, Plain = function() put(" ") end,
   })
@@ -270,16 +281,25 @@ end
 -- Quarto numbers a block with such an id itself, and stops with an internal error when a filter makes one.
 local THEOREMS = {thm = true, lem = true, cor = true, prp = true, cnj = true, def = true, exm = true, exr = true}
 
+-- Options that authors of other extensions may write as attributes of the block.
+local OPTIONS = {label = true, shuffle = true, reason = true, save = true, ["partial-credit"] = true}
+
 local function render(el)
   if not isExercise(el) then return nil end
   counter = counter + 1
   local id = NAME .. "-" .. counter
   local opts, body = parseOptions(el.text)
-  local name = opts["label"] or id
+  local name = opts["label"] ~= "" and opts["label"] or id
   local known = #problems
   local function problem(message) problems[#problems + 1] = name .. " " .. message end
   warnUnknownOptions(opts, name)
+  for key in pairs(el.attributes) do
+    if OPTIONS[key] then
+      quarto.log.warning(NAME .. ": " .. name .. ": `" .. key .. "` on the first line of the block is ignored. Write `#| " .. key .. ": …` below it.")
+    end
+  end
 
+  lost = {}
   local question = questions.read(body)
   local policy = opts["feedback-policy"]
   if feedbackWanted and policy and policy ~= "" and not ctm.settings.policies().names[policy] then
@@ -330,8 +350,12 @@ local function render(el)
     readings[text] = true  -- options that differ only in emphasis keep their Markdown
     local formulasOf = spoken(option.blocks)
     if #formulasOf > 0 then data.options[i].formulas = formulasOf end
-    if feedbackOn and question.options[i].text:find("{{<", 1, true) then
-      quarto.log.warning(NAME .. ": " .. name .. ": an option has a shortcode. Students see its value, but AI feedback gets only the shortcode.")
+  end
+  if feedbackOn then
+    local sent = {question.stem, question.explanation}  -- hints are not sent
+    for _, option in ipairs(question.options) do sent[#sent + 1] = option.text .. (option.note or "") end
+    if table.concat(sent):find("{{<", 1, true) then
+      quarto.log.warning(NAME .. ": " .. name .. ": the question has a shortcode. Students see its value, but AI feedback gets only the shortcode.")
     end
   end
   local explanation = blocksOf(question.explanation)
@@ -368,7 +392,13 @@ local function render(el)
   end
   out:insert(raw("<noscript>" .. escape(text("noscript")) .. '</noscript>\n<script type="application/json" class="' .. NAME .. '-data">'
     .. scriptJson(data) .. "</script>"))
-  return pandoc.Div(out, pandoc.Attr(el.identifier ~= "" and el.identifier or id, {NAME .. "-cell"}, saved.attributes))
+  for footnote in pairs(lost) do
+    quarto.log.warning(NAME .. ": " .. name .. ": the text of the footnote `" .. footnote .. "` is not in the block. Write `" .. footnote .. ": …` inside it.")
+  end
+  local attributes = {}
+  for key, value in pairs(saved.attributes) do attributes[#attributes + 1] = {key, value} end
+  table.sort(attributes, function(a, b) return a[1] < b[1] end)  -- the same page gives the same HTML in every build
+  return pandoc.Div(out, pandoc.Attr(el.identifier ~= "" and el.identifier or id, {NAME .. "-cell"}, attributes))
 end
 
 -- ctm.settings reads the settings for web pages only. A printed question follows the same keys.

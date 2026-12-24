@@ -11,9 +11,11 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 from pathlib import Path
 
 EXTENSION = Path(__file__).resolve().parents[1] / '_extensions/choice-exercise'
@@ -193,7 +195,8 @@ class ConvertQuizdown(unittest.TestCase):
         self.assertEqual(old.read_bytes(), before)
         self.assertRegex(report, r'a\.qmd: not a UTF-8 file, left as it is\. Save it as UTF-8')
         self.assertIn('{.choice-exercise}', new.read_text(encoding='utf-8'))
-        self.assertIn('1 questions in 1 pages converted.', report)
+        self.assertIn('1 questions in 1 pages converted; 1 files were not converted.', report)
+        self.assertNotIn('Now remove', report)
 
     def test_letters_outside_ascii_stay_and_labels_do_without_them(self):
         page, _ = self.convert('''
@@ -305,8 +308,8 @@ class ConvertQuizdown(unittest.TestCase):
             - [ ] b
             ```
         '''))
-        self.assertRegex(report, r'matrices\.qmd:10: the hint under the last step is now a hint for the whole question')
-        self.assertRegex(report, r'matrices\.qmd:18: stays a quizdown block: no option is marked as right')
+        self.assertRegex(report, r'matrices\.qmd:10 \(now matrices-2\): the hint under the last step is now a hint for the whole question')
+        self.assertRegex(report, r'matrices\.qmd:18 \(Which one\?\): stays a quizdown block: no option is marked as right')
         self.assertIn('2 questions in 1 pages converted; 1 stay in quizdown blocks.', report)
         self.assertIn('Remove quizdown from filters: when no quizdown block is left.', report)
 
@@ -346,8 +349,8 @@ class ConvertQuizdown(unittest.TestCase):
             Why first?
             ```
         '''))
-        self.assertIn('matrices.qmd:2: the text below the list is now the explanation', report)
-        self.assertIn('matrices.qmd:2: the comment on a step is now in the explanation', report)
+        self.assertIn('matrices.qmd:2 (now matrices-1): the text below the list is now the explanation', report)
+        self.assertIn('matrices.qmd:2 (now matrices-1): the comment on a step is now in the explanation', report)
 
     def test_an_ordering_that_a_step_cannot_show_stays_and_the_report_says_why(self):
         for body, why in (('1. ![](a.png)\n2. two', 'an image, a link, HTML or a code block'), ('1. [one](a.html)\n2. two', 'an image, a link'),
@@ -400,7 +403,7 @@ class ConvertQuizdown(unittest.TestCase):
                 page, report = self.convert(f'```quizdown\n# Q\n1. [ ] a\n   > Hint: a note on a.\n2. [x] b\n   {hint}\n   > Go on.\n```\n')
                 # Above the options it is a hint; the one under the first option is that option's note.
                 self.assertIn(f'# Q\n\n{hint}\n> Go on.\n\n1. [ ] a\n   > Hint: a note on a.\n2. [x] b\n```', page)
-                self.assertIn('matrices.qmd:2: the hint under the last option is now a hint for the whole question.', report)
+                self.assertIn('matrices.qmd:2 (now matrices-1): the hint under the last option is now a hint for the whole question.', report)
         page, report = self.convert('```quizdown\n# Q\n1. [ ] a\n2. [x] b\n   > Right: hint hint.\n```\n')
         self.assertIn('2. [x] b\n   > Right: hint hint.\n```', page)
         self.assertNotIn('hint for the whole question', report)
@@ -409,7 +412,7 @@ class ConvertQuizdown(unittest.TestCase):
         page, report = self.convert('```quizdown\n# Q\n1. [x] a\n2. [ ] b\n   more on b\n\nRound to two decimals.\n\n# R\n1. [x] a\n2. [ ] b\n   > why not\n```\n')
         self.assertIn('2. [ ] b\n   more on b\n\nRound to two decimals.\n```', page)
         self.assertEqual(report.count('the text below the options is now the explanation, which students see after a right answer.'), 1, report)
-        self.assertIn('matrices.qmd:2: the text below', report)
+        self.assertIn('matrices.qmd:2 (now matrices-1): the text below', report)
 
     def test_line_breaks_and_tabs_in_code_stay(self):
         page, _ = self.convert('```quizdown\n\t# Q\n\tone  \n\ttwo\n\t~~~make\n\tall:\n\t\techo\tx\n\t~~~\n\t- [x] a\n\t- [ ] b\n```\n')
@@ -492,14 +495,165 @@ class ConvertQuizdown(unittest.TestCase):
                 page, report = self.convert(content)
                 self.assertEqual(page, content)
                 self.assertRegex(report, message)
+                self.assertIn('matrices.qmd: 0 converted, 1 left', report)
         page, report = self.convert('```quizdown\n\nRead this first.\n\n- one\n\n- two\n\n\n# Q\n1. [x] a\n2. [ ] b\n```\n')
         self.assertTrue(page.startswith('Read this first.\n\n- one\n\n- two\n\n```{.choice-exercise}\n'), page)
         self.assertIn('text before the first question was moved above it', report)
 
+    def test_the_text_behind_a_block_that_is_not_closed_stays(self):
+        good, rest = '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n', '\nBetween.\n\n```quizdown\n# R\n1. [x] a\n\n## The next section\n\nImportant text.\n'
+        page, report = self.convert(good + rest)
+        self.assertEqual(len(self.blocks(page)), 1)
+        self.assertTrue(page.endswith(rest), page)
+        self.assertIn('matrices.qmd: 1 converted, 1 left', report)
+
+    def test_a_page_without_a_question_to_convert_is_not_touched(self):
+        path = self.write('page.qmd', '~~~~ quizdown\nOnly text.\n~~~~\n')
+        os.utime(path, (1, 1))
+        self.assertIn('0 questions in 0 pages converted; 1 stay', self.run_on(path))
+        self.assertEqual(path.stat().st_mtime, 1)
+
+    def test_an_indented_heading_and_an_indented_list_and_a_second_line_with_hint(self):
+        page, _ = self.convert('```quizdown\n # Q\n\nSee:\n\n    1. first\n    2. second\n\n1. [x] a\n2. [ ] b\n   > A comment,\n   > Hint: still the comment?\n\n # R\n1. [x] a\n2. [ ] b\n```\n')
+        self.assertEqual(len(self.blocks(page)), 2, page)
+        self.assertNotIn('order-exercise', page)
+        self.assertIn('2. [ ] b\n   > A comment,\n   > Hint: still the comment?\n', page)
+
+    def test_every_spelling_of_the_block_is_converted(self):
+        for spelling in ('quizdown', '{quizdown}', '{.quizdown}', '{#one .quizdown}', ' { .quizdown }', '{.extra .quizdown}', '{.quizdown #one data-x="1"}'):
+            with self.subTest(spelling):
+                page, report = self.convert(f'```{spelling}\n# Q\n1. [x] a\n2. [ ] b\n```\n')
+                self.assertEqual(len(self.blocks(page)), 1, page)
+                self.assertIn('Now remove quizdown', report)
+                self.assertEqual('(#one)' in report, '#one' in spelling)
+
+    def test_a_block_that_the_script_does_not_read_is_named_and_counted(self):
+        question, rest = '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n\n', '# R\n1. [x] a\n'
+        for other in ('> ```quizdown\n> # R\n> 1. [x] a\n> ```\n', '- ~~~ {.quizdown}\n  # R\n  ~~~\n', f'<div class="big quizdown">\n{rest}</div>\n'):
+            with self.subTest(other):
+                page, report = self.convert(question + other)
+                self.assertTrue(page.endswith(other), page)
+                self.assertRegex(report, r'matrices\.qmd:7: a quizdown block that this script does not read')
+                self.assertIn('matrices.qmd: 1 converted, 1 left', report)
+                self.assertNotIn('Now remove', report)
+        for example in ('````md\n> ```quizdown\n````\n', '```{.quizdown-solution}\nx\n```\n', 'Write quizdown.\n', '<div class="no-quizdown">x</div>\n'):
+            with self.subTest(example):
+                self.assertIn('Now remove quizdown', self.convert(question + example)[1])
+
+    def test_a_notebook_with_quizdown_is_named(self):
+        self.write('a.qmd', '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n')
+        self.write('plain.ipynb', '{"cells": []}')
+        notebook = self.write('old.ipynb', '{"cells": [{"source": ["```quizdown\\n"]}]}')
+        before, report = notebook.read_bytes(), self.run_on(self.root)
+        self.assertRegex(report, r'old\.ipynb: a notebook with quizdown, left as it is')
+        self.assertNotIn('plain.ipynb', report)
+        self.assertNotIn('Now remove', report)
+        self.assertEqual(notebook.read_bytes(), before)
+
+    def test_an_option_without_a_box_is_a_wrong_option(self):
+        page, report = self.convert('''
+            ```quizdown
+            # Which are fruits?
+            - stone
+              > No.
+            - [x] apple
+            - car
+
+            - [x] pear
+
+            Think of:
+            - trees
+
+            # Capital?
+
+            1. [x] Oslo
+            2. Bergen
+                - in the west
+
+            # Read
+            - one
+            - two
+
+            - [x] a
+            - [ ] b
+            ```
+        ''')
+        self.assertIn('- [ ] stone\n  > No.\n- [x] apple\n- [ ] car\n\n- [x] pear\n\nThink of:\n\n- trees\n', page)
+        self.assertIn('1. [x] Oslo\n2. [ ] Bergen\n    - in the west\n', page)
+        self.assertIn('Read\n\n- one\n- two\n\n- [x] a', page, 'a list of the question stays')
+        self.assertEqual(report.count('an option without a box is now a wrong option'), 2)
+
+    def test_a_list_directly_under_text_becomes_one_for_quarto_in_every_part(self):
+        page, _ = self.convert('''
+            ```quizdown
+            # Q
+            > Think of:
+            > - the factor
+            > - the sign
+
+            1. [ ] a
+                > Remember:
+                > 1. multiply
+                > 2. add
+            2. [x] b
+            > Hint: these
+            > * one
+
+            It was in
+            1984. That is
+            this:
+            - here
+            ```
+        ''')
+        self.assertIn('> Think of:\n>\n> - the factor\n> - the sign\n', page)
+        self.assertIn('    > Remember:\n    >\n    > 1. multiply\n    > 2. add\n', page)
+        self.assertIn('> Hint: these\n>\n> * one\n\n1. [ ] a', page)
+        self.assertTrue(page.endswith('It was in\n1984. That is\nthis:\n\n- here\n```\n'), page)
+
+    def test_text_that_quarto_reads_differently_is_named(self):
+        for text, named in (('`a &lt; b`', '`&lt;`'), ('$a &amp; b$ and $$\n\\R\n$$', '`&amp;`, `\\R`'), ('git commit --amend', '`--`'), ('the file C:\\new', '`\\new`'),
+                            ('$ x^2 $', '`$ x^2 $`'), ('\n~~~\nif (a &gt; b)\n~~~\n', '`&gt;`')):
+            with self.subTest(text):
+                self.assertIn('matrices.qmd:2 (now matrices-1): Quarto reads this in another way than quizdown, so look at the built page: ' + named + '.\n',
+                              self.convert(f'```quizdown\n# Q {text}\n\n1. [x] a\n2. [ ] b\n```\n')[1])
+        for text in ('a &lt; b', '`git --amend` $\\Rightarrow$ a - b --- c <!-- x -->', '\n| a | b |\n|---|--|\n', '$\\frac{1}{2}$, 5 $'):
+            with self.subTest(text):
+                self.assertNotIn('Quarto reads', self.convert(f'```quizdown\n# Q {text}\n\n1. [x] a\n2. [ ] b\n```\n')[1])
+
+    def test_a_page_that_cannot_be_written_stays_and_the_others_are_converted(self):
+        question = '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n'
+        for name in ('a.qmd', 'b.qmd', 'c.qmd'):
+            self.write(name, question)
+        replace, half = os.replace, lambda source, target: (_ for _ in ()).throw(PermissionError(13, 'Permission denied')) if Path(target).name == 'b.qmd' else replace(source, target)
+        with unittest.mock.patch.object(converter.os, 'replace', half):
+            report = self.run_on(self.root)
+        self.assertRegex(report, r'b\.qmd: cannot be written \(Permission denied\), left as it is')
+        self.assertIn('2 questions in 2 pages converted; 1 stay in quizdown blocks.', report)
+        self.assertNotIn('Now remove', report)
+        self.assertEqual((self.root / 'b.qmd').read_text(encoding='utf-8'), question)
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), ['a.qmd', 'b.qmd', 'c.qmd'], 'no spare file is left')
+
+    @unittest.skipIf(os.name == 'nt', 'links and file modes')
+    def test_a_link_stays_a_link_and_the_file_keeps_its_mode(self):
+        page = self.write('real/page.qmd', '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n')
+        page.chmod(0o664)
+        link = self.root / 'link.qmd'
+        link.symlink_to(page)
+        self.run_on(link)
+        self.assertTrue(link.is_symlink())
+        self.assertIn('{.choice-exercise}', page.read_text(encoding='utf-8'))
+        self.assertEqual(page.stat().st_mode & 0o777, 0o664)
+
+    def test_a_report_in_an_old_encoding_shows_the_number_of_a_letter(self):
+        self.write('λ.qmd', '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n')
+        run = subprocess.run([sys.executable, str(EXTENSION / 'convert-quizdown.py'), str(self.root), '--write'], capture_output=True, env={**os.environ, 'PYTHONIOENCODING': 'cp1252'})
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn(rb'\u03bb.qmd: 1 converted, 0 left', run.stdout)
+
     def test_what_the_author_has_to_correct_is_named(self):
         page, report = self.convert('Text\n\n```quizdown\n# Q\n1. [x] a\n2. [x] b\n3. [ ] c\n\n# R\n- [x] a\n- [x] b\n```\n')
         self.assertEqual(report.count('several right options'), 1, 'bullets can have several')
-        self.assertRegex(report, r'matrices\.qmd:4: a numbered list with several right options\. Mark one, or write - in place of the numbers')
+        self.assertRegex(report, r'matrices\.qmd:4 \(now matrices-1\): a numbered list with several right options\. Mark one, or write - in place of the numbers')
         self.assertIn('1. [x] a\n2. [x] b\n3. [ ] c\n', page, 'only the author knows which one is right')
         page, report = self.convert('```{.quizdown #my-quiz}\n# Q\n1. [x] a\n2. [ ] b\n```\n\n```{.quizdown}\n# R\n1. [x] a\n2. [ ] b\n```\n')
         self.assertRegex(report, r'matrices\.qmd:1: the id of the block \(#my-quiz\) was dropped\.')

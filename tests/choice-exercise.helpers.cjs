@@ -48,10 +48,10 @@ ${explanation ? `<template class="choice-exercise-explanation"><p>${escape(expla
 /* A page in JSDOM, with the scripts of ctm-libs and choice-exercise in the order that a rendered page has them. The page's
  * own scripts do not run. storage: what an earlier visit left behind (leave()). feedback, store: load these scripts.
  * policies: the page's feedback policies, as ctm-libs writes them. reply(request body): the AI's answer, for a student
- * who has set up an AI service; without it, the student gets the request to copy. */
+ * who has set up an AI service; without it, the student gets the request to copy. before(window): runs ahead of the scripts. */
 const SCRIPTS = ['ui/ctm-layout.js', 'locales/ctm-locale.js', 'locales/common.js', 'locales/ui.js', 'locales/choice-exercise.js'];
 const FEEDBACK = ['feedback/feedback-core.js', 'feedback/feedback-dom.js', 'feedback/ai-feedback.js'];
-async function visit(html, {url = 'https://example.invalid/course/page.html', storage = {}, feedback = true, store = true, policies, reply} = {}) {
+async function visit(html, {url = 'https://example.invalid/course/page.html', storage = {}, feedback = true, store = true, policies, reply, before} = {}) {
   const w = new JSDOM(html, {url, runScripts: 'outside-only', pretendToBeVisual: true}).window;
   Object.assign(w, {AbortController, TextEncoder});
   w.fetch = async (address, options) => {
@@ -61,6 +61,7 @@ async function visit(html, {url = 'https://example.invalid/course/page.html', st
   };
   for (const [kind, entries] of Object.entries(storage)) for (const [key, value] of Object.entries(entries)) w[kind].setItem(key, value);
   if (policies) w.__aiFeedbackPolicies = policies;
+  if (before) before(w);
   for (const file of [...SCRIPTS, ...(feedback ? FEEDBACK : []), ...(store ? ['ui/ctm-store.js'] : [])]) w.eval(library(file));
   if (reply) w.AIFeedback.saveConfig({mode: 'api', baseUrl: 'https://ai.invalid/v1', model: 'some-model', apiKey: 'a-key', storage: 'session'});
   const results = [], errors = [];

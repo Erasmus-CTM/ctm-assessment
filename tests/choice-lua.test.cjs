@@ -45,7 +45,16 @@ f'(x)+f^\prime                                  f′(x)+f′
 \frac{-b\pm\sqrt{b^2-4ac}}{2}                   (-b ± √(b²-4ac))/2
 \sqrt 2+\sqrt{x+1}                              √(2)+√(x+1)
 \sqrt π+1                                       √(π)+1
-\sqrt[3]{8}                                     ³√(8)
+\sqrt[3]{8}                                     root 3 of (8)
+2\sqrt[3]{x}                                    2 root 3 of (x)
+\cfrac{1}{2}                                    1/2
+\ln\frac{x+1}{x-1}                              ln ((x+1)/(x-1))
+\begin{pmatrix}1&-2\\\phantom{-}3&4\end{pmatrix} (1, -2; 3, 4)
+\begin{pmatrix}0{,}9&0{,}1\\1&0\end{pmatrix}    (0,9 | 0,1; 1, 0)
+\begin{aligned}A&=\begin{pmatrix}1&2\\3&4\end{pmatrix}\end{aligned}  A, =(1, 2; 3, 4)
+\begin{pmatrix}\begin{pmatrix}1&2\end{pmatrix}&3\end{pmatrix}  ((1, 2), 3)
+\begin{cases}0&x<0\\ [x]&x\ge 0\end{cases}      0, x<0; [x], x ≥ 0
+{x^2}^3                                         (x²)³
 \binom{n}{k}                                    (n choose k)
 \begin{pmatrix}1&0\\0&1\end{pmatrix}            (1, 0; 0, 1)
 \begin{bmatrix} a & b \\ c & d \\ \end{bmatrix} (a, b; c, d)
@@ -102,10 +111,26 @@ test('a fraction without its two parts gives some text and no error', {skip}, ()
 
 // Two options with the same name cannot be told apart by ear.
 const DISTINCT = [['\\sqrt{x}+1', '\\sqrt{x+1}'], ['\\frac{a+b}{c}', 'a+\\frac{b}{c}'], ['x^{2n}', 'x^2n'], ['x^{n+1}', 'x^n+1'], ['a_{12}', 'a_12'],
+  ['2\\sqrt[3]{x}', '2^3\\sqrt{x}'], ['\\sqrt[k]{x}', 'k\\sqrt{x}'], ['\\ln\\frac{a+b}{c}', '\\ln(a+b)/c'], ['{x^2}^3', 'x^{23}'],
+  ['\\begin{pmatrix}0{,}9&0{,}1\\end{pmatrix}', '\\begin{pmatrix}0&9&0&1\\end{pmatrix}'],
   ['\\begin{pmatrix}1&2\\end{pmatrix}', '\\begin{pmatrix}1\\\\2\\end{pmatrix}'], ['-x^2', '(-x)^2'], ['\\det A', 'A'], ['x\\le 1', 'x<1'], ['\\frac{1}{2\\pi}', '\\frac12\\pi'], ['\\bar z', 'z'], ['|A|', 'A']];
 test('formulas that differ in meaning differ in their names', {skip}, () => {
   const names = spoken(DISTINCT.flat());
   DISTINCT.forEach((pair, i) => assert.notEqual(names[2 * i], names[2 * i + 1], pair.join(' and ')));
+});
+
+// Where the module says something else than Pandoc: words for accents and functions, and simpler signs.
+const OWN = {Im: 'Im', Re: 'Re', backslash: '\\', bar: 'bar', cdot: '·', cdots: '…', ddots: '…', dot: 'dot', epsilon: 'ε', hat: 'hat', implies: '⇒', lVert: '‖',
+  rVert: '‖', mid: '|', perp: '⊥', phi: 'φ', sim: '~', tilde: 'tilde', top: 'T', varnothing: '∅', vartheta: 'θ', vdots: '…', vec: 'vector',
+  ddot: 'double dot', degree: '°', overline: 'bar', setminus: '\\'};
+test('every sign that the module knows is the one Pandoc gives, or one of a few chosen words', {skip}, () => {
+  const table = fs.readFileSync(path.join(extension, 'formula-text.lua'), 'utf8').match(/local SYMBOLS = \{[\s\S]*?\n\}|local ACCENTS = .*/g).join(' ');
+  const names = [...new Set([...table.matchAll(/(\w+)"?\]? = "/g)].map(match => match[1]))], bare = text => text.replace(/[\s\u2000-\u200b\u202f\u205f]/gu, '');
+  assert.ok(names.length > 110);
+  const pandoc = lua('formula-text.lua', "OWN[text] or pandoc.write(pandoc.read('$a \\\\' .. text .. ' b$', 'markdown'), 'plain')"
+    .replace('OWN', 'pandoc.json.decode([[' + JSON.stringify(OWN) + ']], false)'), names);
+  const ours = spoken(names.map(name => `a \\${name} b`));
+  names.forEach((name, i) => assert.equal(bare(ours[i]), OWN[name] ? bare(`a${OWN[name]}b`) : bare(pandoc[i]), name));
 });
 
 test('a product below a fraction or in an index is told apart from a product beside it', {skip}, () => {
@@ -143,6 +168,21 @@ const QUESTIONS = [
   ['a paragraph of an option below its note', 'Which?\n\n- [x] a\n  > a note\n\n  more\n- [ ] b', {options: ['+a\n\nmore / a note', '-b']}],
   ['the text of a footnote, wherever it stands', 'Which[^k]?\n\n- [x] a[^k]\n  > note[^2]\n[^2]: Two.\n- [ ] `[^c]`\n\n[^k]: The first\n    line.\n\n    More.\n\nBecause.',
     {stem: 'Which[^k]?\n\n[^k]: The first\n    line.\n\n    More.', options: ['+a[^k]\n\n[^k]: The first\n    line.\n\n    More. / note[^2]\n\n[^2]: Two.', '-`[^c]`'], explanation: 'Because.'}],
+  ['capital X, + as a bullet', 'Which?\n\n+ [X] a\n+ [ ] b', {options: ['+a', '-b'], multiple: true}],
+  ['numbers with a bracket', 'Which?\n\n1) [ ] a\n2) [x] b', {options: ['-a', '+b'], multiple: false}],
+  ['code that ends with a longer fence', 'Which?\n\n1. [x] a\n   ```\n   code\n   `````\n2. [ ] b', {options: ['+a\n```\ncode\n`````', '-b']}],
+  ['a line without indentation that goes on', 'Which?\n\n1. [x] a\ngoes on\n2. [ ] b', {options: ['+a\ngoes on', '-b']}],
+  ['a link or a span at the start of a line in an option', 'Which?\n\n- [x] a\n  [x](b.html)\n  []{.gap} [x]{.big}\n- [ ] b', {options: ['+a\n[x](b.html)\n[]{.gap} [x]{.big}', '-b']}],
+  ['two quotes in one note', 'Which?\n\n1. [ ] a\n   > first\n\n   > second\n2. [x] b', {options: ['-a / first\n\nsecond', '+b']}],
+  ['an empty note', 'Which?\n\n1. [ ] a\n   >\n2. [x] b', {options: ['-a', '+b']}],
+  ['a paragraph after a tab', 'Which?\n\n1. [x] a\n\n\tmore\n2. [ ] b', {options: ['+a\n\n more', '-b'], explanation: ''}],
+  ['an explanation that is indented by less than the text of an option', 'Which?\n\n1. [ ] a\n2. [x] b\n\n Two is even.\n  Really.', {options: ['-a', '+b'], explanation: ' Two is even.\n  Really.'}],
+  ['> in indented code of the question', 'Which?\n\n    >>> x = 1\n    >>> x' + END, {stem: 'Which?\n\n    >>> x = 1\n    >>> x', hints: []}],
+  ['> in a ::: block of the question', '::: {.callout-note}\n> quoted\n:::\n\nWhich?\n> a hint' + END, {stem: '::: {.callout-note}\n> quoted\n:::\n\nWhich?', hints: ['a hint']}],
+  ['~~~ directly under a text, in every part', 'Which?\n~~~\nc\n~~~\n> See\n> ~~~\n> h\n> ~~~\n\n- [x] a\n  ~~~~\n  ~~~\n  ~~~~\n  > note\n  > ~~~\n  > n\n  > ~~~\n- [ ] b\n\nBecause\n~~~\ne\n~~~',
+    {stem: 'Which?\n\n~~~\nc\n~~~', hints: ['See\n\n~~~\nh\n~~~'], options: ['+a\n\n~~~~\n~~~\n~~~~ / note\n\n~~~\nn\n~~~', '-b'], explanation: 'Because\n\n~~~\ne\n~~~'}],
+  ['the address of a link, wherever it stands', 'See [the book][Bk], [other].\n\n- [x] [a][bk]\n- [ ] [0][1]\n\nBecause.\n[bk]: https://example.org/book "Book"\n[other]: b.html',
+    {stem: 'See [the book][Bk], [other].\n\n[bk]: https://example.org/book "Book"\n[other]: b.html', options: ['+[a][bk]\n\n[bk]: https://example.org/book "Book"', '-[0][1]'], explanation: 'Because.'}],
   ['a tab behind the bullet', 'Which?\n\n-\t[x] a\n-\t[ ]\tb', {options: ['+a', '-b']}],
   ['a line that holds only a no-break space is empty', `Which?${END}\n${NBSP}\nBecause`, {options: ['+a', '-b'], explanation: 'Because'}],
   // Where the last quote belongs is clear in each of these.
@@ -182,12 +222,18 @@ test('what looks right but would be read as something else is reported', {skip},
   const mistakes = [
     ['Which?\n\n1. [ ] $$x^2$\n2. [x] b\n3. [ ] c', /^has a formula that is not closed before `2\. \[x\] b`/, 3],
     ['#| Students know limits.\nWhich?' + END, /^has `#\| Students know limits\.`, which is not a `#\| key: value` line\./, 2],
-    ['Which?' + END + '\n\n# Another?', /^has more than one question/, 2],
+    ['Which?' + END + '\n\n# Another?', /^has more than one question.* In an explanation, write \*\*bold\*\* text/, 2],
+    ['Which?\n\n- [ ] 1\n[x] 2\n- [x] 4', /^has a box that does not start a list item, at `\[x\] 2`/, 2],
+    ['Which?\n\n- [x] 2\n-[x] 4\n- [ ] 5', /^has a box that does not start a list item, at `-\[x\] 4`/, 2],
+    ['Which?\n\n1. 4\n2. [x] 5\n3. [ ] 6', /^has a list item without a box, at `1\. 4`/, 2],
+    ['Which?\n\n- [+] 2\n- [-] 3\n- [x] 4\n- [ ] 5', /^has a list item without a box, at `- \[-\] 3`/, 2],
+    ['Which?' + END + ' <!-- check this\n\nBecause.', /^has a comment that is not closed/, 2],
+    ['Which?\n\n```python\nprint(1)\n\n1. [x] 1\n2. [ ] 2', /^has no options.* write ~~~ around the code, or four backticks around the question\.$/, 0],
     ['Which?' + END + '\n\n::: {.callout-tip}\n## Rule\n:::\n\n# Another?', /^has more than one question, the second at `# Another\?`/, 2]];
   read(mistakes.map(([text]) => text)).forEach(({problems, options}, i) => {
     assert.equal(problems.length, 1, problems.join('\n'));
     assert.match(problems[0], mistakes[i][1]);
-    assert.equal(options.length, mistakes[i][2], 'the options are still found');
+    assert.equal(options.length || 0, mistakes[i][2], 'the options are still found');
   });
 });
 

@@ -23,7 +23,7 @@ You need Python 3.9 or later and [the installed package](../start/install.qmd).
    ```
 
    On Windows, write `py` in place of `python3`. The `.` means the whole folder. You can name a page or a subfolder instead.
-3. Read the report. It names each question that stays as it is, and every other place that needs a look.
+3. Read the report. It names each question that stays as it is, and every other place that needs a look, with the line in the old page and the new label.
 4. Run the command again with `--write` at the end. Now the files change.
 5. Make sure that `ctm-assessment` is in the list `filters:`. Remove `quizdown` from it when no quizdown block is left.
 6. Render the project and check each question once.
@@ -40,15 +40,15 @@ This is the page `energy.qmd`, for quizdown:
 shuffleQuestions: true
 ---
 
-# A ball rolls down a slope without friction. What happens to the sum of its kinetic and potential energy?
+# A block slides down a slope without friction. What happens to the sum of its kinetic and potential energy?
 
-> Which forces do work on the ball?
+> Which forces do work on the block?
 
-1. [ ] It grows, because the ball gets faster.
-    > What happens to the height of the ball at the same time?
+1. [ ] It grows, because the block gets faster.
+    > What happens to the height of the block at the same time?
 1. [x] It stays the same.
-1. [ ] It shrinks, because the ball gets lower.
-    > What happens to the speed of the ball at the same time?
+1. [ ] It shrinks, because the block gets lower.
+    > What happens to the speed of the block at the same time?
 
 # Which of these are units of energy?
 
@@ -65,7 +65,7 @@ The script writes two blocks. The labels come from the name of the page:
 {{< include ../_examples/choice-quizdown.qmd >}}
 :::
 
-**Try this.** Choose "It grows, because the ball gets faster" and press **Check**. The comment from quizdown is now a note. Students see it at once, not on a page at the end.
+**Try this.** Choose "It grows, because the block gets faster" and press **Check**. The comment from quizdown is now a note. Students see it at once, not on a page at the end.
 
 **Make it your own.** Give important questions a better label, for example `energy-slope`. Do it before students use the page. Add an explanation below the options.
 
@@ -85,6 +85,10 @@ The script writes two blocks. The labels come from the name of the page:
 | A numbered list with two or more `[x]` | Converted, and named in the report. Keep one `[x]` or write bullets. Until then the render stops. |
 | "Hint:" below the last option | Becomes a hint for the whole question, above the options. |
 | Text below the options | Becomes the explanation, and is named in the report. Students see it after a right answer. Move it above the options if they need it to answer. |
+
+| An option without a box | Becomes a wrong option, `[ ]`, as quizdown showed it. The report names it. |
+| Text that Quarto reads in another way, such as `&lt;` in code, `--` or a formula with `\R` | Stays as it is. The report names the question and the text. Look at the built page. |
+| A quizdown block in a quote, a `<div class="quizdown">` or a notebook | Stays as it is, and is named in the report. |
 
 A page can hold both kinds of blocks while you move. List both filters until the last quizdown block is gone.
 

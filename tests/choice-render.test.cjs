@@ -236,6 +236,8 @@ In a callout
 
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
+const noUnzip = spawnSync('unzip', ['-v']).error && 'needs unzip';
+
 let rendered = null;
 function site() {
   if (rendered) return rendered;
@@ -548,6 +550,8 @@ test('the other formats print the question with empty boxes and nothing that tel
     assert.equal(text.match(/☐|\\square/g)?.length, 11, format + ': one empty box for each option\n' + text);
     assert.match(text, /Equation.1|eq-one/, format);
     assert.doesNotMatch(text.slice(text.indexOf('LINKED?')), /^\s*(- ☐ ?)?\]/m, format + ': the box leaves no bracket behind');
+    if (format === 'latex') assert.match(text, /\\textbf\{A heading with/);
+    if (format === 'docx' && noUnzip) continue;
     const target = format === 'latex' ? text : spawnSync('unzip', ['-p', file, 'word/document.xml'], {encoding: 'utf8'}).stdout;
     assert.match(target, format === 'latex' ? /\\phantomsection\\label\{linked\}/ : /<w:bookmarkStart[^>]*w:name="linked"/, format + ': a link finds the question');
   }
@@ -603,6 +607,48 @@ test('every mistake on a page is reported at once, with the label of its questio
   }
 });
 
+test('two options that differ only in a picture, in HTML, in code, in a style or in a paragraph are two options', {skip}, () => {
+  const pairs = {pictures: ['![](a.png)', '![](b.png)'], html: ['`<b>x</b>`{=html}', '`<i>x</i>`{=html}'], blocks: ['~~~\n  x\n  ~~~', '~~~\n  y\n  ~~~'],
+    lines: ['`a b`', '`a  b`'], indented: ['~~~python\n  if a:\n    b\n  ~~~', '~~~python\n  if a:\n  b\n  ~~~'], underline: ['x', '[x]{.underline}'], paragraphs: ['ab\n\n  c', 'a\n\n  bc']};
+  const long = 'word '.repeat(30).trim();
+  const dir = create({'_quarto.yml': 'project: {type: default}\n' + FILTERS, 'a.png': PIXEL, 'b.png': PIXEL,
+    'page.qmd': '---\ntitle: Pairs\n---\n\n' + Object.entries(pairs).map(([label, [a, b]]) => labelled(label, `Which?\n\n- [x] ${a}\n- [ ] ${b}`)).join('')
+      + labelled('long', `Which?\n\n1. [x] ${long}\n   > ${long}\n2. [ ] b`)
+      + labelled('described', 'Which?\n\n1. [x] ![](a.png){fig-alt="a door"}\n2. [ ] ![](b.png){fig-alt="a wall"}')
+      + '```{choice-exercise}\n#|\u00a0label: undotted\n#| shuffle:\nWhich?\n\n1. [x] a\n2. [ ] b\n```\n\n'
+      + '```{.choice-exercise}\n#| label:\n#| colour: red\nWhich?\n\n1. [x] a\n2. [ ] b\n```\n\n'
+      + '```{.choice-exercise label="inside" shuffle=false}\nWhich[^gone]?\n\n1. [x] a\n2. [ ] b\n```\n\n[^gone]: Text.\n'});
+  const {status, log} = render(dir, '--to', 'html');
+  assert.equal(status, 0, log);
+  const page = new JSDOM(fs.readFileSync(path.join(dir, 'page.html'), 'utf8')).window.document, cells = [...page.querySelectorAll('.choice-exercise-cell')];
+  assert.equal(cells.length, Object.keys(pairs).length + 5);
+  for (const cell of cells) assert.equal(new Set(dataOf(cell).options.map(option => option.id)).size, 2, cell.dataset.ctmId);
+  const named = label => cells.find(cell => cell.dataset.ctmId === label);
+  assert.deepEqual([dataOf(named('long')).options[0].text, dataOf(named('long')).options[0].note, dataOf(named('long')).options[0].plain], [long, long, undefined]);
+  assert.deepEqual(dataOf(named('described')).options.map(option => option.text.match(/!\[(.*?)\]/)[1]), ['a door', 'a wall']);
+  assert.doesNotMatch(named('undotted').textContent.replace(/<script[\s\S]*/, ''), /\[x\]/);
+  // The same page gives the same HTML each time.
+  for (const cell of cells) {
+    const names = cell.getAttributeNames().filter(name => name.startsWith('data-ctm-'));
+    assert.deepEqual(names, names.slice().sort());
+  }
+  assert.ok(warningsOf(log).some(line => line.startsWith(`(W) choice-exercise: choice-exercise-${cells.length - 1}: \`#| colour\` is not an option`)), 'an empty label is no name');
+  const last = 'choice-exercise-' + cells.length;
+  assert.deepEqual(warningsOf(log).filter(line => line.includes(last)).sort(), [
+    `(W) choice-exercise: ${last}: \`label\` on the first line of the block is ignored. Write \`#| label: …\` below it.`,
+    `(W) choice-exercise: ${last}: \`shuffle\` on the first line of the block is ignored. Write \`#| shuffle: …\` below it.`,
+    `(W) choice-exercise: ${last}: the text of the footnote \`[^gone]\` is not in the block. Write \`[^gone]: …\` inside it.`]);
+});
+
+test('an id that Quarto numbers itself gives the message of the component', {skip}, () => {
+  const names = ['thm', 'lem', 'cor', 'prp', 'cnj', 'def', 'exm', 'exr'];
+  const dir = create({'_quarto.yml': 'project: {type: default}\n' + FILTERS, 'page.qmd': '---\ntitle: Ids\n---\n\n'
+    + names.map(name => labelled(name, 'Which?\n\n1. [x] a\n2. [ ] b').replace('{.choice-exercise}', `{.choice-exercise #${name}-one}`)).join('')});
+  const {status, log} = render(dir, '--to', 'html');
+  assert.notEqual(status, 0);
+  assert.deepEqual([...log.matchAll(/has the id `#(\w+)-one`, which Quarto numbers itself/g)].map(match => match[1]), names);
+});
+
 test('the same option twice is reported, also when only the layout of its text differs', {skip}, async t => {
   const twice = {spaces: 'Which?\n\n1. [x] a $x$\n2. [ ] b\n3. [ ] a  $x$', lines: 'Which?\n\n- [x] a **b**\n- [ ] a\n  __b__'};
   const page = questions => '---\ntitle: Bad\n---\n\n' + questions.map(([label, text]) => labelled(label, text)).join('') + labelled('fine', 'Which?\n\n- [x] a **b**\n- [ ] a b');
@@ -620,14 +666,14 @@ test('the same option twice is reported, also when only the layout of its text d
   });
 });
 
-test('AI feedback gets a shortcode in an option as the author wrote it, and a warning says so', {skip}, () => {
+test('AI feedback gets a shortcode as the author wrote it, and a warning says so', {skip}, () => {
   const text = label => labelled(label, 'Which?\n\n> Hint {{< var word >}}.\n\n1. [x] a {{< var word >}} b\n   > Note {{< var word >}}.\n2. [ ] c');
   const dir = create({'_quarto.yml': 'project: {type: default}\n' + FILTERS, '_variables.yml': 'word: VALUE\n',
     'on.qmd': '---\ntitle: On\n---\n\n' + text('on') + labelled('fine', 'Which?\n\n> {{< var word >}}\n\n1. [x] a\n2. [ ] b'),
     'off.qmd': '---\ntitle: Off\nchoice-exercise: {feedback: false}\n---\n\n' + text('off')});
   const {status, log} = render(dir, '--to', 'html');
   assert.equal(status, 0, log);
-  assert.deepEqual(warningsOf(log), ['(W) choice-exercise: on: an option has a shortcode. Students see its value, but AI feedback gets only the shortcode.']);
+  assert.deepEqual(warningsOf(log), ['(W) choice-exercise: on: the question has a shortcode. Students see its value, but AI feedback gets only the shortcode.']);
   for (const name of ['on', 'off']) {
     const cell = new JSDOM(fs.readFileSync(path.join(dir, name + '.html'), 'utf8')).window.document.querySelector('.choice-exercise-cell');
     assert.deepEqual([flat(cell.querySelector('.choice-exercise-text').textContent), flat(cell.querySelector('template').content.textContent)], ['a VALUE b', 'Note VALUE.']);

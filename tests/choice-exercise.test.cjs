@@ -467,6 +467,29 @@ page('the request tells for which choice the reason was written', {}, async load
 });
 
 const EARLIER = 'This feedback is about your earlier answer.';
+page('a reason written before the first choice belongs to the choice that is used first', {}, async load => {
+  for (const use of [cell => cell.check(), cell => cell.ask()]) {
+    const page = await load(cellMarkup(SINGLE)), cell = page.cell();
+    cell.write('It has a zero row.').choose('b');
+    const request = await use(cell);
+    if (typeof request === 'string') assert.equal(parsed(request).responses[1].label, "The student's reason");
+    cell.choose('a');
+    assert.equal((await cell.request()).responses[1].label, "The student's reason, written for an earlier choice");
+  }
+});
+
+page('a request to copy goes away when the student changes the reason; a reply stays', {}, async load => {
+  const page = await load(cellMarkup(SINGLE)), cell = page.cell().choose('a');
+  assert.ok(!(await cell.ask()).includes('Because it is singular.'));
+  cell.write('Because it is singular.');
+  assert.equal(cell.text('.ai-feedback-output'), '');
+  assert.ok((await cell.ask()).includes('Because it is singular.'));
+  const other = (await load(cellMarkup(SINGLE), {reply: () => 'A REPLY'})).cell().choose('a');
+  await other.ask();
+  other.write('Because.');
+  assert.match(other.text('.ai-feedback-output'), /A REPLY/);
+});
+
 page('a reply stays when the student picks another option, and says that it is about the earlier answer', {}, async load => {
   const sent = [], page = await load(cellMarkup(SINGLE), {reply: body => { sent.push(body); return 'REPLY-' + sent.length + ': try it on the *others*.'; }}), cell = page.cell();
   const output = () => cell.text('.ai-feedback-output'), first = 'Hint 1REPLY-1: try it on the others.';
@@ -610,6 +633,38 @@ page('a right answer shows every note and the explanation, with their formulas',
   }
 });
 
+page('MathJax typesets a note before Quarto does, because it can load a missing part, and forgets the notes that go', {}, async load => {
+  const {w, cell: get} = await load(cellMarkup(SINGLE)), cell = get(), typeset = [], cleared = [];
+  w.Quarto = {typesetMath: () => assert.fail('Quarto does not wait for MathJax')};
+  w.MathJax = {typesetPromise: async ([element]) => { typeset.push(element.textContent); throw new Error('no such command'); },
+    typesetClear: elements => cleared.push(...Array.from(elements).filter(element => element.textContent).map(element => element.className + ' ' + element.isConnected))};
+  w.console.warn = () => {};
+  cell.choose('a').check();
+  assert.deepEqual(typeset, ['NOTE-A: its determinant is 1.']);
+  cleared.length = 0;
+  cell.choose('b');
+  assert.deepEqual(cleared, ['choice-exercise-shown-note true']);
+});
+
+page('Space on a button stays in the exercise, so that slides do not move on', {}, async load => {
+  const page = await load(cellMarkup(SINGLE)), cell = page.cell(), outside = [];
+  page.w.document.addEventListener('keydown', event => outside.push(event.key + ' ' + event.target.className.split(' ').at(-1)));
+  for (const target of ['.choice-exercise-check', '.choice-exercise-feedback', '.choice-exercise-question']) assert.equal(cell.key({key: ' '}, target), false);
+  cell.key({key: 'n'}, '.choice-exercise-check');
+  assert.deepEqual(outside, ['  choice-exercise-question', 'n choice-exercise-check']);
+});
+
+page('two questions on a page share no id, and each reason field has its own label', {}, async load => {
+  const page = await load([cellMarkup(SINGLE), cellMarkup({...SINGLE, number: 2, label: 'q2'})]), {document} = page.w;
+  for (const n of [1, 2]) page.cell(n).choose('b').write('Because.').check();
+  const ids = [...document.querySelectorAll('[id]')].map(element => element.id);
+  assert.equal(new Set(ids).size, ids.length, ids.join(' '));
+  for (const element of document.querySelectorAll('[aria-describedby]')) assert.ok(element.closest('.choice-exercise-cell').contains(document.getElementById(element.getAttribute('aria-describedby'))));
+  assert.deepEqual([...document.querySelectorAll('textarea')].map(field => [field.labels.length, field.autocomplete]), [[1, 'off'], [1, 'off']]);
+  // The hints of one question do not count for the other.
+  assert.deepEqual([(await page.cell(1).request()).level, (await page.cell(1).request()).level, (await page.cell(2).request()).level], [1, 2, 1]);
+});
+
 page('notes and explanation appear although the page cannot typeset formulas yet', {}, async load => {
   const {w, cell: get} = await load(cellMarkup(SINGLE)), cell = get(), warnings = [];
   w.console.warn = (...args) => warnings.push(args[0]);
@@ -748,10 +803,20 @@ page('writing a reason keeps the result on the page also after a second tab has 
   cell.write('Its determinant is 0.');
   await wait(350);
   assert.equal(cell.verdict()[0], 'correct');
-  assert.deepEqual([page.record().inputs.reason, page.record().result], ['Its determinant is 0.', before.result]);
-  cell.choose('a');
+  // The page and the store each read the clock, so the two times can differ.
+  const {inputs, result} = page.record();
+  assert.deepEqual([inputs.reason, result.status, result.score], ['Its determinant is 0.', before.result.status, before.result.score]);
+  assert.ok(Math.abs(new Date(result.at) - new Date(before.result.at)) < 1000);
+  // The same after a reload.
+  const again = await load(cellMarkup(SINGLE), {storage: page.leave()});
+  again.w.localStorage.setItem(name, other);
+  again.w.dispatchEvent(new again.w.StorageEvent('storage', {key: name, newValue: other, storageArea: again.w.localStorage}));
+  again.cell().write('One more word.');
   await wait(350);
-  assert.equal(page.record().result, undefined, 'another choice still withdraws it');
+  assert.equal(again.record().result?.status, 'correct');
+  again.cell().choose('a');
+  await wait(350);
+  assert.equal(again.record().result, undefined, 'another choice still withdraws it');
 });
 
 page('Clear answer empties the question and deletes the saved answer', {}, async load => {
@@ -797,6 +862,31 @@ page('an answer to a question that has changed is shown, not filled in or counte
   cell.choose('c').check();
   assert.equal(cell.text('.choice-exercise-saved'), '');
   assert.deepEqual([second.record().source, second.record().inputs.selected], ['fedcba9876543210', ['c']]);
+});
+
+page('after a question has changed, a reason alone is kept again once the old answer is gone', {}, async load => {
+  const changed = {...SINGLE, source: 'fedcba9876543210'};
+  for (const leaveOld of [cell => cell.clear(), cell => { cell.choose('b').check(); cell.w.document.querySelector('.choice-exercise-clear').click(); }]) {
+    const before = await load(cellMarkup(SINGLE));
+    before.cell().choose('a').write('Old reason.').check();
+    const page = await load(cellMarkup(changed), {storage: before.leave()}), cell = page.cell();
+    cell.write('A new idea.');
+    await wait(300);
+    assert.equal(page.record().inputs.reason, 'Old reason.', 'a reason alone does not replace the old answer');
+    leaveOld(cell);
+    cell.write('A new idea.');
+    await wait(300);
+    assert.equal(page.record()?.inputs.reason, 'A new idea.');
+  }
+  // A choice that is taken back also replaces the old answer.
+  const before = await load(cellMarkup(MULTIPLE));
+  before.cell().choose('a').write('Old reason.').check();
+  const page = await load(cellMarkup({...MULTIPLE, source: changed.source}), {storage: before.leave()});
+  page.cell().choose('b', 'b');
+  await wait(300);
+  page.cell().write('A new idea.');
+  await wait(300);
+  assert.equal(page.record()?.inputs.reason, 'A new idea.');
 });
 
 page('save: false keeps nothing in the browser; the question still works', {}, async load => {
@@ -864,6 +954,55 @@ page('the reason field is labelled, and says that feedback can use it', {}, asyn
   assert.equal(cell.$('.choice-exercise-reason label').htmlFor, field.id);
   assert.equal(cell.w.document.getElementById(field.getAttribute('aria-describedby')).textContent, 'Optional. Feedback can respond to your reason.');
   assert.equal((await load(cellMarkup({...SINGLE, reason: false}))).cell().$('textarea'), null);
+});
+
+page('a page in Nynorsk writes dates as in Bokmål, for a browser that does not know Nynorsk', {}, async load => {
+  const first = await load(cellMarkup({...SINGLE, lang: 'nn'}));
+  first.cell().choose('b').check();
+  const used = [], storage = first.leave(), {toLocaleDateString} = Date.prototype;
+  const page = await load(cellMarkup({...SINGLE, lang: 'nn'}), {storage, before(w) {
+    w.Date.prototype.toLocaleDateString = function (locale) { used.push([].concat(locale).join(' ')); return toLocaleDateString.call(this, 'nb'); };
+  }});
+  assert.ok(page.cell().text('.choice-exercise-saved'));
+  assert.deepEqual(used, ['nn nb']);
+});
+
+page('right and wrong are not swapped in any language, and the AI replies in the language of the question', {}, async load => {
+  for (const [lang, right, wrong] of [['en', 'Correct', 'Not correct'], ['de', 'Richtig', 'Nicht richtig'], ['nb', 'Riktig', 'Ikke riktig'], ['nn', 'Rett', 'Ikkje rett']]) {
+    const cell = (await load(cellMarkup({...SINGLE, lang}))).cell();
+    cell.choose('a').check();
+    assert.equal(cell.marks(), 'a wrong ' + wrong);
+    cell.choose('b').check();
+    assert.equal(cell.marks(), 'b correct ' + right);
+    assert.ok((await cell.request()).prompt.includes('Write explanations in ' + lang + '.'));
+  }
+});
+
+page('the page counts a question as answered with a choice, not with a reason alone', {}, async load => {
+  const seen = [], before = w => w.document.addEventListener('ctm:store-restore', event => seen.push(event.detail.answered));
+  for (const answer of [cell => cell.write('No idea.'), cell => cell.choose('a')]) {
+    const first = await load(cellMarkup(SINGLE));
+    answer(first.cell());
+    await load(cellMarkup(SINGLE), {storage: first.leave(), before});
+  }
+  assert.deepEqual(seen, [false, true]);
+});
+
+page('the verdict speaks of notes only when a chosen option has one, once, with a rounded score', {}, async load => {
+  const cell = (await load(cellMarkup(SINGLE))).cell();
+  cell.check().check();
+  assert.equal(cell.verdict()[1], 'Choose an answer first.');
+  cell.choose('d').check();
+  assert.equal(cell.text('.choice-exercise-sr'), '', 'only other options have a note');
+  const thirds = {...MULTIPLE, partial: true, options: MULTIPLE.options.map(option => ({...option, correct: option.id !== 'd'}))};
+  assert.match((await load(cellMarkup(thirds))).cell().choose('a', 'b').check().verdict()[1], /\(67 %\)/);
+});
+
+page('an option has no button in its label, and its name holds pictures and all paragraphs', {}, async load => {
+  const html = '<p>first <span class="math inline">\\(x\\)</span></p><p>second</p><pre><button class="code-copy-button">Copy</button><code>y</code></pre><img src="p.png" alt="a parabola">';
+  const cell = (await load(cellMarkup({...SINGLE, options: [{id: 'a', text: 'first', formulas: ['x'], html}, SINGLE.options[1]]}))).cell();
+  assert.equal(cell.all('label button').length, 0);
+  assert.equal(cell.$('input[value="a"]').getAttribute('aria-label'), 'first x second y a parabola');
 });
 
 page('texts follow the language of the page', {}, async load => {

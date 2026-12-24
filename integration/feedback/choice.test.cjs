@@ -99,7 +99,7 @@ test('a copied feedback request holds the key, the notes and the explanation onl
     q.choose([q.wrong[0]]);
     q.cell.querySelector('textarea').value = 'REASON_MARKER';
     let {prompt, request} = await q.ask();
-    for (const option of q.data.options) assert.ok(request.task.includes(option.text.split('\n')[0]), label + ' lists every option');
+    for (const option of q.data.options) assert.ok(request.task.includes(option.text), label + ' lists every option');
     assert.deepEqual(request.responses.map(response => response.id), ['choice', 'reason']);
     assert.equal(request.responses[1].value, 'REASON_MARKER');
     assert.match(prompt, /Do not say or imply which options are correct/);

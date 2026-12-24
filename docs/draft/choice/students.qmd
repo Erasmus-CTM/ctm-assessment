@@ -45,7 +45,7 @@ Each question needs its own `label`. A question without one is not saved, and th
 If you change the question, the options or the right answer later, saved answers no longer fit. Students see "The exercise has changed since you answered." They can choose **Show your saved answer**.
 You can correct a hint, a note or the explanation at any time. Students keep their answers.
 
-**Export my answers** in the settings holds the question, the text of the chosen options and the reason. See [Saved answers and progress](../pages/saving-and-progress.qmd).
+**Export my answers** in the settings holds the label of the question, the text of the chosen options, the reason and the last result. The question itself is not in it, so give important questions a label that says what they are about. See [Saved answers and progress](../pages/saving-and-progress.qmd).
 
 To turn saving off for these questions, write this in the page header or in `_quarto.yml`:
 
@@ -69,6 +69,11 @@ A quiz can mix all three kinds of exercise.
 
 In a PDF or a Word file, a question prints with an empty box before each option. The line above the options says "Choose one answer" or "Choose all that apply".
 The right answers, the hint, the notes and the explanation are left out. So you can hand out the same page as a worksheet.
+On paper, the options stand in the order you wrote them. Do not always write the right one first.
+
+## On slides
+
+A question works on reveal.js slides too, best with one question on a slide. If a question is taller than its slide, the slide scrolls.
 
 ## Languages
 

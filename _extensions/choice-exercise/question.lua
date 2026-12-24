@@ -72,11 +72,19 @@ local function brokenBox(rest)
   return inside:gsub("✓", ""):gsub("✔", ""):gsub("[ xXvV%*]", "") == ""
 end
 
+-- The lines as one text. Pandoc reads ~~~ directly under a line of text as struck-out text, so an empty line goes between.
 local function join(lines)
-  local first, last = 1, #lines
-  while first <= last and lines[first] == "" do first = first + 1 end
-  while last >= first and lines[last] == "" do last = last - 1 end
-  return table.concat(lines, "\n", first, last)
+  local out, fence = {}, nil
+  for _, line in ipairs(lines) do
+    local run = line:match("^%s*(~~~+)")
+    if run and not fence then
+      fence = run
+      if #out > 0 and out[#out] ~= "" then out[#out + 1] = "" end
+    elseif run and #run >= #fence and line:match("^%s*~+%s*$") then fence = nil end
+    if line ~= "" or #out > 0 then out[#out + 1] = line end
+  end
+  while out[#out] == "" do out[#out] = nil end
+  return table.concat(out, "\n")
 end
 
 local function short(line)
@@ -120,7 +128,7 @@ local function opensFormula(line)
 end
 
 -- Without HTML comments, which can hold anything. A comment over several lines ends at its -->. In code, also in the
--- code of an option's first line or of a quote, a comment is text.
+-- code of an option's first line or of a quote, a comment is text. Also returns whether a comment is still open at the end.
 local function withoutComments(lines)
   local out, comment = {}, false
   local char, length, quoted = nil, 0, false
@@ -157,7 +165,7 @@ local function withoutComments(lines)
     -- A line that held only a comment goes; an empty line would end a list or a quote.
     if line and (line:match("%S") or whole == "") then out[#out + 1] = line end
   end
-  return out
+  return out, comment
 end
 
 function M.read(text, order)
@@ -171,7 +179,9 @@ function M.read(text, order)
   local fence = nil          -- {char, length, target, column}: an open code block
   local formula = false      -- inside $$ ... $$ over several lines
   local divs = 0             -- open ::: blocks
+  local bare = nil           -- the line before, when it is a list item without a box in the question
   local footnotes, footnote = {}, nil  -- the texts of [^name]: by name, and the one being read
+  local links = {}           -- the lines [name]: address by name
   local marginNotes = false  -- an option's note stands at the margin, after an empty line
   local numbered, extra = nil, false
 
@@ -209,17 +219,25 @@ function M.read(text, order)
     end
     return true
   end
-  -- Each part is read by itself, so it gets the texts of its footnotes.
-  local function withFootnotes(part)
+  -- Each part is read by itself, so it gets the texts of its footnotes and the addresses of its [text][name] links.
+  local function complete(part)
     local added = {}
     for name in part:gmatch("%[%^([^%]%s]+)%]") do
       if footnotes[name] and not added[name] then part = part .. "\n\n" .. join(footnotes[name]) end
       added[name] = true
     end
-    return part
+    local addresses = {}
+    for name in part:gmatch("%[([^%^%[%]][^%[%]]*)%]") do
+      name = name:lower()
+      if links[name] and not addresses[name] then addresses[#addresses + 1] = links[name] end
+      addresses[name] = true
+    end
+    return part .. (#addresses > 0 and "\n\n" .. table.concat(addresses, "\n") or "")
   end
 
-  for _, line in ipairs(withoutComments(dedent(text))) do
+  local lines, open = withoutComments(dedent(text))
+  if open then problem("has a comment that is not closed. Write --> at its end, or put <!-- between ` signs to show it.") end
+  for _, line in ipairs(lines) do
     -- Markdown ends a formula at an empty line, so one that is never closed cannot swallow the options.
     if formula and line == "" then formula = false end
     -- The number of a step without text yet is a step, not the end of the line above.
@@ -234,7 +252,9 @@ function M.read(text, order)
       formula = false
       problem("has a formula that is not closed before " .. short(line) .. ". Write $$ on both sides of it.")
     end
+    local address = not fence and not formula and line:match("^ ? ? ?%[([^%^%[%]][^%[%]]*)%]:%s*%S")
     if ofFootnote(line, entry) then quote = nil
+    elseif address then links[address:lower()] = line:match("^%s*(.*)$")
     elseif fence then
       fence.target[#fence.target + 1] = line:sub(math.min(indentOf(line), fence.column) + 1)
       local close = line:match("^%s*([`~]+)%s*$")
@@ -268,6 +288,10 @@ function M.read(text, order)
           for _, value in ipairs(lines) do current.note[#current.note + 1] = value end
         end
         late = {}
+        if #options == 0 and bare and not blank and not order then
+          problem("has a list item without a box, at " .. short(bare) .. ". Write [x] or [ ] in front of an option, and an empty line below"
+            .. " a list that belongs to the question.")
+        end
         current = {correct = correct, text = {rest}, column = entry.column, line = line}
         options[#options + 1] = current
         part, quote, blank = "option", nil, false
@@ -286,7 +310,8 @@ function M.read(text, order)
         problem("has " .. short(line) .. " below the first line of the question. Write these lines at the top of the block.")
       elseif line:match("^%s*#|") then
         problem("has " .. short(line) .. ", which is not a `#| key: value` line.")
-      elseif line:match(QUOTE) and part ~= "explanation" then
+      -- In the question, a > in an indented code block or in a ::: block belongs to that block.
+      elseif line:match(QUOTE) and part ~= "explanation" and (part ~= "stem" or divs == 0 and indentOf(line) < 4) then
         local value = line:gsub(QUOTE, "", 1)
         if not (quote and not blank) then
           if part == "stem" then
@@ -304,12 +329,19 @@ function M.read(text, order)
         quote[#quote + 1] = value
         blank = false
       elseif line:match("^ ? ? ?#+%s") and part ~= "stem" and divs == 0 and not (part == "option" and indentOf(line) >= current.column) then
-        problem("has more than one question, the second at " .. short(line) .. ". Give each question its own block.")
+        problem("has more than one question, the second at " .. short(line) .. ". Give each question its own block. In an explanation,"
+          .. " write **bold** text in place of a heading.")
         break
       elseif quote and not blank and not entry and not line:match("^%s*[`~][`~][`~]") then
         quote[#quote + 1] = line:match("^%s*(.*)$")   -- a quote that goes on without its >
       else
-        if part == "option" and blank and indentOf(line) == 0 then part = "explanation"
+        -- Not [x](address), [x][name], []{.class} or [x]: address.
+        local after = line:match("^%s*[%-%*%+%d%.%)]*%[[ xX]?%](.?)")
+        if part == "option" and not order and after and not after:match("[%(%[{:]") then
+          problem("has a box that does not start a list item, at " .. short(line) .. ". Write `- ` or `1. ` in front of it, with the space.")
+        end
+        bare = part == "stem" and entry and line or nil
+        if part == "option" and blank and indentOf(line) < current.column then part = "explanation"
         elseif quote and blank then add("") end  -- the empty line before it went to the quote
         quote = nil
         add(line)
@@ -327,14 +359,14 @@ function M.read(text, order)
       .. " Indent it for a note, as far as the option's text, or write a hint above the options.")
   end
   for _, lines in ipairs(late) do question.hints[#question.hints + 1] = lines end
-  for i, lines in ipairs(question.hints) do question.hints[i] = withFootnotes(join(lines)) end
+  for i, lines in ipairs(question.hints) do question.hints[i] = complete(join(lines)) end
   for _, option in ipairs(options) do
-    option.text = withFootnotes(join(option.text))
-    option.note = option.note and withFootnotes(join(option.note)) or nil
+    option.text = complete(join(option.text))
+    option.note = option.note and complete(join(option.note)) or nil
     if option.note == "" then option.note = nil end
     option.column = nil
   end
-  question.stem, question.explanation = withFootnotes(join(stem)), withFootnotes(join(explanation))
+  question.stem, question.explanation = complete(join(stem)), complete(join(explanation))
   question.multiple = numbered == false
 
   -- What the author has to correct. Reported together, for the whole page.
@@ -362,7 +394,7 @@ function M.read(text, order)
       local list = ("\n" .. question.stem):match("\n%s*%d+[%.%)] ")
       problem("has no options. Write each option on its own line, as `1. [x] right` and `2. [ ] wrong`."
         .. (list and " To let students put a list in order, use an order-exercise block." or "")
-        .. (fence and " A code block in it is not closed." or ""))
+        .. (fence and " A code block in it is not closed: write ~~~ around the code, or four backticks around the question." or ""))
     end
     return question
   end

@@ -23,21 +23,26 @@ the buttons are dropped: the questions follow the page.
 
 A quote under the last option that starts with "Hint:" is a comment on that option in quizdown. It moves above the
 options, where it is a hint for the whole question. Text below the options, which quizdown shows with the question, is
-an explanation in choice-exercise: students see it after a right answer. The report names both.
+an explanation in choice-exercise: students see it after a right answer. The report names both, and each question with
+text that Quarto reads in another way than quizdown.
 
 Python 3.9 or later, standard library only. AGPL-3.0-or-later.
 """
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import shutil
 import sys
 import unicodedata
 from pathlib import Path
 
 PAGES = {'.qmd', '.rmd', '.md'}
 SKIP = {'_site', '_book', '_freeze', '_extensions', 'node_modules'}
-OPEN = re.compile(r'^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})[ \t]*(?:quizdown|\{\.?quizdown(?P<attributes>[^}]*)\})[ \t]*$')
+OPEN = re.compile(r'^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})[ \t]*(?:quizdown|\{(?P<attributes>(?:[^}]*\s)?\.?quizdown(?![\w-])[^}]*)\})[ \t]*$')
+# A quizdown block that this script does not read, such as one in a quote.
+OTHER = re.compile(r'''^[\s>*+-]*(?:`{3,}|~{3,}).*(?<![\w-])quizdown(?![\w-])|<div\s[^>]*class=["']?[^"'>]*(?<![\w-])quizdown(?![\w-])''')
 FENCE = re.compile(r'^\s*(`{3,}|~{3,})(.*)$')
 HEADING = re.compile(r'^ {0,3}#{1,6}\s')
 ITEM = re.compile(r'^(\s*)([-*+]|\d+[.)])(\s+)(.*)$')
@@ -47,6 +52,11 @@ QUOTE = re.compile(r'^\s*>')
 # What an order-exercise does not show: images, links, footnotes, shortcodes and HTML.
 RICH = re.compile(r'!?\[[^\]]*\]\(|\[\^|\^\[|\{\{<|</?[A-Za-z][^>]*>')
 FORMULA = re.compile(r'(?<!\\)\$[^$]*\$')
+# What Quarto reads in another way than quizdown: in code and formulas, in formulas, and in other text.
+ENTITY = re.compile(r'&(?:lt|gt|amp|quot|#\d+);')
+KATEX = re.compile(r'\\(?:R|N|Z|Reals|natnums|cnums|bm|argmax|argmin|lang|rang|tg|ctg|Alpha|Beta)(?![A-Za-z])')
+ALL_FORMULAS = re.compile(r'(?<!\\)(?:\$\$.*?\$\$|\$[^$]*\$)', re.S)
+OTHERWISE = re.compile(r'(?<!-)--(?!-)|\\[A-Za-z]+')
 # Settings that change what students see beyond looks. The report names them when it drops them.
 DROPPED = {'nquestions': 'nQuestions', 'shufflequestions': 'shuffleQuestions', 'passinggrade': 'passingGrade'}
 COMMENT = re.compile(r'<!--.*?-->')
@@ -144,20 +154,71 @@ def own_settings(content):
     return found, [content[0], *('' if outside and re.fullmatch(r'-{3,}\s*', line) else line for _, line, outside in outside_fences(rest))]
 
 
+def doubtful(lines):
+    """What Quarto shows in another way than quizdown did, each once, as the author wrote it."""
+    found, text = [], []
+    for _, line, outside in outside_fences(lines):
+        if outside and not re.fullmatch(r'[\s|:+-]*', line):
+            text.append(COMMENT.sub('', line))
+        elif not outside:
+            found += ENTITY.findall(line)
+    text = '\n'.join(text)
+    found += [entity for code in CODE.finditer(text) for entity in ENTITY.findall(code[0])]
+    text = CODE.sub('', text)
+    for formula in ALL_FORMULAS.findall(text):
+        # A space beside a single $ makes it an ordinary sign for Quarto.
+        spaced = formula[1] != '$' and re.match(r'\$\s|.*\s\$$', formula, re.S)
+        found += [formula] if spaced else ENTITY.findall(formula) + KATEX.findall(formula)
+    found += OTHERWISE.findall(ALL_FORMULAS.sub('', text))
+    return list(dict.fromkeys(' '.join(item.split()) for item in found))
+
+
+def starts_list(line, previous):
+    """Whether a list starts directly under text. Quarto reads it only after an empty line."""
+    item = ITEM.match(line)
+    return bool(item and item[2] in ('-', '*', '+', '1.', '1)') and previous and not ITEM.match(previous) and not previous.startswith(' '))
+
+
+def boxes(lines):
+    """Gives [ ] to the options without a box, which quizdown shows as wrong options. A list that an empty line
+    separates from the options is a part of the question. Returns the lines and whether there was such an option."""
+    structure = list(outside_fences(lines))
+    items = {i: item for i, line, outside in structure if outside and (item := ITEM.match(line))}
+    marked = [i for i, item in items.items() if BOX.match(item[4])]
+    same = lambda item: item and len(item[1]) == len(items[marked[0]][1]) and item[2][0].isdigit() == items[marked[0]][2][0].isdigit()
+    missing, empty = [], False
+    for i in range(marked[0] - 1, -1, -1):
+        if same(items.get(i)):
+            missing.append(i)
+        elif not lines[i].startswith(' '):
+            break
+    for i, line, outside in structure[marked[0] + 1:]:
+        if outside and line and empty and not line.startswith(' ') and not same(items.get(i)) and not QUOTE.match(line):
+            break
+        if same(items.get(i)) and i not in marked:
+            missing.append(i)
+        empty = not line
+    return [f'{items[i][1]}{items[i][2]}{items[i][3]}[ ] {items[i][4]}' if i in missing else line for i, line in enumerate(lines)], bool(missing)
+
+
 def rewrite(lines):
-    """Quarto reads a list in the question only after an empty line, and a hint for the question stands above the
-    options. Returns the lines, whether a hint moved, and whether there is text below the options."""
+    """Quarto reads a list only after an empty line, and a hint for the question stands above the options. Returns the
+    lines, whether a hint moved, and whether there is text below the options."""
     structure = list(outside_fences(lines))
     options = [i for i, line, outside in structure if outside and (m := ITEM.match(line)) and BOX.match(m[4])]
     first, last = options[0], options[-1]
     out, hint, top, moving, below, empty = [], [], 0, False, False, False
     for i, line, outside in structure:
-        item = ITEM.match(line) if outside else None
         if i == first:
             top = len(out)
-        if item and i < first and out and out[-1] and not ITEM.match(out[-1]) and not out[-1].startswith(' '):
+        if outside and (i < first or below) and out and starts_list(line, out[-1]):
             out.append('')
-        quote = outside and i > last and QUOTE.match(line)
+        mark = QUOTE.match(line) if outside else None
+        # The same in a quote. The lines of a hint that moves are in `hint`.
+        before = (hint if moving else out)[-1:]
+        if mark and before and QUOTE.match(before[0]) and starts_list(re.sub(r'^ ', '', line[mark.end():]), re.sub(r'^\s*> ?', '', before[0])):
+            (hint if moving else out).append(mark[0].lstrip() if moving else mark[0])
+        quote = i > last and mark
         starts = quote and HINT.match(line) and not QUOTE.match(lines[i - 1])
         moving = bool(starts or (quote and moving))
         if moving:
@@ -275,8 +336,12 @@ class Page:
                 self.labels.add(name)
                 return name
 
-    def note(self, line, message):
-        self.report.append(f'{self.path}:{line}: {message}')
+    def note(self, line, message, name=''):
+        self.report.append(f'{self.path}:{line}{f" ({name})" if name else ""}: {message}')
+
+    def leave(self, line, message, name=''):
+        self.kept += 1
+        self.note(line, message, name)
 
     def convert(self):
         lines, out, i = self.text.split('\n'), [], 0
@@ -286,6 +351,8 @@ class Page:
             ending = '\r' if lines[i].endswith('\r') else ''
             found = None if fence else OPEN.match(lines[i].rstrip('\r'))
             if not found:
+                if not fence and OTHER.search(lines[i]):
+                    self.leave(i + 1, 'a quizdown block that this script does not read; left as it is.')
                 # Another code block can show a quizdown block as an example; leave it alone.
                 other = FENCE.match(lines[i].rstrip('\r'))
                 if fence and other and other[1][0] == fence[0] and len(other[1]) >= len(fence) and not other[2].strip():
@@ -299,11 +366,11 @@ class Page:
             end = next((k for k in range(i + 1, len(lines))
                         if re.fullmatch(r'\s*' + re.escape(mark[0]) + '{' + str(len(mark)) + r',}\s*', lines[k])), None)
             if end is None:
-                self.note(i + 1, 'the quizdown block is not closed; left as it is.')
+                self.leave(i + 1, 'the quizdown block is not closed; left as it is.')
                 out.extend(lines[i:])
                 break
-            if '#' in (found['attributes'] or ''):
-                self.note(i + 1, 'the id of the block (' + found['attributes'].strip() + ') was dropped. Link to a heading above the questions.')
+            if name := re.search(r'#[^\s}]+', found['attributes'] or ''):
+                self.note(i + 1, 'the id of the block (' + name[0] + ') was dropped. Link to a heading above the questions.')
             for line in self.quiz([line.rstrip('\r') for line in lines[i + 1:end]], i + 1):
                 out.append((found['indent'] + line if line else line) + ending)
             i = end + 1
@@ -315,7 +382,7 @@ class Page:
         skipped = len(body) - len(rest)
         before, parts = questions(rest)
         if not parts:
-            self.note(at, 'this quizdown block has no question (a line that starts with #); left as it is.')
+            self.leave(at, 'this quizdown block has no question (a line that starts with #); left as it is.')
             return block('quizdown', source)
         dropped = [f'{shown}: {found[key]}' for key, shown in DROPPED.items() if key in found and found[key].lower() != 'false']
         if dropped:
@@ -340,30 +407,38 @@ class Page:
             line, content = at + 1 + skipped + part[0][0], [text for _, text in part]
             sort, several = kind(content)
             steps, said = ordering(own_settings(content)[1]) if sort == 'order' else (None, None)
+            if steps or sort == 'choice':
+                # The lines of the page move, so the report names the question by its label as well.
+                label = self.label()
+                now = 'now ' + label
+                if doubts := doubtful(content):
+                    self.note(line, 'Quarto reads this in another way than quizdown, so look at the built page: ' + ', '.join(f'`{item}`' for item in doubts) + '.', now)
             if steps:
                 for message in said:
-                    self.note(line, message)
+                    self.note(line, message, now)
                 self.converted += 1
-                out += [*block('{.order-exercise}', ['#| label: ' + self.label(), *steps]), '']
+                out += [*block('{.order-exercise}', ['#| label: ' + label, *steps]), '']
                 continue
             if sort != 'choice':
-                self.kept += 1
-                self.note(line, 'stays a quizdown block: ' + (
+                self.leave(line, 'stays a quizdown block: ' + (
                     f'a list to put in order with {said}. See "Drag-and-drop answers" in the documentation.' if sort == 'order'
-                    else 'no option is marked as right with [x].'))
+                    else 'no option is marked as right with [x].'), content[0].lstrip('# ').strip()[:60])
                 while content and not content[-1]:
                     content.pop()
                 out += [*block('quizdown', header + content), '']
                 continue
             if several:
-                self.note(line, 'a numbered list with several right options. Mark one, or write - in place of the numbers; the page does not render before.')
+                self.note(line, 'a numbered list with several right options. Mark one, or write - in place of the numbers; the page does not render before.', now)
             own, content = own_settings(content)
+            content, added = boxes(content)
             content, moved, below = rewrite(content)
+            if added:
+                self.note(line, 'an option without a box is now a wrong option, as quizdown showed it.', now)
             if moved:
-                self.note(line, 'the hint under the last option is now a hint for the whole question.')
+                self.note(line, 'the hint under the last option is now a hint for the whole question.', now)
             if below:
-                self.note(line, 'the text below the options is now the explanation, which students see after a right answer.')
-            options = ['#| label: ' + self.label()]
+                self.note(line, 'the text below the options is now the explanation, which students see after a right answer.', now)
+            options = ['#| label: ' + label]
             if own.get('shuffleanswers', found.get('shuffleanswers', '')).lower() == 'false':
                 options.append('#| shuffle: false')
             self.converted += 1
@@ -376,7 +451,7 @@ def pages(paths):
         if path.is_dir():
             for page in sorted(path.rglob('*')):
                 inside = page.relative_to(path).parts
-                if page.is_file() and page.suffix.lower() in PAGES and not any(p in SKIP or p.startswith('.') for p in inside):
+                if page.is_file() and page.suffix.lower() in {*PAGES, '.ipynb'} and not any(p in SKIP or p.startswith('.') for p in inside):
                     yield page
         elif path.is_file():
             yield path
@@ -384,20 +459,48 @@ def pages(paths):
             raise SystemExit(f'{path} does not exist.')
 
 
+def save(path, text):
+    """Until the new text is complete, the page keeps the old one, also when the script is stopped."""
+    target = path.resolve()
+    with open(target, 'r+b'):
+        pass  # a page that is protected stays as it is
+    spare = target.with_name(target.name + '.new')
+    try:
+        with open(spare, 'w', encoding='utf-8', newline='') as file:
+            file.write(text)
+        shutil.copymode(target, spare)
+        os.replace(spare, target)
+    finally:
+        spare.unlink(missing_ok=True)
+
+
 def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('paths', nargs='+', type=Path, metavar='PATH')
     parser.add_argument('--write', action='store_true', help='change the files (without it, only the report is printed)')
     options = parser.parse_args(arguments)
-    converted = kept = changed = 0
+    # A terminal or a file that cannot show a letter gets its number.
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(errors='backslashreplace')
+    converted = kept = changed = unread = 0
     texts = {}
     # All pages are read before the first one is written.
     for path in pages(options.paths):
         try:
             with open(path, encoding='utf-8', newline='') as file:
-                texts[path] = file.read()
+                text = file.read()
         except UnicodeDecodeError:
+            unread += 1
             print(f'{path}: not a UTF-8 file, left as it is. Save it as UTF-8 and run the script again.')
+        except OSError as error:
+            unread += 1
+            print(f'{path}: cannot be read ({error.strerror}), left as it is.')
+        else:
+            if path.suffix.lower() != '.ipynb':
+                texts[path] = text
+            elif 'quizdown' in text:
+                unread += 1
+                print(f'{path}: a notebook with quizdown, left as it is. This script changes only text files.')
     labels = {label for text in texts.values() for label in re.findall(r'^\s*#\|\s*label:\s*(\S+)', text, re.M)}
     for path, original in texts.items():
         page = Page(path, original, labels)
@@ -406,17 +509,18 @@ def main(arguments=None):
             continue
         for message in page.report:
             print(message)
+        if page.converted and options.write:
+            try:
+                save(path, text)
+            except OSError as error:
+                print(f'{path}: cannot be written ({error.strerror}), left as it is.')
+                page.converted, page.kept = 0, page.converted + page.kept
         print(f'{path}: {page.converted} converted, {page.kept} left')
-        converted, kept = converted + page.converted, kept + page.kept
-        if page.converted:
-            changed += 1
-            if options.write:
-                with open(path, 'w', encoding='utf-8', newline='') as file:
-                    file.write(text)
+        converted, kept, changed = converted + page.converted, kept + page.kept, changed + bool(page.converted)
     print(f'{converted} questions in {changed} pages ' + ('converted' if options.write else 'can be converted (add --write)')
-          + (f'; {kept} stay in quizdown blocks.' if kept else '.'))
+          + (f'; {kept} stay in quizdown blocks' if kept else '') + (f'; {unread} files were not converted' if unread else '') + '.')
     if converted and options.write:
-        print('Remove quizdown from filters: when no quizdown block is left.' if kept else
+        print('Remove quizdown from filters: when no quizdown block is left.' if kept or unread else
               'Now remove quizdown from filters: and make sure that ctm-assessment is listed.')
     return 0
 

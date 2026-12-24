@@ -7,5 +7,7 @@ ai-feedback:
             Ask the student for one concrete example that fits their choice,
             such as a function, a matrix or a number. Do not give one yourself.
         - step-prompt: >-
-            Ask the student to look for an example that breaks their choice.
-            Say what kind of object to look among. Do not name the example.
+            If the page marked the answer as correct, ask why no example can
+            break it. Otherwise ask the student to look for an example that
+            breaks their choice. Say what kind of object to look among. Do not
+            name the example.

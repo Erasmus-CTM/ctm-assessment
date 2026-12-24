@@ -60,23 +60,48 @@ local function argument(tex, at)
   return unit(tex, at)
 end
 
+-- Where the \end{kind} of a \begin{kind} stands; `from` is behind that \begin.
+local function closing(tex, kind, from)
+  local depth = 1
+  while true do
+    local first, last, word, name = tex:find("\\(%a+){(%a+%*?)}", from)
+    if not first then return nil end
+    if name == kind and word == "begin" then depth = depth + 1 elseif name == kind and word == "end" then depth = depth - 1 end
+    if depth == 0 then return first, last end
+    from = first + 1
+  end
+end
+
 local function rows(body)
-  local lines = {}
-  for line in (body:gsub("\\\\%s*%b[]", "\\\\") .. "\\\\"):gmatch("(.-)\\\\") do
+  local lines, inner = {}, {}
+  -- The rows of a matrix inside are its own.
+  local at = 1
+  while true do
+    local first, last, kind = body:find("\\begin{(%a+%*?)}", at)
+    local stop = first and select(2, closing(body, kind, last + 1))
+    if not stop then break end
+    inner[#inner + 1] = read(body:sub(first, stop))
+    body = body:sub(1, first - 1) .. "\1" .. body:sub(stop + 1)
+    at = first + 1
+  end
+  for line in (body:gsub("\\\\%s*%[[%d%.%-]+%a+%]", "\\\\") .. "\\\\"):gmatch("(.-)\\\\") do
     local cells = {}
     for cell in (line .. "&"):gmatch("([^&]*)&") do cells[#cells + 1] = tidy(read(cell)) end
-    local text = table.concat(cells, ", ")
-    if text:match("[^,%s]") then lines[#lines + 1] = text end
+    -- A comma can be part of a number.
+    local text = table.concat(cells, line:find(",", 1, true) and " | " or ", ")
+    if text:match("[^,|%s]") then lines[#lines + 1] = text end
   end
-  return table.concat(lines, "; ")
+  local count = 0
+  return (table.concat(lines, "; "):gsub("\1", function() count = count + 1 return inner[count] end))
 end
 
 -- \begin{kind} ... \end{kind}; `after` stands behind \begin.
 local function environment(tex, after)
-  local kind, start = tex:match("^{(%a+)%*?}()", after)
+  local kind, start = tex:match("^{(%a+%*?)}()", after)
   local first, last
-  if kind then first, last = tex:find("\\end{" .. kind .. "%*?}", start) end
+  if kind then first, last = closing(tex, kind, start) end
   if not first then return "", #tex + 1 end
+  kind = kind:gsub("%*", "")
   local body = tex:sub(start, first - 1)
   if kind == "array" then body = body:gsub("^%s*%b{}", "") end
   if not kind:match("matrix$") then return rows(body), last + 1 end
@@ -90,7 +115,12 @@ unit = function(tex, at)
   if not char or char == "" then char = tex:sub(at, at) end
   if char == "{" then
     local group, after = tex:match("^(%b{})()", at)
-    if group then return read(group:sub(2, -2)), after end
+    if group then
+      local text = read(group:sub(2, -2))
+      -- (x²)³ is not x²³.
+      if group:find("[%^_]") and tex:match("^%s*[%^_]", after) then text = "(" .. tidy(text) .. ")" end
+      return text, after
+    end
     return "", at + 1
   elseif char == "^" or char == "_" then
     local inside, after = argument(tex, at + 1)
@@ -115,7 +145,8 @@ unit = function(tex, at)
     local degree, past = tex:match("^%s*(%b[])()", after)
     local inside
     inside, after = argument(tex, past or after)
-    return (degree and (script(read(degree:sub(2, -2)), UP, "")) or "") .. "√(" .. tidy(inside) .. ")", after
+    if degree then return " root " .. tidy(read(degree:sub(2, -2))) .. " of (" .. tidy(inside) .. ")", after end
+    return "√(" .. tidy(inside) .. ")", after
   elseif name == "mathbb" then
     local inside
     inside, after = argument(tex, after)
@@ -132,6 +163,13 @@ unit = function(tex, at)
   elseif SILENT[name] then
     -- \left. and \right. stand for no bracket.
     return "", (name == "left" or name == "right") and tex:match("^%s*%.()", after) or after
+  end
+  if name:match("phantom$") then return "", select(2, argument(tex, after)) end  -- takes space only
+  if not SYMBOLS[name] and tex:match("^%s*\\[dtc]?frac", after) then
+    -- A function of a fraction, not a fraction with the function above its line.
+    local inside
+    inside, after = argument(tex, after)
+    return " " .. name .. " (" .. tidy(inside) .. ") ", after
   end
   return SYMBOLS[name] or (" " .. name .. " "), after
 end

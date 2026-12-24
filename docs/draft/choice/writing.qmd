@@ -131,8 +131,8 @@ The [index of build messages](../help/troubleshooting.qmd#index-of-build-message
 
 - Do not change a label after students have used the page. Their answers are saved under it.
 - If you change the question, the options or the right answer, students see that the exercise has changed. A change to a hint, a note or the explanation keeps their answer.
-- A heading inside the block becomes bold text. It does not appear in the table of contents.
+- A heading above the question or in a `:::` block inside it becomes bold text. It does not appear in the table of contents. In an explanation, write `**bold**` text in place of a heading, because a heading there starts a second question.
 - To link to a question, give the block an id, such as `{.choice-exercise #energy}`. Then write `[this question](#energy)`. To number it as an exercise or an example, put `::: {#exr-energy}` and `:::` around the block instead.
 - A comment such as `<!-- from the exam in 2023 -->` does not reach the page. Use it for notes to yourself.
-- A footnote works in every part, as `^[text]` in the sentence or as `[^1]` with `[^1]: text` on its own line in the block.
+- A footnote works in every part, as `^[text]` in the sentence or as `[^1]` with `[^1]: text` on its own line in the block. The same holds for a link with its address on another line, `[text][name]` and `[name]: address`.
 - The same option twice stops the render, because students could not tell the two apart.

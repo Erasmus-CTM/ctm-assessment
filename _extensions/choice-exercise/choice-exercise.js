@@ -60,9 +60,9 @@
   function typeset(element) {
     // Before the page's formulas are ready this fails, and the page's own pass then finds the element.
     try {
-      if (root.Quarto?.typesetMath) root.Quarto.typesetMath(element);
-      // Slides have no Quarto.typesetMath.
-      else if (root.MathJax?.typesetPromise) root.MathJax.typesetPromise([element]);
+      // MathJax may have to load a part first, for which Quarto.typesetMath does not wait. Slides do not have that function.
+      if (root.MathJax?.typesetPromise) root.MathJax.typesetPromise([element]).catch(error => console.warn('choice-exercise: a formula could not be shown.', error));
+      else if (root.Quarto?.typesetMath) root.Quarto.typesetMath(element);
       else root.MathJax?.Hub?.Queue(['Typeset', root.MathJax.Hub, element]);
     } catch (error) { console.warn('choice-exercise: formulas follow with the page.', error); }
   }
@@ -174,6 +174,7 @@
     let asked = null;        // the choice that the last feedback was about
     let reasonFor = null;    // the choice that the reason was written for
     let graded = null;       // the result on the page, with its time
+    let older = false;       // the saved answer is to an earlier version of the question
     const chosen = () => data.options.filter(option => boxOf(option.id).checked).map(option => option.id);
     const reason = () => reasonField ? reasonField.value.trim() : '';
     const textOf = ids => order.filter(option => ids.includes(option.id)).map(option => option.plain ?? option.text);
@@ -189,6 +190,8 @@
 
     function select(ids) { data.options.forEach(option => { boxOf(option.id).checked = ids.includes(option.id); }); }
     function clearResult() {
+      // Without this, MathJax keeps the formulas of every note that was ever shown.
+      root.MathJax?.typesetClear?.([explanation, ...cell.querySelectorAll('.choice-exercise-shown-note')]);
       assessment = graded = null;
       verdict.replaceChildren();
       delete verdict.dataset.state;
@@ -247,6 +250,7 @@
     function runCheck() {
       const ids = chosen(), key = ids.join('|');
       if (!ids.length) { clearResult(); show(L.needChoice, 'empty'); return; }
+      if (reason()) reasonFor ||= key;  // a reason written before the first choice
       if (feedback && waiting()) {
         // A request about an answer that was checked before still fits. Any other one says something else now.
         if (assessment?.key !== key) { feedback.cancel(); feedback.reset('run', {keepOutput: true}); }
@@ -264,6 +268,7 @@
       select([]);
       if (reasonField) reasonField.value = '';
       asked = reasonFor = null;
+      older = false;
       clearResult();
       saved.replaceChildren();
       if (feedback) feedback.reset();
@@ -272,6 +277,8 @@
     check.addEventListener('click', runCheck);
     clear.addEventListener('click', () => { if (store) store.clear(); else clearAll(); });
     cell.addEventListener('keydown', event => {
+      // On slides, Space would also go to the next slide.
+      if (event.key === ' ' && event.target.closest('button, summary')) event.stopPropagation();
       // On a link the browser opens a new tab.
       if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.isComposing || event.target.closest('a[href]')) return;
       event.preventDefault();
@@ -287,6 +294,7 @@
         output.querySelector('.choice-exercise-earlier')?.remove();
         if (kept && asked !== chosen().join('|')) output.prepend(node('p', 'choice-exercise-earlier', L.earlierFeedback));
       }
+      older = false;
       if (store) store.changed();
     });
 
@@ -304,7 +312,10 @@
         // The step with the solution is only for an answer that has had a hint. Without this, a student who picks
         // another option after three hints would get the solution at once.
         maxHintLevel: () => assessment?.status === 'correct' || asked === chosen().join('|') ? Infinity : lastHint(F, data),
-        afterFeedback() { asked = chosen().join('|'); },
+        afterFeedback() {
+          asked = chosen().join('|');
+          if (reason()) reasonFor ||= asked;
+        },
         getRequest({hintLevel}) {
           const ids = chosen();
           if (!ids.length) throw new Error(L.needChoice);
@@ -314,7 +325,11 @@
       });
     }
 
-    if (reasonField) reasonField.addEventListener('input', () => { reasonFor = chosen().join('|'); });
+    if (reasonField) reasonField.addEventListener('input', () => {
+      reasonFor = chosen().join('|');
+      // A request to copy holds the reason as it was.
+      if (feedback && !reply() && !waiting()) feedback.cancel({clearOutput: true});
+    });
     if (!root.CTMStore) return;
     store = root.CTMStore.register({
       component: cell.dataset.ctmComponent, id: cell.dataset.ctmId, element: cell, source: cell.dataset.ctmSource,
@@ -343,7 +358,6 @@
     });
     // The reason is not part of the grade: saving it keeps the result on the page, which changed() would withdraw. A
     // reason alone does not replace an answer to an earlier version of the question.
-    let older = false;
     if (reasonField) {
       let timer = null;
       const flush = () => { if (timer !== null) { clearTimeout(timer); timer = null; if (!older || chosen().length) store.flush({notify: false, result: graded}); } };
@@ -354,7 +368,7 @@
     const back = store.restore(), record = back.record;
     if (record?.result) {
       const status = {correct: UI.statusCorrect, partial: UI.statusPartial, wrong: UI.statusWrong}[record.result.status];
-      saved.append(node('p', '', UI.lastChecked(new Date(record.result.at).toLocaleDateString(data.lang), status, Math.round(record.result.score * 100))
+      saved.append(node('p', '', UI.lastChecked(new Date(record.result.at).toLocaleDateString(data.lang === 'nn' ? ['nn', 'nb'] : data.lang), status, Math.round(record.result.score * 100))
         + (back.outdated ? ' ' + UI.outdated : '')));
       // The result belongs to this very answer, so its notes and explanation come back with it.
       const ids = chosen(), again = grade(data.options, ids, data.partial);

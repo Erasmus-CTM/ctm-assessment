@@ -60,7 +60,8 @@ test.before(async () => {
   if (skip) return;
   // Quarto's default theme. Others can have weaker colours of their own: the blue Check button of cosmo has a contrast of 3.97.
   dir = project({'_quarto.yml': 'project: {type: default, output-dir: _site}\nformat: {html: {theme: {light: default, dark: darkly}}}\n' + FILTERS,
-    'index.qmd': PAGE, 'changed.qmd': PAGE.replace('has an inverse', 'has no inverse')});
+    'index.qmd': PAGE, 'changed.qmd': PAGE.replace('has an inverse', 'has no inverse'),
+    'deck.qmd': PAGE.replace('title: Questions', 'title: Deck\nformat: revealjs') + '\n## Last\n\nEnd.\n'});
   const {status, log} = render(dir);
   assert.equal(status, 0, log);
   const site = path.join(dir, '_site');
@@ -278,7 +279,7 @@ test('screen readers get names, groups, the verdict and the note', {skip}, async
   assert.match(await description(await option(multiple, 'four').getAttribute('aria-describedby')), /NOTE-C/);
   assert.match(await description(await option(multiple, 'three').getAttribute('aria-describedby')), /NOTE-D/);
   assert.match(await description(await group.getAttribute('aria-describedby')), /What is always true/);
-  await page.getByRole('textbox', {name: 'Why did you choose this?'}).first().waitFor();
+  assert.equal(await page.getByRole('textbox', {name: 'Why did you choose this?'}).count(), await page.locator('.choice-exercise-reason').count());
   await close();
 });
 
@@ -297,6 +298,32 @@ test('formulas in a note and in the explanation are typeset when they appear', {
   await single.locator('.choice-exercise-saved', {hasText: 'Last checked'}).waitFor();
   await page.waitForFunction(() => window.MathJax);
   assert.deepEqual([await count('.choice-exercise-shown-note'), await count('.choice-exercise-explained')], [1, 1]);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('a question that is taller than its slide can be answered, and its keys do not move the slides', {skip}, async () => {
+  const {page, errors, close} = await visit({viewport: {width: 1100, height: 700}});
+  page.setDefaultTimeout(5000);
+  await page.goto(origin + '/deck.html');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  await page.evaluate(() => window.Reveal.slide(1));
+  const slide = () => page.evaluate(() => { const s = window.Reveal.getCurrentSlide(); return [s.id, s.scrollHeight > s.clientHeight, s.scrollTop > 0]; });
+  assert.deepEqual(await slide(), ['matrices', true, false]);
+  const cell = page.locator('#choice-exercise-1'), check = cell.locator('.choice-exercise-check');
+  await option(cell, 'zero matrix').check();
+  await check.click();
+  assert.match(await verdict(cell).innerText(), /Not correct yet/);
+  const box = await check.boundingBox();
+  await check.scrollIntoViewIfNeeded();
+  assert.ok((await check.boundingBox()).y + box.height <= 700, 'the button can be brought into view');
+  assert.deepEqual(await slide(), ['matrices', true, true]);
+  await check.focus();
+  await page.keyboard.press('Space');
+  assert.equal((await slide())[0], 'matrices');
+  // The box is as large as the text beside it.
+  const [input, text] = await option(cell, 'zero matrix').evaluate(input => [input, input.parentElement].map(element => parseFloat(window.getComputedStyle(element).fontSize)));
+  assert.equal(input, text);
   assert.deepEqual(errors, []);
   await close();
 });
