@@ -55,14 +55,19 @@ Which numbers are prime?
 `;
 
 let dir, server, browser, origin;
-const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff': 'font/woff'};
+const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff': 'font/woff'};
 test.before(async () => {
   if (skip) return;
   // Quarto's default theme. Others can have weaker colours of their own: the blue Check button of cosmo has a contrast of 3.97.
   dir = project({'_quarto.yml': 'project: {type: default, output-dir: _site}\nformat: {html: {theme: {light: default, dark: darkly}}}\n' + FILTERS,
     'index.qmd': PAGE, 'changed.qmd': PAGE.replace('has an inverse', 'has no inverse'),
     'deck.qmd': PAGE.replace('title: Questions', 'title: Deck\nformat: revealjs') + '\n## Last\n\nEnd.\n',
-    'centred.qmd': PAGE.replace('title: Questions', 'title: Deck\nformat: {revealjs: {center: true}}') + '\n## Last {visibility="hidden"}\n\nEnd.\n'});
+    'centred.qmd': PAGE.replace('title: Questions', 'title: Deck\nformat: {revealjs: {center: true}}') + '\n## Last {visibility="hidden"}\n\nEnd.\n',
+    'picture.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="teal"/></svg>',
+    'picture.qmd': PAGE.replace('title: Questions', 'title: Picture\nformat: {revealjs: {logo: picture.svg, slide-number: true}}').replace('[A link before the question](other.html)', '![](picture.svg)')
+      + '\n## Short {.smaller}\n\n![](picture.svg)\n\n```{.choice-exercise}\n#| label: short\n#| feedback: false\n#| reason: false\nWhich colour?\n\n1. [x] Teal\n2. [ ] Red\n```\n\n## Write\n\n![](picture.svg)\n\n::: {.ai-feedback #colour rows="1"}\nWhich colour?\n:::\n',
+    'dark.qmd': '---\ntitle: Dark\nformat: {revealjs: {theme: dark}}\n---\n\n' + ['## Dark', '## Light {background-color="white"}'].map((heading, i) =>
+      heading + '\n\n```{.choice-exercise}\n#| label: slide-' + (i + 1) + '\nHow much is $1 + 1$?\n\n1. [x] two\n2. [ ] three\n```\n').join('\n')});
   const {status, log} = render(dir);
   assert.equal(status, 0, log);
   const site = path.join(dir, '_site');
@@ -370,18 +375,54 @@ for (const deck of ['deck', 'centred']) {
   });
 }
 
+test('a picture keeps its room beside an exercise, and the settings button and a writing task fit on the slide', {skip}, async () => {
+  for (const [width, height] of [[1280, 720], [844, 390], [390, 800]]) {
+    const {page, errors, close} = await visit({viewport: {width, height}});
+    await page.goto(origin + '/picture.html');
+    await page.waitForFunction(() => window.Reveal?.isReady());
+    const settled = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50)))));
+    const size = slide => page.locator(`#${slide} img`).evaluate(img => [img.offsetWidth, img.offsetHeight]);
+    for (const [i, slide] of ['matrices', 'short', 'write'].entries()) {
+      if (width > 390) await page.evaluate(i => window.Reveal.slide(i + 1), i);
+      await settled();
+      const [wide, high] = await size(slide);
+      assert.ok(wide >= 220 && high >= 139, `${slide} at ${width}: ${wide} x ${high}`);
+      if (width === 390) continue;
+      assert.ok(Math.abs(wide / high - 1.6) < .02, 'the picture keeps its shape');
+      // Beside a short question it gets all the room that is left, and nothing scrolls.
+      if (slide === 'short') {
+        assert.ok(high > 145, String(high));
+        assert.ok(await page.locator('#short').evaluate(slide => slide.scrollHeight <= slide.clientHeight));
+      }
+    }
+    if (width > 390) {
+      const [gear, number] = await Promise.all(['.ctm-settings-toolbar .ctm-icon-button', '.reveal > .slide-number'].map(place => page.locator(place).boundingBox()));
+      assert.ok(gear.x + gear.width <= number.x && gear.y < number.y + number.height, 'side by side');
+      assert.ok(await page.locator('#write').evaluate(slide => slide.scrollWidth <= slide.clientWidth), 'no scrollbar across the slide');
+      await page.locator('.ctm-settings-toolbar .ctm-icon-button').focus();
+      await page.keyboard.press('Space');
+      assert.ok(await page.locator('#ctm-settings').evaluate(dialog => dialog.open), 'Space opens the settings');
+      assert.equal(await page.evaluate(() => window.Reveal.getIndices().h), 3, 'and does not move the slides');
+    }
+    assert.deepEqual(errors, []);
+    await close();
+  }
+});
+
+// The contrast between the text of a place and a colour behind it.
+const contrast = (place, background) => place.evaluate((element, background) => {
+  const context = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  const light = colour => {
+    context.fillStyle = colour; context.fillRect(0, 0, 1, 1);
+    const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b + .05;
+  };
+  const text = light(getComputedStyle(element).color), page = light(background);
+  return Math.max(text, page) / Math.min(text, page);
+}, background);
+
 test('results are readable on every page colour, also when the only theme is dark', {skip}, async () => {
   const {page, single, multiple, close} = await visit();
-  const contrast = place => place.evaluate(element => {
-    const context = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
-    const light = colour => {
-      context.fillStyle = colour; context.fillRect(0, 0, 1, 1);
-      const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
-      return .2126 * r + .7152 * g + .0722 * b + .05;
-    };
-    const text = light(getComputedStyle(element).color), page = light(document.body.style.backgroundColor);
-    return Math.max(text, page) / Math.min(text, page);
-  });
   await option(multiple, 'two').check();
   await multiple.locator('.choice-exercise-check').click();
   for (const answer of ['zero matrix', 'linearly dependent']) {
@@ -394,9 +435,27 @@ test('results are readable on every page colour, also when the only theme is dar
       for (const [marked, least] of background === '#fff' ? [[false, 4.5]] : [[false, 4.5], [true, 7]]) {
         await page.evaluate(marked => document.body.classList.toggle('quarto-dark', marked), marked);
         for (const place of [verdict(single).locator('span').first(), single.locator('.choice-exercise-mark').first(), verdict(multiple).locator('span').first()]) {
-          const found = await contrast(place);
+          const found = await contrast(place, background);
           assert.ok(found >= least, `"${await place.textContent()}" on ${background}${marked ? ', the dark theme of a pair' : ''}: ${found.toFixed(2)}`);
         }
+      }
+    }
+  }
+  await close();
+});
+
+test('results and the line about saved answers are readable on a dark and on a light slide of a dark deck', {skip}, async () => {
+  const {page, close} = await visit();
+  await page.goto(origin + '/dark.html');
+  for (const [i, background] of ['#191919', '#ffffff'].entries()) {
+    await page.evaluate(i => window.Reveal.slide(i + 1), i);
+    const cell = page.locator('#choice-exercise-' + (i + 1));
+    for (const answer of ['three', 'two']) {
+      await option(cell, answer).check();
+      await cell.locator('.choice-exercise-check').click();
+      for (const place of [verdict(cell).locator('span').first(), cell.locator('.choice-exercise-mark').first(), page.locator('.ctm-save-summary')]) {
+        const found = await contrast(place, background);
+        assert.ok(found >= 4.5, `"${await place.textContent()}" on ${background}: ${found.toFixed(2)}`);
       }
     }
   }

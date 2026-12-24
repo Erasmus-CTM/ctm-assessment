@@ -10,8 +10,8 @@
   border-left: 5px solid var(--ctm-modes-button-border);
   border-radius: var(--ctm-button-radius);
 }
-/* In a pair of a light and a dark theme Quarto marks the dark one. */
-.quarto-dark .choice-exercise-cell { --choice-correct: #56d364; --choice-wrong: #ff9b94; --choice-partial: #e3b341; }
+/* In a pair of a light and a dark theme Quarto marks the dark one. A slide can have a light background of its own there. */
+.quarto-dark .choice-exercise-cell:not(.has-light-background *) { --choice-correct: #56d364; --choice-wrong: #ff9b94; --choice-partial: #e3b341; }
 .choice-exercise-title { font-weight: 600; }
 .choice-exercise-options { margin: 1rem 0; padding: 0; border: 0; min-width: 0; }
 .choice-exercise-options > legend { float: none; width: auto; margin: 0 0 .4rem; padding: 0; font-size: .9em; font-style: italic; }

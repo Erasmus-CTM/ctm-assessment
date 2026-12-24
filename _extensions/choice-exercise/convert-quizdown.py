@@ -43,7 +43,7 @@ PAGES = {'.qmd', '.rmd', '.md'}
 SKIP = {'_site', '_book', '_freeze', '_extensions', 'node_modules'}
 OPEN = re.compile(r'^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})[ \t]*(?:quizdown|\{(?P<attributes>(?:[^}]*\s)?\.?quizdown(?![\w-])[^}]*)\})[ \t]*$')
 # A quizdown block that this script does not read, such as one in a quote.
-OTHER = re.compile(r'''^[\s>*+-]*(?:`{3,}|~{3,}).*(?<![\w-])quizdown(?![\w-])|<div\s[^>]*class=["']?[^"'>]*(?<![\w-])quizdown(?![\w-])''')
+OTHER = re.compile(r'''^(?:[\s>*+:-]|\d+[.)]\s)*(?:`{3,}|~{3,}).*(?<![\w-])quizdown(?![\w-])|<div\s[^>]*class=["']?[^"'>]*(?<![\w-])quizdown(?![\w-])''')
 FENCE = re.compile(r'^\s*(`{3,}|~{3,})(.*)$')
 # On a page, a code block can also start on the first line of a list item.
 PAGE_FENCE = re.compile(r'^\s*(?:(?:[-*+:]|\d+[.)])\s+)*(`{3,}|~{3,})(.*)$')
@@ -53,8 +53,11 @@ BOX = re.compile(r'^\[([ xX])\](\s|$)')
 HINT = re.compile(r'^\s*>\s*[*_]*(hints?|tips?|tipp|hinweis)[*_]*\s*:', re.I)
 QUOTE = re.compile(r'^\s*>')
 # What an order-exercise does not show: images, links, footnotes, shortcodes, HTML and tables.
-RICH = re.compile(r'!?\[[^\]]*\]\(|\[\^|\^\[|\{\{<|</?[A-Za-z][^>]*>|^\s*(?:\||\+[-=]{3})')
+RICH = re.compile(r'!?\[[^\]]*\]\(|\[\^|\^\[|\{\{<|</?[A-Za-z][^>]*>')
+# A table has a line of |, - and : or groups of dashes below its first row, or starts with +---. A line block starts with |.
+TABLE = re.compile(r'\s*(?:(?=[^|]*\|)(?=[^-]*-)[-:|\s]+$|-{2,}(?:\s+-{2,})+\s*$|\+[-=:]{3}|\|\s)')
 FORMULA = re.compile(r'(?<!\\)\$[^$]*\$')
+DISPLAY = re.compile(r'(?<!\\)\$\$.*?\$\$', re.S)
 # What Quarto reads in another way than quizdown: in code and formulas, in formulas, and in other text.
 ENTITY = re.compile(r'&(?:lt|gt|amp|quot|#\d+);')
 KATEX = re.compile(r'\\(?:R|N|Z|Reals|natnums|cnums|bm|argmax|argmin|lang|rang|tg|ctg|Alpha|Beta)(?![A-Za-z])')
@@ -254,11 +257,14 @@ def ordering(lines):
     """A list to put in order, for an order-exercise block. Returns its lines and what the report says about them, or None
     and why it stays a quizdown block."""
     above, steps, hints, comments, below = [], [], [], [], []
-    quote, empty = None, False
+    quote, empty, behind = None, False, False
     for _, line, outside in outside_fences(lines):
         if outside is None:
+            if behind or '-->' in line and line.rpartition('-->')[2].strip():
+                return None, 'an HTML comment over several lines that shares a line with text'
             above.append(line)  # students do not see an HTML comment
             continue
+        behind = outside and '<!--' in COMMENT.sub('', CODE.sub('', line))
         item = ITEM.match(line) if outside else None
         if item and len(item[1]) <= 3 and item[2][0].isdigit() and not (steps and below):
             steps.append(line)
@@ -297,7 +303,9 @@ def ordering(lines):
         return None, 'only one step'
     if len(set(texts)) < len(texts):
         return None, 'the same step twice'
-    if any(RICH.search(FORMULA.sub('', CODE.sub('', line))) or FENCE.match(line) for line in [*texts, *(line for line in above if not QUOTE.match(line))]):
+    question = DISPLAY.sub('', '\n'.join(CODE.sub('', line) for line in above if not QUOTE.match(line))).split('\n')
+    if (any(RICH.search(FORMULA.sub('', CODE.sub('', line))) or FENCE.match(line) for line in [*texts, *question])
+            or any(TABLE.match(FORMULA.sub('', line)) for line in question)):
         return None, 'an image, a link, a table, HTML or a code block in the question or in a step'
     out, said = above, []
     # Only the order of the lines counts in quizdown; an order-exercise asks for numbers that agree with it.
@@ -399,6 +407,8 @@ class Page:
                 self.note(i + 1, 'the id of the block (' + name[0] + ') was dropped. Link to a heading above the questions.')
             for line in self.quiz([line.rstrip('\r') for line in lines[i + 1:end]], i + 1):
                 out.append((found['indent'] + line if line else line) + ending)
+            # The page can end with the block, without a line end.
+            out[-1] = out[-1].rstrip('\r') + ('\r' if lines[end].endswith('\r') else '')
             i = end + 1
         return mark + '\n'.join(out)
 

@@ -180,6 +180,14 @@ class ConvertQuizdown(unittest.TestCase):
         unix, _ = self.convert(PAGE, 'unix/matrices.qmd')
         self.assertEqual(content.decode('utf-8').replace('\r\n', '\n'), unix)
 
+    def test_a_block_at_the_end_of_a_page_without_a_line_end_gets_none(self):
+        for questions in ('# Q\n\n1. [x] a\n2. [ ] b\n', '# Q\n\n1. [ ] a\n2. [ ] b\n'):
+            path = self.write('matrices.qmd', ('Text.\n\n```quizdown\n' + questions + '```').replace('\n', '\r\n'))
+            self.run_on(path)
+            content = path.read_bytes()
+            self.assertTrue(content.endswith(b'\r\n```'), content[-20:])
+            self.assertEqual(content.count(b'\r'), content.count(b'\r\n'))
+
     def test_a_page_that_mixes_line_ends_keeps_each_of_them(self):
         path = self.write('matrices.qmd', 'one\r\ntwo\n```quizdown\r\n# Q\r\n1. [x] a\r\n2. [ ] b\r\n```\r\nthree\r\n\n```quizdown\n# R\n1. [x] a\n2. [ ] b\n```\nfour\r\nfive\n')
         self.run_on(path)
@@ -365,7 +373,12 @@ class ConvertQuizdown(unittest.TestCase):
         for body, why in (('1. ![](a.png)\n2. two', 'an image, a link, a table, HTML or a code block'), ('1. [one](a.html)\n2. two', 'an image, a link'),
                           ('1. a<br>b\n2. two', 'an image, a link, a table, HTML'), ('| a | b |\n|---|---|\n| 1 | 2 |\n\n1. one\n2. two', 'an image, a link, a table'), ('1. one\n   ~~~\n   x\n   ~~~\n2. two', 'a step with a code block'),
                           ('1. one\n\n   more\n2. two', 'a step with several paragraphs or a list'), ('1. one', 'only one step'), ('1. one\n2. one', 'the same step twice'),
-                          ('1. one\n2. two\n\nText.\n\n3. three', 'a second numbered list')):
+                          ('1. one\n2. two\n\nText.\n\n3. three', 'a second numbered list'), ('a | b\n--- | ---\n1 | 2\n\n1. one\n2. two', 'an image, a link, a table'),
+                          ('+---+\n| a |\n+---+\n\n1. one\n2. two', 'an image, a link, a table'), ('a    b\n---  ---\n1    2\n\n1. one\n2. two', 'an image, a link, a table'),
+                          ('It costs $5.\n\n| a | b |\n|---|---|\n| 1 | $2 |\n\n1. one\n2. two', 'an image, a link, a table'),
+                          ('1. one\n2. two\n\nFirst this. <!-- a better\nexample -->\nThen that.', 'an HTML comment over several lines that shares a line with text'),
+                          ('1. one <!-- some\n   skip this -->\n2. two', 'an HTML comment over several lines'),
+                          ('1. one\n2. two\n\n<!-- better\nwords --> Because.', 'an HTML comment over several lines')):
             with self.subTest(body):
                 block = f'```quizdown\n# Order\n\n{body}\n```\n'
                 page, report = self.convert(block)
@@ -375,6 +388,9 @@ class ConvertQuizdown(unittest.TestCase):
         self.assertIn('# Order\n\n<!-- 3. three -->\n<!-- 4. four\n5. five -->\n\n1. one\n2. two\n```', page, 'a comment is no step and no code')
         page, _ = self.convert('```quizdown\n# Order $a<b$ and `x[0](1)`\n1. `<br>`\n2. $a<b>c$\n```\n')
         self.assertIn('{.order-exercise}', page, 'code and formulas are no HTML')
+        for text in ('$$\n|A| = ad - bc\n$$', '$$|A| = ad - bc$$', '|x| < 1.', '$|x| < 1$', '$$\n| x |\n| - |\n$$'):
+            page, _ = self.convert(f'```quizdown\n# Order\n\n{text}\n\n1. |x| is a distance\n2. two - three | four\n```\n')
+            self.assertIn('{.order-exercise}', page, 'an absolute value is no table')
 
     def test_a_hint_goes_on_without_a_mark_of_its_own(self):
         for indent, second in (('    ', '    '), ('', ''), ('  ', '')):
@@ -579,11 +595,12 @@ class ConvertQuizdown(unittest.TestCase):
 
     def test_a_block_that_the_script_does_not_read_is_named_and_counted(self):
         question, rest = '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n\n', '# R\n1. [x] a\n'
-        for other in ('> ```quizdown\n> # R\n> 1. [x] a\n> ```\n', '- ~~~ {.quizdown}\n  # R\n  ~~~\n', f'<div class="big quizdown">\n{rest}</div>\n'):
+        for other in ('> ```quizdown\n> # R\n> 1. [x] a\n> ```\n', '- ~~~ {.quizdown}\n  # R\n  ~~~\n',
+                      '1. ```quizdown\n   # R\n   1. [x] a\n   ```\n', 'Term\n\n:   2) ```{.quizdown}\n    # R\n    ```\n', f'<div class="big quizdown">\n{rest}</div>\n'):
             with self.subTest(other):
                 page, report = self.convert(question + other)
                 self.assertTrue(page.endswith(other), page)
-                self.assertRegex(report, r'matrices\.qmd:7: a quizdown block that this script does not read')
+                self.assertRegex(report, r'matrices\.qmd:[79]: a quizdown block that this script does not read')
                 self.assertIn('matrices.qmd: 1 converted, 1 left', report)
                 self.assertNotIn('Now remove', report)
         for example in ('````md\n> ```quizdown\n````\n', '```{.quizdown-solution}\nx\n```\n', 'Write quizdown.\n', '<div class="no-quizdown">x</div>\n'):
