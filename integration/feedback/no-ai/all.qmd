@@ -61,3 +61,19 @@ print(0)
 var board = JXG.JSXGraph.initBoard(BOARDID, {boundingbox: [-2,2,2,-2]});
 board.create('circle', [[0,0],1]);
 ```
+
+## Multiple choice
+
+```{.choice-exercise}
+#| label: even
+#| feedback-policy: brief
+#| context: notes
+#| context-text: CONTEXT_MARKER_7419
+Which number is even?
+
+1. [x] 4
+2. [ ] 5
+   > NOTE_MARKER_9153
+
+EXPLANATION_MARKER_2846
+```

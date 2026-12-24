@@ -2,13 +2,13 @@
 
 All common examples and acceptance checks belong to **ctm-assessment**.
 The source is the root **`example.qmd`**: six text/image activities plus
-Python unit-test, mathematics and Pyodide exercises.
+Python unit-test, mathematics and Pyodide exercises, and multiple choice questions.
 The entry page uses topic includes in `examples/` to render one HTML page with
-**Plain text**, **Python**, **Mathematics**, **Pyodide** and **JSXGraph** tabs. The Python tab includes five
+**Plain text**, **Python**, **Mathematics**, **Pyodide**, **JSXGraph** and **Multiple choice** tabs. The Python tab includes five
 partially completed practice functions and an addition exercise, with separate author notes and learner tasks.
 Add a sibling tab and topic include for each new integration.
 Develop and validate each shared adapter here first; only then open consumer PRs.
-The current adapters are py-exercise, math-exercise and pyodide-interaktiv.
+The current adapters are py-exercise, math-exercise, choice-exercise and pyodide-interaktiv.
 
 ## Set up and serve
 
@@ -34,7 +34,7 @@ that contains that commit and that `--update-pins` follows:
 
 | Name | Repository | Branch | Extension folders |
 |---|---|---|---|
-| ctm-assessment | this repository | this checkout, including local edits | `ctm-assessment` |
+| ctm-assessment | this repository | this checkout, including local edits | `ctm-assessment`, `choice-exercise` |
 | ctm-libs | Erasmus-CTM/ctm-libs (formerly ai-feedback) | `main` | `ctm-libs` |
 | py-exercise | Erasmus-CTM/py-exercise | `main` | `py-exercise` |
 | math-exercise | Erasmus-CTM/math-exercise | `main` | `math-exercise` |
@@ -64,7 +64,7 @@ are downloaded as exact-commit archives. No upstream checkout is overwritten. A
 component repository that ships another component's extension folder in any
 layout (`_extensions/<x>`, `_extensions/<owner>/<x>`, or nested inside its own
 folder) fails the build. The one deliberate shared file, `ctm-bootstrap.lua`
-(how math-exercise and py-exercise find ctm-libs), must be byte-identical to
+(how math-exercise, py-exercise and choice-exercise find ctm-libs), must be byte-identical to
 ctm-libs' `bootstrap/ctm-bootstrap.lua` (with `--follow-branches`, a copy may
 also equal the pinned ctm-libs' file, while a new bootstrap is merged
 component by component), and no component but
@@ -165,3 +165,11 @@ Consumer PRs remain deferred until this common page is accepted.
 ## JSXGraph integration
 
 The fifth tab draws a right triangle for a math-exercise task and a circle and square for a plain-text German naming activity. Browser checks verify both diagrams initialize, the length answer passes, and the language activity produces shared feedback.
+
+## Multiple choice
+
+The last tab includes `examples/_choice.qmd`: four questions about linear algebra and calculus. `choice-singular` has one right
+answer, a hint and a note on every option. `choice-invertible` has several right answers. The other two show `shuffle: keep-last`
+and `partial-credit: true`. The component is in this repository, in `_extensions/choice-exercise/`, and needs no Python.
+A feedback request holds the question, the options, the student's choice and reason, and whether the page has marked the answer.
+The right options, all notes and the explanation are added only at a step that allows a full solution or after a correct answer.

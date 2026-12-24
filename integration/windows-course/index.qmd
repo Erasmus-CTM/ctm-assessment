@@ -23,6 +23,15 @@ def svar():
 assert svar() == 2
 ```
 
+```{.choice-exercise}
+#| label: partall
+Hvilket tall er et partall?
+
+1. [x] fire
+2. [ ] fem
+   > «Á» – ”fem” er ett mer enn fire.
+```
+
 ```{pyodide-python}
 #| task: Skriv ut to.
 print("Ærlig talt: ”to”")

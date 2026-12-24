@@ -39,7 +39,7 @@ Do not put model answers or private notes in the criteria. Anyone can read them 
 
 ## Feedback on math and Python exercises {#feedback-on-math-and-python-exercises}
 
-The same button works on STACK cards too. **Check** marks an answer.
+The same button works on STACK cards and multiple choice questions too. **Check** marks an answer.
 **Feedback** asks for advice. Enter an answer before asking for feedback.
 
 | Exercise | How to show the button | Default advice |
@@ -47,6 +47,7 @@ The same button works on STACK cards too. **Check** marks an answer.
 | [Math](context.qmd#use-the-text-before-the-exercise) | On by default. To hide it, set `feedback: false` under `math-exercise:` in the page header. | Four hints ending in a worked solution |
 | [STACK](../stack/index.qmd) | On by default. To hide it on one card, add `#| feedback: false`. | The same four hints |
 | [Python exercise](../python/ai-feedback.qmd) | Set `feedback: true` under `py-exercise:` in the page header. Add a `#| task:` line to every exercise. | One review each time |
+| [Multiple choice](../choice/ai-feedback.qmd) | On by default. To hide it, set `feedback: false` under `choice-exercise:` in the page header. | Four hints about the student's reason, ending in the right answer |
 | [Python editor cell](../explore/index.qmd) | On by default. Add a `#| task:` line so the AI knows the assignment. | Three hints ending in an approach in words |
 
 **Try the four hints** in [the powers exercise](context.qmd#use-the-text-before-the-exercise).

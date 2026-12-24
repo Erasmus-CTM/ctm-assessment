@@ -7,7 +7,7 @@ import yaml
 
 from helpers import PROJECT, need, site_pages
 
-SECTIONS = ['start', 'math', 'python', 'explore', 'stack', 'inputs', 'feedback', 'jsxgraph', 'pages', 'exams', 'help', 'agents', 'contributing']
+SECTIONS = ['start', 'math', 'python', 'choice', 'explore', 'stack', 'inputs', 'feedback', 'jsxgraph', 'pages', 'exams', 'help', 'agents', 'contributing']
 
 
 def front_matter(path):

@@ -4,13 +4,13 @@ const site=process.env.CTM_INTEGRATION_SITE;
 // The deprecated keys (project-policy, page-policy, page-policy-files) are kept
 // here on purpose: they keep working in 0.9 with a warning each, and the new
 // keys (policy-files adds up, policy selects) give the same effective policies.
-const names=['plain-text','math-exercise','py-exercise','pyodide-interaktiv'];
+const names=['plain-text','math-exercise','py-exercise','pyodide-interaktiv','choice-exercise'];
 const DEPRECATED=[/project-policy \(in _quarto\.yml\) is deprecated/,/page-policy \(in chapter\/example\.qmd\) is deprecated/,/page-policy-files \(in chapter\/example\.qmd\) is deprecated/];
 function effective(dir){
  const w=new JSDOM(fs.readFileSync(path.join(dir,'_site/chapter/example.html'),'utf8'),{runScripts:'outside-only'}).window;
  w.eval(fs.readFileSync(path.join(dir,'_extensions/ctm-libs/feedback/feedback-core.js'),'utf8'));
  for(const script of w.document.scripts)if(/window.__aiFeedbackPolicies =|\(window.__pyExercises =|globalThis.qpyodideCellDetails =/.test(script.textContent))w.eval(script.textContent);
- const selections=[JSON.parse(w.document.querySelector('.ai-feedback-data').textContent).policySelection,JSON.parse(w.document.querySelector('.math-exercise-cell').dataset.feedbackPolicy),w.__pyExercises[0].policySelection,w.qpyodideCellDetails[0].options.policySelection];
+ const selections=[JSON.parse(w.document.querySelector('.ai-feedback-data').textContent).policySelection,JSON.parse(w.document.querySelector('.math-exercise-cell').dataset.feedbackPolicy),w.__pyExercises[0].policySelection,w.qpyodideCellDetails[0].options.policySelection,JSON.parse(w.document.querySelector('.choice-exercise-data').textContent).ai.policySelection];
  const result={selections:JSON.parse(JSON.stringify(selections)),
   policies:selections.map((selection,i)=>JSON.parse(JSON.stringify(w.AIFeedback.resolvePolicy(names[i],'en',{},undefined,selection)))),
   defaults:names.map(name=>JSON.parse(JSON.stringify(w.AIFeedback.resolvePolicy(name)))),
@@ -19,7 +19,7 @@ function effective(dir){
  w.close();
  return result;
 }
-test('external project/page policies and inline named selections reach all four integrations',{skip:!site},()=>{
+test('external project/page policies and inline named selections reach all five integrations',{skip:!site},()=>{
  const dir=fs.mkdtempSync(path.join(path.dirname(path.dirname(site)),'scoped-policy-'));
  try {
   fs.cpSync(path.join(path.dirname(site),'_extensions'),path.join(dir,'_extensions'),{recursive:true});
@@ -30,7 +30,7 @@ test('external project/page policies and inline named selections reach all four 
   let overrides='ai-feedback:\n  policies:\n    page-baseline:\n      max-words: 140\n    short:\n      steps:\n        - step-prompt: PAGE_HINT\n  exercises:\n';
   for(const name of names)overrides+=`    ${name}:\n      exercise-one:\n        max-words: 80\n`;
   fs.writeFileSync(path.join(dir,'page.yml'),overrides);
-  const q='---\nai-feedback:\n  page-policy-files: page.yml\n  page-policy: page-baseline\n---\n\n::: {.ai-feedback #exercise-one feedback-policy="short"}\nExplain your work.\n:::\n\n'+['math-exercise','py-exercise','pyodide-python'].map(name=>'```{'+name+'}\n#| label: exercise-one\n#| feedback-policy: short\n'+(name==='math-exercise'?'Find _[2]':name==='py-exercise'?'#| task: Print one.\nprint(1)\n## TESTS ##\nassert True':'print(1)')+'\n```\n').join('\n')+'\n```{.python #bare-task}\n# pyodide: feedback-policy=short\nprint(1)\n```\n\n::: {.cell #wrapped-task}\n```python\n# pyodide: feedback-policy=short\nprint(1)\n```\n:::\n\n::: {.cell #cell-fig-display-task}\n```python\n# pyodide: feedback-policy=short\nprint(1)\n```\n::: {.cell-output-display}\n![Shape](shape.svg){#fig-display-task}\n:::\n:::\n\n::: {.cell #cell-fig-unrelated}\n```python\n# pyodide: feedback-policy=short\nprint(1)\n```\n:::\n\n![Unrelated figure](shape.svg){#fig-unrelated}\n';
+  const q='---\nai-feedback:\n  page-policy-files: page.yml\n  page-policy: page-baseline\n---\n\n::: {.ai-feedback #exercise-one feedback-policy="short"}\nExplain your work.\n:::\n\n'+['math-exercise','py-exercise','pyodide-python'].map(name=>'```{'+name+'}\n#| label: exercise-one\n#| feedback-policy: short\n'+(name==='math-exercise'?'Find _[2]':name==='py-exercise'?'#| task: Print one.\nprint(1)\n## TESTS ##\nassert True':'print(1)')+'\n```\n').join('\n')+'\n```{.choice-exercise}\n#| label: exercise-one\n#| feedback-policy: short\nWhich is one?\n\n1. [x] 1\n2. [ ] 2\n```\n\n```{.python #bare-task}\n# pyodide: feedback-policy=short\nprint(1)\n```\n\n::: {.cell #wrapped-task}\n```python\n# pyodide: feedback-policy=short\nprint(1)\n```\n:::\n\n::: {.cell #cell-fig-display-task}\n```python\n# pyodide: feedback-policy=short\nprint(1)\n```\n::: {.cell-output-display}\n![Shape](shape.svg){#fig-display-task}\n:::\n:::\n\n::: {.cell #cell-fig-unrelated}\n```python\n# pyodide: feedback-policy=short\nprint(1)\n```\n:::\n\n![Unrelated figure](shape.svg){#fig-unrelated}\n';
   fs.writeFileSync(path.join(dir,'chapter/example.qmd'),q);
   const render=()=>spawnSync(process.env.QUARTO_BIN||'quarto',['render'],{cwd:dir,encoding:'utf8',timeout:120000});
   let run=render();assert.equal(run.status,0,run.stderr);

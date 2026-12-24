@@ -14,7 +14,7 @@ engine: markdown
 
 **Exam build.** A version of the site that loads nothing from the internet and has no AI feedback. See [Exams](../exams/index.qmd).
 
-**Exercise.** A block that a student answers and that the page checks: a math exercise or a Python exercise. A STACK question is a card.
+**Exercise.** A block that a student answers and that the page checks: a math exercise, a Python exercise or a multiple choice question. A STACK question is a card.
 
 **Filter.** A small program that Quarto runs on your page. `filters: [ctm-assessment]` switches CTM Assessment on.
 

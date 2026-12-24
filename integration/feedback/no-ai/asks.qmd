@@ -5,9 +5,19 @@ ai-feedback:
   enabled: true
 math-exercise:
   feedback: true
+choice-exercise:
+  feedback: true
 ---
 
 ```{math-exercise}
 #| label: sum
 Compute $2+2$: _[4]
+```
+
+```{.choice-exercise}
+#| label: odd
+Which number is odd?
+
+1. [x] 3
+2. [ ] 2
 ```

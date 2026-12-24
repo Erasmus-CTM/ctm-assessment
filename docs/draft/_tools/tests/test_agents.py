@@ -75,7 +75,7 @@ class PackageFile(unittest.TestCase):
         for name in names - NOT_IN_A_PROJECT:
             self.assertTrue((PROJECT / name).exists(), name)
 
-    def test_the_four_option_files_are_the_ones_the_reference_generator_names(self):
+    def test_the_option_files_are_the_ones_the_reference_generator_names(self):
         for name, _, _ in generate.OPTION_FILES:
             self.assertIn('`_extensions/%s/options.yml`' % name, self.text)
 

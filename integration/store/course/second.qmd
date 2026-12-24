@@ -7,3 +7,18 @@ lang: en
 #| label: store-second
 Second-page task: _[9].
 ```
+
+```{.choice-exercise}
+#| label: store-choice
+#| partial-credit: true
+#| reason: true
+Which numbers are prime?
+
+- [x] two
+- [x] three
+- [ ] four
+  > Four is two times two.
+- [ ] nine
+
+A prime has exactly two divisors.
+```

@@ -31,7 +31,7 @@ LINK = re.compile(r'(\]\()([^)\s]+)(\))')
 TRY_IT = re.compile(r'^Try it above\. ', re.M)
 COMMENT = re.compile(r'<!--.*?-->\n*', re.S)
 
-INTRO = ('CTM Assessment adds exercises, STACK questions, Python editors and AI feedback to Quarto pages. '
+INTRO = ('CTM Assessment adds exercises, multiple choice, STACK questions, Python editors and AI feedback to Quarto pages. '
          'This is the documentation for teachers, and for AI agents that write pages for them.')
 AGENT_NOTE = ('In a course repository, read `_extensions/ctm-assessment/AGENTS.md` first: it holds the rules for the version '
               'the course uses. This site may describe a newer version.')
@@ -193,7 +193,7 @@ def group(relative):
 
 
 FULL = ('agents/', 'start/')
-FULL_REFERENCE = ('math/reference.qmd', 'python/reference.qmd', 'stack/reference.qmd', 'explore/reference.qmd', 'feedback/reference.qmd', 'jsxgraph/reference.qmd')
+FULL_REFERENCE = ('math/reference.qmd', 'python/reference.qmd', 'choice/reference.qmd', 'stack/reference.qmd', 'explore/reference.qmd', 'feedback/reference.qmd', 'jsxgraph/reference.qmd')
 
 
 def index_text(entries, base):

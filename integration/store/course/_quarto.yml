@@ -19,3 +19,5 @@ py-exercise:
   feedback: false
 pyodide:
   feedback: false
+choice-exercise:
+  feedback: false

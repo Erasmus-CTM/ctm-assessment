@@ -1,0 +1,42 @@
+---
+title: "Multiple choice reference"
+description: "Every option of a multiple choice question and every choice-exercise setting, with a short description and an example."
+engine: markdown
+---
+
+Use this list to look up an option. The code writes it, so it is always current.
+For how to use the options, start with [Multiple choice](index.qmd) and [Write a question](writing.qmd).
+
+{{< include ../_generated/choice-options.md >}}
+
+## The parts of a question
+
+| You write | It is |
+|---|---|
+| Text or a heading at the top | The question |
+| `>` lines above the options | A hint for the whole question |
+| `1. [x]` and `1. [ ]` | One right answer. Exactly one option has `[x]`. |
+| `- [x]` and `- [ ]` | Several right answers. At least one option has `[x]`. |
+| Indented `>` lines below an option | The note on that option |
+| Text below the options | The explanation |
+| Four backticks around the block, or `~~~` inside | Needed when the question holds a code block |
+
+## Where to write an option
+
+- `#| key: value` lines go at the top of one question, before the text.
+- Settings go under `choice-exercise:` in the page header or in `_quarto.yml`.
+  A setting on a page keeps the other settings of the project. A `#|` line wins over the page.
+- `#| context:` chooses the lesson text the AI reads. See [Lesson text](../feedback/context.qmd).
+- `#| context-text:` adds a text of your own. For several lines, write `|` and indent the lines below it:
+
+  ```yaml
+  #| context-text: |
+  #|   Students know limits.
+  #|   They have just met the derivative.
+  ```
+
+  With `>` in place of `|`, the lines are joined to one.
+- `ctm-assessment:` sets the language and saving for all CTM Assessment exercises at once. `choice-exercise:` overrides it for multiple choice.
+
+The buttons and messages come in English, German (`de`), Norwegian Bokmål (`nb`) and Norwegian Nynorsk (`nn`). The language comes from `lang:` in the page header, as for every page.
+Your own text stays as you write it.

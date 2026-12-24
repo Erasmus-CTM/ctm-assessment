@@ -15,7 +15,7 @@ Python loads. For exams without internet, see [Exams](../exams/index.qmd).
 
 ## Do I need Python on my own computer?
 
-Only for some things: testing math checks with `#| tests:`, generating math variants,
+Only for some things: testing math checks with `#| tests:`, generating math variants, converting quizdown questions,
 checking a Python model answer with `## RIGHT ##`, and STACK questions. Python exercises for students need nothing on your computer.
 See [Quick start](../start/install.qmd#what-you-need).
 
@@ -23,6 +23,11 @@ See [Quick start](../start/install.qmd#what-you-need).
 
 Yes, if they look at the page source. The checks run in the student's browser. Use the
 exercises for practice. For an exam, grade the text that students hand in. See [Exams](../exams/index.qmd#two-rules-for-every-exam).
+
+## Can I keep my quizdown questions?
+
+Yes. A script turns them into multiple choice exercises, and quizdown can stay next to them on the same page.
+See [Come from quizdown](../choice/quizdown.qmd).
 
 ## Do I have to use AI feedback?
 

@@ -1,0 +1,24 @@
+```{.choice-exercise}
+#| label: choice-p-value
+A study compares two teaching methods.
+The null hypothesis says that they work equally well.
+The test gives $p=0.03$. What does this number tell you?
+
+1. [x] If the methods work equally well, a difference at least this large
+   turns up in about 3% of such studies.
+2. [ ] With these data, the probability that the methods work equally well
+   is only 3%.
+   > The test calculates $p$ *as if* the null hypothesis is true.
+   > Can the result then also say how likely the null hypothesis is?
+3. [ ] One of the methods is much better than the other, because 0.03 is
+   such a small number.
+   > Suppose the difference is tiny, but the study has a million students.
+   > What happens to $p$?
+4. [ ] If you repeat the study in the same way, you have a 97% chance of a
+   significant result.
+   > What would you have to know about the true difference
+   > to calculate that chance?
+
+A p-value says how well the data fit the null hypothesis.
+It does not say how likely the hypothesis is, or how large the difference is.
+```

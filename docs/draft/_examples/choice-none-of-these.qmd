@@ -1,0 +1,17 @@
+```{.choice-exercise}
+#| label: choice-bounded
+#| shuffle: keep-last
+A sequence $a_1,a_2,a_3,\dots$ of real numbers is bounded. What **must** be true?
+
+1. [ ] The sequence converges.
+   > Look at $a_n=(-1)^n$. Is it bounded? Does it settle down?
+2. [ ] One of the terms is the largest.
+   > Look at $a_n=1-1/n$. Which term is the largest?
+3. [ ] From some point on, the sequence only rises or only falls.
+   > Look at $a_n=\sin n$. Is it bounded? What do its terms do?
+4. [x] None of these.
+
+"Bounded" says only that all terms lie between two numbers.
+What you do get is this: some of the terms, taken in order,
+form a sequence that converges.
+```

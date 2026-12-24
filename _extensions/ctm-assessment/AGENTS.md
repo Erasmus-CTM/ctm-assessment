@@ -15,24 +15,26 @@ The guide for agents on the website, as one text file: https://erasmus-ctm.githu
    - `::: {.reading-step title="Go deeper"}` and `::: {.details title="Table of values"}` for text that stays closed.
    - `::: {.embed src="applet.html" title="What it shows" height="600px"}` for a page inside the page.
    - `::: {#my-target}` and `:::` on the next line for the target of a link.
-2. List `filters: [ctm-assessment]` once, in `_quarto.yml`. Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter, and do not run `quarto add` for a single part. One line may stand before `ctm-assessment`: `- path: _extensions/ctm-assessment/tab-ids.lua` with `at: pre-ast`, which links to tab titles need. Add it when a page has tabs (with `markdown-lint: true` such a page warns without it) or when the teacher wants links to tab titles.
+2. List `filters: [ctm-assessment]` once, in `_quarto.yml`. Do not list `math-exercise`, `py-exercise`, `choice-exercise`, `jsxgraph` or any other CTM filter, and do not run `quarto add` for a single part. One line may stand before `ctm-assessment`: `- path: _extensions/ctm-assessment/tab-ids.lua` with `at: pre-ast`, which links to tab titles need. Add it when a page has tabs (with `markdown-lint: true` such a page warns without it) or when the teacher wants links to tab titles.
 3. Do not edit `_extensions/` or `.private-extensions/`. The package is installed there by a script (in a course made from the template: `python scripts/setup.py`).
-4. Open every exercise in the dot form: ` ```{.math-exercise}` or ` ```{.py-exercise}`. The older form without the dot needs `engine: markdown` in the page header on a Quarto newer than 1.8.
+4. Open every exercise in the dot form: ` ```{.math-exercise}`, ` ```{.py-exercise}`, ` ```{.choice-exercise}` or ` ```{.order-exercise}`. The older form without the dot needs `engine: markdown` in the page header on a Quarto newer than 1.8.
 5. Give every exercise its own `#| label:`. Never change a label after students have used the page: they lose their saved answers.
 6. Test every exercise. Write at least one right answer and one typical mistake that students really make.
    - A math exercise: `#| tests:` with `- name:`, `answers: [raw("...")]` and `expect: correct` or `expect: wrong`. Do not switch to `mode: custom` just to get tests.
    - A Python exercise: after the lines under `## TESTS ##`, add `## RIGHT ##` (the model answer) and one `## WRONG ##` for each typical mistake. The render runs them.
    - A STACK card: `#| tests:` runs for every variant.
+   - A multiple choice question takes no tests. Build each wrong option on a typical mistake, and check yourself that exactly the options with `[x]` are right.
 7. Copy option names from the `options.yml` file of the part. Never guess an option:
 
    | Part | File |
    |---|---|
    | Math exercises | `_extensions/math-exercise/options.yml` |
    | Python exercises | `_extensions/py-exercise/options.yml` |
+   | Multiple choice questions | `_extensions/choice-exercise/options.yml` |
    | STACK questions | `_extensions/ctm-stack/options.yml` |
    | Course settings (`ctm-assessment:`) and AI feedback (`ai-feedback:`) | `_extensions/ctm-libs/options.yml` |
 
-   A misspelled `#|` option in a math or Python exercise gives a warning with "did you mean". A STACK card ignores a misspelled option and says nothing.
+   A misspelled `#|` option gives a warning with "did you mean". An unknown key in a settings section gives a warning with the list of known keys.
 8. Never put an API key, a token or a password in any file. The render stops when a key is named `api-key`, `key`, `token`, `secret`, `password` or `authorization` in a CTM section. Elsewhere nothing notices it, so keep keys out of every file.
 9. Write the task text above the exercise as plain text. `#| task:` is read by the AI feedback only. Students never see it.
 10. Set the language once (`lang: nb`), not per exercise.
@@ -95,6 +97,50 @@ def mean(values):
 
 The math exercise accepts any answer with the same value. Other checks (a number with a tolerance, an exact form, text, a list) are options: see `_extensions/math-exercise/options.yml`. The code above `## TESTS ##` is what students see and edit. Each `assert` message is the hint a student sees when the test fails.
 
+### Multiple choice
+
+Use it only when students must choose a method, a reason or a true statement. If they can type the answer, write a math exercise.
+
+```{.choice-exercise}
+#| label: week1-first-step
+Which first step helps you to solve $x^2-5x=0$?
+
+> Which factor do both terms share?
+
+1. [x] Factor out $x$.
+2. [ ] Divide both sides by $x$.
+   > Is $x=0$ a solution? What happens to it when you divide?
+
+$x(x-5)=0$ gives $x=0$ or $x=5$.
+```
+
+- One question in each block. Number the options when one is right. Write bullets (`- [x]`) when several can be right.
+- A `>` line above the options is a hint. Below an option, indented, it is the note on that option. The text at the end is the explanation. Start it with a sentence, not with a list.
+- Write a note on every wrong option. Give the student something to test. Do not name the right option.
+- Each student sees the options in another order, so never write "the first one" or "all of the above".
+- When the question holds a code block, open and close the exercise with four backticks.
+- Questions written for quizdown: `python3 _extensions/choice-exercise/convert-quizdown.py PATH` shows what would change, and `--write` changes the files.
+
+### Steps to put in order
+
+```{.order-exercise}
+#| label: week1-solve-linear
+Solve $2x+3=7$. Put the steps in order. One of them does not belong.
+
+> Which operation was done to $x$ last?
+
+1. Subtract $3$ on both sides.
+2. Divide both sides by $2$.
+- Multiply both sides by $2$.
+
+The last operation done to $x$ is undone first.
+```
+
+- Number the steps in the right order. The page mixes them. Write no `#| answer:`.
+- A bullet below the numbers is a step that does not belong. A `>` line above the list is a hint. The text at the end is the solution.
+- Each step is one line with text, formulas, code between backticks, bold or italics. Every two steps must differ.
+- If two steps can swap places, do not use this block. Write a `.parsons` list in a math exercise.
+
 ## Check your work, in this order
 
 1. `quarto render pages/week-3.qmd` (or `quarto render`). The render runs the tests of math exercises and the `## RIGHT ##` and `## WRONG ##` sections of Python exercises, and stops on the first problem.
@@ -154,8 +200,13 @@ Variants made from `variables:` (math) or from a STACK card publish by default o
 | `math-exercise question tests failed` | A test gave another result than you wrote. Fix the test or the right answer. |
 | `py-exercise: the exercise does not agree with its model answer and typical mistakes` | The `## RIGHT ##` answer fails a test, or a `## WRONG ##` answer passes. Fix the tests or the answers. |
 | `... looks like a credential. Remove it` | Delete the key. |
-| `... is not an option of math-exercise` (or `py-exercise`) | A `#|` option is misspelled. |
-| `... unknown option ...` (under `ai-feedback:`, `ctm-assessment:` or `math-exercise:`) | A key is misspelled. The message lists the known keys. |
+| `... has no right option. Mark it with [x].` | Write `[x]` before the right option of the multiple choice question. |
+| `... right options in a numbered list, where students can choose only one. Use bullets:` | Write `-` before every option, or keep one `[x]`. |
+| `... has more than one question, the second at ...` | Give each question its own block and label. |
+| `order-exercise: ... needs a numbered list with at least two steps ...` | Write the steps as `1.`, `2.`, `3.` in the right order. |
+| `... has a list item without a box, at ...` | Write `[ ]` or `[x]` in front of every option. Indent a list inside an option as far as the option's text. |
+| `... is not an option of math-exercise` (or `py-exercise`, `choice-exercise`, `ctm-stack`) | A `#|` option is misspelled. |
+| `... unknown option ...` (under a section such as `ai-feedback:` or `ctm-assessment:`) | A key is misspelled. The message lists the known keys. |
 | `a separately added JSXGraph extension was installed inside this package's copy` | Delete the folder the message names. |
 | `This page combines filters that use different ai-feedback versions` | Remove `ai-feedback` from `filters:` and delete the old `_extensions/ai-feedback`. |
 | `seed: was removed` or `python-checkers: was removed` | Use generated variants, or `#| checker:` with `check(response, symbols)`. |

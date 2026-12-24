@@ -1,0 +1,74 @@
+---
+title: "Multiple choice"
+description: "Students choose between answers you wrote. Each wrong choice shows a note that helps them to think again."
+engine: markdown
+---
+
+A multiple choice question shows your question and its options.
+Students choose, press **Check** and see whether they are right.
+A wrong choice shows the note you wrote for it. Students can try again as often as they like.
+When they are right, they see all your notes and your explanation.
+
+## Add your first question
+
+*Calculus, week 6. Students choose a method before they calculate.*
+
+{{< include ../_examples/choice-first.qmd >}}
+
+**Try this.** Choose "Integrate $x$ and $e^{x^2}$ separately and multiply the results" and press **Check**. You see "✗ Not correct yet. Try again." and the note on that option.
+Choose the right first step. You see "✓ Correct!", all the notes and the explanation.
+
+**Make it your own.** Open the source, copy it and change the question. Here is what each part does:
+
+| You write | Students see |
+|---|---|
+| `{.choice-exercise}` | One question. Write the dot. |
+| `#| label:` | Nothing. The answer is saved under this name. It must be unique on the page. |
+| Text at the top | The question |
+| `>` above the options | A hint that students can open before they answer |
+| `1. [x]` | An option that is right |
+| `2. [ ]` | An option that is wrong |
+| `>` below an option, indented | A note on that option, shown after **Check** |
+| Text below the options | The explanation, shown when the answer is right |
+
+[Write a question](writing.qmd) explains each part.
+
+## Choose the right kind of exercise
+
+**If students can type the answer, let them type it.** Options show the answer among a few others. Students can test each one, or guess.
+A question such as "What is the derivative of $x^3$?" is better as a math exercise.
+Use multiple choice when the *decision* is what students should learn.
+
+| You want students to | Use |
+|---|---|
+| Choose a method or a first step | Multiple choice |
+| Decide which statement follows, or which must be true | Multiple choice |
+| Say what a graph, a number or a piece of code means | Multiple choice |
+| Work out a number, a formula, a vector or a matrix | [Math exercise](../math/index.qmd) |
+| Write, finish or repair code | [Python exercise](../python/index.qmd) |
+| Practise one method with new numbers each time | [STACK question](../stack/index.qmd) or [a math exercise with variants](../math/variants.qmd) |
+| Put steps in order | [A numbered list that students drag into order](../inputs/drag-and-drop.qmd#put-steps-in-order) |
+| Sort items or match them | [Drag-and-drop](../inputs/drag-and-drop.qmd) |
+| Explain an idea in their own words | [A writing task with AI feedback](../feedback/index.qmd) |
+
+STACK has its own dropdown, radio button and checkbox inputs. Use those when the options must be calculated from random numbers.
+
+You can combine them. Ask for the method with a multiple choice question. Then let students do the calculation in a math exercise.
+
+## Next steps
+
+| You want to | Read |
+|---|---|
+| Learn the syntax, with one or several right answers | [Write a question](writing.qmd) |
+| Write wrong options that teach | [Good options and notes](options-and-notes.qmd) |
+| See the page as a student does, and what is saved | [What students see](students.qmd) |
+| Let students ask an AI about their reasoning | [AI feedback on a choice](ai-feedback.qmd) |
+| Bring your quizdown questions along | [Come from quizdown](quizdown.qmd) |
+| Look up an option | [Reference](reference.qmd) |
+
+## Good to know
+
+- **The right answers are in the page source.** A student who knows where to look can read them, and your notes too. Use these questions for practice, not for marks that count.
+- Checking happens in the browser. It works without a server, an account or an AI service.
+- There is no timer, no pass mark and no limit on the number of tries. To show how many questions are solved, [start a quiz](students.qmd#count-solved-questions).
+- In your own project, list only `filters: [ctm-assessment]`. See the [Quick start](../start/install.qmd).

@@ -15,7 +15,7 @@ filters:
   - ctm-assessment
 ```
 
-- Do not list `math-exercise`, `py-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order. One line may stand before `ctm-assessment`: the `tab-ids.lua` filter that [links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) need. Add it when a page has tabs (with `markdown-lint: true` such a page warns without it) or when the teacher wants links to tab titles.
+- Do not list `math-exercise`, `py-exercise`, `choice-exercise`, `jsxgraph` or any other CTM filter. The package runs all of them in a tested order. One line may stand before `ctm-assessment`: the `tab-ids.lua` filter that [links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) need. Add it when a page has tabs (with `markdown-lint: true` such a page warns without it) or when the teacher wants links to tab titles.
 - In a project, list `filters:` in `_quarto.yml`, not on each page.
 - Do not run `quarto add` for a single part, such as JSXGraph. A separate copy lands inside the package and the render warns that it is not used.
 - Do not edit `_extensions/`, unless a build message tells you to remove a folder there. The course's setup script puts the package there. See [Set up a course repository](../start/course-repo.qmd).
@@ -45,7 +45,7 @@ ctm-assessment:
 
 See [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd) for what each block does.
 
-Open every exercise with the dot form: `{.math-exercise}` or `{.py-exercise}`. The older form without the dot needs `engine: markdown` on Quarto newer than 1.8. Without it, Quarto sends the page to Jupyter.
+Open every exercise with the dot form: `{.math-exercise}`, `{.py-exercise}`, `{.choice-exercise}` or `{.order-exercise}`. The older form without the dot needs `engine: markdown` on Quarto newer than 1.8. Without it, Quarto sends the page to Jupyter.
 
 ## Write each exercise the same way
 
@@ -54,7 +54,7 @@ Every exercise has the same shape:
 1. A unique `#| label:` on the first line.
 2. The other options, as `#| key: value` lines.
 3. The task text in Markdown, with the answer fields in it.
-4. Tests.
+4. Tests. A multiple choice question has none. Its `[x]` marks are the answer.
 
 A hint and a solution are plain blocks after the exercise, as the table above shows. A [finished exercise](index.qmd#one-finished-exercise) shows the shape, and [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd#add-a-hint-and-a-solution) has one with a hint and a solution.
 
@@ -79,6 +79,20 @@ Write at least two tests. One has a right answer. One has the mistake students r
 - The Python form `def test(check, symbols)` needs `mode: custom`.
 - A Python exercise keeps its tests under `## TESTS ##`. After them, write a `## RIGHT ##` section with the model answer and one `## WRONG ##` section for each typical mistake. The render runs them with the tests and stops when the model answer fails or a mistake passes. Students never see these sections, unless the page shows its source with `code-tools`. The [Python exercise reference](../python/reference.qmd#check-your-own-model-answer) has the details.
 
+### Use multiple choice only for a decision
+
+If students can type the answer, write a math exercise. Options show the answer among a few others.
+Use a `{.choice-exercise}` block when students must choose a method, a reason or a true statement.
+
+- Write one question in each block. Number the options when one is right (`1. [x]`). Write bullets when several can be right (`- [x]`).
+- Build each wrong option on a mistake that students really make. Never write "All of the above".
+- Write a note, a `>` line, below every wrong option. Give students something to test. Do not name the right option.
+- Refer to an option by its words. Each student sees the options in another order.
+- Start the explanation below the options with a sentence, not with a list. The render stops at a list item without a box.
+- Ask the teacher to read every option. The render cannot tell whether the option you marked is the right one.
+
+[Good options and notes](../choice/options-and-notes.qmd) has examples.
+
 ### Copy option names
 
 Every part lists its options in one file, `options.yml`. The file is in your project, in the package you installed. Tests compare the code and the documentation with it. Copy option names from it. Never guess one.
@@ -87,7 +101,7 @@ Every part lists its options in one file, `options.yml`. The file is in your pro
 
 The generated reference pages give the same options with a description, a default and an example for each. The settings under `ctm-assessment:` follow [below](#settings-for-the-whole-course). A feedback policy is a YAML file. Its fields are in [All policy fields](../feedback/hints-and-policies.qmd#all-policy-fields).
 
-A misspelled `#|` option in a math or Python exercise gives a warning that names it and the option it looks like ("did you mean `tolerance`?"). With `strict: true` the build stops. A STACK card ignores a misspelled option and says nothing. The `ai-feedback:`, `ctm-assessment:` and `math-exercise:` sections name an unknown key too. A math exercise also warns that `reject` has no effect in numeric mode.
+A misspelled `#|` option in an exercise, a STACK card or a Python editor cell gives a warning that names it and the option it looks like ("did you mean `tolerance`?"). With `strict: true` the build stops. An unknown key in a settings section, such as `ctm-assessment:` or `py-exercise:`, gives a warning with the list of known keys. A math exercise also warns that `reject` has no effect in numeric mode.
 
 ## Write your own check the same way everywhere
 
@@ -100,7 +114,7 @@ For a math exercise, read [Write your own check](../math/custom-checkers.qmd). F
 
 ## Keep secrets out
 
-Never write an API key, a token or a password in any file. This includes `_quarto.yml`, page headers and policy files. Quarto publishes metadata with the site. A key named `api-key`, `key`, `token`, `secret`, `password` or `authorization` stops the render under `ai-feedback:`, `ctm-assessment:`, `math-exercise:`, `py-exercise:`, `stack:` or `pyodide:`. Anywhere else the render does not notice it. So keep keys out of every file.
+Never write an API key, a token or a password in any file. This includes `_quarto.yml`, page headers and policy files. Quarto publishes metadata with the site. A key named `api-key`, `key`, `token`, `secret`, `password` or `authorization` stops the render under `ai-feedback:`, `ctm-assessment:`, `math-exercise:`, `py-exercise:`, `choice-exercise:`, `stack:` or `pyodide:`. Anywhere else the render does not notice it. So keep keys out of every file.
 
 Students type their own key in the Feedback settings. The default mode needs no key. Students copy a prompt to an AI service of their choice. See [AI feedback](../feedback/index.qmd).
 

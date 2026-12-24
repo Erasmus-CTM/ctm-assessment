@@ -4,7 +4,7 @@ description: "The parts of CTM Assessment, and how the package puts them togethe
 engine: markdown
 ---
 
-CTM Assessment is one Quarto package that bundles several parts. Each part lives in its own repository. A course lists one filter, `ctm-assessment`, and gets all of them.
+CTM Assessment is one Quarto package that bundles several parts. Most parts live in their own repository. The multiple choice part lives in this one. A course lists one filter, `ctm-assessment`, and gets all of them.
 
 ## The parts
 
@@ -14,30 +14,31 @@ CTM Assessment is one Quarto package that bundles several parts. Each part lives
 | [ctm-checkers](https://github.com/Erasmus-CTM/ctm-checkers) | The Python grading library. It holds the math checks, matrix and graph checks, and the STACK engine for the SymPy backend. It ships as two wheels, each with a page script, and runs in the browser and at build time. | `ctm-checkers` |
 | [math-exercise](https://github.com/Erasmus-CTM/math-exercise) | The `.math-exercise` block: the Lua filter, the browser code and the build-time variants. It grades with ctm-checkers. | `math-exercise` |
 | [py-exercise](https://github.com/Erasmus-CTM/py-exercise) | The `.py-exercise` block: a Python exercise with tests that run in a fresh private worker on each Check. | `py-exercise` |
+| choice-exercise | The `.choice-exercise` block: multiple choice questions, checked in the browser without Python. It is in this repository, in `_extensions/choice-exercise/`, next to the package's own folder. The script that converts quizdown questions is there too. | `choice-exercise` |
 | [pyodide-interaktiv](https://github.com/Erasmus-CTM/pyodide-interaktiv) | Python cells with an editor, plots and `input()`, and the output used in exam mode. | `pyodide-interaktiv` |
 | [ctm-stack](https://github.com/Erasmus-CTM/ctm-stack) | STACK questions on a page. Maxima is the default backend and SymPy the other. It also holds the native authoring tools for STACK. | `ctm-stack` |
 | [stack-wasm-maxima](https://github.com/Erasmus-CTM/stack-wasm-maxima) | Builds the Maxima WebAssembly runtime and publishes it as a GitHub release. It is not part of the package. | none |
 | [JSXGraph](https://github.com/jsxgraph/jsxgraph-quarto) | The upstream Quarto extension for boards, pinned by commit. The versions of the board libraries are in `_extensions/ctm-assessment/jsxgraph-pins.yml`. | `jsxgraph` |
-| [ctm-assessment](https://github.com/Erasmus-CTM/ctm-assessment) | This repository: the package filter, the build scripts, the cross-part tests, the examples site and this documentation. | `ctm-assessment` |
+| [ctm-assessment](https://github.com/Erasmus-CTM/ctm-assessment) | This repository: the package filter, the build scripts, the cross-part tests, the examples site, this documentation and the choice-exercise part. | `ctm-assessment` |
 
-The parts depend on each other in one direction. math-exercise, py-exercise, pyodide-interaktiv and ctm-stack load ctm-libs. math-exercise and ctm-stack use ctm-checkers through ctm-libs. ctm-stack takes its Maxima runtime from a stack-wasm-maxima release. Its `native/release.json` names the release and the hash of the release record. `stage-native.py` downloads the files and checks them against that hash.
+The parts depend on each other in one direction. math-exercise, py-exercise, choice-exercise, pyodide-interaktiv and ctm-stack load ctm-libs. math-exercise and ctm-stack use ctm-checkers through ctm-libs. ctm-stack takes its Maxima runtime from a stack-wasm-maxima release. Its `native/release.json` names the release and the hash of the release record. `stage-native.py` downloads the files and checks them against that hash.
 
 ## How the package is assembled
 
 Four files and folders do the work.
 
-1. **`integration/feedback/repos.json`** lists each part with its repository, its branch, a full commit and the extension folders it owns. It also names the Quarto version the package needs. Every part is pinned by commit, so a build always uses the same code.
+1. **`integration/feedback/repos.json`** lists each part with its repository, its branch, a full commit and the extension folders it owns. ctm-assessment owns two: `ctm-assessment` and `choice-exercise`. The file also names the Quarto version the package needs. Every part is pinned by commit, so a build always uses the same code.
 2. **`scripts/setup-feedback-integration.py`** reads the pins. It fetches each commit, copies the extension folders into one `_extensions` folder, and adds the `native-authoring` tools of ctm-checkers. It then writes `resolved-repos.json`, which records the package version, the Quarto version, every commit and the SHA-256 of every file. A full run also renders the examples site and writes `ctm-assessment.zip` and `ctm-assessment.tar.gz`. Courses use the ZIP, because only the ZIP works with `quarto add <URL>` on Windows.
 3. **`scripts/install-project.py`** builds the package from a checkout, without the examples site, and installs it into a project. It replaces only the extensions the package owns, checks every installed file against the record, and puts the old files back if anything fails. This documentation site uses it.
-4. **`_extensions/ctm-assessment/`** is the package's own folder. Its `_extension.yml` names the version and the order of the filters: the package's own filter first, then ctm-libs, JSXGraph, math-exercise, ctm-stack, py-exercise and pyodide-interaktiv, and last two end filters.
+4. **`_extensions/ctm-assessment/`** is the package's own folder. Its `_extension.yml` names the version and the order of the filters: the package's own filter first, then ctm-libs, JSXGraph, math-exercise, ctm-stack, py-exercise, choice-exercise and pyodide-interaktiv, and last two end filters.
 
-Each part finds ctm-libs through `ctm-bootstrap.lua`, a small file that these four parts copy byte for byte. The bootstrap stops the render with an install message when the package is missing. Part developers set `CTM_COMPONENT_DEV=1` to build a part without the package.
+The parts that load ctm-libs find it through `ctm-bootstrap.lua`. Each of them holds an identical copy of this small file. The bootstrap stops the render with an install message when the package is missing. Part developers set `CTM_COMPONENT_DEV=1` to build a part without the package.
 
 ## What the build checks
 
 The setup script stops the build when any of these fail:
 
-- The copies of `ctm-bootstrap.lua` in math-exercise, py-exercise, pyodide-interaktiv and ctm-stack equal the one in ctm-libs.
+- The copies of `ctm-bootstrap.lua` in math-exercise, py-exercise, choice-exercise, pyodide-interaktiv and ctm-stack equal the one in ctm-libs.
 - Checker Python has one home. Only ctm-checkers defines the checks or ships a wheel. `tests/test_one_home.py` tests this too.
 - No part ships another part's extension. A copy that a repository declares in `ships-copies` is allowed, because the package never installs it.
 - The package carries the licence notices of every part.
@@ -45,6 +46,8 @@ The setup script stops the build when any of these fail:
 ## How an answer is graded
 
 math-exercise builds the page. In the browser, the page's Python runtime (Pyodide, from ctm-libs) loads the ctm-checkers wheel and sends it one request for each check. ctm-libs' `MathExerciseRuntime.callCheckers` makes that call. ctm-stack questions on the Maxima backend run in a Maxima worker that holds one question and one variant. They load Python only for a Python check. The SymPy backend uses the STACK engine of ctm-checkers in a separate Python worker. The Python exercise runner consumes a new unpublished CTMWorker for each check; the interactive notebook keeps its own page worker.
+
+A multiple choice question needs no runtime. Its marks stand in the page, and a small script compares the student's choice with them.
 
 ## The asset lock
 

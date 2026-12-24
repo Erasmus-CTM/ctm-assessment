@@ -4,7 +4,7 @@
 
 ## Settings for all components
 
-Every CTM section (`ctm-assessment`, `math-exercise`, `py-exercise`,
+Every CTM section (`ctm-assessment`, `math-exercise`, `py-exercise`, `choice-exercise`,
 `pyodide` for pyodide-interaktiv, `stack` for STACK questions, `ai-feedback`)
 is read key by key across the levels Quarto knows, so a page
 that sets one key keeps the project's other keys of that section:
@@ -42,7 +42,8 @@ ctm-assessment:
 ```
 
 `stop-after`, `lang` and `save` are shared keys: a component's own spelling
-(`math-exercise: {save: none}`, `#| save: false` on an exercise) wins. Other
+(`math-exercise: {save: none}`, `#| save: false` on an exercise) wins.
+choice-exercise has no `stop-after`, because its questions are checked at once. Other
 keys under `ctm-assessment:` are reported as unknown. With `strict: true`,
 warnings from CTM filters stop the render. Quarto's own warnings keep their usual effect.
 
@@ -53,6 +54,7 @@ unsupported languages fall back to English.
 | Component texts | Languages |
 |---|---|
 | shared buttons and messages, math-exercise, py-exercise | en, de, nb |
+| choice-exercise | en, de, nb, nn |
 | reveals, the switch, Settings, saved answers, equivalence reasoning and drag-and-drop inputs | en, de, nb, nn |
 | AI feedback | en, de, nb, nn, es |
 | pyodide-interaktiv | en, de, nb, sv, da |
@@ -282,7 +284,8 @@ instructions. Step limits and permissions override the policy for that step.
 
 Successful feedback advances one step; the last repeats. Failed, cancelled or
 stale requests consume no step. Run/Check resets by default; select a policy
-with `reset-on-run: false` to preserve progression. Changing the effective policy
+with `reset-on-run: false` to preserve progression. The shipped policy of multiple
+choice questions has this setting. Changing the effective policy
 resets saved progress. See the [complete policy guide](https://github.com/Erasmus-CTM/ctm-libs/blob/main/docs/feedback-policies.md)
 for inheritance, explicit scopes and targeted exercise overrides.
 

@@ -1,0 +1,85 @@
+# The options of choice-exercise: the `#|` lines of a question, and the `choice-exercise:` section.
+# This is the one list. The documentation tables are generated from it, and
+# docs/draft/_tools/tests/test_choice_options.py fails when the code and this file disagree.
+#
+# where: cell       a `#| key: value` line at the top of a ```{.choice-exercise} block
+# where: settings   a key under `choice-exercise:` in _quarto.yml, a profile, _metadata.yml or a page
+#                   (lang and save are shared with the other components: see ctm-libs)
+component: choice-exercise
+options:
+  - key: label
+    where: cell
+    type: string
+    description: A unique name for the question. Saved answers are kept under it, so do not change it after students have used the page.
+    example: "label: singular-matrix"
+  - key: shuffle
+    where: cell
+    type: choice
+    values: ["true", "false", keep-last]
+    description: Whether each student gets the options in their own order. With keep-last the last option stays last, for example None of these. It overrides the page setting.
+    example: "shuffle: keep-last"
+  - key: partial-credit
+    where: cell
+    type: boolean
+    description: Gives part of the credit when only some of several right options are chosen. Wrong choices count against it. It overrides the page setting.
+    example: "partial-credit: true"
+  - key: reason
+    where: cell
+    type: choice
+    values: [auto, "true", "false"]
+    description: Whether students can write why they chose their answer. The reason is saved and sent with a feedback request, but never graded. It overrides the page setting.
+    example: "reason: false"
+  - key: save
+    where: cell
+    type: choice
+    values: ["true", "false"]
+    description: Whether this question keeps the student's answer in the browser. It overrides the page setting.
+    example: "save: false"
+  - key: feedback-policy
+    where: cell
+    type: string
+    description: The name of the feedback policy for this question.
+    example: "feedback-policy: gentle-coach"
+  - key: context
+    where: cell
+    type: list
+    description: The ids of the blocks that give the AI context, separated by commas. Use none to give no context.
+    example: "context: none"
+  - key: context-text
+    where: cell
+    type: text
+    description: Extra text that tells the AI what students are learning, next to the question. After `|` it can go on in indented `#|` lines below.
+    example: "context-text: Students have just met linear independence."
+
+  # ---- the choice-exercise section of _quarto.yml and page metadata ---------------------------
+  - key: feedback
+    where: settings
+    section: choice-exercise
+    type: choice
+    values: [auto, "true", "false"]
+    default: auto
+    description: Whether questions have a Feedback button. Auto and true show it, false hides it.
+    example: "feedback: false"
+  - key: shuffle
+    where: settings
+    section: choice-exercise
+    type: choice
+    values: ["true", "false", keep-last]
+    default: "true"
+    description: Whether each student gets the options in their own order. With keep-last the last option of every question stays last.
+    example: "shuffle: false"
+  - key: partial-credit
+    where: settings
+    section: choice-exercise
+    type: boolean
+    default: false
+    description: Gives part of the credit when only some of several right options are chosen.
+    example: "partial-credit: true"
+  - key: reason
+    where: settings
+    section: choice-exercise
+    type: choice
+    values: [auto, "true", "false"]
+    default: auto
+    description: Whether students can write why they chose their answer. Auto shows the field where there is a Feedback button.
+    example: "reason: false"

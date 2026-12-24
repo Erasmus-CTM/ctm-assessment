@@ -27,7 +27,7 @@ See [Settings](settings.qmd).
 
 Each part looks for a language in this order and takes the first it finds:
 
-1. The part's own setting: `math-exercise: lang`, `py-exercise: lang`, `stack: lang`, `pyodide: lang` (the Python editor) or `ai-feedback: ui-language`.
+1. The part's own setting: `math-exercise: lang`, `py-exercise: lang`, `choice-exercise: lang`, `stack: lang`, `pyodide: lang` (the Python editor) or `ai-feedback: ui-language`.
 2. `ctm-assessment: lang`.
 3. The page language, `lang`.
 4. English.
@@ -59,4 +59,4 @@ If the policy leaves the language open, each activity uses these rules.
 
 - [Writing activities](../feedback/writing-and-images.qmd#choose-the-languages) use `feedback-language` on the activity or under `ai-feedback:`. Otherwise they follow `ctm-assessment: lang`, then the page language.
 - Python exercises and STACK cards use `#| feedback-language:` if you set it. Otherwise they follow the language of their buttons.
-- Math exercises and Python editor cells follow the language of their buttons.
+- Math exercises, multiple choice questions and Python editor cells follow the language of their buttons.

@@ -2,7 +2,19 @@
 
 ## Unreleased
 
-- Quarto boards, STACK boards and the exam asset bundle now use JSXGraph 1.14.4. The package pins jsxgraph-quarto `7a6cc35`, ctm-stack `ae4fc32` and math-exercise `ff32d7e`. The package test checks the rendered board URLs and compares both installed copies of the script and stylesheet with their npm file hashes.
+- Pages can hold multiple choice questions: ` ```{.choice-exercise} `. One or several options can be right. A wrong choice shows the note that the teacher wrote for it, and students can try again as often as they like. After the right answer they see all notes and an explanation. Students can write why they chose an answer, and **Feedback** responds to that reason. The right answer is in a feedback request only at a step that allows a full solution or after a correct answer, and that step comes only after a hint about the same choice. Choices and reasons are saved, exported and counted in the progress panel. After a reload the last result shows again with its notes. On reveal.js slides, a question that is taller than the window scrolls. A PDF or Word file prints the question with empty boxes. The buttons come in English, German, Norwegian Bokmål and Norwegian Nynorsk. The right answers can be read in the page source, so the questions are for practice. `choice-exercise:` in `_quarto.yml` or in a page holds the settings. The component is part of this repository and needs ctm-libs with interface level 6. This update includes ctm-libs `37a65be`.
+
+- Steps to put in order can be written as a numbered list: ` ```{.order-exercise} `. The numbers give the right order, and the page shows the steps mixed, as a drag-and-drop exercise of math-exercise. A bullet below the numbers is a step that does not belong. A quote above the list is a hint, and text below it is the solution. A PDF or Word file prints the mixed steps with a line for each number. The longer form with a `.parsons` list stays for steps that may swap places, columns and pairs.
+
+- `python3 _extensions/choice-exercise/convert-quizdown.py PATH` turns quizdown questions into multiple choice exercises, and its lists to put in order into `{.order-exercise}` blocks. Without `--write` it only reports. Questions without a right option stay as they are, and so do lists with a table in the question, a step that holds a picture, a link or a code block, or an HTML comment over several lines that shares a line with text. The report names them, every quizdown block or notebook that the script does not read, settings it drops, such as `nQuestions`, text below the options, which becomes the explanation, and text that Quarto reads in another way than quizdown, such as `--` or `&lt;` in code. Each line gives the new label of the question. If the script is stopped, every page holds either its old or its new text.
+
+- A course with a bibliography no longer gets two citation warnings on each page from the package's own list of JSXGraph files.
+
+- The examples page has a tab **Multiple choice** with four questions about linear algebra and calculus. The documentation has a section on multiple choice: when to use it, how to write options and notes, what students and the AI see, and how to come from quizdown. The source shown under an example now has a longer fence when the example holds a code block, so that the copied text works.
+
+- The documentation now says that the build also warns about a misspelled option of a STACK card, and about a misspelled key under `py-exercise:`, `stack:` or `pyodide:`.
+
+- Quarto boards, STACK boards and the exam asset bundle now use JSXGraph 1.14.4. The package pins jsxgraph-quarto `7a6cc35`, ctm-stack `ae4fc32` and math-exercise `fa6106d`. The package test checks the rendered board URLs and compares both installed copies of the script and stylesheet with their npm file hashes.
 
 - Question numbers wrap to fit the space available. Grey means untried, red means zero credit, yellow means partial credit and green means full credit. A dark line shows the fraction earned on a partially correct answer. This update includes ctm-libs `926a431`.
 

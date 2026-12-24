@@ -52,7 +52,7 @@ Tables of options, languages, titles and versions come from the installed packag
 
 | Table | Comes from |
 |---|---|
-| Options of math exercises, Python exercises, STACK cards and AI feedback | The `options.yml` of math-exercise, py-exercise, ctm-stack and ctm-libs |
+| Options of math exercises, Python exercises, multiple choice, STACK cards and AI feedback | The `options.yml` of math-exercise, py-exercise, choice-exercise, ctm-stack and ctm-libs |
 | Options of Python cells (`explore-options`) | `docs/draft/_tools/options/pyodide-interaktiv.yml` |
 | The page-wide settings table | The `options.yml` of ctm-libs |
 | The overview of every setting (`settings-overview`) | The `options.yml` files and the cell options of each part |
@@ -62,9 +62,9 @@ Tables of options, languages, titles and versions come from the installed packag
 | Package version, components and the versions-and-sources table | `.private-extensions/resolved-repos.json` and the pin files of the installed package |
 | Exit codes of `migrate-project.py` | A list in `generate.py` that a test compares with the script |
 
-To document a new option, declare it in the part's `options.yml`: its `key`, `where` (`cell`, or `settings` with a `section`), `type`, `description` and `example`. Then re-pin the part. The table follows on the next build.
+To document a new option, declare it in the part's `options.yml`: its `key`, `where` (`cell`, or `settings` with a `section`), `type`, `description` and `example`. Then re-pin the part. The table follows on the next build. choice-exercise is in this repository, so it needs no re-pin.
 
-The tests keep the files and the code in step, both ways. An option that the code reads and the file lacks fails the build. So does an option in the file that no code reads. For a `choice` option, the allowed values and a literal default must match the code. The checker is `options_drift.py`. Each of the four parts that declare options carries an identical copy, and so does `docs/draft/_tools`. `tools/ci/check-options-drift-copies.py` fails when the copies differ. Change one copy and you change all five.
+The tests keep the files and the code in step, both ways. An option that the code reads and the file lacks fails the build. So does an option in the file that no code reads. For a `choice` option, the allowed values and a literal default must match the code. The checker is `options_drift.py`. ctm-libs, math-exercise, py-exercise and ctm-stack each carry an identical copy, and so does `docs/draft/_tools`. The test of choice-exercise uses that last copy. `tools/ci/check-options-drift-copies.py` fails when the copies differ. Change one copy and you change all five.
 
 A clean checkout has no `_generated/`, but `quarto add` reads every page and fails on a missing include. `build.py` writes a placeholder for each missing table first. `generate.py` then replaces them, and a placeholder left over stops the build.
 
@@ -74,7 +74,7 @@ Every live example is a file, `docs/draft/_examples/<section>-NAME.qmd`, that a 
 
 A filter, `docs/draft/_filters/example-source.lua`, shows the exact source under each live example. It runs before the package's filters, so it sees the block as the author wrote it.
 
-- **A block shows itself.** A `.math-exercise`, `.py-exercise`, `.stack-question`, `.jsxgraph` or `pyodide-python` block gets a panel with its own source, in the form it was written. The panel has a copy button.
+- **A block shows itself.** A `.math-exercise`, `.py-exercise`, `.choice-exercise`, `.stack-question`, `.jsxgraph` or `pyodide-python` block gets a panel with its own source, in the form it was written. The panel has a copy button.
 - **A whole example shows its file.** If the example holds more than the block, such as a hint, a solution, task text, context, tabs or a board, wrap it:
 
   ````markdown
@@ -92,9 +92,9 @@ Each panel has the class `ai-feedback-ignore`, so its source never reaches the c
 Keep these rules too:
 
 - A panel pasted into a fresh project with only the package installed renders and behaves the same. If a reader must also save a file or add a line to the page header, say so right above the example.
-- Use the dot form, `{.math-exercise}` and `{.py-exercise}`.
+- Use the dot form, `{.math-exercise}`, `{.py-exercise}` and `{.choice-exercise}`.
 - Prefix every label with its section, such as `py-total-loop`, so that two pasted examples never clash.
-- Write tests with the right answer and at least one mistake that students really make, with `raw("...")`.
+- Write tests with the right answer and at least one mistake that students really make, with `raw("...")`. A multiple choice question has no tests. Write a note on every wrong option instead.
 - `#| task:` is read by the AI only. Students never see it. Write the task as plain text above the exercise.
 
 ## Renew the approvals of the STACK cards {#renew-the-approvals-of-the-stack-cards}

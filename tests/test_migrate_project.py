@@ -25,7 +25,9 @@ spec = importlib.util.spec_from_file_location('migrate_project', SCRIPT)
 migrate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(migrate)
 
-PACKAGE_FOLDERS = ['ctm-assessment', 'ctm-libs', 'ctm-checkers', 'ctm-stack', 'jsxgraph', 'math-exercise', 'py-exercise', 'pyodide-interaktiv']
+PACKAGE_FOLDERS = ['ctm-assessment', 'choice-exercise', 'ctm-libs', 'ctm-checkers', 'ctm-stack', 'jsxgraph', 'math-exercise', 'py-exercise', 'pyodide-interaktiv']
+# ctm-assessment holds choice-exercise too; every other folder is a repository of its own.
+REPOSITORIES = {name: [name] for name in PACKAGE_FOLDERS if name != 'choice-exercise'} | {'ctm-assessment': ['ctm-assessment', 'choice-exercise']}
 OLD_FOLDERS = ['Erasmus-CTM/ctm-libs', 'Erasmus-CTM/ai-feedback', 'Erasmus-CTM/math-exercise', 'Erasmus-CTM/py-exercise',
                'Erasmus-CTM/pyodide-interaktiv', 'jsxgraph/jsxgraph']
 
@@ -49,7 +51,7 @@ def make_project(root, legacy=True, package=True):
     if package:
         for name in PACKAGE_FOLDERS:
             extension(extensions / name, name, '2.0.0')
-        record = {'version': '0.13.0', 'repositories': {name: {'repository': 'x/' + name, 'extensions': [name]} for name in PACKAGE_FOLDERS}}
+        record = {'version': '0.13.0', 'repositories': {name: {'repository': 'x/' + name, 'extensions': folders} for name, folders in REPOSITORIES.items()}}
         write(extensions / 'ctm-assessment' / 'resolved-repos.json', json.dumps(record))
     if legacy:
         for folder in OLD_FOLDERS:
@@ -126,6 +128,20 @@ class Moves(unittest.TestCase):
         self.assertIn('--undo', out)
         self.assertNotIn('cp -a', out)
         self.assertIn(backup.name, out)
+
+    def test_a_choice_exercise_under_an_owner_folder_moves_and_a_quizdown_next_to_it_stays(self):
+        # `quarto add Erasmus-CTM/ctm-assessment` (the repository, not the archive) leaves such a copy.
+        extension(self.root / '_extensions/Erasmus-CTM/choice-exercise', 'choice-exercise', '0.1.0')
+        write(self.root / 'page.qmd', '---\ntitle: T\nfilters:\n  - Erasmus-CTM/choice-exercise\n  - quizdown\n---\n\nText.\n')
+        self.assertEqual(run(self.root, '--check')[0], 1)
+        code, out, err = run(self.root)
+        self.assertEqual((code, err), (0, ''), out)
+        backup, = backups(self.root)
+        self.assertTrue((backup / 'files/_extensions/Erasmus-CTM/choice-exercise/_extension.yml').is_file())
+        self.assertFalse((self.root / '_extensions/Erasmus-CTM/choice-exercise').exists())
+        self.assertTrue((self.root / '_extensions/choice-exercise/_extension.yml').is_file(), 'the folder of the package')
+        self.assertTrue((self.root / '_extensions/parmsam/quizdown/_extension.yml').is_file())
+        self.assertEqual((self.root / 'page.qmd').read_text(), '---\ntitle: T\nfilters:\n  - choice-exercise\n  - quizdown\n---\n\nText.\n')
 
     def test_the_packages_own_folders_and_other_extensions_stay(self):
         before = snapshot(self.root)

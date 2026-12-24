@@ -33,7 +33,7 @@ Check yours with `quarto --version` and [install a newer one](https://quarto.org
 **The page shows plain code, or Quarto prints "Starting python3 kernel".** Quarto did not
 leave the exercise to CTM Assessment. Check two things:
 
-- The exercise starts with a dot, as in `{.math-exercise}` or `{.py-exercise}`. The older form without the dot needs `engine: markdown` in the page header on Quarto newer than 1.8.
+- The exercise starts with a dot, as in `{.math-exercise}`, `{.py-exercise}` or `{.choice-exercise}`. The older form without the dot needs `engine: markdown` in the page header on Quarto newer than 1.8.
 - The page or `_quarto.yml` has `filters: [ctm-assessment]`.
 
 Adding `engine: markdown` to the page header always tells Quarto not to start Jupyter. Every page of this documentation has it.
@@ -78,7 +78,7 @@ Every exercise needs its own `#| label:`. What happens when two share one depend
 
 - **Math exercises.** The render stops with "duplicate question id". Change one label.
 - **STACK cards.** The render stops with "duplicate STACK label".
-- **Python exercises and other kinds.** The render goes on and prints a warning that says "not saved". Students' answers on those exercises are not saved. Change one label.
+- **Python exercises, multiple choice and other kinds.** The render goes on and prints a warning that says "not saved". Students' answers on those exercises are not saved. Change one label.
 - **Different generated math exercises or STACK cards anywhere in a project.** The message "is used by more than one question" names both places, on the same page or on different pages. Change one label. [Choose the label of a generated exercise](../math/variants.qmd#choose-the-label-of-a-generated-exercise) says why and how to keep the approvals.
 
 Start every label with a word for the page, such as `week3-tax`, so that two pages never clash.

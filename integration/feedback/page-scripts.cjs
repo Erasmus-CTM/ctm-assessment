@@ -9,10 +9,12 @@ const path = require('node:path');
 // Dependencies of ctm-libs (feedback, runtime, catalogues) and of the components
 // (math-exercise with ctm-checkers' page script, from math-exercise 0.11).
 const FEEDBACK = ['ai-feedback'];
-const LIBRARY = ['ctm-layout', 'ctm-locale-ui', 'ai-feedback', 'ctm-runtime', 'ctm-locale', 'ctm-locale-math-exercise', 'ctm-locale-py-exercise'];
+const LIBRARY = ['ctm-layout', 'ctm-locale-ui', 'ai-feedback', 'ctm-runtime', 'ctm-locale', 'ctm-locale-math-exercise', 'ctm-locale-py-exercise', 'ctm-locale-choice-exercise'];
 // These are actual rendered HTML dependencies used by the shared pool chooser.
 // run() still executes only matching page tags, in document order.
 const MATH = [...LIBRARY, 'ctm-layout', 'ctm-locale-ui', 'ctm-store', 'ctm-variants', 'ctm-matrix-input', 'ctm-checkers', 'math-exercise'];
+// A choice-exercise question needs no Python: feedback, catalogues, saved answers and its own script.
+const CHOICE = [...LIBRARY, 'ctm-store', 'ctm-reveal', 'choice-exercise'];
 // Inline configuration written by ctm-libs and the components.
 const CONFIG = /^\s*window\.(__aiFeedbackPolicies|__aiFeedbackConfig|__mathExerciseConfig|__pyExerciseConfig) =/;
 
@@ -70,4 +72,4 @@ function atLeast(extensionsDir, name, major, minor) {
   const [a, b] = extensionVersion(extensionsDir, name);
   return a > major || (a === major && b >= minor);
 }
-module.exports = {FEEDBACK, LIBRARY, MATH, CONFIG, dependency, scriptsOf, run, extensionVersion, atLeast};
+module.exports = {FEEDBACK, LIBRARY, MATH, CHOICE, CONFIG, dependency, scriptsOf, run, extensionVersion, atLeast};

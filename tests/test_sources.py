@@ -250,6 +250,8 @@ class SourceSelection(unittest.TestCase):
         self.assertEqual(folders['jsxgraph'], ['jsxgraph'])
         self.assertEqual(folders['math-exercise'], ['math-exercise'])
         self.assertEqual(folders['ctm-checkers'], ['ctm-checkers'])
+        # choice-exercise lives in this repository. The package's own folder stays the first (main) one.
+        self.assertEqual(folders['ctm-assessment'], ['ctm-assessment', 'choice-exercise'])
         clash = {'repositories': {'a': {'extensions': ['x', 'y']}, 'b': {'extension': 'y'}}}
         with self.assertRaisesRegex(SystemExit, 'both own the extension folder y'):
             builder.extension_folders(clash)
@@ -325,7 +327,7 @@ class SharedFiles(unittest.TestCase):
         self.folders = builder.extension_folders(self.config)
         self.sources = {'ctm-libs': libs}
         self.hashes = {folder: {'_extension.yml': 'x'} for folders in self.folders.values() for folder in folders}
-        for name in ('math-exercise', 'py-exercise', 'pyodide-interaktiv', 'ctm-stack'):
+        for name in ('math-exercise', 'py-exercise', 'pyodide-interaktiv', 'ctm-stack', 'choice-exercise'):
             self.hashes[name]['ctm-bootstrap.lua'] = self.digest
 
     def check(self, pinned_libs=None):
@@ -376,6 +378,21 @@ class SharedFiles(unittest.TestCase):
         del self.hashes['ctm-stack']['ctm-bootstrap.lua']
         with self.assertRaisesRegex(SystemExit, r'ctm-stack/ctm-bootstrap.lua=missing'):
             self.check()
+
+    def test_a_component_in_this_repository_needs_the_bootstrap_too(self):
+        # choice-exercise is a second folder of ctm-assessment, not a repository of repos.json.
+        self.assertNotIn('choice-exercise', self.config['repositories'])
+        self.hashes['choice-exercise']['ctm-bootstrap.lua'] = 'f' * 64
+        with self.assertRaisesRegex(SystemExit, r'choice-exercise/ctm-bootstrap.lua=ffffffffffff'):
+            self.check()
+        del self.hashes['choice-exercise']['ctm-bootstrap.lua']
+        with self.assertRaisesRegex(SystemExit, r'choice-exercise/ctm-bootstrap.lua=missing'):
+            self.check()
+
+    def test_every_component_that_needs_the_bootstrap_is_packaged(self):
+        # check_shared_files passes over a folder that no repository owns: a renamed one would go unchecked.
+        packaged = {folder for folders in self.folders.values() for folder in folders}
+        self.assertEqual(set(builder.BOOTSTRAP_COMPONENTS) - packaged, set())
 
     def test_retired_copies_fail_everywhere(self):
         for name, path in (('math-exercise', 'feedback-loader.lua'), ('py-exercise', 'shared/pyodide-runtime.js'),

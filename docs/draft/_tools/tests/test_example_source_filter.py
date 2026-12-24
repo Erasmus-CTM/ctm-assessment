@@ -43,6 +43,18 @@ Q: Add 1+2.
 Name: demo
 ```
 
+````{.choice-exercise}
+#| label: code-inside
+What does it print?
+
+```python
+print(1)
+```
+
+1. [x] One
+2. [ ] Two
+````
+
 {{< include _examples/activity.qmd >}}
 
 ::: {.example-file src="_examples/activity.qmd" lang="markdown"}
@@ -85,9 +97,9 @@ class ExampleSourceFilter(unittest.TestCase):
         return re.findall(r'<div class="example-source[^"]*">', self.html)
 
     def test_each_live_block_gets_a_source_and_plain_code_does_not(self):
-        # math-exercise, stack-question and the two example files (the activity's file and the policy): four.
+        # math-exercise, stack-question, choice-exercise and the two example files (the activity's file and the policy): five.
         # The py-exercise inside the activity gets none of its own: the activity's file is its source.
-        self.assertEqual(len(self.sources()), 4, 'math, stack, activity file, policy file')
+        self.assertEqual(len(self.sources()), 5, 'math, stack, choice, activity file, policy file')
 
     def test_the_source_is_copyable_text_of_the_block(self):
         text = re.sub(r'<[^>]+>', '', self.html)
@@ -95,14 +107,18 @@ class ExampleSourceFilter(unittest.TestCase):
         self.assertIn('mode: demo', text)
         self.assertIn('File policy.yml', text)
 
+    def test_a_block_that_holds_a_code_block_keeps_a_longer_fence(self):
+        text = html.unescape(re.sub(r'<[^>]+>', '', self.html))
+        self.assertIn('````{.choice-exercise}\n#| label: code-inside\nWhat does it print?\n\n```python\nprint(1)\n```\n\n1. [x] One\n2. [ ] Two\n````', text)
+
     def test_a_markdown_file_is_labelled_as_an_example_and_a_yaml_file_by_its_name(self):
         text = re.sub(r'<[^>]+>', '', self.html)
         self.assertNotIn('File activity.qmd', text)
         self.assertIn('File policy.yml', text)
 
     def test_plain_code_gets_no_source_block(self):
-        # The math exercise, the stack question and the markdown file of the activity.
-        self.assertEqual(self.html.count('Copy it into your own page.'), 3)
+        # The math exercise, the stack question, the choice exercise and the markdown file of the activity.
+        self.assertEqual(self.html.count('Copy it into your own page.'), 4)
         self.assertEqual(re.sub(r'<[^>]+>', '', self.html).count('plain = 1'), 1)
 
     def shown(self, name):

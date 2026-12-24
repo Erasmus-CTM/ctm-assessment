@@ -21,7 +21,7 @@ A **policy** is a named set of instructions for the help. It says how long the a
      policy-files: feedback/ask-first.yml
    ```
 
-3. **Choose it.** Use `feedback-policy="ask-first"` on a writing activity, or `#| feedback-policy: ask-first` in a math or Python exercise. To use one policy for the whole page, write `policy: ask-first` under `ai-feedback:`.
+3. **Choose it.** Use `feedback-policy="ask-first"` on a writing activity, or `#| feedback-policy: ask-first` in a math exercise, a Python exercise or a multiple choice question. To use one policy for the whole page, write `policy: ask-first` under `ai-feedback:`.
 
 Paths start at the project folder. Select a named policy to use it.
 Settings under `exercises:` in the file apply automatically to matching labels.
@@ -41,10 +41,12 @@ Settings under `exercises:` in the file apply automatically to matching labels.
 - Editing the answer does not change the step. The next press gives the next step.
 - **Check** in math, STACK or Python and **Run** in a Python editor start the steps again.
   Add `reset-on-run: false` to the policy to keep the place.
+- **Check** in multiple choice keeps the place, unless your policy has `reset-on-run: true`. The right answer comes only after a hint about the same choice.
 - A request that fails or is cancelled does not use up a step.
 - Writing activities and `py-exercise` exercises have no steps by default. Every press gives one full review.
 - Math exercises and STACK cards start with a question, then an idea, a method and a worked solution.
   Python editor cells have three steps and stop before finished code.
+- Multiple choice questions start with a question about the student's reason, then an idea, a test to try and the right answer. See [AI feedback on a choice](../choice/ai-feedback.qmd#the-four-steps).
 - Write `steps: []` in a policy to turn the steps off.
 
 ### Stop before the answer
@@ -128,7 +130,7 @@ ai-feedback:
     math-exercise: guiding-question
 ```
 
-The components are `plain-text`, `math-exercise`, `py-exercise`, `pyodide-interaktiv` and `stack`.
+The components are `plain-text`, `math-exercise`, `py-exercise`, `choice-exercise`, `pyodide-interaktiv` and `stack`.
 
 ### Choose where to set it
 

@@ -18,8 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / 'integration' / 'feedback'
 # The components share one copy of ctm-libs' bootstrap (the file that finds
 # ctm-libs); each must equal the canonical copy in the ctm-libs repository.
+# These extension folders must have one, whichever repository owns them
+# (choice-exercise lives in this repository).
 BOOTSTRAP = 'ctm-bootstrap.lua'
-BOOTSTRAP_COMPONENTS = ('math-exercise', 'py-exercise', 'pyodide-interaktiv', 'ctm-stack')
+BOOTSTRAP_COMPONENTS = ('math-exercise', 'py-exercise', 'pyodide-interaktiv', 'ctm-stack', 'choice-exercise')
 # Copies that moved into ctm-libs in consolidation step 1; pyodide-interaktiv
 # dropped its loader with 1.9 (step 3), so no component keeps one.
 RETIRED_COPIES = ('feedback-loader.lua', 'shared/pyodide-runtime.js')
@@ -31,6 +33,13 @@ LEGACY_AI_FEEDBACK = ('Erasmus-CTM/ctm-libs', '79103a6a829b9c5cf62f645857ca7f833
 def run(args, cwd=None, env=None):
     print('+ ' + ' '.join(map(str, args)), flush=True)
     subprocess.run(list(map(str, args)), cwd=cwd, env=env, check=True)
+
+
+def run_outside(args, env):
+    """Runs a test command of this repository with a temporary folder outside it: Quarto skips a
+    fixture project nested under the hidden workspace and can select the examples website above it."""
+    with tempfile.TemporaryDirectory(prefix='ctm-package-tests-') as temp:
+        run(args, cwd=ROOT, env=dict(env, TMPDIR=temp, TEMP=temp, TMP=temp))
 
 
 def git(path, *args):
@@ -285,10 +294,10 @@ def check_shared_files(config, sources, extensions, hashes, pinned_libs=None):
             for path, digest in hashes[folder].items():
                 if Path(path).name == BOOTSTRAP:
                     digests[f'{folder}/{path}'] = digest
-    for name in BOOTSTRAP_COMPONENTS:
-        if name not in config['repositories']:
-            continue
-        digests.setdefault(f'{extensions[name][0]}/{BOOTSTRAP}', None)
+    packaged = {folder for folders in extensions.values() for folder in folders}
+    for folder in BOOTSTRAP_COMPONENTS:
+        if folder in packaged:
+            digests.setdefault(f'{folder}/{BOOTSTRAP}', None)
     differ = {path: digest for path, digest in digests.items() if digest not in accepted}
     if differ:
         raise SystemExit(f'Copies of {BOOTSTRAP} must equal ctm-libs\' bootstrap/{BOOTSTRAP} ({expected[:12]}'
@@ -403,10 +412,11 @@ EXTRA_LICENCE_TEXTS = (
 
 
 def ship_licence_notices(extensions_root, sources, extensions, hashes):
-    """Licence notices travel with the package (`quarto add` installs only _extensions/): each repository's
-    licence, and its NOTICE, when its main extension folder has none of its own (the package's own NOTICE
-    included), in ctm-assessment/licenses/. A ctm-libs without the licence text of coi-serviceworker.js gets the copy
-    that integration/assets-licences/ keeps."""
+    """Licence notices travel with the package (`quarto add` installs only _extensions/), in ctm-assessment/licenses/:
+    for every extension folder without a licence of its own the licence of its repository (`<folder>.txt`), and each
+    repository's NOTICE (`<repository>-NOTICE.txt`, once) when one of its folders has none (the package's own NOTICE
+    included). A ctm-libs without the licence text of coi-serviceworker.js gets the copy that
+    integration/assets-licences/ keeps."""
     notices = extensions_root / 'ctm-assessment' / 'licenses'
 
     def add(source_file, name):
@@ -415,13 +425,15 @@ def ship_licence_notices(extensions_root, sources, extensions, hashes):
         hashes['ctm-assessment'][f'licenses/{name}'] = hashlib.sha256((notices / name).read_bytes()).hexdigest()
 
     for name, source in sources.items():
-        own = [p for p in (extensions_root / extensions[name][0]).iterdir() if p.is_file()]
-        if not any(p.name.upper().startswith(('LICENSE', 'COPYING')) for p in own):
+        own = {folder: [p.name.upper() for p in (extensions_root / folder).iterdir() if p.is_file()] for folder in extensions[name]}
+        for folder, files in own.items():
+            if any(file.startswith(('LICENSE', 'COPYING')) for file in files):
+                continue
             found = sorted(p for p in source.iterdir() if p.is_file() and p.name.upper().startswith(('LICENSE', 'COPYING')))
             if not found:
                 raise SystemExit(f'{name} has no licence file to ship with the package.')
-            add(found[0], f'{name}.txt')
-        if not any(p.name.upper().startswith('NOTICE') for p in own) and (source / 'NOTICE').is_file():
+            add(found[0], f'{folder}.txt')
+        if (source / 'NOTICE').is_file() and not all(any(file.startswith('NOTICE') for file in files) for files in own.values()):
             add(source / 'NOTICE', f'{name}-NOTICE.txt')
     libs = extensions_root / 'ctm-libs'
     texts = None
@@ -711,18 +723,14 @@ def main():
         if args.test:
             legacy = snapshot(*LEGACY_AI_FEEDBACK, cache)
             env['CTM_LEGACY_AI_FEEDBACK'] = str(legacy / '_extensions' / 'ai-feedback')
-            # Quarto skips a fixture project nested under the hidden workspace
-            # and can select the examples website above it instead.
-            with tempfile.TemporaryDirectory(prefix='ctm-package-tests-') as temp:
-                run(['python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'],
-                    cwd=ROOT, env=dict(env, TMPDIR=temp, TEMP=temp, TMP=temp))
+            run_outside(['python', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'], env)
+            run_outside(['npm', 'test'], env)
             run(['python', ROOT / 'scripts/test-package.py', archive, archive_zip], env=env)
             run(['python', sources['ctm-libs'] / 'scripts/sync-feedback-defaults.py', '--check'], env=env)
             run(['python', sources['ctm-libs'] / 'scripts/check-locales.py'], env=env)
             # The packaged ctm-checkers folder (wheel and page script) is the one
             # its source builds.
             run(['python', sources['ctm-checkers'] / 'tools/build.py', '--check'], env=env)
-            run(['npm', 'test'], cwd=ROOT, env=env)
             env['JSXGRAPH_EXTENSION'] = str(site / '_extensions' / 'jsxgraph')
             # The components' tests render single files in temporary folders, and
             # a single file finds CTM Assessment in the _extensions of any folder
@@ -743,9 +751,9 @@ def main():
                 run(['python', '-m', 'unittest', 'discover', '-s', 'tests'], cwd=sources['py-exercise'], env=component_env)
             finally:
                 shutil.rmtree(component_tmp, ignore_errors=True)
-            run(['npm', 'run', 'test:integration'], cwd=ROOT, env=env)
+            run_outside(['npm', 'run', 'test:integration'], env)
         if args.browser:
-            run(['npm', 'run', 'test:browser'], cwd=ROOT, env=env)
+            run_outside(['npm', 'run', 'test:browser'], env)
     print('Common page:', site / '_site' / 'example.html')
     print('Revision and file record:', workspace / 'resolved-repos.json')
     print('Serve with: python -m http.server 8000 --directory ' + str(site / '_site'))

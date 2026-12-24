@@ -17,8 +17,9 @@ let browser;
 const checks=[], errors=[];
 let active;
 function cell(page,id){return page.locator('[data-ctm-component="math-exercise"][data-ctm-id="'+id+'"]');}
+const choice=page=>page.locator('[data-ctm-component="choice-exercise"][data-ctm-id="store-choice"]');
 const quiz=page=>page.locator('[data-ctm-quiz="mixed"] .ctm-progress');
-const pagePanel=page=>page.locator('.ctm-progress-page .ctm-progress');
+const pagePanel=page=>page.locator('.ctm-progress.ctm-progress-page');
 async function context(extra) {
   const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
   await ctx.addInitScript(instrument);
@@ -39,7 +40,7 @@ async function goto(page,name='index.html'){
   await ready(page,name);
 }
 async function ready(page,name='index.html'){
-  await page.locator('.ctm-save-bar').waitFor({state:'visible'});
+  await page.locator('.ctm-save-bar').waitFor({state:'attached'}); // it is in the settings dialog
   await page.waitForFunction(()=>window.CTMStore && window.__storeEntries.some(e=>e.options.component==='math-exercise'));
   if(name==='index.html') await page.waitForFunction(()=>
     window.__storeEntries.some(e=>e.options.component==='py-exercise') &&
@@ -307,6 +308,51 @@ try {
     await assertRecordMissing(b,'store-second');await assertRecordMissing(a,'store-scalar');
     checks.push('page/course clear across two actual tabs cancels pending writes and preserves the other page until course clear');
     await noRestorePython(a);await noRestorePython(b);
+    await ctx.close();
+  }
+  // A multiple choice question, graded by its own Check button: no Python is involved.
+  {
+    const ctx=await context(), page=await open(ctx,'second.html'), q=choice(page);
+    const box=name=>q.getByRole('checkbox',{name,exact:true});
+    const order=()=>q.locator('.choice-exercise-text').allInnerTexts();
+    const picked=()=>q.locator('input:checked').evaluateAll(inputs=>inputs.map(input=>input.closest('label').innerText.trim()).sort());
+    const verdict=()=>q.locator('.choice-exercise-verdict').getAttribute('data-state');
+    const asked=await order();
+    assert.equal(await pagePanel(page).locator('button').count(),2);
+    await box('two').check();await box('four').check();
+    await q.locator('.choice-exercise-check').click();
+    assert.equal(await verdict(),'wrong');
+    assert.deepEqual(await q.locator('.choice-exercise-shown-note').allInnerTexts(),['Four is two times two.']);
+    await box('four').uncheck();
+    await q.locator('.choice-exercise-check').click();
+    assert.equal(await verdict(),'partial');
+    await q.locator('textarea').fill('stored reason');
+    await saved(page,'store-choice',record=>record.inputs.reason==='stored reason' && record.result.score===0.5);
+    assert.equal(await pagePanel(page).locator('.ctm-progress-total').innerText(),'0.5 of 2');
+    await goto(page,'second.html');
+    assert.deepEqual(await order(),asked,'each student keeps one order');
+    assert.deepEqual(await picked(),['two']);
+    assert.equal(await q.locator('textarea').inputValue(),'stored reason');
+    assert.equal(await verdict(),null,'a restored answer is not checked by itself');
+    assert.match(await q.locator('.choice-exercise-saved').innerText(),/50/);
+    assert.equal(await pagePanel(page).locator('.ctm-progress-total').innerText(),'0.5 of 2');
+    checks.push('a multiple choice question restores its answer, reason, result and order of options');
+
+    roots.course=path.join(root,'after','_site');
+    await goto(page,'second.html');
+    assert.deepEqual(await picked(),[]);
+    const old=await showSaved(q.locator('.choice-exercise-saved details'));
+    assert.match(old,/two/);assert.match(old,/stored reason/);
+    assert.equal(await pagePanel(page).locator('.ctm-progress-outdated').count(),1);
+    checks.push('a changed multiple choice question offers its old answer read-only');
+    roots.course=path.join(root,'before','_site');
+    await goto(page,'second.html');
+    assert.deepEqual(await picked(),['two'],'an answer that nobody replaced belongs to its question again');
+    await q.locator('.choice-exercise-clear').click();
+    await assertRecordMissing(page,'store-choice');
+    assert.deepEqual(await picked(),[]);
+    assert.equal(await q.locator('textarea').inputValue(),'');
+    await noRestorePython(page);
     await ctx.close();
   }
   assert.deepEqual(errors,[],'actual rendered pages have no uncaught errors');

@@ -158,4 +158,4 @@ Give every exercise on a page its own `#| label:`. Two math exercises or two STA
 ## What to do next
 
 - Put your course into a [course repository](course-repo.qmd) so that others can edit it and GitHub publishes it.
-- Learn more about [math checks](../math/index.qmd), [Python exercises](../python/index.qmd), [AI feedback](../feedback/index.qmd) or [STACK questions](../stack/index.qmd).
+- Learn more about [math checks](../math/index.qmd), [Python exercises](../python/index.qmd), [multiple choice](../choice/index.qmd), [AI feedback](../feedback/index.qmd) or [STACK questions](../stack/index.qmd).

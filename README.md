@@ -2,7 +2,7 @@
 
 New documentation (draft): [https://erasmus-ctm.github.io/ctm-assessment/docs/](https://erasmus-ctm.github.io/ctm-assessment/docs/)
 
-Bring writing, mathematics, Python and interactive diagrams together on a Quarto page. Students can try an idea, check their work and ask for help while staying close to your explanation.
+Bring writing, mathematics, Python, multiple choice and interactive diagrams together on a Quarto page. Students can try an idea, check their work and ask for help while staying close to your explanation.
 
 [Try the activities](https://erasmus-ctm.github.io/ctm-assessment/example.html) · [Authoring guide](docs/authoring.md)
 
@@ -17,6 +17,7 @@ Choose one small learning goal. Start with an example that comes close, replace 
 - Pair a diagram with a mathematics question or a language activity.
 - Reuse STACK questions from Moodle, checked in the browser by Maxima.
 - Let students complete a short Python function and check it themselves.
+- Ask which method fits before students calculate. Each wrong choice shows a [note you wrote](docs/draft/choice/options-and-notes.qmd). You can [bring quizdown questions along](docs/draft/choice/quizdown.qmd).
 - Compare a gentle hint with a worked explanation of the same problem.
 - Give feedback using the terminology and methods taught in your course.
 

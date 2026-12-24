@@ -23,6 +23,7 @@ local function policySummaryTarget(source)
   local function opens(name) return opening:find('{'..name..'}',1,true) or opening:find('%.'..name:gsub('%-','%%-')..'[%s}]') end
   if opens('math-exercise') then integration='math-exercise'
   elseif opens('py-exercise') then integration='py-exercise'
+  elseif opens('choice-exercise') then integration='choice-exercise'
   elseif opens('pyodide-python') then integration='pyodide-interaktiv' end
   local id=source:match('#|%s*label:%s*([^\n]+)') or source:match('{[^}]*#([%w_%-]+)') or ''
   local name=source:match('#|%s*feedback%-policy:%s*([^\n]+)') or source:match('feedback%-policy="([^"]+)"') or ''
@@ -129,9 +130,9 @@ end
 local function code(el)
   if not quarto.doc.is_format('html') then return end
   local opening
-  -- The panel shows the opening the author wrote: `{.math-exercise}` / `{.py-exercise}` (dot form, with whatever else is on the fence
+  -- The panel shows the opening the author wrote: `{.math-exercise}`, `{.py-exercise}` or `{.choice-exercise}` (dot form, with whatever else is on the fence
   -- line) or the older `{math-exercise}`. Pyodide cells likewise show `{.pyodide-python}` or the older `{pyodide-python}`.
-  for _, name in ipairs({'math-exercise','py-exercise','pyodide-python'}) do
+  for _, name in ipairs({'math-exercise','py-exercise','choice-exercise','pyodide-python'}) do
     if el.classes:includes('{'..name..'}') then opening='{'..name..'}'
     elseif el.classes:includes(name) then opening=fenceOpening(el) end
   end
@@ -144,7 +145,11 @@ local function code(el)
     opening='{'..table.concat(args,' ')..'}'
   end
   if not opening then return end
-  local source='```'..opening..'\n'..el.text..'\n```'
+  -- A question can hold a code block of its own, so the fence is longer than every run of backticks in the text.
+  local longest=2
+  for ticks in el.text:gmatch('`+') do longest=math.max(longest,#ticks) end
+  local fence=('`'):rep(longest+1)
+  local source=fence..opening..'\n'..el.text..'\n'..fence
   return {el,jsx and panel(nil,{source}) or panel(source)}
 end
 local function splitDiagrams(source)

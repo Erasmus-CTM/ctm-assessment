@@ -1,0 +1,7 @@
+title: choice-exercise
+author: CTM team
+version: 0.1.0
+quarto-required: ">=1.8.27"
+contributes:
+  filters:
+    - choice-exercise.lua

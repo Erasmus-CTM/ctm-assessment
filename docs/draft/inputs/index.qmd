@@ -6,10 +6,11 @@ engine: markdown
 
 Most exercises ask for one typed answer. These inputs ask for more.
 Each one works inside a [math exercise](../math/index.qmd). The first three also work in a [STACK question](../stack/index.qmd).
+To let students choose between options, write a [multiple choice question](../choice/index.qmd).
 
 | Students... | Read |
 |---|---|
-| Put the steps of a proof in order, sort items into columns or match pairs | [Drag-and-drop answers](drag-and-drop.qmd) |
+| Put steps in order, sort items into columns or match pairs | [Drag-and-drop answers](drag-and-drop.qmd) |
 | Fill in a matrix, or choose how many rows and columns it has | [Matrix answers](matrices.qmd) |
 | Write an argument line by line, and the page checks each step | [Equivalence reasoning](equivalence-reasoning.qmd) |
 | Draw a graph with points and edges | [Graph editor](graphs.qmd) |

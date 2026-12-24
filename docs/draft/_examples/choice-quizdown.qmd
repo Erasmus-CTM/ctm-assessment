@@ -1,0 +1,22 @@
+```{.choice-exercise}
+#| label: energy-1
+# A block slides down a slope without friction. What happens to the sum of its kinetic and potential energy?
+
+> Which forces do work on the block?
+
+1. [ ] It grows, because the block gets faster.
+    > What happens to the height of the block at the same time?
+1. [x] It stays the same.
+1. [ ] It shrinks, because the block gets lower.
+    > What happens to the speed of the block at the same time?
+```
+
+```{.choice-exercise}
+#| label: energy-2
+# Which of these are units of energy?
+
+- [x] joule
+- [ ] watt
+    > Your electricity bill does not count watts alone. What are they multiplied by?
+- [x] kilowatt-hour
+```

@@ -92,7 +92,8 @@ def check_jsxgraph(extensions, html):
 # Cacheable files (D1): ctm-libs' runtime, catalogues and feedback, the components' own scripts.
 SCRIPTS = [('ai-feedback', 'feedback-core.js'), ('ai-feedback', 'feedback-dom.js'), ('ai-feedback', 'ai-feedback.js'),
            ('ctm-runtime', 'pyodide-runtime.js'), ('ctm-locale', 'ctm-locale.js'), ('ctm-locale-math-exercise', 'math-exercise.js'),
-           ('ctm-locale-py-exercise', 'py-exercise.js'), ('math-exercise', 'math-exercise.js'), ('py-exercise', 'py-exercise.js')]
+           ('ctm-locale-py-exercise', 'py-exercise.js'), ('math-exercise', 'math-exercise.js'), ('py-exercise', 'py-exercise.js'),
+           ('ctm-locale-choice-exercise', 'choice-exercise.js'), ('choice-exercise', 'choice-exercise.js')]
 
 with tempfile.TemporaryDirectory(prefix='ctm-install-', dir=archive.parent) as temp:
     course = Path(temp)
@@ -105,6 +106,9 @@ with tempfile.TemporaryDirectory(prefix='ctm-install-', dir=archive.parent) as t
     # and 0.10) is no longer packaged (step 3, U3b; M5), and nothing else
     # installs an ai-feedback folder: not pyodide-interaktiv's forwarder (N1).
     assert record['repositories']['ctm-libs']['extensions'] == ['ctm-libs']
+    # choice-exercise has no repository of its own: it comes from ctm-assessment, next to the package's own folder.
+    assert record['repositories']['ctm-assessment']['extensions'] == ['ctm-assessment', 'choice-exercise']
+    assert (extensions / 'choice-exercise/ctm-bootstrap.lua').read_bytes() == (extensions / 'math-exercise/ctm-bootstrap.lua').read_bytes()
     assert not (extensions / 'ai-feedback').exists(), 'the package must not install an ai-feedback folder'
     libs_version = version(extensions / 'ctm-libs')
     assert not (extensions / 'math-exercise' / 'feedback-loader.lua').exists()
@@ -193,10 +197,22 @@ print(0)
 var board = JXG.JSXGraph.initBoard(BOARDID, {boundingbox: [-2,2,2,-2]});
 board.create('circle', [[0,0],1]);
 ```
+
+```{.choice-exercise}
+#| label: installed-choice
+#| context: none
+Which number is even?
+
+1. [x] $4$
+2. [ ] $5$
+   > Divide it by two.
+
+Four is two times two.
+```
 ''', encoding='utf-8')
     render(course)
     html = (course / 'example.html').read_text(encoding='utf-8')
-    for marker in ['ai-feedback-activity', 'math-exercise-cell', 'ctm-stack-data', 'py-exercise-cell', 'qpyodide-insertion-location-', '<iframe']:
+    for marker in ['ai-feedback-activity', 'math-exercise-cell', 'ctm-stack-data', 'py-exercise-cell', 'qpyodide-insertion-location-', '<iframe', 'choice-exercise-cell']:
         assert marker in html, marker + ' missing after archive installation'
     check_jsxgraph(extensions, html)
     if native:
@@ -273,7 +289,7 @@ Answer: _[].
     # installs under an owner folder): the components, a standalone
     # pyodide-interaktiv with its forwarder, and an old ai-feedback alias. The
     # package keeps using its own set.
-    for name in ['ctm-libs', 'math-exercise', 'py-exercise', 'pyodide-interaktiv']:
+    for name in ['ctm-libs', 'math-exercise', 'py-exercise', 'pyodide-interaktiv', 'choice-exercise']:
         shutil.copytree(extensions / name, extensions / 'Erasmus-CTM' / name)
     shutil.copytree(legacy, extensions / 'Erasmus-CTM' / 'ai-feedback')
     render(course)
@@ -283,10 +299,10 @@ Answer: _[].
     pins = (extensions / 'ctm-assessment' / 'jsxgraph-pins.yml').read_text(encoding='utf-8')
     board_script, = re.findall(r'(?m)^\s*src_jxg:\s*(\S+)\s*$', pins)
     assert board_script in frames, 'JSXGraph boards do not load the exact installed package library URL'
-    for name, spec in record['repositories'].items():
-        own = extensions / spec['extensions'][0]
-        notice = (extensions / 'ctm-assessment' / 'licenses' / (name + '.txt')).is_file()
-        assert notice or any(p.name.upper().startswith(('LICENSE', 'COPYING')) for p in own.iterdir() if p.is_file()), name + ' licence not installed'
+    # Every folder of every repository has its licence: its own file, or its repository's under licenses/.
+    for folder in (folder for spec in record['repositories'].values() for folder in spec['extensions']):
+        shipped = (extensions / 'ctm-assessment' / 'licenses' / (folder + '.txt')).is_file()
+        assert shipped or any(p.name.upper().startswith(('LICENSE', 'COPYING')) for p in (extensions / folder).iterdir() if p.is_file()), folder + ' licence not installed'
     # `quarto add` installs only _extensions/: the package's own NOTICE, the NOTICE of each component, and the licence
     # text of coi-serviceworker.js (MIT, Guido Zuidhof) are inside it, and the record names what was copied.
     licences = extensions / 'ctm-assessment' / 'licenses'
@@ -294,8 +310,8 @@ Answer: _[].
     assert own_notice.is_file() and 'notices of derived and vendored material' in own_notice.read_text(encoding='utf-8'), 'the package NOTICE is not installed'
     assert record['extension_sha256']['ctm-assessment']['licenses/ctm-assessment-NOTICE.txt'] == hashlib.sha256(own_notice.read_bytes()).hexdigest()
     for name, spec in record['repositories'].items():
-        folder = extensions / spec['extensions'][0] if spec.get('extensions') else None
-        if folder and folder.is_dir() and not any(p.name.upper().startswith('NOTICE') for p in folder.iterdir()) and (licences / (name + '-NOTICE.txt')).is_file():
+        without = [folder for folder in spec['extensions'] if not any(p.name.upper().startswith('NOTICE') for p in (extensions / folder).iterdir())]
+        if without and (licences / (name + '-NOTICE.txt')).is_file():
             assert record['extension_sha256']['ctm-assessment']['licenses/' + name + '-NOTICE.txt'] == hashlib.sha256((licences / (name + '-NOTICE.txt')).read_bytes()).hexdigest(), name
     def licence_texts():
         """Only licence files count: LICENSE*, COPYING*, *.LICENSE and anything in a LICENSES/ (or licenses/) folder, except the `*-NOTICE.txt` copies of component NOTICEs."""
@@ -415,7 +431,7 @@ assert answer() == 2
     # Without ctm-libs, a component stops with the install command (decision 3).
     shutil.rmtree(extensions / 'Erasmus-CTM')
     shutil.rmtree(extensions / 'ctm-libs')
-    for filters in ('math-exercise', 'py-exercise', 'pyodide-interaktiv'):
+    for filters in ('math-exercise', 'py-exercise', 'pyodide-interaktiv', 'choice-exercise'):
         (course / '_quarto.yml').write_text(f'project:\n  type: default\n  render: [mixed.qmd]\nfilters: [{filters}]\n', encoding='utf-8')
         result = render(course, expect_ok=False)
         assert result.returncode != 0 and 'needs its library ctm-libs' in result.stderr and INSTALL in result.stderr, result.stderr
@@ -433,7 +449,7 @@ if archive_zip is not None:
                 (target / '_quarto.yml').write_text('project:\n  type: default\n', encoding='utf-8')
                 subprocess.run(['quarto', 'add', str(source), '--no-prompt'], cwd=target, check=True)
             assert installed(Path(tar_dir)) == installed(Path(zip_dir)), 'the ZIP installs other files than the .tar.gz'
-print('Installable archive passed: migrate-project.py moves separately added copies aside, repairs their filters and undoes itself; all five components render from a fresh course with one copy of each script, no ai-feedback folder, '
+print('Installable archive passed: migrate-project.py moves separately added copies aside, repairs their filters and undoes itself; all six components render from a fresh course with one copy of each script, no ai-feedback folder, '
       'also next to standalone copies (an old ai-feedback 0.8.1, a newer ctm-libs, a standalone pyodide-interaktiv); '
       'an old ai-feedback listed with the package stops; '
       'without ctm-libs a component stops with the install command; JSXGraph release line and licence notices; '

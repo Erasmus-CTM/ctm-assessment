@@ -5,6 +5,7 @@ engine: markdown
 ---
 
 You can build the same pages without AI feedback. The Feedback buttons, the AI settings and the AI scripts are gone. Checks, **Run** and **Reset** work as before.
+Multiple choice questions keep your notes and explanations. The field for the student's reason is gone too, unless you set `reason: true` under `choice-exercise:`.
 
 ## Switch AI off
 

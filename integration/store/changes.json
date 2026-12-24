@@ -14,5 +14,10 @@
   {
     "before": "#| task: Add two numbers.",
     "after": "#| task: Return one more than the sum."
+  },
+  {
+    "file": "second.qmd",
+    "before": "Which numbers are prime?",
+    "after": "Which of these numbers are prime?"
   }
 ]

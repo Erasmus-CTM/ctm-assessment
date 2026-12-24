@@ -1,0 +1,71 @@
+---
+title: "Good options and notes"
+description: "Build each wrong option on a mistake that students really make, and write a note that lets them find it."
+engine: markdown
+---
+
+The wrong options do the teaching. A student who chooses one has a reason for it.
+Your note answers that reason.
+
+## Start with the mistake
+
+Write the mistakes down before you write the options. Look for them in old exams, in questions after class and in your own notes.
+
+*Statistics, week 8. Students say what a p-value means.*
+
+Each wrong option below is a sentence that many people believe. No option is a joke, and none is there to fill a place.
+
+{{< include ../_examples/choice-notes.qmd >}}
+
+**Try this.** Choose "With these data, the probability that the methods work equally well is only 3%" and press **Check**. The note asks a question. It does not say which option is right.
+
+**Make it your own.** Take a sentence that you often correct in your course. Make it an option.
+
+## Write a note that gives students something to do
+
+A note such as "Wrong, read chapter 3 again" sends students back to guessing. Give them an example to test, a question to answer or a line to run.
+
+| The student's mistake | A weak note | A note that helps |
+|---|---|---|
+| Every bounded sequence converges | "No, this is not a theorem." | "Look at $a_n=(-1)^n$. Is it bounded? Does it settle down?" |
+| $\sqrt{a^2+b^2}$ equals $a+b$ | "Wrong rule." | "Try $a=3$ and $b=4$." |
+| `append` returns the new list | "`append` returns `None`." | "Try `print(b.append(4))`. What does `append` return?" |
+| A heavier ball falls faster | "Galileo showed that this is false." | "Tie two equal balls together. Does the pair fall faster than each ball alone?" |
+
+Three rules help:
+
+- **Talk about the option that was chosen.** Do not name the right option. The student gets another try.
+- **Do not compare options.** Students see them in different orders, so "the one above" means nothing.
+- **Write a note on every wrong option.** An option without a note tells the student only "not correct".
+
+With several right answers, an option that was ticked and gets no note looks right. If a wrong option has no note, students can draw a false conclusion.
+
+## How many options?
+
+Three or four are enough. Stop when you run out of real mistakes.
+An option that nobody chooses only takes time to read.
+
+- Do not use "All of the above". A student who recognises two right options is done.
+- Use "None of these" with care, and keep it last with [`shuffle: keep-last`](writing.qmd#choose-the-order-of-the-options).
+- Make the options about equally long. The longest one is often right, and students know it.
+- Avoid "always" and "never" in wrong options only. They give the option away.
+- With two options, such as true and false, a wrong answer shows the right one. Ask for the reason as well, or write a third option.
+
+## Ask for the reason
+
+A student can choose the right option for a wrong reason. On pages with AI feedback, students see the field **Why did you choose this?** below the options.
+The page saves the text but does not grade it. [AI feedback on a choice](ai-feedback.qmd) explains what happens with it.
+
+Without AI, ask for the reason with a second question: "Which argument shows it?"
+
+## Explain at the end
+
+The explanation comes when the answer is right. Some students guessed. So say why the answer is right, in two or three sentences.
+Add what the next task needs, for example the method that works in general.
+
+## Check your question before class
+
+- Solve it without looking at your marks. Is exactly the option right that you marked?
+- Read each wrong option as an expert would. Could someone defend it?
+- Choose each wrong option once and press **Check**. Read the note as a student who believes the mistake.
+- Cover the options. If the question still makes sense and has a short answer, let students type it in a [math exercise](../math/index.qmd).

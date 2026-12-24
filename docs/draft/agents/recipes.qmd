@@ -48,6 +48,18 @@ The render runs the sections. It stops if the model answer fails a test or a mis
 
 Make it your own: change the function and the mistakes. Add `forbidden-imports: os, sys` to keep a module away from students. The render holds the model answer to the same rules, so it must obey them. See [Limit what students may use](../python/rules.qmd).
 
+## Add a multiple choice question
+
+*"Ask students which method fits, before they calculate."*
+
+Number the options when one is right. Write a note, a `>` line, below each wrong option. End with an explanation.
+
+{{< include ../_examples/agents-choice.qmd >}}
+
+Try it above. Choose "Add the denominators" and press **Check**. The note gives numbers to test.
+
+Make it your own: use bullets, `- [x]`, when several options are right. Read [Use multiple choice only for a decision](rules.qmd#use-multiple-choice-only-for-a-decision) first. If students can type the answer, write a math exercise.
+
 ## Add a STACK question
 
 *"Add the question 'Expand a product' from the Moodle export."*
@@ -154,10 +166,14 @@ These are the mistakes agents make most often. Find the message, then do what th
 | `ctm-stack: python-checkers: was removed` | Use `#| checker:` with `check(response, symbols)`. |
 | `math-exercise question tests failed` | A test gave another result than you wrote. Fix the test or the right answer. |
 | `py-exercise: the exercise does not agree with its model answer and typical mistakes` | The `## RIGHT ##` answer fails a test, or a `## WRONG ##` answer passes. The lines under it say which. Fix the tests or the answers. |
+| `... has no right option. Mark it with [x].` | A multiple choice question needs `[x]` before the right option. |
+| `... right options in a numbered list, where students can choose only one. Use bullets:` | Write `-` before every option, or keep one `[x]`. |
+| `... has more than one question, the second at ...` | Give each question its own `{.choice-exercise}` block and label. |
+| `... has a list item without a box, at ...` | Write `[ ]` or `[x]` in front of every option. Indent a list inside an option as far as the option's text. |
 | `... looks like a credential. Remove it` | Delete the key from the file. Use no key at all. |
-| `... is not an option of math-exercise` (or `py-exercise`) | A `#|` option is misspelled. The message says which option it looks like. A STACK card gives no such warning. |
+| `... is not an option of math-exercise` (or `py-exercise`, `choice-exercise`, `ctm-stack`) | A `#|` option is misspelled. The message says which option it looks like. |
 | `ctm-assessment: unknown option ...` | A key is misspelled. The message lists the known keys. |
-| `ai-feedback: unknown option ...` or `math-exercise: unknown option ...` | Check the spelling against the list for that section. |
+| `ai-feedback: unknown option ...` or another section with `unknown option ...` | Check the spelling against the list for that section. |
 | `markdown-lint: raw HTML ...` | Replace the HTML with the Markdown block the message names. |
 | `markdown-lint: .details without a title` | Add `title="..."` to the `.details` block. |
 | `markdown-lint: ... has tabsets, but Quarto drops the ids of ...` | Add the `tab-ids.lua` filter before `ctm-assessment`, as [Links into tabs](../pages/links-into-tabs.qmd#set-up-tab-titles-once) shows. The warning comes for every page with tabs, with or without links. |

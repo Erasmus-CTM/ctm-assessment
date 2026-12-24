@@ -1,0 +1,153 @@
+Choose an answer, then press **Check**. You can try as often as you like. A wrong
+choice gets a note that gives you something to test. When you are right, you see
+the notes on all the options and an explanation. **Why did you choose this?** is
+for your own reasoning: it is not marked, but **Feedback** can respond to it.
+
+::: {.callout-note .example-author-notes}
+### For course authors
+
+A multiple choice question teaches when its wrong options are mistakes that
+students really make. Write down the mistake first, then the option, then a note
+that lets students find out for themselves. The right answers can be read in the
+source of the page, so use these questions for practice and not for marks.
+:::
+
+### 1. What a zero determinant tells you
+
+::: {.callout-note .example-author-notes}
+### For course authors
+
+Two of the wrong options are true for *some* matrices with determinant zero, and
+students take them for a rule. The third confuses "not invertible" with "no
+solution". Each note gives an example to look at and leaves the conclusion to the
+student. The hint stands above the options.
+:::
+
+::: {.example-learner-task #task-singular}
+**Your task**
+
+Decide what follows from the determinant alone. Before you check, write one
+sentence about why.
+
+```{.choice-exercise}
+#| label: choice-singular
+#| feedback-policy: practice-feedback
+Let $A$ be a $3\times3$ matrix with $\det A=0$. Which statement is true for **every** such matrix?
+
+> The determinant is the factor by which $A$ scales volumes. What does $A$ do to the unit cube when that factor is $0$?
+
+1. [ ] $A$ has a row or a column of zeros.
+   > Calculate the determinant of $\begin{pmatrix}1&1&0\\1&1&0\\0&0&1\end{pmatrix}$. Where are its zeros?
+2. [x] The equation $A\mathbf x=\mathbf 0$ has a solution other than $\mathbf x=\mathbf 0$.
+   > $A$ sends a whole line of vectors, or more, to $\mathbf 0$. That is how a volume can shrink to nothing.
+3. [ ] The equation $A\mathbf x=\mathbf b$ has no solution, whatever $\mathbf b$ is.
+   > Let $\mathbf b$ be the first column of $A$. What is $A\mathbf x$ for $\mathbf x=(1,0,0)^T$?
+4. [ ] One column of $A$ is a multiple of another column.
+   > Look at $\begin{pmatrix}1&0&1\\0&1&1\\1&1&2\end{pmatrix}$. How is the third column made from the first two?
+
+The columns of $A$ are linearly dependent exactly when $\det A=0$. So there are numbers $x_1,x_2,x_3$, not all zero,
+with $x_1\mathbf a_1+x_2\mathbf a_2+x_3\mathbf a_3=\mathbf 0$. These numbers are a solution of $A\mathbf x=\mathbf 0$ other than $\mathbf 0$.
+```
+:::
+
+### 2. When is a matrix invertible?
+
+::: {.callout-note .example-author-notes}
+### For course authors
+
+Bullets with boxes let students choose more than one answer. The page says only
+that the whole answer is not right yet, and shows a note on each wrong option
+that was chosen. It does not say how many are missing.
+:::
+
+::: {.example-learner-task #task-invertible}
+**Your task**
+
+Choose every statement that is enough on its own.
+
+```{.choice-exercise}
+#| label: choice-invertible
+Let $A$ be an $n\times n$ matrix. Which of these statements guarantee that $A$ is invertible?
+
+> Test each statement on a small matrix that you know is not invertible, such as $\begin{pmatrix}1&1\\1&1\end{pmatrix}$ or $\begin{pmatrix}1&0\\0&0\end{pmatrix}$.
+
+- [x] The rows of $A$ are linearly independent.
+- [x] $0$ is not an eigenvalue of $A$.
+  > If $A\mathbf x=\mathbf 0$ had a solution $\mathbf x\ne\mathbf 0$, then $0$ would be an eigenvalue.
+- [x] $A\mathbf x=\mathbf b$ has exactly one solution for every $\mathbf b$.
+- [ ] No entry of $A$ is $0$.
+  > Try a $2\times2$ matrix with four equal entries.
+- [ ] $A$ is diagonalizable.
+  > Every diagonal matrix is diagonalizable, also one with a $0$ on the diagonal.
+
+For a square matrix, these statements say the same thing: $\det A\ne0$, the rows are linearly independent, $0$ is not an
+eigenvalue, and $A\mathbf x=\mathbf b$ has exactly one solution for every $\mathbf b$. To be diagonalizable is another matter: it asks
+for enough eigenvectors, and allows the eigenvalue $0$.
+```
+:::
+
+### 3. A derivative that is zero
+
+::: {.callout-note .example-author-notes}
+### For course authors
+
+`shuffle: keep-last` mixes the options but keeps the last one in its place. Use it
+for a last option such as "None of these".
+:::
+
+::: {.example-learner-task #task-derivative-zero}
+**Your task**
+
+Keep what you *know* apart from what is only possible.
+
+```{.choice-exercise}
+#| label: choice-derivative-zero
+#| shuffle: keep-last
+The function $f$ is differentiable everywhere, and $f'(2)=0$. What can you conclude?
+
+1. [ ] $f$ has a local maximum or a local minimum at $x=2$.
+   > Look at $f(x)=(x-2)^3$. What is $f'(2)$, and what does the graph do there?
+2. [ ] The graph of $f$ has an inflection point at $x=2$.
+   > Look at $f(x)=(x-2)^2$. What is $f'(2)$, and how does the graph bend there?
+3. [ ] $f(2)=0$.
+   > Look at $f(x)=(x-2)^2+5$. Which number is a height on the graph, and which is a slope?
+4. [x] The tangent to the graph at $x=2$ is horizontal.
+5. [ ] None of these.
+   > $f'(2)$ is the slope of a line. Which line?
+
+$f'(2)$ is the slope of the tangent at $x=2$, and a line with slope $0$ is horizontal. To find out whether the point is a maximum,
+a minimum or neither, you need more, for example the sign of $f'(x)$ on both sides of $2$.
+```
+:::
+
+### 4. One function, several antiderivatives
+
+::: {.callout-note .example-author-notes}
+### For course authors
+
+`partial-credit: true` tells students how far they have come, and wrong choices
+count against right ones. Use it when each option is a small task of its own.
+:::
+
+::: {.example-learner-task #task-antiderivatives}
+**Your task**
+
+Find all the functions with the derivative $2\sin x\cos x$.
+
+```{.choice-exercise}
+#| label: choice-antiderivatives
+#| partial-credit: true
+Which of these are antiderivatives of $f(x)=2\sin x\cos x$?
+
+- [x] $\sin^2x$
+- [x] $-\cos^2x$
+- [x] $-\tfrac12\cos2x$
+- [ ] $\cos^2x$
+  > Differentiate it with the chain rule and look at the sign.
+- [ ] $-2\cos x\sin x$
+  > Here each factor was integrated on its own. Differentiate with the product rule. Do you get $f(x)$ back?
+
+All three have the derivative $2\sin x\cos x$, so they can differ only by a constant:
+$-\cos^2x=\sin^2x-1$ and $-\tfrac12\cos2x=\sin^2x-\tfrac12$.
+```
+:::

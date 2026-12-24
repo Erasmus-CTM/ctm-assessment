@@ -1,0 +1,81 @@
+---
+title: "What students see"
+description: "Checking, trying again, saved answers, progress, and the question on paper."
+engine: markdown
+---
+
+## Follow one question
+
+*Biology, week 2. Students predict what happens to a cell.*
+
+{{< include ../_examples/choice-students.qmd >}}
+
+**Try this.** Press **Check** before you choose. You see "Choose an answer first."
+Choose "It takes up water until it bursts" and press **Check**. The option is marked, and you see its note.
+Choose another option. The verdict and the note disappear, because they were about the old choice.
+Choose "It takes up water until its wall stops it" and press **Check**. Now every note and the explanation are open.
+
+**Make it your own.** Change the question. Write a note for each mistake that your students make.
+
+| Students press | What happens |
+|---|---|
+| **Check** | The page says whether the answer is right. Students can try as often as they like. |
+| **Clear answer** | The choice, the reason and the verdict are gone. The hints from **Feedback** start again. |
+| **Feedback** | The page prepares a message for an AI. See [AI feedback on a choice](ai-feedback.qmd). |
+| The gear button | Opens the settings for AI feedback and saved answers. |
+
+The page never marks an answer before students press **Check**. After a wrong answer it does not show the right option or how many right options are missing.
+
+## Keyboard, touch and screen readers
+
+The options are ordinary round buttons and boxes of the browser.
+
+- **Tab** moves to the options and to the buttons.
+- With one right answer, the **arrow keys** choose an option. With several, **Tab** moves between the boxes and **Space** ticks one.
+- **Ctrl+Enter** (**Cmd+Enter** on a Mac) checks the answer.
+- A verdict has a word and a sign, such as "✗ Not correct yet." It does not depend on colour.
+- The page passes the verdict to screen readers. It adds "Correct" or "Not correct" to the name of a marked option and links each note to its option. See [Accessibility](../help/accessibility.qmd).
+
+## Saved answers
+
+The browser saves the choice, the reason and the result of the last check. Students find all three when they come back, with the marks and the notes they saw. After a right answer, the explanation is there too.
+A line below gives the date of the check.
+Each question needs its own `label`. A question without one is not saved, and the render warns you.
+
+If you change the question, the options or the right answer later, saved answers no longer fit. Students see "The exercise has changed since you answered." They can choose **Show your saved answer**.
+You can correct a hint, a note or the explanation at any time. Students keep their answers.
+
+**Export my answers** in the settings holds the label of the question, the text of the chosen options, the reason and the last result. The question itself is not in it, so give important questions a label that says what they are about. See [Saved answers and progress](../pages/saving-and-progress.qmd).
+
+To turn saving off for these questions, write this in the page header or in `_quarto.yml`:
+
+```yaml
+choice-exercise:
+  save: none
+```
+
+## Count solved questions
+
+Multiple choice questions count in the [progress panel](../pages/saving-and-progress.qmd#show-progress), next to math and Python exercises.
+To count only the questions of one section, start a quiz there:
+
+```markdown
+## Test yourself {quiz=week2-quiz}
+```
+
+A quiz can mix all three kinds of exercise.
+
+## On paper
+
+In a PDF or a Word file, a question prints with an empty box before each option. The line above the options says "Choose one answer" or "Choose all that apply".
+The right answers, the hint, the notes and the explanation are left out. So you can hand out the same page as a worksheet.
+On paper, the options stand in the order you wrote them. Do not always write the right one first.
+
+## On slides
+
+A question works on reveal.js slides too, best with one question on a slide. If a question is taller than the window, the slide scrolls.
+
+## Languages
+
+The buttons and messages come in English, German (`de`), Norwegian Bokmål (`nb`) and Norwegian Nynorsk (`nn`). They follow the `lang:` of the page, also on paper.
+Your question, options and notes stay as you write them.

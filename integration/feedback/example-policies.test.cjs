@@ -10,7 +10,7 @@ const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {JSDOM} = require('jsdom');
 const site = process.env.CTM_INTEGRATION_SITE;
-const INTEGRATIONS = ['plain-text', 'math-exercise', 'py-exercise', 'pyodide-interaktiv'];
+const INTEGRATIONS = ['plain-text', 'math-exercise', 'py-exercise', 'pyodide-interaktiv', 'choice-exercise'];
 // feedback/page.yml before the migration.
 const OLD_PAGE_YML = 'ai-feedback:\n  policies:\n    practice-feedback:\n      max-words: 160\n    brief-practice:\n      extends: practice-feedback\n      max-words: 80\n';
 
@@ -25,6 +25,7 @@ function read(file) {
     'math-exercise': [...w.document.querySelectorAll('.math-exercise-cell')].map(c => JSON.parse(c.dataset.feedbackPolicy)),
     'py-exercise': (w.__pyExercises || []).map(e => e.policySelection),
     'pyodide-interaktiv': (w.qpyodideCellDetails || []).map(c => c.options.policySelection),
+    'choice-exercise': [...w.document.querySelectorAll('script.choice-exercise-data')].map(s => JSON.parse(s.textContent).ai.policySelection),
   };
   return {w, config: JSON.parse(JSON.stringify(w.__aiFeedbackPolicies)), selections};
 }

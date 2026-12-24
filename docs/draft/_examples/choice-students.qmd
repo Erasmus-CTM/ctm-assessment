@@ -1,0 +1,18 @@
+```{.choice-exercise}
+#| label: choice-osmosis
+You put a plant cell in pure water. What happens?
+
+> Compare the two sides of the cell membrane. Where is more dissolved?
+
+1. [x] It takes up water until its wall stops it.
+2. [ ] It takes up water until it bursts.
+   > A red blood cell does that. What does a plant cell have around its
+   > membrane that a red blood cell does not have?
+3. [ ] It loses water and shrinks.
+   > Water moves towards the side where more is dissolved.
+   > Which side is that here?
+
+Water enters, because more is dissolved inside the cell than outside.
+The wall stretches a little and pushes back.
+This pressure keeps leaves and stems firm.
+```

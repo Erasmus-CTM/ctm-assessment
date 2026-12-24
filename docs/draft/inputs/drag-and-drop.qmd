@@ -10,8 +10,37 @@ Students drag items instead of typing. Three shapes cover most teaching needs:
 - **Group.** Students sort items into columns, such as "Converges" and "Diverges".
 - **Match.** Students pair items in a table, such as a function and its derivative.
 
-You write the items as a list in the question. You write the right answer in `#| answer:`.
+For steps with one right order, a numbered list is enough. For everything else you write the items as a list
+in the question, and the right answer in `#| answer:`.
 Students can also use the keyboard or a touch screen. See [Keyboard and touch](#keyboard-and-touch).
+
+## Put steps in order
+
+*Algebra, week 1. Students order the steps that solve an equation.*
+
+Write the steps as a numbered list, in the right order. The page mixes them.
+
+::: {.example-file src="_examples/inputs-order.qmd" lang="markdown"}
+{{< include ../_examples/inputs-order.qmd >}}
+:::
+
+**Try this.** Drag the four right steps into the box, from "Write down the equation" to "Check $x=2$". It is correct.
+Swap the two middle steps. You see how many steps to change.
+
+**Make it your own.** Change the steps. You need no keys and no `#| answer:`, because the numbers say the order.
+
+| You write | Students see |
+|---|---|
+| Text above the list | The question |
+| `>` above the list | A hint that they can open |
+| `1.`, `2.`, `3.` | The steps, mixed. The build mixes them the same way each time, and never leaves them in the right order. |
+| `-` below the numbers | A step that does not belong |
+| Text below the list | The solution, which they can open |
+
+- A step is one line of text, with bold, italics, code between `` ` `` signs and formulas. Put a picture or a table above the block.
+- `#| label:`, `#| partial-credit:` and the other options of a [math exercise](../math/reference.qmd) work here too.
+- A PDF or Word file prints the mixed steps, each with a line for its number.
+- Steps that may swap places, columns and pairs need the longer form below.
 
 ## Put the steps of a proof in order
 
@@ -35,6 +64,7 @@ Here is what each part does:
 - The text can use Markdown and math between `$` signs.
 - `#| answer: [a, b, c, d]` is the right order. An item that is not in the answer is a distractor.
 - `{.parsons #proof}` names the input. The `tests` use the name.
+- Students see the items as you list them. List them in a mixed order.
 
 ## Steps that can come in either order
 

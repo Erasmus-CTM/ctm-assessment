@@ -1,0 +1,17 @@
+```{.choice-exercise}
+#| label: choice-continuous
+#| context: none
+#| context-text: Students know limits. They have just met the derivative.
+The function $f$ is continuous at $x=1$. What **must** be true?
+
+1. [ ] $f$ has a derivative at $x=1$.
+   > Sketch $f(x)=|x-1|$. Is it continuous at $1$? What is its slope there?
+2. [x] $f(x)$ comes as close to $f(1)$ as you like when $x$ is close enough to $1$.
+3. [ ] $f(1)=0$.
+   > Look at $f(x)=x$. Is it continuous at $1$? What is $f(1)$?
+4. [ ] $f$ is continuous at every other $x$ too.
+   > The statement is about one point. Can you draw a graph with a jump at $x=2$?
+
+To be continuous at $1$ means that the limit of $f(x)$ as $x\to1$ exists
+and equals $f(1)$. It says nothing about slopes, and nothing about other points.
+```

@@ -4,14 +4,15 @@ const site=process.env.CTM_INTEGRATION_SITE;
 // ctm-libs and the components (no ai-feedback alias since step 3); the package's own
 // folder (ctm-assessment) is installed unqualified, as `quarto add <archive>` does.
 // ctm-checkers: math-exercise grades with it.
-const names=['ctm-libs','math-exercise','ctm-checkers','py-exercise','pyodide-interaktiv'];
+const names=['ctm-libs','math-exercise','ctm-checkers','py-exercise','pyodide-interaktiv','choice-exercise'];
 function fixture(filters){
  let q=`---\nformat: html\n${filters.length ? 'filters: ['+filters.join(', ')+']\n' : ''}py-exercise:\n  feedback: true\npyodide:\n  feedback: true\n---\n`;
  for(const mode of ['auto','none','shared']){
  q+=`\n# Topic ${mode}\n\nCOMMON_PROSE with $\\frac{1}{2}$.\n\n## SECRET_HIDDEN_HEADER {hidden=true}\n\n::: {.hidden}\nSECRET_HIDDEN_BODY\n:::\n\n::: {.callout-note .example-author-notes}\n## SECRET_TITLE\nSECRET_BODY\n:::\n\n::: {.cell-output-display}\nSECRET_OUTPUT\n:::\n\n::: {.ai-feedback context="${mode}"}\nExplain a half.\n:::\n\n`;
  q+='```{math-exercise}\n#| label: '+mode+'\n#| context: '+mode+'\nCompute _[SECRET_ANSWER]\n```\n\n';
  q+='```{py-exercise}\n#| label: '+mode+'\n#| context: '+mode+'\n#| task: Print half.\nprint(0)\n## TESTS ##\nassert True\n```\n\n';
- q+='```{pyodide-python}\n#| task: Print half.\n#| context: '+mode+'\nprint(0)\n```\n';
+ q+='```{pyodide-python}\n#| task: Print half.\n#| context: '+mode+'\nprint(0)\n```\n\n';
+ q+='```{.choice-exercise}\n#| label: '+mode+'\n#| context: '+mode+'\nSECRET_QUESTION\n\n> SECRET_HINT\n\n1. [x] SECRET_OPTION\n   > SECRET_NOTE\n2. [ ] a third\n\nSECRET_EXPLANATION\n```\n';
  }
  // Quarto applies a hidden heading to its entire section. Test both sides of the boundary.
  q+='\n::: {#withheld .ai-context}\nSECRET_WITHHELD\n:::\n\n# Shared notes\n';
@@ -29,7 +30,7 @@ test('one shared installation supplies identical context across integrations, or
   for(const name of names)fs.cpSync(path.join(path.dirname(site),'_extensions',name),path.join(dir,'_extensions',...(qualified?['Erasmus-CTM']:[]),name),{recursive:true});
   fs.cpSync(path.join(path.dirname(site),'_extensions','ctm-assessment'),path.join(dir,'_extensions','ctm-assessment'),{recursive:true});
   fs.mkdirSync(path.join(dir,'chapter'));
-  const filters=qualified?['py-exercise','pyodide-interaktiv','math-exercise']:['math-exercise','pyodide-interaktiv','py-exercise'];
+  const filters=qualified?['choice-exercise','py-exercise','pyodide-interaktiv','math-exercise']:['math-exercise','pyodide-interaktiv','py-exercise','choice-exercise'];
   fs.writeFileSync(path.join(dir,'_quarto.yml'),'project:\n  type: website\n  render: [chapter/context.qmd]\nfilters: ['+filters.join(', ')+']\n');
   fs.writeFileSync(path.join(dir,'chapter','context.qmd'),fixture([]));
   const result=spawnSync(process.env.QUARTO_BIN||'quarto',['render'],{cwd:dir,encoding:'utf8',timeout:120000});
@@ -50,8 +51,9 @@ test('one shared installation supplies identical context across integrations, or
   const math=[...w.document.querySelectorAll('.math-exercise-cell')].map(e=>({mode:e.dataset.contextMode,refs:e.dataset.contextRefs,text:JSON.parse(e.dataset.context)}));
   for(const script of w.document.scripts)if(script.textContent.includes('(window.__pyExercises =')||script.textContent.includes('globalThis.qpyodideCellDetails ='))w.eval(script.textContent);
   const python=w.__pyExercises.map(e=>e.feedbackContext),pyodide=w.qpyodideCellDetails.map(e=>e.options.feedbackContext);
+  const choice=[...w.document.querySelectorAll('.choice-exercise-data')].map(s=>JSON.parse(s.textContent).ai.context);
   for(let i=0;i<3;i++){
-   const contexts=[text[i],math[i],python[i],pyodide[i]].map(d=>JSON.parse(JSON.stringify(w.AIFeedback.contextMaterials(d))));
+   const contexts=[text[i],math[i],python[i],pyodide[i],choice[i]].map(d=>JSON.parse(JSON.stringify(w.AIFeedback.contextMaterials(d))));
    for(const materials of contexts){
     assert.deepEqual(materials,contexts[0]);
     const serialized=JSON.stringify(materials);assert.doesNotMatch(serialized,/SECRET_|Print half|Explain a half/);

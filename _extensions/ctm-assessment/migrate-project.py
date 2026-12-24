@@ -78,9 +78,10 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 INSTALL = 'quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip'
 PACKAGE = 'ctm-assessment'
 BACKUP = '.ctm-migration-backup'
-# The components that were added one by one; `quarto add Erasmus-CTM/<name>`.
+# The components that were added one by one; `quarto add Erasmus-CTM/<name>`. choice-exercise has no repository of its
+# own, but a filter list can name it.
 COMPONENTS = ('ctm-libs', 'ai-feedback', 'math-exercise', 'py-exercise', 'pyodide-interaktiv',
-              'ctm-stack', 'stack-sympy', 'ctm-checkers')
+              'ctm-stack', 'stack-sympy', 'ctm-checkers', 'choice-exercise')
 # A component the package has no folder for, and what runs in its place.
 RETIRED = {'ai-feedback': 'ctm-libs'}
 # Directories that Quarto does not render from, and caches.

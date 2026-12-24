@@ -61,7 +61,8 @@ must stay stable. This policy does not authorize changing or deploying that main
   should add a tag ruleset on `refs/tags/v*` that restricts create, update and
   delete to the owner (Settings, Rules, Rulesets); a workflow cannot do that.
 - **Re-pins:** a pull request that changes `integration/feedback/repos.json`,
-  `scripts/setup-feedback-integration.py` or `scripts/test-package.py` also
+  `scripts/setup-feedback-integration.py`, `scripts/test-package.py` or
+  choice-exercise (`_extensions/choice-exercise/`, its tests and its examples) also
   builds the package and runs every component's tests (`--test`, about 15
   minutes). The browser tail stays manual.
 - **Release rule for the published package: the heads are checked at release only.**
@@ -106,7 +107,8 @@ must stay stable. This policy does not authorize changing or deploying that main
   py-exercise test against the current `main` of their Erasmus-CTM dependencies
   (an unmerged dependency branch through the `CTM-Review-Refs` trailer or the
   workflow input described in each repository's CI notes) and log the commits they
-  resolved. `check-component-pins.py` compares a component's pin file with
+  resolved. choice-exercise is part of this repository and has no pin: its tests here run
+  against the pinned ctm-libs. `check-component-pins.py` compares a component's pin file with
   `repos.json` only when it still names a commit; a component with no pin file,
   or one that names `main`, is not reported. Third-party pins (JSXGraph, Pyodide,
   npm, the runtime release, the STACK commit, the P13 asset lock) stay pinned.

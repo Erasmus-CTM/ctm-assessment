@@ -18,8 +18,8 @@ const page = require('./page-scripts.cjs');
 const site = process.env.CTM_INTEGRATION_SITE;
 const QUARTO = process.env.QUARTO_BIN || 'quarto';
 const FIXTURE = path.join(__dirname, 'no-ai');
-const MARKERS = /CRITERIA_MARKER_3381|STARTER_MARKER_6604|POLICY_MARKER_5126|STEP_MARKER_2087/;
-const ABSENT = /window\.__aiFeedbackConfig =|window\.__aiFeedbackPolicies =|class="ai-feedback-data"|data-ai-feedback-context|data-ai-feedback-tex|math-feedback-btn|math-reconfig-btn|py-exercise-feedback|data-stack-feedback=|stack-feedback-button|ai-feedback-gear|ai-feedback-policy-summary/;
+const MARKERS = /CONTEXT_MARKER_7419|CRITERIA_MARKER_3381|STARTER_MARKER_6604|POLICY_MARKER_5126|STEP_MARKER_2087/;
+const ABSENT = /window\.__aiFeedbackConfig =|window\.__aiFeedbackPolicies =|class="ai-feedback-data"|data-ai-feedback-context|data-ai-feedback-tex|math-feedback-btn|math-reconfig-btn|py-exercise-feedback|data-stack-feedback=|stack-feedback-button|choice-exercise-feedback|ai-feedback-gear|ai-feedback-policy-summary/;
 const FILES = /(^|\/)(ai-feedback-\d[^/]*|feedback-core\.js|feedback-dom\.js|ai-feedback\.js|ai-feedback\.css|py-exercise-feedback[^/]*)$/;
 
 function project(source) {
@@ -73,6 +73,10 @@ function pyodideCells(html) {
   vm.runInNewContext(script, context);
   return context.qpyodideCellDetails;
 }
+// The data of a page's multiple choice question.
+function choiceData(html) {
+  return JSON.parse(new JSDOM(html).window.document.querySelector('script.choice-exercise-data').textContent);
+}
 function checkWithout(dir, pages, reason, stderr) {
   assert.deepEqual(output(dir).filter(name => FILES.test(name)), [], 'feedback files in the site');
   assert.ok(page.atLeast(path.join(dir, '_extensions'), 'pyodide-interaktiv', 1, 9), 'the package ships pyodide-interaktiv 1.9 or later');
@@ -95,6 +99,13 @@ function checkWithout(dir, pages, reason, stderr) {
   assert.equal(doc.querySelectorAll('.math-check-btn').length, 1, 'math-exercise still checks answers');
   assert.equal(doc.querySelectorAll('.ctm-stack .stack-check').length,1,'STACK still checks answers');
   assert.equal(doc.querySelectorAll('.py-exercise-cell').length, 1);
+  // The question keeps its notes and explanation for the page's own check; its data holds nothing for the AI.
+  assert.equal(doc.querySelectorAll('.choice-exercise-cell').length, 1);
+  assert.match(doc.querySelector('template.choice-exercise-note').innerHTML, /NOTE_MARKER_9153/);
+  const choice = choiceData(html);
+  assert.equal(choice.ai, undefined);
+  assert.equal(choice.reason, false, 'reason: auto follows the Feedback button');
+  assert.doesNotMatch(JSON.stringify(choice), /NOTE_MARKER_9153|EXPLANATION_MARKER_2846/);
   assert.deepEqual([...html.matchAll(/qpyodideFeedbackOptions = \{\s*enabled: (\w+)/g)].map(m => m[1]), ['false']);
   const config = [...doc.scripts].find(s => s.textContent.includes('window.__pyExerciseConfig ='));
   assert.equal(JSON.parse(config.textContent.replace(/^\s*window\.__pyExerciseConfig = /, '').replace(/;\s*$/, '')).feedback, false);
@@ -108,6 +119,7 @@ function checkWithout(dir, pages, reason, stderr) {
   assert.equal(found['asks.qmd'].length, 1, stderr);
   assert.match(found['asks.qmd'][0].items, /ai-feedback: enabled: true \(asks\.qmd\)/);
   assert.match(found['asks.qmd'][0].items, /math-exercise feedback/);
+  assert.match(found['asks.qmd'][0].items, /choice-exercise feedback/);
   assert.deepEqual(found['plain.qmd'], []);
 }
 
@@ -121,6 +133,11 @@ test('a site with every component builds without AI feedback (profile and CTM_FE
     assert.match(full, /window\.__aiFeedbackConfig =/);
     assert.match(full, /CRITERIA_MARKER_3381/);
     assert.match(full, /math-feedback-btn/);
+    const choice = choiceData(full);
+    assert.equal(choice.ai.contextText, 'CONTEXT_MARKER_7419');
+    assert.equal(choice.options[1].note, 'NOTE_MARKER_9153');
+    assert.equal(choice.ai.explanation, 'EXPLANATION_MARKER_2846');
+    assert.equal(choice.reason, true);
     assert.ok(output(dir).some(name => FILES.test(name)));
     assert.doesNotMatch(stderr, /AI feedback is off/);
     stderr = render(dir, ['--profile', 'no-ai']);
