@@ -1,6 +1,6 @@
 -- The `#|` options of an exercise that options.yml lists, and a check of the options an exercise sets.
 --
--- options.yml is the one list of options (tests/test_options.py compares it with the code). An option
+-- options.yml is the one list of options (tests/test_choice_options.py compares it with the code). An option
 -- that is not in it is a misspelling or an option that does not exist, and an exercise that sets it
 -- would be graded without it: `#| tolerence: 0.01` leaves the tolerance off. unknown(opts) names such
 -- options; choice-exercise.lua reports each one as a Quarto warning, which `ctm-assessment: strict: true`

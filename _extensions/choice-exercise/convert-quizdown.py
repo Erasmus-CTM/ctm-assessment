@@ -15,6 +15,9 @@ question is shown, in the order of the page.
 Two kinds of question stay in a quizdown block and are named in the report: a list to put in order (use a .parsons
 list in a math-exercise block) and a question without a right answer.
 
+Text before the first question, which quizdown does not show, moves above the questions. Colours and the language of
+the buttons are dropped: the questions follow the page.
+
 A quote directly under the last option that starts with "Hint:" is a comment on that option in quizdown. It becomes
 a hint for the whole question.
 
@@ -38,7 +41,10 @@ BOX = re.compile(r'^\[([ xX])\](\s|$)')
 HINT = re.compile(r'^\s*>\s*[*_]*(hints?|tips?|tipp|hinweis)[*_]*\s*:', re.I)
 QUOTE = re.compile(r'^\s*>')
 # Settings that change what students see beyond looks. The report names them when it drops them.
-DROPPED = {'nquestions': 'nQuestions', 'shufflequestions': 'shuffleQuestions', 'passinggrade': 'passingGrade'}
+DROPPED = {'nquestions': 'nQuestions', 'shufflequestions': 'shuffleQuestions', 'passinggrade': 'passingGrade',
+           'checkanswers': 'checkAnswers'}
+# A value that starts with a quote goes to its closing quote; any other ends at a comment.
+VALUE = re.compile(r"""\s*(?:'([^']*)'|"([^"]*)"|(.*?))\s*(?:(?<=\s)#.*)?$""")
 
 
 def dedent(lines):
@@ -75,7 +81,8 @@ def settings(lines):
     for line in lines[start + 1:end]:
         name, colon, value = line.partition(':')
         if colon:
-            found[name.strip().replace('_', '').lower()] = value.strip().strip('\'"')
+            value = VALUE.match(value)
+            found[name.strip().replace('_', '').lower()] = next(part for part in value.groups() if part is not None)
     return found, lines[end + 1:]
 
 
@@ -90,8 +97,9 @@ def questions(lines):
 
 
 def kind(lines):
-    """choice, order (a numbered list without boxes) or none (no options, or none is right)."""
-    first, right = None, False
+    """choice, order (a numbered list without boxes) or none (no options, or none is right), and whether a numbered
+    list has several right options."""
+    first, right = None, 0
     for _, line, outside in outside_fences(lines):
         item = ITEM.match(line) if outside else None
         if not item:
@@ -99,10 +107,10 @@ def kind(lines):
         box = BOX.match(item[4])
         if first is None and len(item[1]) <= 3:
             first = (item[2][0].isdigit(), bool(box))
-        right = right or bool(box and box[1] in 'xX')
+        right += bool(box and box[1] in 'xX')
     if first and first[0] and not first[1]:
-        return 'order'
-    return 'choice' if right else 'none'
+        return 'order', False
+    return 'choice' if right else 'none', bool(first and first[0] and right > 1)
 
 
 def own_settings(content):
@@ -145,18 +153,24 @@ def block(name, lines, attributes=''):
 
 
 class Page:
-    def __init__(self, path, text):
+    def __init__(self, path, text, labels):
         self.path, self.text, self.report = path, text, []
         self.converted = self.kept = 0
-        self.labels = set(re.findall(r'^\s*#\|\s*label:\s*(\S+)', text, re.M))
+        self.labels = labels  # of all pages: a page can include another file of this course
         self.number = 0
-        self.stem = slug(path.parent.name if path.stem == 'index' and path.parent.name else path.stem)
+        self.locale = None
+        folder = path.resolve().parent.name
+        self.stem = slug(folder if path.stem == 'index' and folder else path.stem)
+        # Files to include often have the same name in every chapter.
+        if path.stem.startswith('_') and folder:
+            self.stem = slug(folder) + '-' + self.stem
 
     def label(self):
         while True:
             self.number += 1
             name = f'{self.stem}-{self.number}'
             if name not in self.labels:
+                self.labels.add(name)
                 return name
 
     def note(self, line, message):
@@ -166,10 +180,12 @@ class Page:
         lines, out, i = self.text.split('\n'), [], 0
         fence = None
         while i < len(lines):
-            found = None if fence else OPEN.match(lines[i])
+            # Line ends stay as they are, also in a page that mixes them.
+            ending = '\r' if lines[i].endswith('\r') else ''
+            found = None if fence else OPEN.match(lines[i].rstrip('\r'))
             if not found:
                 # Another code block can show a quizdown block as an example; leave it alone.
-                other = FENCE.match(lines[i])
+                other = FENCE.match(lines[i].rstrip('\r'))
                 if fence and other and other[1][0] == fence[0] and len(other[1]) >= len(fence) and not other[2].strip():
                     fence = None
                 elif not fence and other and not (other[1][0] == '`' and '`' in other[2]):
@@ -184,8 +200,10 @@ class Page:
                 self.note(i + 1, 'the quizdown block is not closed; left as it is.')
                 out.extend(lines[i:])
                 break
-            for line in self.quiz(lines[i + 1:end], i + 1):
-                out.append(found['indent'] + line if line else line)
+            if '#' in (found['attributes'] or ''):
+                self.note(i + 1, 'the id of the block (' + found['attributes'].strip() + ') was dropped. Link to a heading above the questions.')
+            for line in self.quiz([line.rstrip('\r') for line in lines[i + 1:end]], i + 1):
+                out.append((found['indent'] + line if line else line) + ending)
             i = end + 1
         return '\n'.join(out)
 
@@ -197,20 +215,27 @@ class Page:
         if not parts:
             self.note(at, 'this quizdown block has no question (a line that starts with #); left as it is.')
             return block('quizdown', source)
-        dropped = [f'{shown}: {found[key]}' for key, shown in DROPPED.items() if key in found and found[key] != 'false']
+        dropped = [f'{shown}: {found[key]}' for key, shown in DROPPED.items() if key in found
+                   and (found[key].lower() != 'false' or key == 'checkanswers')]
         if dropped:
             self.note(at, ', '.join(dropped) + ' has no counterpart; every question is shown, in this order.')
-        if any(line for _, line in before):
-            self.note(at, 'text before the first question was moved above it.')
-        out = [line for _, line in before if line]
+        if found.get('locale') and self.locale is None:
+            self.locale = found['locale']
+            self.note(at, f'locale: {self.locale} was dropped. The buttons follow the lang: of the page.')
+        out = [line for _, line in before]
+        while out and not out[-1]:
+            out.pop()
+        while out and not out[0]:
+            out.pop(0)
         if out:
+            self.note(at, 'the text before the first question was moved above it. quizdown did not show it, so check it.')
             out.append('')
         header = []
         if found:
             header = ['---', *(line for line in body[:skipped] if line and not re.fullmatch(r'-{3,}', line)), '---', '']
         for part in parts:
             line, content = at + 1 + skipped + part[0][0], [text for _, text in part]
-            sort = kind(content)
+            sort, several = kind(content)
             if sort != 'choice':
                 self.kept += 1
                 self.note(line, 'stays a quizdown block: ' + (
@@ -220,12 +245,14 @@ class Page:
                     content.pop()
                 out += [*block('quizdown', header + content), '']
                 continue
+            if several:
+                self.note(line, 'a numbered list with several right options. Mark one, or write - in place of the numbers; the page does not render before.')
             own, content = own_settings(content)
             content, moved = rewrite(content)
             if moved:
                 self.note(line, 'the hint under the last option is now a hint for the whole question.')
             options = ['#| label: ' + self.label()]
-            if own.get('shuffleanswers', found.get('shuffleanswers')) == 'false':
+            if own.get('shuffleanswers', found.get('shuffleanswers', '')).lower() == 'false':
                 options.append('#| shuffle: false')
             self.converted += 1
             out += [*block('{.choice-exercise}', options + content), '']
@@ -251,11 +278,17 @@ def main(arguments=None):
     parser.add_argument('--write', action='store_true', help='change the files (without it, only the report is printed)')
     options = parser.parse_args(arguments)
     converted = kept = changed = 0
+    texts = {}
+    # All pages are read before the first one is written.
     for path in pages(options.paths):
-        with open(path, encoding='utf-8', newline='') as file:
-            original = file.read()
-        ending = '\r\n' if '\r\n' in original else '\n'
-        page = Page(path, original.replace('\r\n', '\n'))
+        try:
+            with open(path, encoding='utf-8', newline='') as file:
+                texts[path] = file.read()
+        except UnicodeDecodeError:
+            print(f'{path}: not a UTF-8 file, left as it is. Save it as UTF-8 and run the script again.')
+    labels = {label for text in texts.values() for label in re.findall(r'^\s*#\|\s*label:\s*(\S+)', text, re.M)}
+    for path, original in texts.items():
+        page = Page(path, original, labels)
         text = page.convert()
         if not page.converted and not page.report:
             continue
@@ -267,7 +300,7 @@ def main(arguments=None):
             changed += 1
             if options.write:
                 with open(path, 'w', encoding='utf-8', newline='') as file:
-                    file.write(text.replace('\n', ending))
+                    file.write(text)
     print(f'{converted} questions in {changed} pages ' + ('converted' if options.write else 'can be converted (add --write)')
           + (f'; {kept} stay in quizdown blocks.' if kept else '.'))
     if converted and options.write:

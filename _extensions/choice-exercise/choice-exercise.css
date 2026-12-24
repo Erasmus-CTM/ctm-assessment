@@ -18,15 +18,17 @@
 .choice-exercise-options { margin: 1rem 0; padding: 0; border: 0; min-width: 0; }
 .choice-exercise-options > legend { float: none; width: auto; margin: 0 0 .4rem; padding: 0; font-size: .9em; font-style: italic; }
 .choice-exercise-option { border-radius: var(--ctm-button-radius); }
-.choice-exercise-option > label { display: flex; align-items: baseline; gap: .6rem; padding: .45rem .6rem; cursor: pointer; }
+.choice-exercise-option > label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; padding: .45rem .6rem; cursor: pointer; }
 .choice-exercise-option > label:hover { background: var(--ctm-modes-background); }
 .choice-exercise-option input { flex: none; width: 1.1em; height: 1.1em; margin: 0; transform: translateY(.15em); }
 .choice-exercise-option input:focus-visible,
 .choice-exercise-reason textarea:focus-visible { outline: 3px solid var(--ctm-reveal-focus); outline-offset: 2px; }
-.choice-exercise-text { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+/* On a narrow screen the mark moves below the text, so that the text keeps its width. */
+.choice-exercise-text { flex: 1 1 0; min-width: min(13rem, 75%); overflow-x: auto; overflow-y: hidden; overflow-wrap: anywhere; }
+.choice-exercise-text :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
 .choice-exercise-text > :last-child, .choice-exercise-shown-note > :last-child,
 .choice-exercise-explained > :last-child, .choice-exercise-saved > :last-child { margin-bottom: 0; }
-.choice-exercise-mark { flex: none; font-size: .9em; font-weight: 600; }
+.choice-exercise-mark { flex: none; margin-left: auto; font-size: .9em; font-weight: 600; }
 .choice-exercise-option[data-state] { box-shadow: inset 4px 0 0 var(--choice-state); }
 .choice-exercise-option[data-state="correct"] { --choice-state: var(--choice-correct); }
 .choice-exercise-option[data-state="wrong"] { --choice-state: var(--choice-wrong); }
@@ -37,7 +39,7 @@
 .choice-exercise-reason { margin: 1rem 0; }
 .choice-exercise-reason label { margin-right: .5rem; font-weight: 600; }
 .choice-exercise-help { font-size: .9em; }
-.choice-exercise-reason textarea { display: block; width: 100%; min-height: 2.4em; field-sizing: content; margin-top: .35rem; padding: .4rem .6rem; border: 1px solid var(--ctm-modes-border); border-radius: var(--ctm-button-radius); background: transparent; color: inherit; font: inherit; }
+.choice-exercise-reason textarea { display: block; width: 100%; min-height: 2.4em; field-sizing: content; margin-top: .35rem; padding: .4rem .6rem; border: 1px solid var(--ctm-modes-button-border); border-radius: var(--ctm-button-radius); background: transparent; color: inherit; font: inherit; }
 .choice-exercise-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .choice-exercise-controls .btn { padding: var(--ctm-button-padding-y) var(--ctm-button-padding-x); font-size: var(--ctm-button-font-size); line-height: var(--ctm-button-line-height); border-radius: var(--ctm-button-radius); }
 .choice-exercise-controls .ai-feedback-gear { margin: 0; }
@@ -47,6 +49,10 @@
 .choice-exercise-verdict[data-state="wrong"] { color: var(--choice-wrong); }
 .choice-exercise-verdict[data-state="partial"], .choice-exercise-verdict[data-state="empty"] { color: var(--choice-partial); }
 .choice-exercise-explained { margin-top: .8rem; padding: .7rem 1rem; border-left: 3px solid var(--ctm-reveal-solution-border); background: var(--ctm-reveal-solution-background); }
+/* Quarto and its themes give links and the titles of folded parts a colour for the page's background, not for these. */
+.choice-exercise-shown-note a, .choice-exercise-explained a { color: inherit; }
+.choice-exercise-cell details > summary { color: inherit; }
+.choice-exercise-earlier { font-size: .9em; font-style: italic; }
 .choice-exercise-saved { font-size: .9em; }
 .choice-exercise-saved:not(:empty) { margin-top: .6rem; }
 .choice-exercise-saved pre { margin-top: .4rem; white-space: pre-wrap; }
@@ -55,5 +61,6 @@
   .choice-exercise-option > label, .choice-exercise-controls .btn { min-height: 44px; }
 }
 @media print {
-  .choice-exercise-controls, .choice-exercise-reason, .choice-exercise-saved { display: none; }
+  .choice-exercise-controls, .choice-exercise-saved, .choice-exercise-reason:has(textarea:placeholder-shown), .choice-exercise-help,
+  .choice-exercise-cell .ai-feedback-output:has(.ai-feedback-prompt) { display: none; }
 }
