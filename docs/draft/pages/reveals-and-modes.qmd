@@ -62,8 +62,8 @@ reading steps on one page open and close together.
 
 Where the switch goes:
 
-- By default it sits at the top of the page. It appears only if the page has a
-  `.reading-step`.
+- By default it sits at the top of the page. In slides it sits on the first
+  slide, below the heading. It appears only if the page has a `.reading-step`.
 - To put it somewhere else, write `::: {.modes}` and `:::` on two lines. Use
   this once per page.
 - To remove it, set `ctm-assessment: modes: false` in `_quarto.yml` or in the

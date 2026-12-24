@@ -45,7 +45,7 @@ ctm-assessment:
 
 See [Hints, solutions and reading modes](../pages/reveals-and-modes.qmd) for what each block does.
 
-Open every exercise with the dot form: `{.math-exercise}`, `{.py-exercise}` or `{.choice-exercise}`. The older form without the dot needs `engine: markdown` on Quarto newer than 1.8. Without it, Quarto sends the page to Jupyter.
+Open every exercise with the dot form: `{.math-exercise}`, `{.py-exercise}`, `{.choice-exercise}` or `{.order-exercise}`. The older form without the dot needs `engine: markdown` on Quarto newer than 1.8. Without it, Quarto sends the page to Jupyter.
 
 ## Write each exercise the same way
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the quizdown blocks of a course into choice-exercise blocks.
+"""Turn the quizdown blocks of a course into choice-exercise and order-exercise blocks.
 
     python3 _extensions/choice-exercise/convert-quizdown.py PATH...            show what would change
     python3 _extensions/choice-exercise/convert-quizdown.py PATH... --write    change the files
@@ -12,8 +12,11 @@ and counted. Question, options, hints and comments keep their text. Of the block
 carried over. choice-exercise has no counterpart for nQuestions, shuffleQuestions, passing grades and colours: every
 question is shown, in the order of the page.
 
-Two kinds of question stay in a quizdown block and are named in the report: a list to put in order (use a .parsons
-list in a math-exercise block) and a question without a right answer.
+A numbered list without boxes, which students put in order, becomes an order-exercise block. A comment on one of its steps
+moves into the explanation.
+
+Two kinds of question stay in a quizdown block and are named in the report: a question without a right answer, and a list
+to put in order with something that a step cannot show, such as an image or a code block.
 
 Text before the first question, which quizdown does not show, moves above the questions. Colours and the language of
 the buttons are dropped: the questions follow the page.
@@ -41,6 +44,9 @@ ITEM = re.compile(r'^(\s*)([-*+]|\d+[.)])(\s+)(.*)$')
 BOX = re.compile(r'^\[([ xX])\](\s|$)')
 HINT = re.compile(r'^\s*>\s*[*_]*(hints?|tips?|tipp|hinweis)[*_]*\s*:', re.I)
 QUOTE = re.compile(r'^\s*>')
+# What an order-exercise does not show: images, links, footnotes, shortcodes and HTML.
+RICH = re.compile(r'!?\[[^\]]*\]\(|\[\^|\^\[|\{\{<|</?[A-Za-z][^>]*>')
+FORMULA = re.compile(r'(?<!\\)\$[^$]*\$')
 # Settings that change what students see beyond looks. The report names them when it drops them.
 DROPPED = {'nquestions': 'nQuestions', 'shufflequestions': 'shuffleQuestions', 'passinggrade': 'passingGrade'}
 COMMENT = re.compile(r'<!--.*?-->')
@@ -171,6 +177,72 @@ def rewrite(lines):
     return out, bool(hint), below
 
 
+def ordering(lines):
+    """A list to put in order, for an order-exercise block. Returns its lines and what the report says about them, or None
+    and why it stays a quizdown block."""
+    above, steps, hints, comments, below = [], [], [], [], []
+    quote, empty = None, False
+    for _, line, outside in outside_fences(lines):
+        item = ITEM.match(line) if outside else None
+        if item and len(item[1]) <= 3 and item[2][0].isdigit() and not (steps and below):
+            steps.append(line)
+            quote = None
+        elif not steps:
+            above.append(line)
+        elif not line:
+            if below:
+                below.append(line)
+        elif below and not (outside and empty and QUOTE.match(line)) and quote is None:
+            if item and item[2][0].isdigit():
+                return None, 'a second numbered list'
+            below.append(line)
+        elif not outside or FENCE.match(line):
+            if line.startswith(' ') or not empty:
+                return None, 'a step with a code block'
+            below.append(line)
+        elif QUOTE.match(line):
+            if empty and not line.startswith(' ') or quote is None:
+                own = empty and not line.startswith(' ') or HINT.match(line)
+                quote = hints if own else comments
+                quote.append([])
+            quote[-1].append(line.strip())
+        elif quote is not None and not empty:
+            quote[-1].append('> ' + line.strip())
+        elif line.startswith(' ') and empty or item:
+            return None, 'a step with several paragraphs or a list'
+        elif empty:
+            quote = None
+            below.append(line)
+        else:
+            steps[-1] += ' ' + line.strip()
+        empty = not line
+    texts = [ITEM.match(step)[4].strip() for step in steps]
+    if len(steps) < 2:
+        return None, 'only one step'
+    if len(set(texts)) < len(texts):
+        return None, 'the same step twice'
+    if any(RICH.search(FORMULA.sub('', CODE.sub('', line))) or FENCE.match(line) for line in [*texts, *(line for line in above if not QUOTE.match(line))]):
+        return None, 'an image, a link, HTML or a code block in the question or in a step'
+    out, said = above, []
+    while out and not out[-1]:
+        out.pop()
+    for hint in hints:
+        out += ['', *hint]
+    out += ['', *steps]
+    if below:
+        said.append('the text below the list is now the explanation, which students can open under the exercise.')
+        out += ['', *below]
+    if comments:
+        said.append('the comment on a step is now in the explanation under the exercise.')
+        for comment in comments:
+            out += ['', *(QUOTE.sub('', line).strip() for line in comment)]
+    if any(HINT.match(hint[0]) for hint in hints):
+        said.append('the hint under the last step is now a hint for the whole question.')
+    while not out[-1]:
+        out.pop()
+    return out, said
+
+
 def slug(text):
     plain = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode()
     return re.sub(r'[^a-z0-9]+', '-', plain.lower()).strip('-') or 'question'
@@ -267,10 +339,17 @@ class Page:
         for part in parts:
             line, content = at + 1 + skipped + part[0][0], [text for _, text in part]
             sort, several = kind(content)
+            steps, said = ordering(own_settings(content)[1]) if sort == 'order' else (None, None)
+            if steps:
+                for message in said:
+                    self.note(line, message)
+                self.converted += 1
+                out += [*block('{.order-exercise}', ['#| label: ' + self.label(), *steps]), '']
+                continue
             if sort != 'choice':
                 self.kept += 1
                 self.note(line, 'stays a quizdown block: ' + (
-                    'a list to put in order. Use a .parsons list in a math-exercise block.' if sort == 'order'
+                    f'a list to put in order with {said}. See "Drag-and-drop answers" in the documentation.' if sort == 'order'
                     else 'no option is marked as right with [x].'))
                 while content and not content[-1]:
                     content.pop()

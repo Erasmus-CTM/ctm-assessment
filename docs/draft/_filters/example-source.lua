@@ -3,7 +3,7 @@
 -- The documentation has one rule: an example runs on the page and its source is right below, so
 -- what you read is what runs. This filter runs before the package's filters (see _quarto.yml), so it
 -- sees the block as the author wrote it. It adds, under each block:
---   * a ```{.math-exercise}, ```{.py-exercise}, ```{.choice-exercise}, ```{.pyodide-python} (or the older ```{math-exercise}, ```{pyodide-python}), ```{.stack-question} or ```{.jsxgraph} block,
+--   * a ```{.math-exercise}, ```{.py-exercise}, ```{.choice-exercise}, ```{.order-exercise}, ```{.pyodide-python} (or the older ```{math-exercise}, ```{pyodide-python}), ```{.stack-question} or ```{.jsxgraph} block,
 --     shown with the same id, classes and attributes (Pandoc keeps no order between them: the class comes first, then the other
 --     classes, the id and the key="value" pairs)
 --   * a ::: {.example-file src="_examples/policy.yml" lang="yaml"} div, which becomes the file's text
@@ -18,7 +18,7 @@
 -- and shows it with an example-file div (lang="markdown") that names the same file. The text shown is then the file itself, byte
 -- for byte, and not Pandoc's re-writing of it. The filter adds no source of its own inside an activity.
 -- The source is a plain code block, so Quarto gives it a copy button. HTML output only.
-local EXERCISES = {'math-exercise', 'py-exercise', 'choice-exercise', 'pyodide-python'}
+local EXERCISES = {'math-exercise', 'py-exercise', 'choice-exercise', 'order-exercise', 'pyodide-python'}
 local CLASSES = {'stack-question', 'jsxgraph'}
 
 local function label(text)

@@ -118,7 +118,7 @@ class ConvertQuizdown(unittest.TestCase):
         return path.read_bytes().decode('utf-8'), report
 
     def blocks(self, page):
-        return re.findall(r'^(`{3,})\{\.choice-exercise\}\n(.*?)^\1$', page, re.M | re.S)
+        return re.findall(r'^(`{3,})\{\.(?:choice|order)-exercise\}\n(.*?)^\1$', page, re.M | re.S)
 
     def test_a_block_becomes_one_block_for_each_question_and_the_rest_stays(self):
         page, report = self.convert(PAGE)
@@ -155,11 +155,15 @@ class ConvertQuizdown(unittest.TestCase):
             1. [x] yes
             2. [ ] no
                > Hint: no.
+
+            # And this one, without an answer?
+            - [ ] yes
             ```
         '''))
         self.run_on(path)
         once = path.read_bytes()
         self.assertEqual(once.count(b'{.choice-exercise}'), 3)
+        self.assertEqual(once.count(b'{.order-exercise}'), 1)
         self.assertIn(b'```quizdown', once)
         report = self.run_on(path)
         self.assertEqual(path.read_bytes(), once)
@@ -244,7 +248,7 @@ class ConvertQuizdown(unittest.TestCase):
             ````
         '''))
 
-    def test_a_list_to_put_in_order_and_a_question_without_a_right_answer_stay_in_quizdown(self):
+    def test_a_list_to_put_in_order_gets_its_own_block_and_a_question_without_a_right_answer_stays(self):
         page, report = self.convert('''
             ```quizdown
             ---
@@ -257,8 +261,11 @@ class ConvertQuizdown(unittest.TestCase):
 
             # Order these
 
+            > Hint: start small.
+
             1. one
             2. two
+               > Hint: count.
 
             # Which one?
 
@@ -274,13 +281,13 @@ class ConvertQuizdown(unittest.TestCase):
             2. [ ] b
             ```
 
-            ```quizdown
-            ---
-            shuffle_answers: true
-            primary_color: red
-            ---
-
+            ```{.order-exercise}
+            #| label: matrices-2
             # Order these
+
+            > Hint: start small.
+
+            > Hint: count.
 
             1. one
             2. two
@@ -298,10 +305,62 @@ class ConvertQuizdown(unittest.TestCase):
             - [ ] b
             ```
         '''))
-        self.assertRegex(report, r'matrices\.qmd:10: stays a quizdown block: a list to put in order\. Use a \.parsons list')
-        self.assertRegex(report, r'matrices\.qmd:15: stays a quizdown block: no option is marked as right')
-        self.assertIn('1 questions in 1 pages converted; 2 stay in quizdown blocks.', report)
+        self.assertRegex(report, r'matrices\.qmd:10: the hint under the last step is now a hint for the whole question')
+        self.assertRegex(report, r'matrices\.qmd:18: stays a quizdown block: no option is marked as right')
+        self.assertIn('2 questions in 1 pages converted; 1 stay in quizdown blocks.', report)
         self.assertIn('Remove quizdown from filters: when no quizdown block is left.', report)
+
+    def test_what_stands_below_and_between_the_steps_of_an_ordering(self):
+        page, report = self.convert('''
+            ```quizdown
+            # Order these
+
+            1. one
+               > Why first?
+            1. two
+              goes on
+            1. three
+
+            > Look at the *size*.
+
+            Because:
+
+            - one is small
+            ```
+        ''')
+        self.assertEqual(page, text('''
+            ```{.order-exercise}
+            #| label: matrices-1
+            # Order these
+
+            > Look at the *size*.
+
+            1. one
+            1. two goes on
+            1. three
+
+            Because:
+
+            - one is small
+
+            Why first?
+            ```
+        '''))
+        self.assertIn('matrices.qmd:2: the text below the list is now the explanation', report)
+        self.assertIn('matrices.qmd:2: the comment on a step is now in the explanation', report)
+
+    def test_an_ordering_that_a_step_cannot_show_stays_and_the_report_says_why(self):
+        for body, why in (('1. ![](a.png)\n2. two', 'an image, a link, HTML or a code block'), ('1. [one](a.html)\n2. two', 'an image, a link'),
+                          ('1. a<br>b\n2. two', 'an image, a link, HTML'), ('1. one\n   ~~~\n   x\n   ~~~\n2. two', 'a step with a code block'),
+                          ('1. one\n\n   more\n2. two', 'a step with several paragraphs or a list'), ('1. one', 'only one step'), ('1. one\n2. one', 'the same step twice'),
+                          ('1. one\n2. two\n\nText.\n\n3. three', 'a second numbered list')):
+            with self.subTest(body):
+                block = f'```quizdown\n# Order\n\n{body}\n```\n'
+                page, report = self.convert(block)
+                self.assertEqual(page, block)
+                self.assertIn(f'stays a quizdown block: a list to put in order with {why}', report)
+        page, _ = self.convert('```quizdown\n# Order $a<b$ and `x[0](1)`\n1. `<br>`\n2. $a<b>c$\n```\n')
+        self.assertIn('{.order-exercise}', page, 'code and formulas are no HTML')
 
     def test_settings_of_the_block(self):
         block = '```quizdown\n---\n{}\n---\n# A\n1. [x] a\n2. [ ] b\n\n# B\n{}1. [x] a\n2. [ ] b\n```\n'
@@ -464,7 +523,7 @@ class ConvertQuizdown(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'missing.qmd does not exist'):
             self.run_on(self.root / 'missing.qmd')
 
-    def read(self, page):
+    def read(self, page, order=False):
         """What question.lua finds in the blocks of a converted page."""
         blocks = [body for _, body in self.blocks(page)]
         script = self.write('read.lua', '''
@@ -472,7 +531,7 @@ class ConvertQuizdown(unittest.TestCase):
             local out = {}
             for _, name in ipairs({table.unpack(arg, 2)}) do
               local file = assert(io.open(name))
-              local question = questions.read((file:read("a"):gsub("#| label: [^\\n]*\\n", "")))
+              local question = questions.read((file:read("a"):gsub("#| label: [^\\n]*\\n", "")), ORDER)
               file:close()
               local options, notes = {}, {}
               for i, option in ipairs(question.options) do
@@ -483,7 +542,7 @@ class ConvertQuizdown(unittest.TestCase):
                 hints = question.hints, problems = #question.problems, warnings = #question.warnings}
             end
             print(pandoc.json.encode(out))
-        ''')
+        '''.replace('ORDER', str(order).lower()))
         files = [self.write(f'block-{i}.txt', body) for i, body in enumerate(blocks)]
         result = subprocess.run([QUARTO, 'pandoc', 'lua', script, EXTENSION / 'question.lua', *files], capture_output=True, text=True, encoding='utf-8', timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -497,6 +556,13 @@ class ConvertQuizdown(unittest.TestCase):
              'notes': ['Its determinant is 1.', '', ''], 'hints': ['Look at the columns.', 'Hint: which has determinant 0?'], 'problems': 0, 'warnings': 0},
             {'stem': '# Which numbers are prime?\nRead:\n\n- only divisors 1 and itself\n- greater than 1', 'multiple': True, 'options': ['+2', '+3', '-`4`'],
              'notes': ['', '', ''], 'hints': [], 'problems': 0, 'warnings': 0}])
+
+    @unittest.skipUnless(QUARTO, 'Quarto required')
+    def test_question_lua_reads_a_converted_ordering(self):
+        page, _ = self.convert('```quizdown\n# Order\n\n1. one\n   > Why?\n2. two\n3. three\n   > Hint: count.\n\nBecause.\n```\n')
+        [question] = self.read(page, order=True)
+        self.assertEqual(question, {'stem': '# Order', 'multiple': False, 'options': ['+one', '+two', '+three'], 'notes': ['', '', ''],
+                                    'hints': ['Hint: count.'], 'problems': 0, 'warnings': 0})
 
     @unittest.skipUnless(QUARTO, 'Quarto required')
     def test_a_moved_hint_is_one_for_question_lua_too(self):

@@ -144,6 +144,18 @@ groups:
       - shown: 'choice-exercise: correct this question in <page>: <label> has `#| feedback-policy: <name>`, and there is no policy with this name.'
         find: '`, and there is no policy with this name.'
         fix: 'Check the spelling of the name, and load the file that defines the policy. See [Hints and policies](../feedback/hints-and-policies.qmd#use-a-policy-in-three-steps).'
+      - shown: 'order-exercise: correct this question in <page>: <label> needs a numbered list with at least two steps, in the right order: ...'
+        find: 'needs a numbered list with at least two steps, in the right order'
+        fix: 'Write the steps as `1.`, `2.`, `3.`, each on its own line, in the right order. The page mixes them. A bullet below the numbers is a step that does not belong. See [Put steps in order](../inputs/drag-and-drop.qmd#put-steps-in-order).'
+      - shown: 'order-exercise: correct this question in <page>: <label> has <n> in the step `<text>`. A step can hold text, formulas, ...'
+        find: '. A step can hold text, formulas, code between ` signs, bold and italics.'
+        fix: 'A drag-and-drop item cannot show pictures, links, lists, tables, shortcodes or HTML. Put them above the block and name them in the step.'
+      - shown: 'order-exercise: correct this question in <page>: <label> has the same step twice: `<text>`. ...'
+        find: '. Students cannot tell the two apart.'
+        fix: 'Students cannot know which of two equal steps comes first. Join the two, or say in each what makes it different.'
+      - shown: 'order-exercise: correct this question in <page>: <label> has `#| answer:`. The numbered list gives the answer. ...'
+        find: ':`. The numbered list gives the answer.'
+        fix: 'The numbers already say the order. Remove the line. For steps that may swap places, write the [longer form](../inputs/drag-and-drop.qmd#put-the-steps-of-a-proof-in-order).'
   - title: Warnings
     intro: 'The render goes on. With `ctm-assessment: strict: true` every warning stops it.'
     messages:

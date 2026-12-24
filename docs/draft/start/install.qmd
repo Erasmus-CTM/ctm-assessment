@@ -44,7 +44,7 @@ filters: [ctm-assessment]
 
 `filters: [ctm-assessment]` switches everything on. List only this one filter.
 
-An exercise starts with a dot: `{.math-exercise}`, `{.py-exercise}` and `{.choice-exercise}`.
+An exercise starts with a dot: `{.math-exercise}`, `{.py-exercise}`, `{.choice-exercise}` and `{.order-exercise}`.
 
 With more than one page, put the `filters:` line once in `_quarto.yml` instead of on each page.
 

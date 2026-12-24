@@ -16,6 +16,8 @@
 -- part stays Markdown; choice-exercise.lua gives it to Quarto.
 --
 -- read(text) returns {stem, hints, options = {{correct, text, note, line}}, explanation, multiple, problems}.
+-- read(text, true) reads an order-exercise: a numbered list without boxes is the right order, and a bullet below it is a
+-- step that does not belong (correct = false).
 -- The module uses no Pandoc or Quarto function.
 local M = {}
 
@@ -158,7 +160,7 @@ local function withoutComments(lines)
   return out
 end
 
-function M.read(text)
+function M.read(text, order)
   local question = {hints = {}, options = {}, problems = {}, warnings = {}}
   local stem, explanation = {}, {}
   local options, current = question.options, nil
@@ -220,10 +222,14 @@ function M.read(text)
   for _, line in ipairs(withoutComments(dedent(text))) do
     -- Markdown ends a formula at an empty line, so one that is never closed cannot swallow the options.
     if formula and line == "" then formula = false end
-    local entry = not fence and item(line) or nil
+    -- The number of a step without text yet is a step, not the end of the line above.
+    local entry = not fence and item(order and line:match("^ *[%-%*%+%d]+[%.%)]?$") and line .. " " or line) or nil
     local inside = part == "option" and entry and entry.indent >= current.column
     local correct, rest
-    if entry and not inside then correct, rest = box(entry.rest) end
+    if entry and not inside then
+      if not order then correct, rest = box(entry.rest)
+      elseif entry.numbered or part == "option" then correct, rest = entry.numbered, entry.rest end
+    end
     if formula and correct ~= nil then
       formula = false
       problem("has a formula that is not closed before " .. short(line) .. ". Write $$ on both sides of it.")
@@ -245,11 +251,12 @@ function M.read(text)
       if correct ~= nil then
         if part == "explanation" and not extra then
           extra = true
-          problem("has options in two places, the second time at " .. short(line)
-            .. ". Indent text that belongs to an option as far as the option's own text.")
+          problem(order and ("has a second numbered list, at " .. short(line) .. ". Keep all steps in one list, without text between them.")
+            or ("has options in two places, the second time at " .. short(line)
+              .. ". Indent text that belongs to an option as far as the option's own text."))
         end
         if numbered == nil then numbered = entry.numbered
-        elseif numbered ~= entry.numbered and not question.mixed then
+        elseif numbered ~= entry.numbered and not question.mixed and not order then
           question.mixed = true
           problem("mixes numbered options and bullets, at " .. short(line)
             .. ". Use numbers when one answer is right and bullets when several can be.")
@@ -334,11 +341,27 @@ function M.read(text)
   if question.stem:match("^%-%-%-+%s*\n") then
     problem("starts with a --- block of settings. Write settings as `#| key: value` lines at the top of the block.")
   end
+  if order then
+    local seen, steps = {}, 0
+    if fence then problem("has a code block that is not closed.") end
+    if question.stem == "" then problem("has no question. Write it above the list.") end
+    for _, step in ipairs(options) do
+      if step.correct then steps = steps + 1 end
+      if box(step.text) ~= nil then
+        problem("has a box, at " .. short(step.line) .. ". The numbers give the right order. For options with boxes use a choice-exercise block.")
+      elseif step.text == "" then problem("has a step without text, at " .. short(step.line) .. ".")
+      elseif seen[step.text] then problem("has the same step twice: " .. short(step.text) .. ". Students cannot tell the two apart.") end
+      if step.note then problem("has a quote under a step, at " .. short(step.line) .. ". Write a hint above the list, and an explanation below it without >.") end
+      seen[step.text] = true
+    end
+    if steps < 2 then problem("needs a numbered list with at least two steps, in the right order: `1. first` and `2. second`.") end
+    return question
+  end
   if #options == 0 then
     if #question.problems == 0 then
       local list = ("\n" .. question.stem):match("\n%s*%d+[%.%)] ")
       problem("has no options. Write each option on its own line, as `1. [x] right` and `2. [ ] wrong`."
-        .. (list and " To let students put a list in order, use a .parsons list in a math-exercise block." or "")
+        .. (list and " To let students put a list in order, use an order-exercise block." or "")
         .. (fence and " A code block in it is not closed." or ""))
     end
     return question

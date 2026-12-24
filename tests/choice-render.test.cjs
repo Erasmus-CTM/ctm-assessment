@@ -556,7 +556,7 @@ test('the other formats print the question with empty boxes and nothing that tel
 // Each mistake with a label of its own: {label: [block, what the message says]}.
 const MISTAKES = {
   none: ['Which?', /has no options/],
-  order: ['Order these.\n\n1. first\n2. second', /has no options.*\.parsons list in a math-exercise block/],
+  order: ['Order these.\n\n1. first\n2. second', /has no options.*use an order-exercise block/],
   stemless: ['1. [x] a\n2. [ ] b', /has no question/],
   alone: ['Which?\n\n1. [x] a', /has only one option/],
   empty: ['Which?\n\n1. [x] a\n2. [ ]', /has an option without text, at `2\. \[ \]`/],

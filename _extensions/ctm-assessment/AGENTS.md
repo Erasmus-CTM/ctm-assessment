@@ -17,7 +17,7 @@ The guide for agents on the website, as one text file: https://erasmus-ctm.githu
    - `::: {#my-target}` and `:::` on the next line for the target of a link.
 2. List `filters: [ctm-assessment]` once, in `_quarto.yml`. Do not list `math-exercise`, `py-exercise`, `choice-exercise`, `jsxgraph` or any other CTM filter, and do not run `quarto add` for a single part. One line may stand before `ctm-assessment`: `- path: _extensions/ctm-assessment/tab-ids.lua` with `at: pre-ast`, which links to tab titles need. Add it when a page has tabs (with `markdown-lint: true` such a page warns without it) or when the teacher wants links to tab titles.
 3. Do not edit `_extensions/` or `.private-extensions/`. The package is installed there by a script (in a course made from the template: `python scripts/setup.py`).
-4. Open every exercise in the dot form: ` ```{.math-exercise}`, ` ```{.py-exercise}` or ` ```{.choice-exercise}`. The older form without the dot needs `engine: markdown` in the page header on a Quarto newer than 1.8.
+4. Open every exercise in the dot form: ` ```{.math-exercise}`, ` ```{.py-exercise}`, ` ```{.choice-exercise}` or ` ```{.order-exercise}`. The older form without the dot needs `engine: markdown` in the page header on a Quarto newer than 1.8.
 5. Give every exercise its own `#| label:`. Never change a label after students have used the page: they lose their saved answers.
 6. Test every exercise. Write at least one right answer and one typical mistake that students really make.
    - A math exercise: `#| tests:` with `- name:`, `answers: [raw("...")]` and `expect: correct` or `expect: wrong`. Do not switch to `mode: custom` just to get tests.
@@ -121,6 +121,26 @@ $x(x-5)=0$ gives $x=0$ or $x=5$.
 - When the question holds a code block, open and close the exercise with four backticks.
 - Questions written for quizdown: `python3 _extensions/choice-exercise/convert-quizdown.py PATH` shows what would change, and `--write` changes the files.
 
+### Steps to put in order
+
+```{.order-exercise}
+#| label: week1-solve-linear
+Solve $2x+3=7$. Put the steps in order. One of them does not belong.
+
+> Which operation was done to $x$ last?
+
+1. Subtract $3$ on both sides.
+2. Divide both sides by $2$.
+- Multiply both sides by $2$.
+
+The last operation done to $x$ is undone first.
+```
+
+- Number the steps in the right order. The page mixes them. Write no `#| answer:`.
+- A bullet below the numbers is a step that does not belong. A `>` line above the list is a hint. The text at the end is the solution.
+- Each step is one line with text, formulas, code between backticks, bold or italics. Every two steps must differ.
+- If two steps can swap places, do not use this block. Write a `.parsons` list in a math exercise.
+
 ## Check your work, in this order
 
 1. `quarto render pages/week-3.qmd` (or `quarto render`). The render runs the tests of math exercises and the `## RIGHT ##` and `## WRONG ##` sections of Python exercises, and stops on the first problem.
@@ -182,7 +202,8 @@ Variants made from `variables:` (math) or from a STACK card publish by default o
 | `... looks like a credential. Remove it` | Delete the key. |
 | `... has no right option. Mark it with [x].` | Write `[x]` before the right option of the multiple choice question. |
 | `... right options in a numbered list, where students can choose only one. Use bullets:` | Write `-` before every option, or keep one `[x]`. |
-| `... has more than one question, the second at ...` | Give each question its own `{.choice-exercise}` block and label. |
+| `... has more than one question, the second at ...` | Give each question its own block and label. |
+| `order-exercise: ... needs a numbered list with at least two steps ...` | Write the steps as `1.`, `2.`, `3.` in the right order. |
 | `... has a list item without a box, at ...` | Write `[ ]` or `[x]` in front of every option. Indent a list inside an option as far as the option's text. |
 | `... is not an option of math-exercise` (or `py-exercise`, `choice-exercise`, `ctm-stack`) | A `#|` option is misspelled. |
 | `... unknown option ...` (under a section such as `ai-feedback:` or `ctm-assessment:`) | A key is misspelled. The message lists the known keys. |

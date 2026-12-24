@@ -1,0 +1,15 @@
+```{.order-exercise}
+#| label: order-linear-equation
+#| partial-credit: true
+Solve $2x+3=7$. Put the steps in order. One of them does not belong.
+
+> Which operation was done to $x$ last? Undo that one first.
+
+1. Write down the equation $2x+3=7$.
+2. Subtract $3$ on both sides.
+3. Divide both sides by $2$.
+4. Check $x=2$ in the first equation.
+- Multiply both sides by $2$.
+
+The last operation done to $x$ is undone first, so $3$ is subtracted before you divide.
+```

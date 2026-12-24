@@ -47,7 +47,8 @@ Use multiple choice when the *decision* is what students should learn.
 | Work out a number, a formula, a vector or a matrix | [Math exercise](../math/index.qmd) |
 | Write, finish or repair code | [Python exercise](../python/index.qmd) |
 | Practise one method with new numbers each time | [STACK question](../stack/index.qmd) or [a math exercise with variants](../math/variants.qmd) |
-| Put steps in order, sort items or match them | [Drag-and-drop](../inputs/drag-and-drop.qmd) |
+| Put steps in order | [A numbered list that students drag into order](../inputs/drag-and-drop.qmd#put-steps-in-order) |
+| Sort items or match them | [Drag-and-drop](../inputs/drag-and-drop.qmd) |
 | Explain an idea in their own words | [A writing task with AI feedback](../feedback/index.qmd) |
 
 STACK has its own dropdown, radio button and checkbox inputs. Use those when the options must be calculated from random numbers.

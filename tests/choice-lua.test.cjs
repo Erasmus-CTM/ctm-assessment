@@ -190,3 +190,35 @@ test('what looks right but would be read as something else is reported', {skip},
     assert.equal(options.length, mistakes[i][2], 'the options are still found');
   });
 });
+
+// The same reader for an order-exercise (question.lua with order = true). Steps are written "+step", steps that do not
+// belong "-step".
+const order = texts => lua('question.lua', 'M.read(text, true)', texts);
+const STEPS = '\n\n1. one\n2. two';
+
+test('which line of an ordering is what', {skip}, () => {
+  const cases = [
+    ['numbers are the steps, a bullet below them does not belong', 'Sort.' + STEPS + '\n- three\n* four', ['Sort.', [], ['+one', '+two', '-three', '-four'], '']],
+    ['all numbers may be 1', 'Sort.\n\n1. one\n1. two\n1) three', ['Sort.', [], ['+one', '+two', '+three'], '']],
+    ['a hint above, an explanation below', '# Sort\n\n> first\n\n> second' + STEPS + '\n\nBecause.\n\n- a list', ['# Sort', ['first', 'second'], ['+one', '+two'], 'Because.\n\n- a list']],
+    ['a step goes on in an indented line', 'Sort.\n\n1. one\n   and more\n2. two', ['Sort.', [], ['+one\nand more', '+two'], '']],
+    ['a comment is left out', 'Sort.\n\n1. one\n<!-- 2. old -->\n2. two', ['Sort.', [], ['+one', '+two'], '']]];
+  order(cases.map(([, text]) => text)).forEach(({stem, hints, options, explanation, problems}, i) => {
+    assert.deepEqual(Object.values(problems), [], cases[i][0]);
+    assert.deepEqual([stem, Object.values(hints), options.map(({correct, text}) => (correct ? '+' : '-') + text), explanation], cases[i][2], cases[i][0]);
+  });
+});
+
+test('an ordering that students could not solve is reported', {skip}, () => {
+  const wrong = [
+    ['Sort.', /^needs a numbered list with at least two steps/], ['Sort.\n\n1. one', /^needs a numbered list/], ['Sort.\n\n- one\n- two', /^needs a numbered list/],
+    ['1. one\n2. two', /^has no question\. Write it above the list\./], ['Sort.\n\n1. one\n2. one\n3. two', /^has the same step twice: `one`/],
+    ['Sort.\n\n1. one\n2. two\n- one', /^has the same step twice: `one`/], ['Sort.\n\n1. [x] one\n2. two', /^has a box, at `1\. \[x\] one`/],
+    ['Sort.\n\n1. one\n2. two\n3.', /^has a step without text, at `3\.`/], ['Sort.\n\n1. one\n   > note\n2. two', /^has a quote under a step, at `1\. one`/],
+    ['Sort.' + STEPS + '\n\nText.\n\n3. three', /^has a second numbered list, at `3\. three`/], ['Sort.' + STEPS + '\n\n~~~\ncode', /^has a code block that is not closed/],
+    ['Sort.' + STEPS + '\n\n# Another?', /^has more than one question/]];
+  order(wrong.map(([text]) => text)).forEach(({problems}, i) => {
+    assert.equal(problems.length, 1, wrong[i][0] + '\n' + JSON.stringify(problems));
+    assert.match(problems[0], wrong[i][1]);
+  });
+});
