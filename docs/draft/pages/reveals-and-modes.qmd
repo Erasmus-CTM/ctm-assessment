@@ -117,6 +117,29 @@ links help students find their way: see
 In PDF and Word, every block is open, with its title in bold. A `.solution`
 keeps Quarto's own solution style there.
 
+Exercises print without their answers and tests, so you can hand the file out:
+
+| On the web page | In PDF and Word |
+|---|---|
+| a mathematics exercise | the question, with a line to write on, an empty matrix or an empty table |
+| steps to put in order | the mixed steps, each with a line for its number |
+| a multiple choice question | the options, each with an empty box |
+| a Python exercise | the starter code |
+
+A `.solution` block after an exercise is printed. To keep it on the web page
+only, put it inside this block:
+
+```markdown
+:::: {.content-visible when-format="html"}
+::: {.solution}
+The derivative is $2x$.
+:::
+::::
+```
+
+In a book, set the approval of question variants in `_quarto.yml`. PDF and Word
+files do not read it from a chapter.
+
 ## Check your page for raw HTML
 
 Older pages may use raw `<details>` or `<iframe>` tags. Turn on
