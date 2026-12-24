@@ -61,7 +61,8 @@ test.before(async () => {
   // Quarto's default theme. Others can have weaker colours of their own: the blue Check button of cosmo has a contrast of 3.97.
   dir = project({'_quarto.yml': 'project: {type: default, output-dir: _site}\nformat: {html: {theme: {light: default, dark: darkly}}}\n' + FILTERS,
     'index.qmd': PAGE, 'changed.qmd': PAGE.replace('has an inverse', 'has no inverse'),
-    'deck.qmd': PAGE.replace('title: Questions', 'title: Deck\nformat: revealjs') + '\n## Last\n\nEnd.\n'});
+    'deck.qmd': PAGE.replace('title: Questions', 'title: Deck\nformat: revealjs') + '\n## Last\n\nEnd.\n',
+    'centred.qmd': PAGE.replace('title: Questions', 'title: Deck\nformat: {revealjs: {center: true}}') + '\n## Last {visibility="hidden"}\n\nEnd.\n'});
   const {status, log} = render(dir);
   assert.equal(status, 0, log);
   const site = path.join(dir, '_site');
@@ -337,6 +338,38 @@ test('without JavaScript the question can be read, and nothing tells the answer'
   await close();
 });
 
+for (const deck of ['deck', 'centred']) {
+  test('every button of a tall slide can be reached, also after the exercise has grown, on a computer, a tablet and a phone: ' + deck, {skip}, async () => {
+    // On a phone held upright, reveal.js puts the slides below each other.
+    for (const [width, height] of [[1280, 800], [820, 1180], [844, 390], [390, 800]]) {
+      const {page, multiple, errors, close} = await visit({viewport: {width, height}});
+      await page.goto(`${origin}/${deck}.html`);
+      await page.waitForFunction(() => window.Reveal?.isReady());
+      const scrollView = await page.evaluate(() => window.Reveal.isScrollView());
+      assert.equal(scrollView, width === 390);
+      await page.evaluate(scrollView => scrollView ? document.querySelector('#matrices').closest('.scroll-page').scrollIntoView() : window.Reveal.slide(1), scrollView);
+      await page.evaluate(() => { for (const box of document.querySelectorAll('#choice-exercise-2 input')) if (box.value !== 'four') box.click(); });
+      for (const name of ['check', 'feedback']) await multiple.locator('.choice-exercise-' + name).evaluate(button => button.click());
+      await multiple.locator('.ai-feedback-prompt').waitFor();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50)))));
+      for (const place of ['.choice-exercise-check', '.ai-feedback-output > button']) {
+        const hit = await multiple.locator(place).last().evaluate(button => {
+          const slide = button.closest('section'), middle = () => { const box = button.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+          // As far as a student can scroll the slide in the direction of the button.
+          slide.scrollTop = 0;
+          for (let i = 0; i < 400 && document.elementFromPoint(...middle()) !== button; i++) slide.scrollTop += 10;
+          return document.elementFromPoint(...middle()) === button;
+        });
+        assert.ok(hit, `${place} at ${width}x${height}`);
+      }
+      assert.equal(await page.locator('#ctm-settings .ctm-save-bar button').count(), 4, 'the last slide is no part of this');
+      if (!scrollView) assert.equal(await page.locator('.reveal').evaluate(reveal => reveal.getBoundingClientRect().top), 0, 'the settings button does not move the deck');
+      assert.deepEqual(errors, []);
+      await close();
+    }
+  });
+}
+
 test('results are readable on every page colour, also when the only theme is dark', {skip}, async () => {
   const {page, single, multiple, close} = await visit();
   const contrast = place => place.evaluate(element => {
@@ -354,12 +387,16 @@ test('results are readable on every page colour, also when the only theme is dar
   for (const answer of ['zero matrix', 'linearly dependent']) {
     await option(single, answer).check();
     await single.locator('.choice-exercise-check').click();
-    // Background and text of Quarto's themes cosmo, darkly, solar and superhero, and the page keeps the class of a light one.
-    for (const [background, color] of [['#fff', '#373a3c'], ['#222', '#fff'], ['#002b36', '#adb5bd'], ['#0f2537', '#ebebeb']]) {
+    // Background and text of Quarto's themes cosmo, darkly, solar, superhero, slate and cyborg, and of the slides in moon. The page keeps the class of a light one.
+    for (const [background, color] of [['#fff', '#373a3c'], ['#222', '#fff'], ['#002b36', '#adb5bd'], ['#0f2537', '#ebebeb'], ['#272b30', '#aaa'], ['#060606', '#adafae'], ['#002b36', '#93a1a1']]) {
       await page.evaluate(style => { Object.assign(document.body.style, style); }, {background, color});
-      for (const place of [verdict(single).locator('span').first(), single.locator('.choice-exercise-mark').first(), verdict(multiple).locator('span').first()]) {
-        const found = await contrast(place);
-        assert.ok(found >= 4.5, `"${await place.textContent()}" on ${background}: ${found.toFixed(2)}`);
+      // The switch between a light and a dark theme marks the dark one, which can have weaker text than the colours need.
+      for (const [marked, least] of background === '#fff' ? [[false, 4.5]] : [[false, 4.5], [true, 7]]) {
+        await page.evaluate(marked => document.body.classList.toggle('quarto-dark', marked), marked);
+        for (const place of [verdict(single).locator('span').first(), single.locator('.choice-exercise-mark').first(), verdict(multiple).locator('span').first()]) {
+          const found = await contrast(place);
+          assert.ok(found >= least, `"${await place.textContent()}" on ${background}${marked ? ', the dark theme of a pair' : ''}: ${found.toFixed(2)}`);
+        }
       }
     }
   }

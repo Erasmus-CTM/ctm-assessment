@@ -362,8 +362,8 @@ class ConvertQuizdown(unittest.TestCase):
                 self.assertEqual('the steps have new numbers' in report, said)
 
     def test_an_ordering_that_a_step_cannot_show_stays_and_the_report_says_why(self):
-        for body, why in (('1. ![](a.png)\n2. two', 'an image, a link, HTML or a code block'), ('1. [one](a.html)\n2. two', 'an image, a link'),
-                          ('1. a<br>b\n2. two', 'an image, a link, HTML'), ('1. one\n   ~~~\n   x\n   ~~~\n2. two', 'a step with a code block'),
+        for body, why in (('1. ![](a.png)\n2. two', 'an image, a link, a table, HTML or a code block'), ('1. [one](a.html)\n2. two', 'an image, a link'),
+                          ('1. a<br>b\n2. two', 'an image, a link, a table, HTML'), ('| a | b |\n|---|---|\n| 1 | 2 |\n\n1. one\n2. two', 'an image, a link, a table'), ('1. one\n   ~~~\n   x\n   ~~~\n2. two', 'a step with a code block'),
                           ('1. one\n\n   more\n2. two', 'a step with several paragraphs or a list'), ('1. one', 'only one step'), ('1. one\n2. one', 'the same step twice'),
                           ('1. one\n2. two\n\nText.\n\n3. three', 'a second numbered list')):
             with self.subTest(body):
@@ -371,8 +371,43 @@ class ConvertQuizdown(unittest.TestCase):
                 page, report = self.convert(block)
                 self.assertEqual(page, block)
                 self.assertIn(f'stays a quizdown block: a list to put in order with {why}', report)
+        page, report = self.convert('```quizdown\n# Order\n\n1. one\n2. two\n<!-- 3. three -->\n<!-- 4. four\n5. five -->\n```\n')
+        self.assertIn('# Order\n\n<!-- 3. three -->\n<!-- 4. four\n5. five -->\n\n1. one\n2. two\n```', page, 'a comment is no step and no code')
         page, _ = self.convert('```quizdown\n# Order $a<b$ and `x[0](1)`\n1. `<br>`\n2. $a<b>c$\n```\n')
         self.assertIn('{.order-exercise}', page, 'code and formulas are no HTML')
+
+    def test_a_hint_goes_on_without_a_mark_of_its_own(self):
+        for indent, second in (('    ', '    '), ('', ''), ('  ', '')):
+            for tail in ('', '\n\nBecause.', f'\n{indent}> The end.'):
+                with self.subTest(indent=indent, second=second, tail=tail):
+                    page, report = self.convert(f'```quizdown\n# Even?\n\n1. [ ] 3\n2. [x] 4\n{indent}> Hint: a number is even when you\n{second}can divide it by two.{tail}\n```\n')
+                    self.assertIn('# Even?\n\n> Hint: a number is even when you\n> can divide it by two.\n', page)
+                    self.assertTrue(page.endswith('1. [ ] 3\n2. [x] 4\n' + ('\nBecause.\n' if 'Because' in tail else '') + '```\n'), page)
+                    self.assertEqual('> The end.' in page.split('1. [ ]')[0], 'end' in tail)
+                    self.assertIn('is now a hint for the whole question', report)
+
+    def test_no_block_is_passed_over_in_silence(self):
+        quiz, new = '```quizdown\n# Q\n1. [x] a\n2. [ ] b\n```\n', '```{.choice-exercise}\n#| label: matrices-1\n# Q\n1. [x] a\n2. [ ] b\n```\n'
+        for name, before in (('code on the first line of a list item', '1. ```bash\n   pip install numpy\n   ```\n\n2. Read the text.\n\n'),
+                             ('code in a list in a list', '- 1) ~~~\n     x\n     ~~~\n\n'), ('a byte order mark', '\ufeff'),
+                             ('a fence in a comment', '<!-- old:\n```\n-->\n\n'), ('a comment without an end', 'See <!-- here.\n\n'),
+                             ('code without an end', '~~~\nx\n\n'), ('a comment as code', '`<!--`\n\n')):
+            with self.subTest(name):
+                page, report = self.convert(before + quiz)
+                self.assertEqual(page, before + new)
+                self.assertNotIn('left as it is', report)
+        for name, page in (('another code block', '````md\n' + quiz + '````\n'), ('an HTML comment', '<!--\n' + quiz + '-->\n')):
+            with self.subTest(name):
+                same, report = self.convert(page)
+                self.assertEqual(same, page)
+                self.assertIn(f'matrices.qmd:2: a quizdown block in {name}; left as it is.', report)
+
+    def test_a_price_is_no_formula(self):
+        page = '```quizdown\n# What does it cost?\n\nIt was $3 before.\n\n- [ ] $5\n    > Not $6.\n- [x] $10\n- [ ] $20\n```\n'
+        self.assertNotIn('another way', self.convert(page)[1])
+        wrapped = '```quizdown\n# Solve\n\nThe system:\n> $$\\begin{aligned}\nx &\\sim y\n\\end{aligned}$$\n\n- [x] a\n- [ ] b\n```\n'
+        self.assertNotIn('another way', self.convert(wrapped)[1], 'a formula in a quote whose next line has no mark')
+        self.assertIn('`$5 and $`', self.convert(page.replace('- [x] $10', '- [x] $5 and $10'))[1])
 
     def test_settings_of_the_block(self):
         block = '```quizdown\n---\n{}\n---\n# A\n1. [x] a\n2. [ ] b\n\n# B\n{}1. [x] a\n2. [ ] b\n```\n'
@@ -647,6 +682,9 @@ class ConvertQuizdown(unittest.TestCase):
         self.assertNotIn('Now remove', report)
         self.assertEqual((self.root / 'b.qmd').read_text(encoding='utf-8'), question)
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), ['a.qmd', 'b.qmd', 'c.qmd'], 'no spare file is left')
+        (self.root / 'a.qmd.new').write_text('mine')
+        converter.save(self.root / 'a.qmd', 'text')
+        self.assertEqual([(self.root / name).read_text() for name in ('a.qmd', 'a.qmd.new')], ['text', 'mine'], 'a file of the course stays')
 
     @unittest.skipIf(os.name == 'nt', 'links and file modes')
     def test_a_link_stays_a_link_and_the_file_keeps_its_mode(self):

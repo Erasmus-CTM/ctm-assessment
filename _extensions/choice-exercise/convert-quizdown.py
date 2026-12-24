@@ -35,6 +35,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -44,13 +45,15 @@ OPEN = re.compile(r'^(?P<indent>[ \t]*)(?P<fence>`{3,}|~{3,})[ \t]*(?:quizdown|\
 # A quizdown block that this script does not read, such as one in a quote.
 OTHER = re.compile(r'''^[\s>*+-]*(?:`{3,}|~{3,}).*(?<![\w-])quizdown(?![\w-])|<div\s[^>]*class=["']?[^"'>]*(?<![\w-])quizdown(?![\w-])''')
 FENCE = re.compile(r'^\s*(`{3,}|~{3,})(.*)$')
+# On a page, a code block can also start on the first line of a list item.
+PAGE_FENCE = re.compile(r'^\s*(?:(?:[-*+:]|\d+[.)])\s+)*(`{3,}|~{3,})(.*)$')
 HEADING = re.compile(r'^ {0,3}#{1,6}\s')
 ITEM = re.compile(r'^(\s*)([-*+]|\d+[.)])(\s+)(.*)$')
 BOX = re.compile(r'^\[([ xX])\](\s|$)')
 HINT = re.compile(r'^\s*>\s*[*_]*(hints?|tips?|tipp|hinweis)[*_]*\s*:', re.I)
 QUOTE = re.compile(r'^\s*>')
-# What an order-exercise does not show: images, links, footnotes, shortcodes and HTML.
-RICH = re.compile(r'!?\[[^\]]*\]\(|\[\^|\^\[|\{\{<|</?[A-Za-z][^>]*>')
+# What an order-exercise does not show: images, links, footnotes, shortcodes, HTML and tables.
+RICH = re.compile(r'!?\[[^\]]*\]\(|\[\^|\^\[|\{\{<|</?[A-Za-z][^>]*>|^\s*(?:\||\+[-=]{3})')
 FORMULA = re.compile(r'(?<!\\)\$[^$]*\$')
 # What Quarto reads in another way than quizdown: in code and formulas, in formulas, and in other text.
 ENTITY = re.compile(r'&(?:lt|gt|amp|quot|#\d+);')
@@ -82,12 +85,12 @@ def dedent(lines):
 
 
 def outside_fences(lines):
-    """(index, line, whether the line is outside every code block and every HTML comment)."""
+    """(index, line, whether the line is outside every code block and every HTML comment: None in a comment)."""
     fence, comment = None, False
     for i, line in enumerate(lines):
         if comment:
             comment = '-->' not in line
-            yield i, line, False
+            yield i, line, None
             continue
         found = FENCE.match(line)
         if fence:
@@ -100,7 +103,7 @@ def outside_fences(lines):
         else:
             text = COMMENT.sub('', CODE.sub('', line))
             comment = '<!--' in text
-            yield i, line, bool(text.partition('<!--')[0].strip()) or not line
+            yield i, line, bool(text.partition('<!--')[0].strip()) or not line or None
 
 
 def settings(lines):
@@ -156,20 +159,26 @@ def own_settings(content):
 
 def doubtful(lines):
     """What Quarto shows in another way than quizdown did, each once, as the author wrote it."""
-    found, text = [], []
+    # A formula never goes on in the next paragraph, option or quote: $5 there is another price.
+    found, texts, quoted = [], [[]], False
     for _, line, outside in outside_fences(lines):
+        quote = bool(outside and QUOTE.match(line))
+        starts = not outside or not line or ITEM.match(line) or HEADING.match(line)
+        if starts or (quote and not quoted):
+            texts.append([])
+        quoted = quote or (quoted and not starts)  # the next line of a quote can stand there without a mark
         if outside and not re.fullmatch(r'[\s|:+-]*', line):
-            text.append(COMMENT.sub('', line))
+            texts[-1].append(COMMENT.sub('', line))
         elif not outside:
             found += ENTITY.findall(line)
-    text = '\n'.join(text)
-    found += [entity for code in CODE.finditer(text) for entity in ENTITY.findall(code[0])]
-    text = CODE.sub('', text)
-    for formula in ALL_FORMULAS.findall(text):
-        # A space beside a single $ makes it an ordinary sign for Quarto.
-        spaced = formula[1] != '$' and re.match(r'\$\s|.*\s\$$', formula, re.S)
-        found += [formula] if spaced else ENTITY.findall(formula) + KATEX.findall(formula)
-    found += OTHERWISE.findall(ALL_FORMULAS.sub('', text))
+    for text in map('\n'.join, texts):
+        found += [entity for code in CODE.finditer(text) for entity in ENTITY.findall(code[0])]
+        text = CODE.sub('', text)
+        for formula in ALL_FORMULAS.findall(text):
+            # A space beside a single $ makes it an ordinary sign for Quarto.
+            spaced = formula[1] != '$' and re.match(r'\$\s|.*\s\$$', formula, re.S)
+            found += [formula] if spaced else ENTITY.findall(formula) + KATEX.findall(formula)
+        found += OTHERWISE.findall(ALL_FORMULAS.sub('', text))
     return list(dict.fromkeys(' '.join(item.split()) for item in found))
 
 
@@ -221,9 +230,11 @@ def rewrite(lines):
             (hint if moving else out).append(mark[0].lstrip() if moving else mark[0])
         quote = i > last and mark
         starts = quote and HINT.match(line) and not QUOTE.match(lines[i - 1])
-        moving = bool(starts or (quote and moving))
+        # The next line of a wrapped hint can stand there without a mark of its own.
+        wrapped = moving and outside and line and not (mark or ITEM.match(line) or HEADING.match(line))
+        moving = bool(starts or (quote and moving) or wrapped)
         if moving:
-            hint += ['', line.lstrip()] if starts else [line.lstrip()]
+            hint += ['', line.lstrip()] if starts else ['> ' + line.strip() if wrapped else line.lstrip()]
             continue
         if outside and i > last and line and empty and len(line) - len(line.lstrip(' ')) < text and not QUOTE.match(line):
             below = True
@@ -245,6 +256,9 @@ def ordering(lines):
     above, steps, hints, comments, below = [], [], [], [], []
     quote, empty = None, False
     for _, line, outside in outside_fences(lines):
+        if outside is None:
+            above.append(line)  # students do not see an HTML comment
+            continue
         item = ITEM.match(line) if outside else None
         if item and len(item[1]) <= 3 and item[2][0].isdigit() and not (steps and below):
             steps.append(line)
@@ -284,7 +298,7 @@ def ordering(lines):
     if len(set(texts)) < len(texts):
         return None, 'the same step twice'
     if any(RICH.search(FORMULA.sub('', CODE.sub('', line))) or FENCE.match(line) for line in [*texts, *(line for line in above if not QUOTE.match(line))]):
-        return None, 'an image, a link, HTML or a code block in the question or in a step'
+        return None, 'an image, a link, a table, HTML or a code block in the question or in a step'
     out, said = above, []
     # Only the order of the lines counts in quizdown; an order-exercise asks for numbers that agree with it.
     numbers = [int(ITEM.match(step)[2][:-1]) for step in steps]
@@ -350,27 +364,33 @@ class Page:
         self.note(line, message, name)
 
     def convert(self):
-        lines, out, i = self.text.split('\n'), [], 0
-        fence = None
+        # A byte order mark stays in front of the page.
+        mark = self.text[:self.text.startswith('\ufeff')]
+        lines, out, i = self.text[len(mark):].split('\n'), [], 0
+        closes = lambda found, after: next((k for k in range(after, len(lines)) if (line := FENCE.match(lines[k].rstrip('\r')))
+                                            and line[1][0] == found[0] and len(line[1]) >= len(found) and not line[2].strip()), None)
         while i < len(lines):
             # Line ends stay as they are, also in a page that mixes them.
             ending = '\r' if lines[i].endswith('\r') else ''
-            found = None if fence else OPEN.match(lines[i].rstrip('\r'))
+            found = OPEN.match(lines[i].rstrip('\r'))
             if not found:
-                if not fence and OTHER.search(lines[i]):
+                last, other = i, PAGE_FENCE.match(lines[i].rstrip('\r'))
+                if OTHER.search(lines[i]):
                     self.leave(i + 1, 'a quizdown block that this script does not read; left as it is.')
-                # Another code block can show a quizdown block as an example; leave it alone.
-                other = FENCE.match(lines[i].rstrip('\r'))
-                if fence and other and other[1][0] == fence[0] and len(other[1]) >= len(fence) and not other[2].strip():
-                    fence = None
-                elif not fence and other and not (other[1][0] == '`' and '`' in other[2]):
-                    fence = other[1]
-                out.append(lines[i])
-                i += 1
+                if other and not (other[1][0] == '`' and '`' in other[2]):
+                    # Another code block can show a quizdown block as an example. Quarto reads one without an end as text.
+                    last = closes(other[1], i + 1) or i
+                    where = 'another code block'
+                elif '<!--' in COMMENT.sub('', CODE.sub('', lines[i])):
+                    last = next((k for k in range(i + 1, len(lines)) if '-->' in lines[k]), i)
+                    where = 'an HTML comment'
+                for k in range(i + 1, last):
+                    if OPEN.match(lines[k].rstrip('\r')):
+                        self.note(k + 1, f'a quizdown block in {where}; left as it is.')
+                out += lines[i:last + 1]
+                i = last + 1
                 continue
-            mark = found['fence']
-            end = next((k for k in range(i + 1, len(lines))
-                        if re.fullmatch(r'\s*' + re.escape(mark[0]) + '{' + str(len(mark)) + r',}\s*', lines[k])), None)
+            end = closes(found['fence'], i + 1)
             if end is None:
                 self.leave(i + 1, 'the quizdown block is not closed; left as it is.')
                 out.extend(lines[i:])
@@ -380,7 +400,7 @@ class Page:
             for line in self.quiz([line.rstrip('\r') for line in lines[i + 1:end]], i + 1):
                 out.append((found['indent'] + line if line else line) + ending)
             i = end + 1
-        return '\n'.join(out)
+        return mark + '\n'.join(out)
 
     def quiz(self, source, at):
         body = dedent(source)
@@ -470,9 +490,10 @@ def save(path, text):
     target = path.resolve()
     with open(target, 'r+b'):
         pass  # a page that is protected stays as it is
-    spare = target.with_name(target.name + '.new')
+    handle, spare = tempfile.mkstemp(prefix=target.name + '.', suffix='.new', dir=target.parent)
+    spare = Path(spare)
     try:
-        with open(spare, 'w', encoding='utf-8', newline='') as file:
+        with open(handle, 'w', encoding='utf-8', newline='') as file:
             file.write(text)
         shutil.copymode(target, spare)
         os.replace(spare, target)

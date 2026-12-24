@@ -63,6 +63,7 @@
       // MathJax may have to load a part first, for which Quarto.typesetMath does not wait. Slides do not have that function.
       if (root.MathJax?.typesetPromise) root.MathJax.typesetPromise([element]).catch(error => console.warn('choice-exercise: a formula could not be shown.', error));
       else if (root.Quarto?.typesetMath) root.Quarto.typesetMath(element);
+      else if (root.katex) element.querySelectorAll('span.math').forEach(formula => root.katex.render(formula.textContent, formula, {displayMode: formula.classList.contains('display'), throwOnError: false}));
       else root.MathJax?.Hub?.Queue(['Typeset', root.MathJax.Hub, element]);
     } catch (error) { console.warn('choice-exercise: formulas follow with the page.', error); }
   }

@@ -10,6 +10,8 @@
   border-left: 5px solid var(--ctm-modes-button-border);
   border-radius: var(--ctm-button-radius);
 }
+/* In a pair of a light and a dark theme Quarto marks the dark one. */
+.quarto-dark .choice-exercise-cell { --choice-correct: #56d364; --choice-wrong: #ff9b94; --choice-partial: #e3b341; }
 .choice-exercise-title { font-weight: 600; }
 .choice-exercise-options { margin: 1rem 0; padding: 0; border: 0; min-width: 0; }
 .choice-exercise-options > legend { float: none; width: auto; margin: 0 0 .4rem; padding: 0; font-size: .9em; font-style: italic; }
@@ -35,7 +37,7 @@
 .choice-exercise-reason { margin: 1rem 0; }
 .choice-exercise-reason label { margin-right: .5rem; font-weight: 600; }
 .choice-exercise-help { font-size: .9em; }
-.choice-exercise-reason textarea { display: block; width: 100%; min-height: 2.4em; field-sizing: content; margin-top: .35rem; padding: .4rem .6rem; border: 1px solid var(--ctm-modes-button-border); border-radius: var(--ctm-button-radius); background: transparent; color: inherit; font: inherit; }
+.choice-exercise-reason textarea { display: block; box-sizing: border-box; width: 100%; min-height: 2.4em; field-sizing: content; margin-top: .35rem; padding: .4rem .6rem; border: 1px solid var(--ctm-modes-button-border); border-radius: var(--ctm-button-radius); background: transparent; color: inherit; font: inherit; }
 .choice-exercise-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .choice-exercise-controls .btn { padding: var(--ctm-button-padding-y) var(--ctm-button-padding-x); font-size: var(--ctm-button-font-size); line-height: var(--ctm-button-line-height); border-radius: var(--ctm-button-radius); }
 .choice-exercise-controls .ai-feedback-gear { margin: 0; }

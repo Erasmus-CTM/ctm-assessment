@@ -73,7 +73,7 @@ The script writes two blocks. The labels come from the name of the page:
 
 | In quizdown | What happens |
 |---|---|
-| A list to put in order | Becomes a [drag-and-drop exercise](../inputs/drag-and-drop.qmd#put-steps-in-order), `{.order-exercise}`. A comment on a step moves into the solution. If a step holds a picture, a link or a code block, the list stays a quizdown block, and the report says why. |
+| A list to put in order | Becomes a [drag-and-drop exercise](../inputs/drag-and-drop.qmd#put-steps-in-order), `{.order-exercise}`. A comment on a step moves into the solution. If a step holds a picture, a link or a code block, or the question a table, the list stays a quizdown block, and the report says why. |
 | A question without a right option | It stays a quizdown block. Mark an option with `[x]` and run the script again. |
 | `shuffleAnswers: false` | Becomes `#| shuffle: false`. |
 | `nQuestions`, `shuffleQuestions` | Dropped, and named in the report. The page shows every question in your order. |
@@ -85,10 +85,9 @@ The script writes two blocks. The labels come from the name of the page:
 | A numbered list with two or more `[x]` | Converted, and named in the report. Keep one `[x]` or write bullets. Until then the render stops. |
 | "Hint:" below the last option | Becomes a hint for the whole question, above the options. |
 | Text below the options | Becomes the explanation, and is named in the report. Students see it after a right answer. Move it above the options if they need it to answer. |
-
 | An option without a box | Becomes a wrong option, `[ ]`, as quizdown showed it. The report names it. |
 | Text that Quarto reads in another way, such as `&lt;` in code, `--` or a formula with `\R` | Stays as it is. The report names the question and the text. Look at the built page. |
-| A quizdown block in a quote, a `<div class="quizdown">` or a notebook | Stays as it is, and is named in the report. |
+| A quizdown block in a quote, a `<div class="quizdown">`, another code block, an HTML comment or a notebook | Stays as it is, and is named in the report. |
 
 A page can hold both kinds of blocks while you move. List both filters until the last quizdown block is gone.
 

@@ -73,7 +73,7 @@ On paper, the options stand in the order you wrote them. Do not always write the
 
 ## On slides
 
-A question works on reveal.js slides too, best with one question on a slide. If a question is taller than its slide, the slide scrolls.
+A question works on reveal.js slides too, best with one question on a slide. If a question is taller than the window, the slide scrolls.
 
 ## Languages
 

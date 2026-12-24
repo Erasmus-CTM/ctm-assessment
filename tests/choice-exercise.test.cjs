@@ -646,6 +646,13 @@ page('MathJax typesets a note before Quarto does, because it can load a missing 
   assert.deepEqual(cleared, ['choice-exercise-shown-note true']);
 });
 
+page('slides with KaTeX typeset the notes and the explanation as well', {}, async load => {
+  const {w, cell: get} = await load(cellMarkup(SINGLE).replace(SINGLE.explanation, '<span class="math inline">x^2</span> and <span class="math display">y_1</span>')), cell = get(), shown = [];
+  w.katex = {render: (tex, element, options) => { shown.push([tex, options.displayMode, options.throwOnError]); element.textContent = 'formula'; }};
+  cell.choose('b').check();
+  assert.deepEqual(shown, [['x^2', false, false], ['y_1', true, false]]);
+});
+
 page('Space on a button stays in the exercise, so that slides do not move on', {}, async load => {
   const page = await load(cellMarkup(SINGLE)), cell = page.cell(), outside = [];
   page.w.document.addEventListener('keydown', event => outside.push(event.key + ' ' + event.target.className.split(' ').at(-1)));
