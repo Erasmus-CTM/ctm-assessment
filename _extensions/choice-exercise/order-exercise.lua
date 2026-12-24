@@ -31,22 +31,29 @@ local OTHER = {Image = "an image", Figure = "an image", Link = "a link", Note = 
   RawInline = "HTML", RawBlock = "HTML", Superscript = "text between ^ signs", Subscript = "text between ~ signs", HorizontalRule = "a line"}
 -- The name of the input, which screen readers and AI feedback get.
 local STEPS = {en = "steps", de = "Schritte", nb = "trinn", nn = "steg"}
+-- Quarto numbers a block with such an id itself, and stops with an internal error when a filter makes one.
+local THEOREMS = {thm = true, lem = true, cor = true, prp = true, cnj = true, def = true, exm = true, exr = true}
 local counter, problems, input = 0, {}, STEPS.en
 
 local function isExercise(b) return b.classes:includes(NAME) or b.classes:includes("{" .. NAME .. "}") end
 
 -- Markdown in the smaller Markdown of an exercise: bold, italics, code and formulas. Returns nil and the name of the first
 -- thing that an exercise would show as it was typed.
-local function exerciseMarkdown(markdown)
+local function exerciseMarkdown(markdown, step)
   if markdown:find("{{<", 1, true) then return nil, "a shortcode" end
   local other = nil
   local function inlines(list)
     local out = {}
-    for _, e in ipairs(list) do
+    for i, e in ipairs(list) do
       if e.t == "Str" then out[#out + 1] = (e.text:gsub("[%*`%$]", "\\%0"))
       elseif e.t == "Space" or e.t == "SoftBreak" then out[#out + 1] = " "
       elseif e.t == "LineBreak" then out[#out + 1] = "\n"
-      elseif e.t == "Emph" then out[#out + 1] = "*" .. inlines(e.content) .. "*"
+      elseif e.t == "Emph" then
+        local before, after = list[i - 1], list[i + 1]
+        if before and before.t == "Str" and before.text:match("%w$") or after and after.t == "Str" and after.text:match("^%w") then
+          other = other or "italics inside a word"
+        end
+        out[#out + 1] = "*" .. inlines(e.content) .. "*"
       elseif e.t == "Strong" then out[#out + 1] = "**" .. inlines(e.content) .. "**"
       elseif e.t == "Math" then
         out[#out + 1] = e.mathtype == "DisplayMath" and "\\[" .. e.text .. "\\]" or "\\(" .. e.text .. "\\)"
@@ -57,7 +64,9 @@ local function exerciseMarkdown(markdown)
     return table.concat(out)
   end
   local parts = {}
-  for _, block in ipairs(pandoc.read(markdown, "markdown-smart+tex_math_single_backslash").blocks) do
+  local blocks = pandoc.read(step and "- " .. markdown:gsub("\n", "\n  ") or markdown, "markdown-smart+tex_math_single_backslash").blocks
+  if step then blocks = blocks[1].content[1] end
+  for _, block in ipairs(blocks) do
     if block.t == "Para" or block.t == "Plain" or block.t == "Header" then parts[#parts + 1] = inlines(block.content)
     elseif block.t == "RawBlock" and block.format == "tex" then parts[#parts + 1] = block.text
     else other = other or OTHER[block.t] or "a block" end
@@ -110,13 +119,18 @@ local function render(el)
     problem("has `#| " .. key .. ":`. The numbered list gives the answer. To set more yourself, write a .parsons list in a math-exercise block.")
   end
 
+  if THEOREMS[el.identifier:match("^(%a+)%-") or ""] then
+    problem("has the id `#" .. el.identifier .. "`, which Quarto numbers itself. Put `::: {#" .. el.identifier .. "}` and `:::` around the block instead.")
+  end
   local question = questions.read(table.concat(body, "\n"), true)
   for _, message in ipairs(question.problems) do problem(message) end
   local stem, other = exerciseMarkdown(question.stem)
   if not stem and #question.options > 0 then problem("has " .. other .. " in the question, which a drag-and-drop exercise does not show. Put it above the block.") end
+  local field = stem and (stem:match("_%[") or stem:match("%f[%w]vec%[") or stem:match("%f[%w]mat[%[{]"))
+  if field then problem("has `" .. field .. "` in the question, which starts an answer field of math-exercise. Put it above the block.") end
   local steps, answer = {}, {}
   for i, step in ipairs(question.options) do
-    local text, count = exerciseMarkdown(step.text)
+    local text, count = exerciseMarkdown(step.text, true)
     if not text then
       problem("has " .. count .. " in the step " .. short(step.text:match("^[^\n]*")) .. ". A step can hold text, formulas, code between ` signs, bold and italics.")
     elseif count > 1 then problem("has a step of several paragraphs, " .. short(step.text:match("^[^\n]*")) .. ". Write each step as one.") end
@@ -136,7 +150,7 @@ local function render(el)
     end
     local out = pandoc.Blocks(quarto.utils.string_to_blocks(question.stem)):walk({Header = function(h) return pandoc.Para({pandoc.Strong(h.content)}) end})
     out:insert(pandoc.BulletList(list))
-    return el.identifier ~= "" and pandoc.Div(out, pandoc.Attr(el.identifier)) or out
+    return pandoc.Div(out, pandoc.Attr(el.identifier))
   end
 
   local lines = options
@@ -154,7 +168,9 @@ local function render(el)
     -- Quarto has read its .solution blocks by now, so this one is made as it makes them. ctm-libs folds it.
     out:insert((quarto.Proof({type = "Solution", div = pandoc.Div(quarto.utils.string_to_blocks(question.explanation), pandoc.Attr("", {"solution"}))})))
   end
-  return out
+  -- One block for Quarto, which gives each block in a layout a place of its own. The exercise has the id too, because
+  -- math-exercise knows it by that when it has no label; the page keeps only this one.
+  return pandoc.Div(out, pandoc.Attr(el.identifier))
 end
 
 return {

@@ -181,6 +181,7 @@ const QUESTIONS = [
   ['an indented hint directly under the question', 'Which?\n\t> a hint' + END, {stem: 'Which?', hints: ['a hint']}],
   ['numbered statements directly above bullets', 'Which are true?\n\n1. One.\n2. Two.\n- [ ] only 1\n- [x] only 2', {stem: 'Which are true?\n\n1. One.\n2. Two.', options: ['-only 1', '+only 2']}],
   ['a numbered question', '1. Which?\n- [x] a\n- [ ] b', {stem: '1. Which?', options: ['+a', '-b']}],
+  ['brackets and a colon below a text', 'Two intervals.\n[0,1]: closed\nWhich?' + END + '\n\nThe first.\n[0,1]: closed', {stem: 'Two intervals.\n[0,1]: closed\nWhich?', explanation: 'The first.\n[0,1]: closed'}],
   ['an explanation that starts with a box or a label', 'Which unit?' + END + '\n\n[x] is the unit.\n[Note]: this is important', {explanation: '[x] is the unit.\n[Note]: this is important'}],
   ['> in a ::: block of the question', '::: {.callout-note}\n> quoted\n:::\n\nWhich?\n> a hint' + END, {stem: '::: {.callout-note}\n> quoted\n:::\n\nWhich?', hints: ['a hint']}],
   ['~~~ inside a block with backticks is code', 'Which?\n```python\na\n~~~\nb\n~~~\n```' + END, {stem: 'Which?\n```python\na\n~~~\nb\n~~~\n```', options: ['+a', '-b']}],
@@ -252,6 +253,7 @@ const STEPS = '\n\n1. one\n2. two';
 test('which line of an ordering is what', {skip}, () => {
   const cases = [
     ['numbers are the steps, a bullet below them does not belong', 'Sort.' + STEPS + '\n- three\n* four', ['Sort.', [], ['+one', '+two', '-three', '-four'], '']],
+    ['a step put in later, a no-break space, and a number inside a step', 'Sort.\n\n1. one\n2.\u00a0two\n2. takes\n   2.5 s\n3. four', ['Sort.', [], ['+one', '+two', '+takes\n2.5 s', '+four'], '']],
     ['all numbers may be 1', 'Sort.\n\n1. one\n1. two\n1) three', ['Sort.', [], ['+one', '+two', '+three'], '']],
     ['a hint above, an explanation below', '# Sort\n\n> first\n\n> second' + STEPS + '\n\nBecause.\n\n- a list', ['# Sort', ['first', 'second'], ['+one', '+two'], 'Because.\n\n- a list']],
     ['a step goes on in an indented line', 'Sort.\n\n1. one\n   and more\n2. two', ['Sort.', [], ['+one\nand more', '+two'], '']],
@@ -269,7 +271,9 @@ test('an ordering that students could not solve is reported', {skip}, () => {
     ['Sort.\n\n1. one\n2. two\n- one', /^has the same step twice: `one`/], ['Sort.\n\n1. [x] one\n2. two', /^has a box, at `1\. \[x\] one`/],
     ['Sort.\n\n1. one\n2. two\n3.', /^has a step without text, at `3\.`/], ['Sort.\n\n1. one\n   > note\n2. two', /^has a quote under a step, at `1\. one`/],
     ['Sort.' + STEPS + '\n\nText.\n\n3. three', /^has a second numbered list, at `3\. three`/], ['Sort.' + STEPS + '\n\n~~~\ncode', /^has a code block that is not closed/],
-    ['Sort.' + STEPS + '\n\n# Another?', /^has more than one question/]];
+    ['Sort.' + STEPS + '\n\n# Another?', /^has more than one question/],
+    ['Sort.\n\n2. two\n1. one\n3. three', /^numbers its steps 2, 1, 3\. /], ['Sort the events between 1933 and\n1945. Begin with the first.\n\n1. one\n2. two', /^numbers its steps 1945, 1, 2\. .*no line of the question/],
+    ['Sort.\n\n1. one\n2.two\n3. three', /^has a number without a space behind it, at `2\.two`/], ['Sort.' + STEPS + '\n3.three', /^has a number without a space behind it, at `3\.three`/]];
   order(wrong.map(([text]) => text)).forEach(({problems}, i) => {
     assert.equal(problems.length, 1, wrong[i][0] + '\n' + JSON.stringify(problems));
     assert.match(problems[0], wrong[i][1]);

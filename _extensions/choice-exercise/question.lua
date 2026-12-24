@@ -238,6 +238,11 @@ function M.read(text, order)
   end
 
   local lines, open = withoutComments(dedent(text))
+  local uses, addressed = {}, false  -- the [name] that stand elsewhere in the block; the line before was an address
+  for i, line in ipairs(lines) do
+    if order then lines[i] = line:gsub("^( *%d+[%.%)])\194\160", "%1 ") end
+    for name in line:gsub("^%s*%[[^%[%]]*%]:", ""):gmatch("%[([^%^%[%]][^%[%]]*)%]") do uses[name:lower()] = true end
+  end
   if open then problem("has a comment that is not closed. Write --> at its end, or put <!-- between ` signs to show it.") end
   for _, line in ipairs(lines) do
     -- Markdown ends a formula at an empty line, so one that is never closed cannot swallow the options.
@@ -257,6 +262,9 @@ function M.read(text, order)
     end
     local address = not fence and not formula and (line:match("^ ? ? ?%[([^%^%[%]][^%[%]]*)%]:%s*%S+%s*$")
       or line:match("^ ? ? ?%[([^%^%[%]][^%[%]]*)%]:%s*%S+%s+[\"'(].*[\"')]%s*$"))
+    -- Below text it is one only when a link uses it; Markdown takes it for text there.
+    if address and not (blank or addressed) and not uses[address:lower()] then address = nil end
+    addressed = address ~= nil and address ~= false
     if ofFootnote(line, entry) then quote = nil
     elseif address then links[address:lower()] = line:match("^%s*(.*)$")
     elseif fence then
@@ -296,7 +304,7 @@ function M.read(text, order)
           problem("has a list item without a box, at " .. short(bare.line) .. ". Write [x] or [ ] in front of an option, and an empty line below"
             .. " a list that belongs to the question.")
         end
-        current = {correct = correct, text = {rest}, column = entry.column, line = line}
+        current = {number = entry.numbered and tonumber(line:match("%d+")), correct = correct, text = {rest}, column = entry.column, line = line}
         options[#options + 1] = current
         part, quote, blank = "option", nil, false
         openFence(rest, entry.column)
@@ -339,6 +347,10 @@ function M.read(text, order)
       elseif quote and not blank and not entry and not line:match("^%s*[`~][`~][`~]") then
         quote[#quote + 1] = line:match("^%s*(.*)$")   -- a quote that goes on without its >
       else
+        if part == "option" and order and line:match("^%s*%d+[%.%)][^%s%d]") then
+          question.broken = true
+          problem("has a number without a space behind it, at " .. short(line) .. ". Write `2. ` with a space, or begin the line with a word.")
+        end
         bare = part == "stem" and entry and {line = line, numbered = entry.numbered} or nil
         if part == "option" and blank and indentOf(line) < current.column then part = "explanation"
         elseif quote and blank then add("") end  -- the empty line before it went to the quote
@@ -389,6 +401,18 @@ function M.read(text, order)
       elseif seen[step.text] then problem("has the same step twice: " .. short(step.text) .. ". Students cannot tell the two apart.") end
       if step.note then problem("has a quote under a step, at " .. short(step.line) .. ". Write a hint above the list, and an explanation below it without >.") end
       seen[step.text] = true
+    end
+    -- 1. 1. 1. is a list too, and 1. 2. 2. 3. is one with a step put in later. Any other jump is a slip that changes the answer.
+    local numbers, inOrder = {}, true
+    for _, step in ipairs(options) do
+      local last = numbers[#numbers]
+      if step.number then
+        numbers[#numbers + 1] = step.number
+        inOrder = inOrder and (not last or step.number == last or step.number == last + 1)
+      end
+    end
+    if not inOrder and not question.broken then
+      problem("numbers its steps " .. table.concat(numbers, ", ") .. ". Write them in the right order, as 1., 2., 3., and begin no line of the question with a number and a dot.")
     end
     if steps < 2 then problem("needs a numbered list with at least two steps, in the right order: `1. first` and `2. second`.") end
     return question

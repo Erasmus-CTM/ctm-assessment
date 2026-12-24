@@ -352,6 +352,15 @@ class ConvertQuizdown(unittest.TestCase):
         self.assertIn('matrices.qmd:2 (now matrices-1): the text below the list is now the explanation', report)
         self.assertIn('matrices.qmd:2 (now matrices-1): the comment on a step is now in the explanation', report)
 
+    def test_the_steps_of_an_ordering_get_numbers_that_follow_each_other(self):
+        for numbers, expected, said in ((['2.', '1.', '3.'], ['1.', '2.', '3.'], True), (['1.', '2.', '2.', '4.'], ['1.', '2.', '3.', '4.'], True),
+                                        (['1.', '1.'], ['1.', '1.'], False), (['4)', '5)'], ['4)', '5)'], False)):
+            with self.subTest(numbers):
+                page, report = self.convert('```quizdown\n# Order\n' + ''.join(f'{number} step {i}\n' for i, number in enumerate(numbers)) + '```\n')
+                self.assertEqual(re.findall(r'^(\d+[.)]) step \d$', page, re.M), expected)
+                self.assertEqual(re.findall(r'step (\d)', page), [str(i) for i in range(len(numbers))], 'the order of the lines stays')
+                self.assertEqual('the steps have new numbers' in report, said)
+
     def test_an_ordering_that_a_step_cannot_show_stays_and_the_report_says_why(self):
         for body, why in (('1. ![](a.png)\n2. two', 'an image, a link, HTML or a code block'), ('1. [one](a.html)\n2. two', 'an image, a link'),
                           ('1. a<br>b\n2. two', 'an image, a link, HTML'), ('1. one\n   ~~~\n   x\n   ~~~\n2. two', 'a step with a code block'),

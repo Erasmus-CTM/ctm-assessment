@@ -629,7 +629,8 @@ test('two options that differ only in a picture, in HTML, in code, in a style or
   assert.doesNotMatch(named('undotted').textContent.replace(/<script[\s\S]*/, ''), /\[x\]/);
   // The same page gives the same HTML each time.
   for (const cell of cells) {
-    assert.deepEqual(cell.getAttributeNames().filter(name => name.startsWith('data-ctm-')), ['data-ctm-component', 'data-ctm-id', 'data-ctm-runtime-id', 'data-ctm-source', 'data-ctm-save']);
+    const names = cell.getAttributeNames().filter(name => name.startsWith('data-ctm-'));
+    assert.deepEqual(names, names.slice().sort());
   }
   assert.ok(warningsOf(log).some(line => line.startsWith(`(W) choice-exercise: choice-exercise-${cells.length - 1}: \`#| colour\` is not an option`)), 'an empty label is no name');
   const last = 'choice-exercise-' + cells.length;

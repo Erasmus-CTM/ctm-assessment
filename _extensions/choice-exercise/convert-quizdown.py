@@ -286,6 +286,11 @@ def ordering(lines):
     if any(RICH.search(FORMULA.sub('', CODE.sub('', line))) or FENCE.match(line) for line in [*texts, *(line for line in above if not QUOTE.match(line))]):
         return None, 'an image, a link, HTML or a code block in the question or in a step'
     out, said = above, []
+    # Only the order of the lines counts in quizdown; an order-exercise asks for numbers that agree with it.
+    numbers = [int(ITEM.match(step)[2][:-1]) for step in steps]
+    if any(later - number not in (0, 1) for number, later in zip(numbers, numbers[1:])):
+        steps = [re.sub(r'\d+', str(i), step, count=1) for i, step in enumerate(steps, 1)]
+        said.append('the steps have new numbers, because the old ones did not follow each other. The order of the lines is the right order, as in quizdown.')
     while out and not out[-1]:
         out.pop()
     for hint in hints:

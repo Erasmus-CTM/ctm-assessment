@@ -82,7 +82,8 @@ test('id, classes and the older way to open a block stay, and the input is named
   const {status, log} = render(dir, 'page.qmd');
   assert.equal(status, 0, log);
   const html = fs.readFileSync(path.join(dir, 'page.html'), 'utf8');
-  assert.match(html, /id="beweis"[^>]*class="[^"]*math-exercise weit/);
+  assert.match(html, /class="[^"]*math-exercise weit/);
+  assert.equal(new JSDOM(html).window.document.getElementById('beweis')?.querySelectorAll('pre').length, 1);
   assert.equal(html.match(/::: \{\.parsons #Schritte\}/g).length, 2);
   assert.match(html, /class="[^"]*\{math-exercise\}/);
   assert.doesNotMatch(html, /order-exercise\}/);
@@ -100,16 +101,33 @@ test('another format prints the question and the mixed steps, without hint, expl
   assert.doesNotMatch(text, /HINTWORD|BECAUSEWORD|answer|parsons|s1/);
 });
 
+test('in a layout an exercise is one cell, with its hint and its solution closed, and in print one cell too', {skip}, () => {
+  const all = FILTERS.replace('ctm-libs,', 'ctm-libs, _extensions/choice-exercise/choice-exercise.lua,');
+  const dir = create({'page.qmd': `---\ntitle: Grid\nkeep-typ: true\n${all}---\n\n::: {layout-ncol=2}\n`
+    + '```{.order-exercise}\nSort.\n\n> HINT\n\n1. alpha\n2. beta\n\nWHY\n```\n\n```{.choice-exercise}\nWhich?\n\n> HINT\n\n1. [x] alpha\n2. [ ] beta\n\nWHY\n```\n:::\n'});
+  for (const format of ['html', 'typst']) { const {status, log} = render(dir, 'page.qmd', '--to', format); assert.equal(status, 0, log); }
+  const cells = [...blocksOf(dir).document.querySelectorAll('.quarto-layout-cell')];
+  assert.equal(cells.length, 2);
+  assert.deepEqual([...cells[0].querySelectorAll('details.ctm-reveal')].map(part => [part.open, part.textContent.match(/HINT|WHY/)?.[0]]), [[false, 'HINT'], [false, 'WHY']]);
+  assert.ok(cells[1].matches('.choice-exercise-cell'));
+  const grid = fs.readFileSync(path.join(dir, 'page.typ'), 'utf8').split('#grid(').slice(1);
+  assert.equal(grid.length, 1);
+  assert.deepEqual(grid[0].split('rect(').slice(1).map(cell => [...cell.matchAll(/Sort\.|Which\?|alpha|beta/g)].map(String).sort()), [['Sort.', 'alpha', 'beta'], ['Which?', 'alpha', 'beta']]);
+});
+
 test('one render names every mistake of a page, and what a drag-and-drop exercise cannot show', {skip}, () => {
   const steps = '\n\n1. one\n2. two';
   const dir = create({'page.qmd': page(
     '#| label: key\n#| answer: [s1, s2]\nSort.' + steps, '#| label: picture\nSort ![](a.png).' + steps, '#| label: link\nSort.\n\n1. [one](a.html)\n2. two',
-    '#| label: long\nSort.\n\n1. one\n\n   more\n2. two', '#| label: short\nSort.\n\n1. one\n2. {{< meta title >}}', '#| label: fine\nSort.' + steps, 'Sort.\n\n1. one')});
+    '#| label: long\nSort.\n\n1. one\n\n   more\n2. two', '#| label: short\nSort.\n\n1. one\n2. {{< meta title >}}', '#| label: fine\nSort.' + steps, 'Sort.\n\n1. one',
+    '#| label: inner\nSort.\n\n1. one\n   - more\n2. two', '#| label: field\nUse `vec[0]`.' + steps, '#| label: nth\nThe *n*th.' + steps) + '```{.order-exercise #exr-two}\n#| label: id\nSort.' + steps + '\n```\n'});
   const {status, log} = render(dir, 'page.qmd');
   assert.notEqual(status, 0);
   assert.match(log, /order-exercise: correct these questions in page\.qmd:/);
   assert.deepEqual([...log.matchAll(/^ +- (\S+) (.*?\.) /gm)].map(match => [match[1], match[2]]), [
     ['key', 'has `#| answer:`.'], ['picture', 'has an image in the question, which a drag-and-drop exercise does not show.'],
     ['link', 'has a link in the step `[one](a.html)`.'], ['long', 'has a step of several paragraphs, `one`.'],
-    ['short', 'has a shortcode in the step `{{< meta title >}}`.'], ['order-exercise-7', 'needs a numbered list with at least two steps, in the right order: `1.']]);
+    ['short', 'has a shortcode in the step `{{< meta title >}}`.'], ['order-exercise-7', 'needs a numbered list with at least two steps, in the right order: `1.'],
+    ['inner', 'has a list in the step `one`.'], ['field', 'has `vec[` in the question, which starts an answer field of math-exercise.'],
+    ['nth', 'has italics inside a word in the question, which a drag-and-drop exercise does not show.'], ['id', 'has the id `#exr-two`, which Quarto numbers itself.']]);
 });
