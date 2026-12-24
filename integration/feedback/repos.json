@@ -17,7 +17,7 @@
     "math-exercise": {
       "repository": "Erasmus-CTM/math-exercise",
       "branch": "main",
-      "commit": "7963696e6bd435039b1a710aa066b2cc895c8ab0"
+      "commit": "ff32d7e13397f690d675081c1a5a8fa76c78a2ff"
     },
     "ctm-checkers": {
       "repository": "Erasmus-CTM/ctm-checkers",
@@ -36,7 +36,7 @@
     "jsxgraph": {
       "repository": "jsxgraph/jsxgraph-quarto",
       "branch": "main",
-      "commit": "5cd0d1eeb85817922a75155aef135bec4c243a55",
+      "commit": "7a6cc3580b95a7bfc672ee87c03e98ff172a1c3a",
       "extension": "jsxgraph"
     },
     "ctm-assessment": {
@@ -50,7 +50,7 @@
     "ctm-stack": {
       "repository": "Erasmus-CTM/ctm-stack",
       "branch": "main",
-      "commit": "bbe53e36fae1192d5bdbcfd3812333409016452e",
+      "commit": "ae4fc32c600387a18e1ed134d1d8b6cf43632055",
       "extensions": [
         "ctm-stack"
       ]

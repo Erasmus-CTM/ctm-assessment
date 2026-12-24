@@ -79,7 +79,7 @@ integration/feedback/repos.json pins the commit of each component. Their notices
 - Erasmus-CTM/ctm-checkers: Python ports of STACK's proof.mac, contrib/prooflib.mac and contrib/matchlib.mac (upstream copyright
   "Copyright (C) 2023 Chris Sangwin" and "Copyright (C) 2024 Salvatore Mercuri"), data and sample questions of STACK
   (https://github.com/maths/moodle-qtype_stack, commit 33383047af39c204bf4442802a058f8b918b2b1b); see its NOTICE.
-- Erasmus-CTM/ctm-stack: STACK-derived compiler files and a vendored JSXGraph 1.12.2 build; see its native/NOTICE and stack-board/NOTICE.
+- Erasmus-CTM/ctm-stack: STACK-derived compiler files and a vendored JSXGraph 1.14.4 build; see its native/NOTICE and stack-board/NOTICE.
 - Erasmus-CTM/pyodide-interaktiv: a fork of coatless-quarto/pyodide, which is, since its commit
   9217dc9b376da1ec093d50d6091ba8d4772820a4, AGPL-3.0-or-later with a Quarto Rendered Output Exception, "Copyright (C) 2023-2026
   James J Balamuta"; see its NOTICE.
@@ -87,10 +87,10 @@ integration/feedback/repos.json pins the commit of each component. Their notices
 - choice-exercise is part of this repository (_extensions/choice-exercise/), written by the CTM team, AGPL-3.0-or-later: no vendored
   third-party file. Its way of writing questions follows quizdown (https://github.com/bonartm/quizdown-js, MIT, "Copyright (c) 2020-2021
   Malte Bonart"); no code of quizdown is copied.
-- jsxgraph/jsxgraph-quarto, commit 5cd0d1eeb85817922a75155aef135bec4c243a55 (repos.json), file LICENSE: "The MIT License",
+- jsxgraph/jsxgraph-quarto, commit 7a6cc3580b95a7bfc672ee87c03e98ff172a1c3a (repos.json), file LICENSE: "The MIT License",
   "Copyright 2026 JSXGraph group, Center for Mobile Learning with Digital Technology, University of Bayreuth, Germany".
   Its extension folder (_extensions/jsxgraph/) also holds JSXGraph itself: resources/js/jsxgraphcore.js and
-  resources/css/jsxgraph.css, unmodified from package/distrib/ of the npm package jsxgraph 1.14.2 (upstream-runtime.json in
+  resources/css/jsxgraph.css, unmodified from package/distrib/ of the npm package jsxgraph 1.14.4 (upstream-runtime.json in
   that folder names the release, its commit and the SHA-256 of each file). Copyright: "Copyright 2008-2026 Matthias Ehmann,
   Michael Gerhaeuser, Carsten Miller, Bianca Valentin, Andreas Walter, Alfred Wassermann, Peter Wilfahrt" (header of
   jsxgraphcore.js, which also carries the notices of the code it includes, for example the UTF-8 decoder by Bjoern Hoehrmann,
@@ -125,7 +125,7 @@ the package reports; the package's own licence files stay in the archive. (The P
 - monaco-editor 0.46.0: MIT; https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.46.0.tgz
 - @fontsource/source-sans-pro 5.3.0: OFL-1.1; https://registry.npmjs.org/@fontsource/source-sans-pro/-/source-sans-pro-5.3.0.tgz
 - pyodide 0.28.3: MPL-2.0 for Pyodide itself (section 1); the archive holds the licence texts of its packages; https://github.com/pyodide/pyodide/releases/download/0.28.3/pyodide-0.28.3.tar.bz2
-- jsxgraph 1.14.2: (MIT OR LGPL-3.0-or-later); https://registry.npmjs.org/jsxgraph/-/jsxgraph-1.14.2.tgz
+- jsxgraph 1.14.4: (MIT OR LGPL-3.0-or-later); https://registry.npmjs.org/jsxgraph/-/jsxgraph-1.14.4.tgz
 - mathjax 4.1.3: Apache-2.0; https://registry.npmjs.org/mathjax/-/mathjax-4.1.3.tgz
 - @mathjax/mathjax-newcm-font 4.1.3: Apache-2.0; https://registry.npmjs.org/@mathjax/mathjax-newcm-font/-/mathjax-newcm-font-4.1.3.tgz
 

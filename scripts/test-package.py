@@ -64,6 +64,31 @@ def once(html, scripts, why=''):
         assert len(found) == 1, f'{dependency}/{file} did not load exactly once ({len(found)}){why}'
 
 
+def check_jsxgraph(extensions, html):
+    """The CDN, Quarto and sandboxed STACK boards must use the same npm files."""
+    metadata = json.loads((Path(__file__).resolve().parents[1] / 'integration/assets-board-metadata.json').read_bytes())
+    release, = [item for item in metadata['archives'] if item['id'] == 'jsxgraph']
+    stack = extensions / 'ctm-stack/stack-board'
+    provenance = json.loads((stack / 'PROVENANCE.json').read_bytes())
+    upstream = json.loads((extensions / 'jsxgraph/upstream-runtime.json').read_bytes())
+    assert upstream['runtimeVersion'] == upstream['npm']['version'] == provenance['jsxgraph'] == release['version']
+    assert upstream['npm']['tarball'] == provenance['npm']['tarball'] == release['url']
+    assert upstream['npm']['integrity'] == provenance['npm']['integrity'] == release['integrity']
+    frame, = re.findall(r'<iframe\b[^>]*\bsrc="data:text/html;base64,([^"]+)"', html)
+    board = base64.b64decode(frame).decode('utf-8')
+    base = 'https://cdn.jsdelivr.net/npm/jsxgraph@' + release['version'] + '/distrib/'
+    for resource, local in [('js/jsxgraphcore.js', 'jsxgraphcore.min.js'), ('css/jsxgraph.css', 'jsxgraph.min.css')]:
+        name = Path(resource).name
+        url = base + name
+        tag = f'src="{url}"' if name.endswith('.js') else f'@import url("{url}");'
+        assert board.count(tag) == 1, 'Expected the pinned board resource ' + url
+        bundled = (extensions / 'jsxgraph/resources' / resource).read_bytes()
+        expected = provenance['npm']['files'][local]
+        assert expected['from'] == 'package/distrib/' + name
+        assert hashlib.sha256(bundled).hexdigest() == upstream['files']['resources/' + resource] == expected['sha256'], resource
+        assert (stack / local).read_bytes() == bundled, local
+
+
 # Cacheable files (D1): ctm-libs' runtime, catalogues and feedback, the components' own scripts.
 SCRIPTS = [('ai-feedback', 'feedback-core.js'), ('ai-feedback', 'feedback-dom.js'), ('ai-feedback', 'ai-feedback.js'),
            ('ctm-runtime', 'pyodide-runtime.js'), ('ctm-locale', 'ctm-locale.js'), ('ctm-locale-math-exercise', 'math-exercise.js'),
@@ -189,6 +214,7 @@ Four is two times two.
     html = (course / 'example.html').read_text(encoding='utf-8')
     for marker in ['ai-feedback-activity', 'math-exercise-cell', 'ctm-stack-data', 'py-exercise-cell', 'qpyodide-insertion-location-', '<iframe', 'choice-exercise-cell']:
         assert marker in html, marker + ' missing after archive installation'
+    check_jsxgraph(extensions, html)
     if native:
         assert 'installed-maxima' in html, 'the default (Maxima) STACK card is missing'
         assert 'ctm-stack-native' in html, 'a Maxima card loads the native runtime'

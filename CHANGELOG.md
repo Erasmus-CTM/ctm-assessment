@@ -14,6 +14,8 @@
 
 - The documentation now says that the build also warns about a misspelled option of a STACK card, and about a misspelled key under `py-exercise:`, `stack:` or `pyodide:`.
 
+- Quarto boards, STACK boards and the exam asset bundle now use JSXGraph 1.14.4. The package pins jsxgraph-quarto `7a6cc35`, ctm-stack `ae4fc32` and math-exercise `ff32d7e`. The package test checks the rendered board URLs and compares both installed copies of the script and stylesheet with their npm file hashes.
+
 - Question numbers wrap to fit the space available. Grey means untried, red means zero credit, yellow means partial credit and green means full credit. A dark line shows the fraction earned on a partially correct answer. This update includes ctm-libs `926a431`.
 
 - Formulas in feedback display online and offline. Python tests can explain what a function returned. Maths exercises can give a hint or ask students to solve a problem without particular functions. The exam package checks the licence texts and source offer for Maxima. This update includes ctm-libs `0c21aa4`, ctm-checkers `d3a698d`, py-exercise `a14721f`, math-exercise `7963696`, ctm-stack `bbe53e3` and pyodide-interaktiv `d1fc04a`.
