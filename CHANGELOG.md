@@ -14,7 +14,7 @@
 
 - The documentation now says that the build also warns about a misspelled option of a STACK card, and about a misspelled key under `py-exercise:`, `stack:` or `pyodide:`.
 
-- Quarto boards, STACK boards and the exam asset bundle now use JSXGraph 1.14.4. The package pins jsxgraph-quarto `7a6cc35`, ctm-stack `ae4fc32` and math-exercise `ff32d7e`. The package test checks the rendered board URLs and compares both installed copies of the script and stylesheet with their npm file hashes.
+- Quarto boards, STACK boards and the exam asset bundle now use JSXGraph 1.14.4. The package pins jsxgraph-quarto `7a6cc35`, ctm-stack `ae4fc32` and math-exercise `fa6106d`. The package test checks the rendered board URLs and compares both installed copies of the script and stylesheet with their npm file hashes.
 
 - Question numbers wrap to fit the space available. Grey means untried, red means zero credit, yellow means partial credit and green means full credit. A dark line shows the fraction earned on a partially correct answer. This update includes ctm-libs `926a431`.
 
