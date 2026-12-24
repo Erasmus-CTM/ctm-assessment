@@ -72,21 +72,6 @@ local function brokenBox(rest)
   return inside:gsub("✓", ""):gsub("✔", ""):gsub("[ xXvV%*]", "") == ""
 end
 
--- The lines as one text. Pandoc reads ~~~ directly under a line of text as struck-out text, so an empty line goes between.
-local function join(lines)
-  local out, fence = {}, nil
-  for _, line in ipairs(lines) do
-    local run = line:match("^%s*(~~~+)")
-    if run and not fence then
-      fence = run
-      if #out > 0 and out[#out] ~= "" then out[#out + 1] = "" end
-    elseif run and #run >= #fence and line:match("^%s*~+%s*$") then fence = nil end
-    if line ~= "" or #out > 0 then out[#out + 1] = line end
-  end
-  while out[#out] == "" do out[#out] = nil end
-  return table.concat(out, "\n")
-end
-
 local function short(line)
   line = line:match("^%s*(.-)%s*$")
   if (utf8.len(line) or #line) > 60 then line = line:sub(1, (utf8.offset(line, 58) or 58) - 1) .. "…" end
@@ -106,6 +91,22 @@ local function opening(line)
   local char = run and run:sub(1, 1)
   if run and #run >= 3 and run == char:rep(#run) and not (char == "`" and info:find("`", 1, true)) then return char, #run end
   return nil
+end
+
+-- The lines as one text. Pandoc reads ~~~ directly under a line of text as struck-out text, so an empty line goes between.
+local function join(lines)
+  local out, char, length = {}, nil, 0
+  for _, line in ipairs(lines) do
+    local run = char and line:match("^%s*([`~]+)%s*$")
+    if run and #run >= length and run == char:rep(#run) then char = nil
+    elseif not char then
+      char, length = opening(line)
+      if char == "~" and #out > 0 and out[#out] ~= "" then out[#out + 1] = "" end
+    end
+    if line ~= "" or #out > 0 then out[#out + 1] = line end
+  end
+  while out[#out] == "" do out[#out] = nil end
+  return table.concat(out, "\n")
 end
 
 -- The line with dots in place of its inline code, whose signs mean nothing here.
@@ -179,7 +180,8 @@ function M.read(text, order)
   local fence = nil          -- {char, length, target, column}: an open code block
   local formula = false      -- inside $$ ... $$ over several lines
   local divs = 0             -- open ::: blocks
-  local bare = nil           -- the line before, when it is a list item without a box in the question
+  local bare = nil           -- the line before, when it is a list item without a box in the question: {line, numbered}
+  local code = false         -- in an indented code block of the question, which starts after an empty line
   local footnotes, footnote = {}, nil  -- the texts of [^name]: by name, and the one being read
   local links = {}           -- the lines [name]: address by name
   local marginNotes = false  -- an option's note stands at the margin, after an empty line
@@ -240,6 +242,7 @@ function M.read(text, order)
   for _, line in ipairs(lines) do
     -- Markdown ends a formula at an empty line, so one that is never closed cannot swallow the options.
     if formula and line == "" then formula = false end
+    if line ~= "" then code = indentOf(line) >= 4 and (blank or code) end
     -- The number of a step without text yet is a step, not the end of the line above.
     local entry = not fence and item(order and line:match("^ *[%-%*%+%d]+[%.%)]?$") and line .. " " or line) or nil
     local inside = part == "option" and entry and entry.indent >= current.column
@@ -252,7 +255,8 @@ function M.read(text, order)
       formula = false
       problem("has a formula that is not closed before " .. short(line) .. ". Write $$ on both sides of it.")
     end
-    local address = not fence and not formula and line:match("^ ? ? ?%[([^%^%[%]][^%[%]]*)%]:%s*%S")
+    local address = not fence and not formula and (line:match("^ ? ? ?%[([^%^%[%]][^%[%]]*)%]:%s*%S+%s*$")
+      or line:match("^ ? ? ?%[([^%^%[%]][^%[%]]*)%]:%s*%S+%s+[\"'(].*[\"')]%s*$"))
     if ofFootnote(line, entry) then quote = nil
     elseif address then links[address:lower()] = line:match("^%s*(.*)$")
     elseif fence then
@@ -288,8 +292,8 @@ function M.read(text, order)
           for _, value in ipairs(lines) do current.note[#current.note + 1] = value end
         end
         late = {}
-        if #options == 0 and bare and not blank and not order then
-          problem("has a list item without a box, at " .. short(bare) .. ". Write [x] or [ ] in front of an option, and an empty line below"
+        if #options == 0 and bare and bare.numbered == entry.numbered and not blank and not order then
+          problem("has a list item without a box, at " .. short(bare.line) .. ". Write [x] or [ ] in front of an option, and an empty line below"
             .. " a list that belongs to the question.")
         end
         current = {correct = correct, text = {rest}, column = entry.column, line = line}
@@ -311,7 +315,7 @@ function M.read(text, order)
       elseif line:match("^%s*#|") then
         problem("has " .. short(line) .. ", which is not a `#| key: value` line.")
       -- In the question, a > in an indented code block or in a ::: block belongs to that block.
-      elseif line:match(QUOTE) and part ~= "explanation" and (part ~= "stem" or divs == 0 and indentOf(line) < 4) then
+      elseif line:match(QUOTE) and part ~= "explanation" and (part ~= "stem" or divs == 0 and not code) then
         local value = line:gsub(QUOTE, "", 1)
         if not (quote and not blank) then
           if part == "stem" then
@@ -335,14 +339,14 @@ function M.read(text, order)
       elseif quote and not blank and not entry and not line:match("^%s*[`~][`~][`~]") then
         quote[#quote + 1] = line:match("^%s*(.*)$")   -- a quote that goes on without its >
       else
-        -- Not [x](address), [x][name], []{.class} or [x]: address.
-        local after = line:match("^%s*[%-%*%+%d%.%)]*%[[ xX]?%](.?)")
-        if part == "option" and not order and after and not after:match("[%(%[{:]") then
-          problem("has a box that does not start a list item, at " .. short(line) .. ". Write `- ` or `1. ` in front of it, with the space.")
-        end
-        bare = part == "stem" and entry and line or nil
+        bare = part == "stem" and entry and {line = line, numbered = entry.numbered} or nil
         if part == "option" and blank and indentOf(line) < current.column then part = "explanation"
         elseif quote and blank then add("") end  -- the empty line before it went to the quote
+        -- Not [x](address), [x][name] or []{.class}.
+        local after = line:match("^%s*[%-%*%+%d%.%)]*%[[ xX]?%](.?)")
+        if part == "option" and not order and after and not after:match("[%(%[{]") then
+          problem("has a box that does not start a list item, at " .. short(line) .. ". Write `- ` or `1. ` in front of it, with the space.")
+        end
         quote = nil
         add(line)
         openFence(line, part == "option" and current.column or 0)

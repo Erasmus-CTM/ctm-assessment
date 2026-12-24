@@ -395,10 +395,7 @@ local function render(el)
   for footnote in pairs(lost) do
     quarto.log.warning(NAME .. ": " .. name .. ": the text of the footnote `" .. footnote .. "` is not in the block. Write `" .. footnote .. ": …` inside it.")
   end
-  local attributes = {}
-  for key, value in pairs(saved.attributes) do attributes[#attributes + 1] = {key, value} end
-  table.sort(attributes, function(a, b) return a[1] < b[1] end)  -- the same page gives the same HTML in every build
-  return pandoc.Div(out, pandoc.Attr(el.identifier ~= "" and el.identifier or id, {NAME .. "-cell"}, attributes))
+  return pandoc.Div(out, pandoc.Attr(el.identifier ~= "" and el.identifier or id, {NAME .. "-cell"}, saved.attributes))
 end
 
 -- ctm.settings reads the settings for web pages only. A printed question follows the same keys.

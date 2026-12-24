@@ -414,6 +414,12 @@ class ConvertQuizdown(unittest.TestCase):
         self.assertEqual(report.count('the text below the options is now the explanation, which students see after a right answer.'), 1, report)
         self.assertIn('matrices.qmd:2 (now matrices-1): the text below', report)
 
+    def test_text_below_the_options_can_be_indented_by_a_space(self):
+        for indent, explanation in (('', True), (' ', True), ('  ', True), ('   ', False)):
+            with self.subTest(indent):
+                report = self.convert(f'```quizdown\n# Q\n1. [x] a\n2. [ ] b\n\n{indent}Because.\n```\n')[1]
+                self.assertEqual('is now the explanation' in report, explanation)
+
     def test_line_breaks_and_tabs_in_code_stay(self):
         page, _ = self.convert('```quizdown\n\t# Q\n\tone  \n\ttwo\n\t~~~make\n\tall:\n\t\techo\tx\n\t~~~\n\t- [x] a\n\t- [ ] b\n```\n')
         self.assertIn('# Q\none  \ntwo\n~~~make\nall:\n\techo\tx\n~~~\n', page)

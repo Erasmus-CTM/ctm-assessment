@@ -1,9 +1,9 @@
 /* choice-exercise (CTM Assessment) — AGPL-3.0-or-later. Colours and sizes come from ctm-libs' ctm-ui.css. */
 .choice-exercise-cell {
-  /* Mixed with the colour of the text, because Quarto does not mark a page whose only theme is dark. */
-  --choice-correct: color-mix(in srgb, #1a7f37 60%, currentColor);
-  --choice-wrong: color-mix(in srgb, #b3261e 60%, currentColor);
-  --choice-partial: color-mix(in srgb, #8a5a00 60%, currentColor);
+  /* Mixed with the colour of the text, so that they suit light and dark pages. Quarto does not mark a page whose only theme is dark. */
+  --choice-correct: color-mix(in srgb, #1f9d45 40%, currentColor);
+  --choice-wrong: color-mix(in srgb, #e5554a 40%, currentColor);
+  --choice-partial: color-mix(in srgb, #b07a10 40%, currentColor);
   margin: 1.6rem 0;
   padding: 1rem 1.25rem;
   border: 1px solid var(--ctm-embed-border);

@@ -207,6 +207,7 @@ def rewrite(lines):
     structure = list(outside_fences(lines))
     options = [i for i, line, outside in structure if outside and (m := ITEM.match(line)) and BOX.match(m[4])]
     first, last = options[0], options[-1]
+    text = len(re.match(r'\s*\S+\s+', lines[last])[0])  # where the text of the last option starts
     out, hint, top, moving, below, empty = [], [], 0, False, False, False
     for i, line, outside in structure:
         if i == first:
@@ -224,7 +225,7 @@ def rewrite(lines):
         if moving:
             hint += ['', line.lstrip()] if starts else [line.lstrip()]
             continue
-        if outside and i > last and line and empty and not line.startswith(' ') and not QUOTE.match(line):
+        if outside and i > last and line and empty and len(line) - len(line.lstrip(' ')) < text and not QUOTE.match(line):
             below = True
         empty = not line
         out.append(line)

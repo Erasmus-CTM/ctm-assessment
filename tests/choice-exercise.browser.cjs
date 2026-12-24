@@ -336,3 +336,32 @@ test('without JavaScript the question can be read, and nothing tells the answer'
   assert.equal(await single.getByRole('radio').count(), 3);
   await close();
 });
+
+test('results are readable on every page colour, also when the only theme is dark', {skip}, async () => {
+  const {page, single, multiple, close} = await visit();
+  const contrast = place => place.evaluate(element => {
+    const context = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+    const light = colour => {
+      context.fillStyle = colour; context.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+      return .2126 * r + .7152 * g + .0722 * b + .05;
+    };
+    const text = light(getComputedStyle(element).color), page = light(document.body.style.backgroundColor);
+    return Math.max(text, page) / Math.min(text, page);
+  });
+  await option(multiple, 'two').check();
+  await multiple.locator('.choice-exercise-check').click();
+  for (const answer of ['zero matrix', 'linearly dependent']) {
+    await option(single, answer).check();
+    await single.locator('.choice-exercise-check').click();
+    // Background and text of Quarto's themes cosmo, darkly, solar and superhero, and the page keeps the class of a light one.
+    for (const [background, color] of [['#fff', '#373a3c'], ['#222', '#fff'], ['#002b36', '#adb5bd'], ['#0f2537', '#ebebeb']]) {
+      await page.evaluate(style => { Object.assign(document.body.style, style); }, {background, color});
+      for (const place of [verdict(single).locator('span').first(), single.locator('.choice-exercise-mark').first(), verdict(multiple).locator('span').first()]) {
+        const found = await contrast(place);
+        assert.ok(found >= 4.5, `"${await place.textContent()}" on ${background}: ${found.toFixed(2)}`);
+      }
+    }
+  }
+  await close();
+});

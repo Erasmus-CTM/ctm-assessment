@@ -178,7 +178,12 @@ const QUESTIONS = [
   ['a paragraph after a tab', 'Which?\n\n1. [x] a\n\n\tmore\n2. [ ] b', {options: ['+a\n\n more', '-b'], explanation: ''}],
   ['an explanation that is indented by less than the text of an option', 'Which?\n\n1. [ ] a\n2. [x] b\n\n Two is even.\n  Really.', {options: ['-a', '+b'], explanation: ' Two is even.\n  Really.'}],
   ['> in indented code of the question', 'Which?\n\n    >>> x = 1\n    >>> x' + END, {stem: 'Which?\n\n    >>> x = 1\n    >>> x', hints: []}],
+  ['an indented hint directly under the question', 'Which?\n\t> a hint' + END, {stem: 'Which?', hints: ['a hint']}],
+  ['numbered statements directly above bullets', 'Which are true?\n\n1. One.\n2. Two.\n- [ ] only 1\n- [x] only 2', {stem: 'Which are true?\n\n1. One.\n2. Two.', options: ['-only 1', '+only 2']}],
+  ['a numbered question', '1. Which?\n- [x] a\n- [ ] b', {stem: '1. Which?', options: ['+a', '-b']}],
+  ['an explanation that starts with a box or a label', 'Which unit?' + END + '\n\n[x] is the unit.\n[Note]: this is important', {explanation: '[x] is the unit.\n[Note]: this is important'}],
   ['> in a ::: block of the question', '::: {.callout-note}\n> quoted\n:::\n\nWhich?\n> a hint' + END, {stem: '::: {.callout-note}\n> quoted\n:::\n\nWhich?', hints: ['a hint']}],
+  ['~~~ inside a block with backticks is code', 'Which?\n```python\na\n~~~\nb\n~~~\n```' + END, {stem: 'Which?\n```python\na\n~~~\nb\n~~~\n```', options: ['+a', '-b']}],
   ['~~~ directly under a text, in every part', 'Which?\n~~~\nc\n~~~\n> See\n> ~~~\n> h\n> ~~~\n\n- [x] a\n  ~~~~\n  ~~~\n  ~~~~\n  > note\n  > ~~~\n  > n\n  > ~~~\n- [ ] b\n\nBecause\n~~~\ne\n~~~',
     {stem: 'Which?\n\n~~~\nc\n~~~', hints: ['See\n\n~~~\nh\n~~~'], options: ['+a\n\n~~~~\n~~~\n~~~~ / note\n\n~~~\nn\n~~~', '-b'], explanation: 'Because\n\n~~~\ne\n~~~'}],
   ['the address of a link, wherever it stands', 'See [the book][Bk], [other].\n\n- [x] [a][bk]\n- [ ] [0][1]\n\nBecause.\n[bk]: https://example.org/book "Book"\n[other]: b.html',
@@ -228,11 +233,13 @@ test('what looks right but would be read as something else is reported', {skip},
     ['Which?\n\n1. 4\n2. [x] 5\n3. [ ] 6', /^has a list item without a box, at `1\. 4`/, 2],
     ['Which?\n\n- [+] 2\n- [-] 3\n- [x] 4\n- [ ] 5', /^has a list item without a box, at `- \[-\] 3`/, 2],
     ['Which?' + END + ' <!-- check this\n\nBecause.', /^has a comment that is not closed/, 2],
+    ['\n\n1. [x] a\n2. [ ]\n\n[a][bk]\n\n[bk]: b.html', /^has an option without text/, 2, /^has no question/],
     ['Which?\n\n```python\nprint(1)\n\n1. [x] 1\n2. [ ] 2', /^has no options.* write ~~~ around the code, or four backticks around the question\.$/, 0],
     ['Which?' + END + '\n\n::: {.callout-tip}\n## Rule\n:::\n\n# Another?', /^has more than one question, the second at `# Another\?`/, 2]];
   read(mistakes.map(([text]) => text)).forEach(({problems, options}, i) => {
-    assert.equal(problems.length, 1, problems.join('\n'));
-    assert.match(problems[0], mistakes[i][1]);
+    const [, message, , second] = mistakes[i];
+    assert.equal(problems.length, second ? 2 : 1, problems.join('\n'));
+    for (const expected of [message, second].filter(Boolean)) assert.ok(problems.some(problem => expected.test(problem)), expected + ' in ' + problems.join('\n'));
     assert.equal(options.length || 0, mistakes[i][2], 'the options are still found');
   });
 });
