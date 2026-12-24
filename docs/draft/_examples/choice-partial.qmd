@@ -1,14 +1,14 @@
 ```{.choice-exercise}
 #| label: choice-series
 #| partial-credit: true
-Below are the terms of four series, for $n=1,2,3,\dots$ Which of the series converge?
+Which of these series converge?
 
-- [x] $1/n^2$
-- [x] $(-1)^n/n$
-- [ ] $1/n$
+- [x] $\displaystyle\sum_{n=1}^{\infty}\frac{1}{n^2}$
+- [x] $\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^n}{n}$
+- [ ] $\displaystyle\sum_{n=1}^{\infty}\frac{1}{n}$
   > Add the terms in groups: $1/3+1/4$, then $1/5+\dots+1/8$, and so on.
   > How small can a group get?
-- [ ] $n/(n+1)$
+- [ ] $\displaystyle\sum_{n=1}^{\infty}\frac{n}{n+1}$
   > What do the terms themselves approach?
 
 The terms of a convergent series approach $0$. That rules out $n/(n+1)$.

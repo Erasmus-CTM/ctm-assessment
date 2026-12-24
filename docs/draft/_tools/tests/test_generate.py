@@ -45,6 +45,11 @@ class Parts(unittest.TestCase):
                 generate.option_files(Path(folder))
 
 
+class Cells(unittest.TestCase):
+    def test_a_pipe_gets_a_backslash_only_outside_code(self):
+        self.assertEqual(generate.cell('a | b and `#| label:`\nmore'), 'a \\| b and `#| label:` more')
+
+
 class Generated(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

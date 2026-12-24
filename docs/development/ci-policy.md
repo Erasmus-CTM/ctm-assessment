@@ -61,7 +61,8 @@ must stay stable. This policy does not authorize changing or deploying that main
   should add a tag ruleset on `refs/tags/v*` that restricts create, update and
   delete to the owner (Settings, Rules, Rulesets); a workflow cannot do that.
 - **Re-pins:** a pull request that changes `integration/feedback/repos.json`,
-  `scripts/setup-feedback-integration.py` or `scripts/test-package.py` also
+  `scripts/setup-feedback-integration.py`, `scripts/test-package.py` or
+  choice-exercise (`_extensions/choice-exercise/`, its tests and its examples) also
   builds the package and runs every component's tests (`--test`, about 15
   minutes). The browser tail stays manual.
 - **Release rule for the published package: the heads are checked at release only.**

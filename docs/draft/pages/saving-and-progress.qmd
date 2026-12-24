@@ -41,6 +41,7 @@ Both lead to the section **Answers & storage**.
 - STACK answers and the version of the question the student worked on.
 - Python code from exercises and editor cells. The output is not saved.
 - The chosen options of a multiple choice question, and the reason a student wrote.
+  After a reload, the last result shows again, with its marks and notes.
 - If you change an exercise after a student answered it, the student sees "The
   exercise has changed since you answered." They can choose **Show your saved
   answer**.

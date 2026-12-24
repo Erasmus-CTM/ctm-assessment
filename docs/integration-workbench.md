@@ -171,5 +171,5 @@ The fifth tab draws a right triangle for a math-exercise task and a circle and s
 The last tab includes `examples/_choice.qmd`: four questions about linear algebra and calculus. `choice-singular` has one right
 answer, a hint and a note on every option. `choice-invertible` has several right answers. The other two show `shuffle: keep-last`
 and `partial-credit: true`. The component is in this repository, in `_extensions/choice-exercise/`, and needs no Python.
-A feedback request holds the question, the options, the student's choice and reason. The right options, all notes and the
-explanation are added only at a step that allows a full solution or after a correct answer.
+A feedback request holds the question, the options, the student's choice and reason, and whether the page has marked the answer.
+The right options, all notes and the explanation are added only at a step that allows a full solution or after a correct answer.

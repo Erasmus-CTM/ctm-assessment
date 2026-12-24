@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const {setTimeout: sleep} = require('node:timers/promises');
 const {chromium} = require('playwright');
 const {noQuarto, project, render, remove, FILTERS} = require('./choice-exercise.helpers.cjs');
 
@@ -89,40 +90,32 @@ async function visit(options = {}) {
   if (options.javaScriptEnabled !== false) await page.locator('.choice-exercise-check').last().waitFor();
   return {page, errors, single: page.locator('#choice-exercise-1'), multiple: page.locator('#choice-exercise-2'), close: () => context.close()};
 }
+// From now on the student has an AI service. Its replies come from the test.
+async function useAI(page, wait = 0) {
+  await page.context().route('https://ai.invalid/**', route => sleep(wait).then(() => route.fulfill({contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'},
+    body: JSON.stringify({choices: [{message: {content: 'REPLY: look at the *columns*.'}}]})})));
+  await page.evaluate(() => window.AIFeedback.saveConfig({mode: 'api', baseUrl: 'https://ai.invalid/v1', model: 'some-model', apiKey: 'a-key', storage: 'session'}));
+}
 const verdict = cell => cell.locator('.choice-exercise-verdict');
 const option = (cell, words) => cell.locator('.choice-exercise-option', {hasText: words}).locator('input');
 
-// Known problems, as [rule, element, only in this scheme]. Everything else on these elements still counts, and each run
-// names what it let pass. Remove a line when the problem is solved.
-const KNOWN = [
-  // The link colour of the theme is just strong enough on white (4.5), but not on the tint of the explanation (4.19).
-  ['color-contrast', '.choice-exercise-explained a', 'light'],
-  // Quarto gives every <summary> a grey of its own, too dark for a dark page.
-  ['color-contrast', 'summary', 'dark'],
-  // ctm-libs shows the request to copy on a light box in both schemes, so its text cannot be read on a dark page...
-  ['color-contrast', '.ai-feedback-prompt', 'dark'],
-  // ...and the box scrolls, but the keyboard cannot reach it.
-  ['scrollable-region-focusable', '.ai-feedback-prompt']
-];
-async function violations(page, scheme) {
+// What axe-core finds in the questions, and the elements whose contrast it could measure.
+async function violations(page) {
   if (!await page.evaluate(() => !!window.axe)) await page.addScriptTag({path: AXE});
-  return page.evaluate(async ([known, scheme]) => {
+  return page.evaluate(async () => {
     const {violations, passes} = await window.axe.run({include: [['.choice-exercise-cell']]}, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']}});
-    const all = violations.flatMap(v => v.nodes.map(n => ({text: `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message || n.failureSummary}`,
-      known: known.find(([rule, selector, only]) => rule === v.id && (!only || only === scheme) && document.querySelector(n.target[0]).matches(selector))})));
-    return {found: all.filter(f => !f.known).map(f => f.text), passed: all.filter(f => f.known).map(f => f.known.slice(0, 2).join(' on ')),
+    return {found: violations.flatMap(v => v.nodes.map(n => `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message || n.failureSummary}`)),
       checked: passes.filter(p => p.id === 'color-contrast').flatMap(p => p.nodes.map(n => n.html))};
-  }, [KNOWN, scheme]);
+  });
 }
 
 for (const scheme of ['light', 'dark']) {
-  test('axe-core finds nothing new in any state: ' + scheme, {skip}, async t => {
-    const {page, single, multiple, errors, close} = await visit(), known = new Set();
+  test('axe-core finds nothing in any state: ' + scheme, {skip}, async () => {
+    const {page, single, multiple, errors, close} = await visit();
     const clean = async (state, ...seen) => {
       // Colours that are still changing would be measured halfway.
       await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
-      const {found, passed, checked} = await violations(page, scheme);
-      passed.forEach(problem => known.add(problem));
+      const {found, checked} = await violations(page);
       assert.deepEqual(found, [], scheme + ', ' + state);
       for (const text of seen) assert.ok(checked.some(html => html.includes(text)), `${scheme}, ${state}: axe measured the contrast of "${text}"`);
     };
@@ -132,7 +125,7 @@ for (const scheme of ['light', 'dark']) {
     };
     await setScheme();
     await single.locator('summary').click();
-    await clean('untouched, with the hint open', 'Look at the columns');
+    await clean('untouched, with the hint open', 'Look at the columns', '<summary>');
     await single.locator('.choice-exercise-check').click();
     await clean('checked without a choice', 'Choose an answer first.');
     await option(single, 'zero matrix').check();
@@ -147,21 +140,25 @@ for (const scheme of ['light', 'dark']) {
     await single.locator('textarea').fill('Because of the zeros.');
     await single.locator('.choice-exercise-feedback').click();
     await single.locator('.ai-feedback-output pre').waitFor();
-    await clean('partly right, and with feedback', '½ Partly correct');
+    await clean('partly right, and with a request to copy', '½ Partly correct', 'ai-feedback-prompt');
+    await useAI(page);
+    await single.locator('.choice-exercise-feedback').click();
+    await single.locator('.ai-feedback-body', {hasText: 'REPLY'}).waitFor();
     await option(single, 'linearly dependent').check();
+    assert.ok(await single.locator('.ai-feedback-body').isVisible());
+    await clean('a reply about the earlier answer', 'This feedback is about your earlier answer.', 'REPLY');
     await single.locator('.choice-exercise-check').click();
     assert.equal(await verdict(single).getAttribute('data-state'), 'correct');
-    await clean('solved', '✓ Correct!', 'NOTE-B', 'EXPLANATION', 'choice-exercise-mark');
+    await clean('solved', '✓ Correct!', 'NOTE-B', 'EXPLANATION', '>definition<', 'choice-exercise-mark');
     await page.reload();
     await setScheme();
     await single.locator('.choice-exercise-saved', {hasText: 'Last checked'}).waitFor();
-    await clean('a second visit', 'Last checked');
+    await clean('a second visit', 'Last checked', 'NOTE-B', 'EXPLANATION', '>definition<', 'choice-exercise-mark');
     await page.goto(origin + '/index.html?changed');
     await setScheme();
     await single.locator('.choice-exercise-saved summary').click();
     assert.match(await single.locator('.choice-exercise-saved pre').innerText(), /linearly dependent/);
     await clean('the question has changed', 'Outdated');
-    if (known.size) t.diagnostic('known problems, not solved: ' + [...known].join('; '));
     assert.deepEqual(errors, []);
     await close();
   });
@@ -220,7 +217,17 @@ test('a student can do everything with the keyboard, and always sees where they 
   await press('Enter');
   await single.locator('.ai-feedback-output pre').waitFor();
   assert.match(await single.locator('.ai-feedback-output pre').innerText(), /The determinant\\nis zero\./);
-  await press('Shift+Tab', 'Space');
+  // The button was off while the request was made. The student goes on from it, to the request, which scrolls with the keys.
+  await expectFocus(/^Feedback$/, 'button');
+  await press('Tab', 'Tab');
+  await expectFocus(/^definition$/, 'a');
+  await press('Tab');
+  await expectFocus(/^SYSTEM/, 'pre');
+  await press('End');
+  await page.waitForFunction(() => document.activeElement.scrollTop > 0);
+  await press('Tab');
+  await expectFocus(/^Copy prompt$/, 'button');
+  await press(...Array(5).fill('Shift+Tab'), 'Space');
   assert.equal(await single.locator('input:checked').count(), 0);
   assert.equal(await single.locator('textarea').inputValue(), '');
   await expectFocus(/^Clear answer$/, 'button');
@@ -231,6 +238,20 @@ test('a student can do everything with the keyboard, and always sees where they 
   assert.equal(await multiple.locator('input:checked').count(), 2);
   await press('Meta+Enter');
   assert.match(await verdict(multiple).innerText(), /✓ Correct!/);
+  // The button is off, and has no focus, while the student waits for a reply. It gets the focus back, unless the student has gone on.
+  await useAI(page, 300);
+  const ask = multiple.locator('.choice-exercise-feedback'), reply = multiple.locator('.ai-feedback-body', {hasText: 'REPLY'});
+  await ask.focus();
+  await press('Enter');
+  await page.waitForFunction(() => document.activeElement === document.body);
+  await reply.waitFor();
+  await expectFocus(/^Feedback$/, 'button');
+  await press('Enter');
+  await page.waitForFunction(() => document.activeElement === document.body);
+  await single.locator('textarea').focus();
+  await reply.waitFor();
+  await page.waitForFunction(() => ![...document.querySelectorAll('.choice-exercise-feedback')].some(button => button.disabled));
+  await expectFocus(/Why did you choose this/, 'textarea');
   assert.deepEqual(errors, []);
   await close();
 });
@@ -242,16 +263,18 @@ test('screen readers get names, groups, the verdict and the note', {skip}, async
   assert.equal(await page.getByRole('group', {name: 'Choose all that apply'}).getByRole('checkbox').count(), 3);
   // MathJax hides its formulas from the name of a box, so the option's own words name it.
   assert.equal(await multiple.getByRole('status').innerText(), '');
-  const wrong = group.getByRole('radio', {name: 'A is the zero matrix.', exact: true});
-  await wrong.check();
+  await group.getByRole('radio', {name: 'A is the zero matrix.', exact: true}).check();
   await single.getByRole('button', {name: 'Check', exact: true}).click();
   assert.match(await single.getByRole('status').innerText(), /Not correct yet[\s\S]*There is a note under your answer/);
   const description = id => page.evaluate(id => document.getElementById(id)?.innerText, id);
+  // After a check the name tells what the mark on the screen shows, for an option with formulas and for one without.
+  const wrong = group.getByRole('radio', {name: 'A is the zero matrix. Not correct', exact: true});
   assert.match(await description(await wrong.getAttribute('aria-describedby')), /NOTE-A/);
   // With several notes, each box has its own.
   for (const words of ['two', 'three']) await option(multiple, words).check();
   await multiple.getByRole('button', {name: 'Check', exact: true}).click();
   assert.match(await multiple.getByRole('status').innerText(), /Correct!/);
+  assert.equal(await multiple.getByRole('checkbox', {name: 'two Correct', exact: true}).count(), 1);
   assert.match(await description(await option(multiple, 'four').getAttribute('aria-describedby')), /NOTE-C/);
   assert.match(await description(await option(multiple, 'three').getAttribute('aria-describedby')), /NOTE-D/);
   assert.match(await description(await group.getAttribute('aria-describedby')), /What is always true/);
@@ -260,7 +283,7 @@ test('screen readers get names, groups, the verdict and the note', {skip}, async
 });
 
 test('formulas in a note and in the explanation are typeset when they appear', {skip}, async () => {
-  const {single, close} = await visit();
+  const {page, single, errors, close} = await visit();
   const count = selector => single.locator(selector + ' .math[data-typeset]').count();
   await option(single, 'zero matrix').check();
   await single.locator('.choice-exercise-check').click();
@@ -269,6 +292,12 @@ test('formulas in a note and in the explanation are typeset when they appear', {
   await option(single, 'linearly dependent').check();
   await single.locator('.choice-exercise-check').click();
   assert.equal(await count('.choice-exercise-explained'), 1);
+  // The last result is back before the page has typeset its formulas.
+  await page.reload();
+  await single.locator('.choice-exercise-saved', {hasText: 'Last checked'}).waitFor();
+  await page.waitForFunction(() => window.MathJax);
+  assert.deepEqual([await count('.choice-exercise-shown-note'), await count('.choice-exercise-explained')], [1, 1]);
+  assert.deepEqual(errors, []);
   await close();
 });
 

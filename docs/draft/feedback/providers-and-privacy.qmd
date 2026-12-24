@@ -101,10 +101,10 @@ A direct request contains:
 - for a Python exercise, the result of **Check**, including how many tests passed and what the program printed,
 - for a Python editor cell, whether **Run** finished or reported an error, and text the program printed,
 - for a math exercise or STACK card, a summary of the last check when it still matches the answer,
-- for a multiple choice question, the student's reason, the result of the last check and your notes on wrong options the student chose.
+- for a multiple choice question, the student's reason, whether the page has marked the answer as right or wrong, and the notes the student has seen.
 
 Python results only go with the code that produced them. The page leaves out Python tests, checker code and error traces.
-It does not add the math answer key. For a multiple choice question it adds the right answer only at the last hint or after a correct answer. A worked answer in your lesson text can still reach the AI.
+It does not add the math answer key. For a multiple choice question it adds the right answer, all your notes and the explanation only at the last hint or after a correct answer. A worked answer in your lesson text can still reach the AI.
 Python plots stay on the page. A [JSXGraph diagram](../jsxgraph/index.qmd) can send a text summary and a picture.
 
 ## Tell your students

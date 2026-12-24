@@ -26,7 +26,16 @@ For how to use the options, start with [Multiple choice](index.qmd) and [Write a
 - `#| key: value` lines go at the top of one question, before the text.
 - Settings go under `choice-exercise:` in the page header or in `_quarto.yml`.
   A setting on a page keeps the other settings of the project. A `#|` line wins over the page.
-- `#| context:` and `#| context-text:` choose the lesson text the AI reads. Write each on one line. See [Lesson text](../feedback/context.qmd).
+- `#| context:` chooses the lesson text the AI reads. See [Lesson text](../feedback/context.qmd).
+- `#| context-text:` adds a text of your own. For several lines, write `|` and indent the lines below it:
+
+  ```yaml
+  #| context-text: |
+  #|   Students know limits.
+  #|   They have just met the derivative.
+  ```
+
+  With `>` in place of `|`, the lines are joined to one.
 - `ctm-assessment:` sets the language and saving for all CTM Assessment exercises at once. `choice-exercise:` overrides it for multiple choice.
 
 The buttons and messages come in English, German (`de`), Norwegian Bokmål (`nb`) and Norwegian Nynorsk (`nn`). The language comes from `lang:` in the page header, as for every page.

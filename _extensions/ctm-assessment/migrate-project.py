@@ -79,7 +79,7 @@ INSTALL = 'quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessmen
 PACKAGE = 'ctm-assessment'
 BACKUP = '.ctm-migration-backup'
 # The components that were added one by one; `quarto add Erasmus-CTM/<name>`. choice-exercise has no repository of its
-# own: `quarto add Erasmus-CTM/ctm-assessment` puts it in the owner folder.
+# own, but a filter list can name it.
 COMPONENTS = ('ctm-libs', 'ai-feedback', 'math-exercise', 'py-exercise', 'pyodide-interaktiv',
               'ctm-stack', 'stack-sympy', 'ctm-checkers', 'choice-exercise')
 # A component the package has no folder for, and what runs in its place.

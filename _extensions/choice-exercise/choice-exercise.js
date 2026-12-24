@@ -67,6 +67,18 @@
     } catch (error) { console.warn('choice-exercise: formulas follow with the page.', error); }
   }
 
+  /* What a screen reader says for an option with formulas: MathJax 3 and KaTeX leave them out of the box's name. The
+   * words come from the page, so references and shortcodes have their final text; the formulas from choice-exercise.lua.
+   * Null when a shortcode added a formula: the browser's own name is then the better one. */
+  function nameOf(words, formulas) {
+    const copy = words.cloneNode(true), found = copy.querySelectorAll('span.math');
+    if (found.length !== formulas.length) return null;
+    found.forEach((formula, i) => formula.replaceWith(formulas[i]));
+    copy.querySelectorAll('img').forEach(image => image.replaceWith(image.alt));
+    copy.querySelectorAll('br, p, div, pre, li, tr, th, td').forEach(element => element.after(' '));
+    return copy.textContent.replace(/\s+/g, ' ').trim();
+  }
+
   const listed = text => '- ' + text.replace(/\n/g, '\n  ');
 
   /* What the AI gets. It never learns which option is right, and gets no note the student has not seen, until the answer
@@ -161,23 +173,23 @@
     let assessment = null, store = null, feedback = null, output = null;
     let asked = null;        // the choice that the last feedback was about
     let reasonFor = null;    // the choice that the reason was written for
+    let graded = null;       // the result on the page, with its time
     const chosen = () => data.options.filter(option => boxOf(option.id).checked).map(option => option.id);
     const reason = () => reasonField ? reasonField.value.trim() : '';
     const textOf = ids => order.filter(option => ids.includes(option.id)).map(option => option.plain ?? option.text);
     const reply = () => output?.querySelector('.ai-feedback-body');
+    const waiting = () => output?.getAttribute('aria-busy') === 'true' && !reply();
 
-    // The names that choice-exercise.lua wrote for options with formulas. They hide the mark from a screen reader, and
-    // hold references as the author wrote them: @eq-one instead of Equation 1.
-    const names = new Map(Array.from(fieldset.querySelectorAll('input[aria-label]'), box => {
-      let name = box.getAttribute('aria-label');
-      box.closest('label').querySelectorAll('a.quarto-xref').forEach(link => { name = name.replace('@' + link.hash.slice(1), link.textContent); });
-      box.setAttribute('aria-label', name);
-      return [box, name];
-    }));
+    // Such a name hides the mark of a checked option from a screen reader, so mark() adds it.
+    const names = new Map();
+    for (const option of data.options) {
+      const name = option.formulas && nameOf(rows.get(option.id).querySelector('.choice-exercise-text'), option.formulas);
+      if (name) { names.set(boxOf(option.id), name); boxOf(option.id).setAttribute('aria-label', name); }
+    }
 
     function select(ids) { data.options.forEach(option => { boxOf(option.id).checked = ids.includes(option.id); }); }
     function clearResult() {
-      assessment = null;
+      assessment = graded = null;
       verdict.replaceChildren();
       delete verdict.dataset.state;
       explanation.replaceChildren(); explanation.hidden = true;
@@ -206,6 +218,9 @@
         if (target.textContent) place.replaceChildren(...finished.cloneNode(true).childNodes);
         else link.setAttribute('href', target.getAttribute('href'));
       }
+      // Quarto leaves these unfinished here too: the style of a table with a link in it, and a picture that opens larger.
+      content.querySelectorAll('table').forEach(table => table.classList.add('table'));
+      content.querySelectorAll('a.lightbox').forEach(link => link.replaceWith(...link.childNodes));
       return content;
     }
     function showNote(id) {
@@ -230,16 +245,19 @@
       return noted.some(option => ids.includes(option.id));
     }
     function runCheck() {
-      const ids = chosen();
-      // Checking the answer that the feedback is about does not take the feedback away.
-      if (feedback && !(reply() && asked === ids.join('|'))) feedback.reset('run');
+      const ids = chosen(), key = ids.join('|');
+      if (!ids.length) { clearResult(); show(L.needChoice, 'empty'); return; }
+      if (feedback && waiting()) {
+        // A request about an answer that was checked before still fits. Any other one says something else now.
+        if (assessment?.key !== key) { feedback.cancel(); feedback.reset('run', {keepOutput: true}); }
+      } else if (feedback) feedback.reset('run', {keepOutput: !!reply() && asked === key});
       clearResult();
       saved.replaceChildren();
-      if (!ids.length) { show(L.needChoice, 'empty'); return; }
       const result = grade(data.options, ids, data.partial), noted = present(result, ids);
       show(result.status === 'correct' ? L.correct : result.status === 'partial' ? L.partial(Math.round(result.score * 100)) : data.multiple ? L.wrongMany : L.wrong, result.status);
       // The note stands next to the option. A screen reader hears here that there is one.
       if (noted) verdict.append(node('span', 'choice-exercise-sr', ' ' + L.noteBelow));
+      graded = {...result, at: new Date().toISOString()};
       if (store) store.result(result);
     }
     function clearAll() {
@@ -254,9 +272,10 @@
     check.addEventListener('click', runCheck);
     clear.addEventListener('click', () => { if (store) store.clear(); else clearAll(); });
     cell.addEventListener('keydown', event => {
-      if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.isComposing) return;
+      // On a link the browser opens a new tab.
+      if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.isComposing || event.target.closest('a[href]')) return;
       event.preventDefault();
-      runCheck();
+      if (!event.repeat) runCheck();
     });
     fieldset.addEventListener('change', () => {
       clearResult();
@@ -264,7 +283,7 @@
       if (feedback) {
         // A hint can ask to try something on the other options, so a reply stays. A request to copy is out of date.
         const kept = reply();
-        feedback.cancel({clearOutput: !kept});
+        feedback.cancel({clearOutput: !kept && !waiting(), keepOutput: true});
         output.querySelector('.choice-exercise-earlier')?.remove();
         if (kept && asked !== chosen().join('|')) output.prepend(node('p', 'choice-exercise-earlier', L.earlierFeedback));
       }
@@ -322,10 +341,12 @@
         return {title: data.title, parts};
       }
     });
-    // The reason is not part of the grade: saving it keeps the last result, which changed() would withdraw.
+    // The reason is not part of the grade: saving it keeps the result on the page, which changed() would withdraw. A
+    // reason alone does not replace an answer to an earlier version of the question.
+    let older = false;
     if (reasonField) {
       let timer = null;
-      const flush = () => { if (timer !== null) { clearTimeout(timer); timer = null; store.flush({notify: false}); } };
+      const flush = () => { if (timer !== null) { clearTimeout(timer); timer = null; if (!older || chosen().length) store.flush({notify: false, result: graded}); } };
       reasonField.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(flush, 250); });
       reasonField.addEventListener('blur', flush);
       root.addEventListener('pagehide', flush);
@@ -337,9 +358,10 @@
         + (back.outdated ? ' ' + UI.outdated : '')));
       // The result belongs to this very answer, so its notes and explanation come back with it.
       const ids = chosen(), again = grade(data.options, ids, data.partial);
-      if (!back.outdated && ids.length && again.status === record.result.status) present(again, ids);
+      if (!back.outdated && ids.length && again.status === record.result.status) { present(again, ids); graded = record.result; }
     }
     if (back.state === 'changed' || back.state === 'withdrawn') {
+      older = true;
       const old = node('details');
       const text = [].concat(record.inputs.text || [], record.inputs.reason || []).join('\n');
       old.append(node('summary', '', UI.sourceChanged + ' ' + UI.showSaved), node('pre', '', text));

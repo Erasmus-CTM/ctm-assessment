@@ -20,7 +20,7 @@ Choose "It takes up water until its wall stops it" and press **Check**. Now ever
 | Students press | What happens |
 |---|---|
 | **Check** | The page says whether the answer is right. Students can try as often as they like. |
-| **Clear answer** | The choice, the reason and the verdict are gone. |
+| **Clear answer** | The choice, the reason and the verdict are gone. The hints from **Feedback** start again. |
 | **Feedback** | The page prepares a message for an AI. See [AI feedback on a choice](ai-feedback.qmd). |
 | The gear button | Opens the settings for AI feedback and saved answers. |
 
@@ -34,12 +34,12 @@ The options are ordinary round buttons and boxes of the browser.
 - With one right answer, the **arrow keys** choose an option. With several, **Tab** moves between the boxes and **Space** ticks one.
 - **Ctrl+Enter** (**Cmd+Enter** on a Mac) checks the answer.
 - A verdict has a word and a sign, such as "✗ Not correct yet." It does not depend on colour.
-- The page passes the verdict to screen readers and links each note to its option. See [Accessibility](../help/accessibility.qmd).
+- The page passes the verdict to screen readers. It adds "Correct" or "Not correct" to the name of a marked option and links each note to its option. See [Accessibility](../help/accessibility.qmd).
 
 ## Saved answers
 
-The browser saves the choice and the reason. Students find both when they come back, with the date and the result of their last check.
-They press **Check** again to see the notes.
+The browser saves the choice, the reason and the result of the last check. Students find all three when they come back, with the marks and the notes they saw. After a right answer, the explanation is there too.
+A line below gives the date of the check.
 Each question needs its own `label`. A question without one is not saved, and the render warns you.
 
 If you change the question, the options or the right answer later, saved answers no longer fit. Students see "The exercise has changed since you answered." They can choose **Show your saved answer**.
@@ -72,5 +72,5 @@ The right answers, the hint, the notes and the explanation are left out. So you 
 
 ## Languages
 
-The buttons and messages come in English, German (`de`), Norwegian Bokmål (`nb`) and Norwegian Nynorsk (`nn`). The page uses its `lang:`.
+The buttons and messages come in English, German (`de`), Norwegian Bokmål (`nb`) and Norwegian Nynorsk (`nn`). They follow the `lang:` of the page, also on paper.
 Your question, options and notes stay as you write them.

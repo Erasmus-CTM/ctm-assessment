@@ -95,7 +95,6 @@ Keep these rules too:
 - Use the dot form, `{.math-exercise}`, `{.py-exercise}` and `{.choice-exercise}`.
 - Prefix every label with its section, such as `py-total-loop`, so that two pasted examples never clash.
 - Write tests with the right answer and at least one mistake that students really make, with `raw("...")`. A multiple choice question has no tests. Write a note on every wrong option instead.
-- A formula in a multiple choice option also becomes plain text for screen readers. Pandoc cannot write a fraction such as `\frac12` that way and prints a warning, which stops this build. Write `1/2`.
 - `#| task:` is read by the AI only. Students never see it. Write the task as plain text above the exercise.
 
 ## Renew the approvals of the STACK cards {#renew-the-approvals-of-the-stack-cards}

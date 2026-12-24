@@ -49,7 +49,7 @@ The place decides what a quote is.
 
 - **Hint.** A `>` line *above* the options. Students open it when they want it, before they answer.
 - **Note.** A `>` line directly *below* an option. Indent it, so that it belongs to the option.
-- **Explanation.** Text *below* the options, not indented and without `>`. Leave an empty line before it.
+- **Explanation.** Text *below* the options, not indented and without `>`. Leave an empty line before it. Start with a sentence, not with a list.
 
 After a wrong answer, students see only the notes on the wrong options they chose.
 After the right answer, they see every note and the explanation. So a note on a right option is worth writing too.
@@ -98,7 +98,7 @@ With `#| partial-credit: true`, students also see how far they have come.
 
 {{< include ../_examples/choice-partial.qmd >}}
 
-**Try this.** Tick $1/n^2$ only. You see "½ Partly correct (50 %)". Tick $1/n$ as well. The wrong choice takes the credit away again, and you see "✗ Not correct yet."
+**Try this.** Tick only the series with $1/n^2$. You see "½ Partly correct (50 %)". Tick the one with $1/n$ as well. The wrong choice takes the credit away again, and you see "✗ Not correct yet."
 
 The score is the share of the right options that students ticked, minus the share of the wrong options that they ticked. It is never below 0. So a student who ticks everything gets 0.
 
@@ -118,17 +118,21 @@ A `#|` line in a question wins over the page. [The reference](reference.qmd) lis
 
 ## When the page does not build
 
-The render stops when a question cannot work, and names the page and the question. For example:
+The render stops when a question cannot work. The message names the page, each question and what to change. For example:
 
 - `week4 has no right option. Mark it with [x].`
 - `week4 has 2 right options in a numbered list, where students can choose only one.` Use bullets, or remove one `[x]`.
 - `week4 has more than one question, the second at …` Start a new block for each question.
+- `week4 has a list item without a box, at …` Write `[ ]` before each wrong option too. Indent a list inside an option as far as the option's text.
 
-[When something goes wrong](../help/troubleshooting.qmd) has more messages.
+The [index of build messages](../help/troubleshooting.qmd#index-of-build-messages) has more.
 
 ## Good to know
 
 - Do not change a label after students have used the page. Their answers are saved under it.
 - If you change the question, the options or the right answer, students see that the exercise has changed. A change to a hint, a note or the explanation keeps their answer.
 - A heading inside the block becomes bold text. It does not appear in the table of contents.
+- To link to a question, give the block an id, such as `{.choice-exercise #energy}`. Then write `[this question](#energy)`. To number it as an exercise or an example, put `::: {#exr-energy}` and `:::` around the block instead.
+- A comment such as `<!-- from the exam in 2023 -->` does not reach the page. Use it for notes to yourself.
+- A footnote works in every part, as `^[text]` in the sentence or as `[^1]` with `[^1]: text` on its own line in the block.
 - The same option twice stops the render, because students could not tell the two apart.

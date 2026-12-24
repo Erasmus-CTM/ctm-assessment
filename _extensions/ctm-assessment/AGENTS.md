@@ -115,7 +115,7 @@ $x(x-5)=0$ gives $x=0$ or $x=5$.
 ```
 
 - One question in each block. Number the options when one is right. Write bullets (`- [x]`) when several can be right.
-- A `>` line above the options is a hint. Below an option, indented, it is the note on that option. The text at the end is the explanation.
+- A `>` line above the options is a hint. Below an option, indented, it is the note on that option. The text at the end is the explanation. Start it with a sentence, not with a list.
 - Write a note on every wrong option. Give the student something to test. Do not name the right option.
 - Each student sees the options in another order, so never write "the first one" or "all of the above".
 - When the question holds a code block, open and close the exercise with four backticks.
@@ -183,6 +183,7 @@ Variants made from `variables:` (math) or from a STACK card publish by default o
 | `... has no right option. Mark it with [x].` | Write `[x]` before the right option of the multiple choice question. |
 | `... right options in a numbered list, where students can choose only one. Use bullets:` | Write `-` before every option, or keep one `[x]`. |
 | `... has more than one question, the second at ...` | Give each question its own `{.choice-exercise}` block and label. |
+| `... has a list item without a box, at ...` | Write `[ ]` or `[x]` in front of every option. Indent a list inside an option as far as the option's text. |
 | `... is not an option of math-exercise` (or `py-exercise`, `choice-exercise`, `ctm-stack`) | A `#|` option is misspelled. |
 | `... unknown option ...` (under a section such as `ai-feedback:` or `ctm-assessment:`) | A key is misspelled. The message lists the known keys. |
 | `a separately added JSXGraph extension was installed inside this package's copy` | Delete the folder the message names. |

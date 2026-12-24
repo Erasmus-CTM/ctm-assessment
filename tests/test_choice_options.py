@@ -84,7 +84,7 @@ class ChoiceOptions(unittest.TestCase):
         for expected in (('cell', 'label'), ('cell', 'shuffle'), ('cell', 'save'), ('cell', 'feedback-policy'), ('cell', 'context'),
                          ('cell', 'context-text'), ('settings', 'feedback'), ('settings', 'partial-credit')):
             self.assertIn(expected, found)
-        self.assertEqual([call['key'] for call in ONE_OF.finditer(source())], ['shuffle', 'partial-credit', 'reason'])
+        self.assertEqual([call['key'] for call in ONE_OF.finditer(source())], ['shuffle', 'partial-credit', 'reason', 'save'])
         self.assertEqual([call['key'] for call in FALLBACK.finditer(source())], ['shuffle', 'reason'])
         # A default that the code compares with ("auto" for feedback) or gives to the call is found as well.
         self.assertEqual({call.key: call.default for call in self.calls}, {'shuffle': None, 'partial-credit': False, 'reason': None, 'feedback': None})

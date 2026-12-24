@@ -23,7 +23,7 @@ You need Python 3.9 or later and [the installed package](../start/install.qmd).
    ```
 
    On Windows, write `py` in place of `python3`. The `.` means the whole folder. You can name a page or a subfolder instead.
-3. Read the report. It names each question that stays as it is, and why.
+3. Read the report. It names each question that stays as it is, and every other place that needs a look.
 4. Run the command again with `--write` at the end. Now the files change.
 5. Make sure that `ctm-assessment` is in the list `filters:`. Remove `quizdown` from it when no quizdown block is left.
 6. Render the project and check each question once.
@@ -77,16 +77,20 @@ The script writes two blocks. The labels come from the name of the page:
 | A question without a right option | It stays a quizdown block. Mark an option with `[x]` and run the script again. |
 | `shuffleAnswers: false` | Becomes `#| shuffle: false`. |
 | `nQuestions`, `shuffleQuestions` | Dropped, and named in the report. The page shows every question in your order. |
-| `passingGrade` | Dropped, and named in the report. There is no pass mark. |
-| Colours and the language of the buttons | Dropped. The questions follow the theme and the `lang:` of your site. |
-| Text before the first question | Moves above the first question. |
-| "Hint:" below the last option | Becomes a hint for the whole question. |
+| `passingGrade`, `checkAnswers` | Dropped, and named in the report. There is no pass mark, and every question has a **Check** button. |
+| `locale` | Dropped, and named in the report. The buttons follow the `lang:` of your site. |
+| Colours | Dropped. The questions follow the theme of your site. |
+| An id on the block, such as `{.quizdown #quiz}` | Dropped, and named in the report. Link to a heading above the questions. |
+| Text before the first question | Moves above the first question. The report names it, because quizdown did not show it. |
+| A numbered list with two or more `[x]` | Converted, and named in the report. Keep one `[x]` or write bullets. Until then the render stops. |
+| "Hint:" below the last option | Becomes a hint for the whole question, above the options. |
+| Text below the options | Becomes the explanation, and is named in the report. Students see it after a right answer. Move it above the options if they need it to answer. |
 
 A page can hold both kinds of blocks while you move. List both filters until the last quizdown block is gone.
 
 ## Good to know
 
-- The script changes `.qmd`, `.Rmd` and `.md` files. It never changes `_quarto.yml` or the list `filters:`.
-- In quizdown a numbered list has one right answer and a bulleted list has several. That is the same here. A numbered list with two `[x]` stops the render, and the message names the question.
+- The script changes `.qmd`, `.Rmd` and `.md` files. It never changes `_quarto.yml` or the list `filters:`. It skips a file that is not saved as UTF-8 and names it.
+- In quizdown a numbered list has one right answer and a bulleted list has several. That is the same here.
 - quizdown shows the questions one at a time and gives a score at the end. Here all questions stand on the page. To count them, [start a quiz](students.qmd#count-solved-questions).
 - quizdown saves nothing, so students have no old answers to lose.

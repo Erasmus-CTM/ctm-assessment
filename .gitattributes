@@ -1,0 +1,2 @@
+# The package build compares these files byte by byte with their originals, also on Windows.
+_extensions/choice-exercise/** text eol=lf

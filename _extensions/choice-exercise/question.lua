@@ -30,11 +30,12 @@ local function dedent(text)
   local lines, least = {}, nil
   for line in (text:gsub("\r\n?", "\n") .. "\n"):gmatch("([^\n]*)\n") do
     line = line:gsub("^[ \t]+", function(space) return (space:gsub("\t", "    ")) end)
-    -- A no-break space (Option+Space on a Mac) looks like a space, but Markdown does not read a list or a box with it.
-    local head = line:match("^[ \194\160]*[%-%*%+][ \194\160]+%[[^%]]*%][ \194\160]*")
-      or line:match("^[ \194\160]*%d+[%.%)][ \194\160]+%[[^%]]*%][ \194\160]*")
-    if head and head:find("\194\160", 1, true) then line = head:gsub("\194\160", " ") .. line:sub(#head + 1) end
-    if line:match("%S") then least = math.min(least or math.huge, indentOf(line)) else line = "" end
+    -- A no-break space (Option+Space on a Mac) or a tab looks like a space, but no list or box is read with it here.
+    local gap, some = "[ \t\194\160]*", "[ \t\194\160]+"
+    local head = line:match("^" .. gap .. "[%-%*%+]" .. some .. "%[[^%]]*%]" .. gap) or line:match("^" .. gap .. "%d+[%.%)]" .. some .. "%[[^%]]*%]" .. gap)
+    if head and head:find("[\t\160]") then line = head:gsub("\194\160", " "):gsub("\t", " ") .. line:sub(#head + 1) end
+    if not line:gsub("\194\160", ""):match("%S") then line = "" end
+    if line ~= "" then least = math.min(least or math.huge, indentOf(line)) end
     lines[#lines + 1] = line
   end
   for i, line in ipairs(lines) do lines[i] = line:sub((least or 0) + 1) end
@@ -97,29 +98,59 @@ local function opening(line)
   return nil
 end
 
+-- The line with dots in place of its inline code, whose signs mean nothing here.
+local function masked(line)
+  local at = 1
+  while true do
+    local from, to = line:find("`+", at)
+    if not from then return line end
+    local first, last = line:find("`+", to + 1)
+    while first and last - first ~= to - from do first, last = line:find("`+", last + 1) end
+    if last then line = line:sub(1, from - 1) .. ("."):rep(last - from + 1) .. line:sub(last + 1) end
+    at = (last or to) + 1
+  end
+end
+
 -- Whether a formula in $$ is still open after this line.
 local function opensFormula(line)
-  local _, marks = line:gsub("`[^`]*`", ""):gsub("\\%$", ""):gsub("%$%$", "")
+  local _, marks = masked(line):gsub("\\%$", ""):gsub("%$%$", "")
   return marks % 2 == 1
 end
 
--- Without HTML comments, which can hold anything. A comment over several lines ends at its -->.
+-- Without HTML comments, which can hold anything. A comment over several lines ends at its -->. In code, also in the
+-- code of an option's first line or of a quote, a comment is text.
 local function withoutComments(lines)
-  local out, char, length, comment = {}, nil, 0, false
+  local out, comment = {}, false
+  local char, length, quoted = nil, 0, false
   for _, line in ipairs(lines) do
     local whole = line
     if comment then
-      local after = line:match("%-%->(.*)$")
-      if after then comment, line = false, after else line = nil end
+      line = line:match("%-%->(.*)$")
+      comment = line == nil
     end
-    if line and not char then
-      line = line:gsub("<!%-%-.-%-%->", "")
-      local before = line:gsub("`[^`]*`", function(code) return ("."):rep(#code) end):match("^(.-)<!%-%-")
-      if before then comment, line = true, line:sub(1, #before) end
-      char, length = opening(line)
-    elseif line then
-      local close = line:match("^%s*([`~]+)%s*$")
-      if close and #close >= length and close == char:rep(#close) then char = nil end
+    if line then
+      local inside, marks = line:gsub(QUOTE, "", 1)
+      if char and quoted and marks == 0 then char = nil end  -- a quote ends its code
+      if char then
+        local close = (quoted and inside or line):match("^%s*([`~]+)%s*$")
+        if close and #close >= length and close == char:rep(#close) then char = nil end
+      else
+        local from, to = masked(line):find("<!%-%-.-%-%->")
+        while from do
+          line = line:sub(1, from - 1) .. line:sub(to + 1)
+          from, to = masked(line):find("<!%-%-.-%-%->")
+        end
+        from = masked(line):find("<!%-%-")
+        if from then comment, line = true, line:sub(1, from - 1) end
+        inside, marks = line:gsub(QUOTE, "", 1)
+        local entry = item(inside)
+        if entry then
+          local correct, first = box(entry.rest)
+          if correct ~= nil then inside = first end
+        end
+        char, length = opening(inside)
+        quoted = marks > 0
+      end
     end
     -- A line that held only a comment goes; an empty line would end a list or a quote.
     if line and (line:match("%S") or whole == "") then out[#out + 1] = line end
@@ -137,6 +168,8 @@ function M.read(text)
   local blank = true         -- the line before was empty
   local fence = nil          -- {char, length, target, column}: an open code block
   local formula = false      -- inside $$ ... $$ over several lines
+  local divs = 0             -- open ::: blocks
+  local footnotes, footnote = {}, nil  -- the texts of [^name]: by name, and the one being read
   local marginNotes = false  -- an option's note stands at the margin, after an empty line
   local numbered, extra = nil, false
 
@@ -156,10 +189,47 @@ function M.read(text)
     if char then fence = {char = char, length = length, target = target(), column = column} end
   end
 
+  -- A footnote's text can stand anywhere in the block. As in Markdown, it goes on until a line that is not indented
+  -- follows an empty one.
+  local function ofFootnote(line, entry)
+    if fence or formula then return false end
+    local name = line:match("^%s*%[%^([^%]%s]+)%]:")
+    if name then
+      footnote = {line:match("^%s*(.*)$")}
+      footnotes[name], blank = footnote, false
+    elseif not footnote then return false
+    elseif line == "" or indentOf(line) >= 4 or not (blank or entry) then
+      footnote[#footnote + 1] = line
+      blank = line == ""
+    else
+      footnote = nil
+      return false
+    end
+    return true
+  end
+  -- Each part is read by itself, so it gets the texts of its footnotes.
+  local function withFootnotes(part)
+    local added = {}
+    for name in part:gmatch("%[%^([^%]%s]+)%]") do
+      if footnotes[name] and not added[name] then part = part .. "\n\n" .. join(footnotes[name]) end
+      added[name] = true
+    end
+    return part
+  end
+
   for _, line in ipairs(withoutComments(dedent(text))) do
     -- Markdown ends a formula at an empty line, so one that is never closed cannot swallow the options.
     if formula and line == "" then formula = false end
-    if fence then
+    local entry = not fence and item(line) or nil
+    local inside = part == "option" and entry and entry.indent >= current.column
+    local correct, rest
+    if entry and not inside then correct, rest = box(entry.rest) end
+    if formula and correct ~= nil then
+      formula = false
+      problem("has a formula that is not closed before " .. short(line) .. ". Write $$ on both sides of it.")
+    end
+    if ofFootnote(line, entry) then quote = nil
+    elseif fence then
       fence.target[#fence.target + 1] = line:sub(math.min(indentOf(line), fence.column) + 1)
       local close = line:match("^%s*([`~]+)%s*$")
       if close and close:sub(1, 1) == fence.char and #close >= fence.length and close == fence.char:rep(#close) then fence = nil end
@@ -171,10 +241,7 @@ function M.read(text)
       if quote then quote[#quote + 1] = "" else add("") end
       blank = true
     else
-      local entry = item(line)
-      local inside = part == "option" and entry and entry.indent >= current.column
-      local correct, rest
-      if entry and not inside then correct, rest = box(entry.rest) end
+      if line:match("^%s*:::+%s*[^:%s]") then divs = divs + 1 elseif line:match("^%s*:::+%s*$") then divs = math.max(0, divs - 1) end
       if correct ~= nil then
         if part == "explanation" and not extra then
           extra = true
@@ -210,6 +277,8 @@ function M.read(text)
         quote, blank = nil, false
       elseif line:match("^%s*#|%s*[%w%-]+%s*:") then
         problem("has " .. short(line) .. " below the first line of the question. Write these lines at the top of the block.")
+      elseif line:match("^%s*#|") then
+        problem("has " .. short(line) .. ", which is not a `#| key: value` line.")
       elseif line:match(QUOTE) and part ~= "explanation" then
         local value = line:gsub(QUOTE, "", 1)
         if not (quote and not blank) then
@@ -227,14 +296,15 @@ function M.read(text)
         end
         quote[#quote + 1] = value
         blank = false
-      elseif line:match("^ ? ? ?#+%s") and part ~= "stem" and not (part == "option" and indentOf(line) >= current.column) then
+      elseif line:match("^ ? ? ?#+%s") and part ~= "stem" and divs == 0 and not (part == "option" and indentOf(line) >= current.column) then
         problem("has more than one question, the second at " .. short(line) .. ". Give each question its own block.")
         break
       elseif quote and not blank and not entry and not line:match("^%s*[`~][`~][`~]") then
         quote[#quote + 1] = line:match("^%s*(.*)$")   -- a quote that goes on without its >
       else
+        if part == "option" and blank and indentOf(line) == 0 then part = "explanation"
+        elseif quote and blank then add("") end  -- the empty line before it went to the quote
         quote = nil
-        if part == "option" and blank and indentOf(line) == 0 then part = "explanation" end
         add(line)
         openFence(line, part == "option" and current.column or 0)
         formula = not fence and opensFormula(line)
@@ -250,14 +320,14 @@ function M.read(text)
       .. " Indent it for a note, as far as the option's text, or write a hint above the options.")
   end
   for _, lines in ipairs(late) do question.hints[#question.hints + 1] = lines end
-  for i, lines in ipairs(question.hints) do question.hints[i] = join(lines) end
+  for i, lines in ipairs(question.hints) do question.hints[i] = withFootnotes(join(lines)) end
   for _, option in ipairs(options) do
-    option.text = join(option.text)
-    option.note = option.note and join(option.note) or nil
+    option.text = withFootnotes(join(option.text))
+    option.note = option.note and withFootnotes(join(option.note)) or nil
     if option.note == "" then option.note = nil end
     option.column = nil
   end
-  question.stem, question.explanation = join(stem), join(explanation)
+  question.stem, question.explanation = withFootnotes(join(stem)), withFootnotes(join(explanation))
   question.multiple = numbered == false
 
   -- What the author has to correct. Reported together, for the whole page.

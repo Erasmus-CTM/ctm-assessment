@@ -57,7 +57,9 @@ SHARED_ALSO_IN = {'math-exercise': 'math-exercise', 'py-exercise': 'py-exercise'
 
 
 def cell(text):
-    return str(text).replace('|', '\\|').replace('\n', ' ')
+    """Text for a table cell. A | in code stands as it is: Pandoc would print the backslash."""
+    parts = re.split(r'(`[^`]*`)', str(text).replace('\n', ' '))
+    return ''.join(part if part.startswith('`') else part.replace('|', '\\|') for part in parts)
 
 
 def code(text):

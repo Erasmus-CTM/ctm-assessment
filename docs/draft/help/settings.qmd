@@ -68,6 +68,7 @@ level. For example, `math-exercise: lang: de` in `_quarto.yml` keeps the math
 exercises German even on a page that says `ctm-assessment: lang: en`. To change it on one page, write `math-exercise: lang: en` on that page.
 
 Use the part's own spelling only when one part needs a different value.
+`choice-exercise:` has no `stop-after`, because the page checks a choice at once.
 
 ## Every setting
 

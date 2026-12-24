@@ -39,13 +39,14 @@ Settings under `exercises:` in the file apply automatically to matching labels.
 - Each time students press **Feedback**, they get the next step. The last step repeats.
   In copy mode, showing the message counts. Students can advance without copying it.
 - Editing the answer does not change the step. The next press gives the next step.
-- **Check** in math, STACK, Python or multiple choice and **Run** in a Python editor start the steps again.
+- **Check** in math, STACK or Python and **Run** in a Python editor start the steps again.
   Add `reset-on-run: false` to the policy to keep the place.
+- **Check** in multiple choice keeps the place, unless your policy has `reset-on-run: true`. The right answer comes only after a hint about the same choice.
 - A request that fails or is cancelled does not use up a step.
 - Writing activities and `py-exercise` exercises have no steps by default. Every press gives one full review.
 - Math exercises and STACK cards start with a question, then an idea, a method and a worked solution.
-- Multiple choice questions start with a question about the student's reason, then an idea, a test to try and the right answer. See [AI feedback on a choice](../choice/ai-feedback.qmd).
   Python editor cells have three steps and stop before finished code.
+- Multiple choice questions start with a question about the student's reason, then an idea, a test to try and the right answer. See [AI feedback on a choice](../choice/ai-feedback.qmd#the-four-steps).
 - Write `steps: []` in a policy to turn the steps off.
 
 ### Stop before the answer

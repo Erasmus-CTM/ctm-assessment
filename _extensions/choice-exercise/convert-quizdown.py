@@ -18,8 +18,9 @@ list in a math-exercise block) and a question without a right answer.
 Text before the first question, which quizdown does not show, moves above the questions. Colours and the language of
 the buttons are dropped: the questions follow the page.
 
-A quote directly under the last option that starts with "Hint:" is a comment on that option in quizdown. It becomes
-a hint for the whole question.
+A quote under the last option that starts with "Hint:" is a comment on that option in quizdown. It moves above the
+options, where it is a hint for the whole question. Text below the options, which quizdown shows with the question, is
+an explanation in choice-exercise: students see it after a right answer. The report names both.
 
 Python 3.9 or later, standard library only. AGPL-3.0-or-later.
 """
@@ -41,22 +42,37 @@ BOX = re.compile(r'^\[([ xX])\](\s|$)')
 HINT = re.compile(r'^\s*>\s*[*_]*(hints?|tips?|tipp|hinweis)[*_]*\s*:', re.I)
 QUOTE = re.compile(r'^\s*>')
 # Settings that change what students see beyond looks. The report names them when it drops them.
-DROPPED = {'nquestions': 'nQuestions', 'shufflequestions': 'shuffleQuestions', 'passinggrade': 'passingGrade',
-           'checkanswers': 'checkAnswers'}
+DROPPED = {'nquestions': 'nQuestions', 'shufflequestions': 'shuffleQuestions', 'passinggrade': 'passingGrade'}
+COMMENT = re.compile(r'<!--.*?-->')
+CODE = re.compile(r'(`+)(?!`).*?(?<!`)\1(?!`)')
 # A value that starts with a quote goes to its closing quote; any other ends at a comment.
 VALUE = re.compile(r"""\s*(?:'([^']*)'|"([^"]*)"|(.*?))\s*(?:(?<=\s)#.*)?$""")
 
 
+def unindent(line, columns):
+    at = 0
+    while columns > 0 and line[at:at + 1] in (' ', '\t'):
+        columns -= 4 if line[at] == '\t' else 1
+        at += 1
+    return ' ' * -columns + line[at:]
+
+
 def dedent(lines):
-    lines = [line.expandtabs(4).rstrip() for line in lines]
-    least = min((len(line) - len(line.lstrip(' ')) for line in lines if line), default=0)
-    return [line[least:] for line in lines]
+    """Without the indentation that all lines share. Other tabs in front of a line become spaces, but stay in code."""
+    lines = [line if line.strip() else '' for line in lines]
+    spaced = [re.sub(r'^[ \t]+', lambda space: space[0].expandtabs(4), line) for line in lines]
+    least = min((len(line) - len(line.lstrip(' ')) for line in spaced if line), default=0)
+    return [line[least:] if outside or FENCE.match(line) else unindent(lines[i], least) for i, line, outside in outside_fences(spaced)]
 
 
 def outside_fences(lines):
-    """(index, line, whether the line is outside every code block)."""
-    fence = None
+    """(index, line, whether the line is outside every code block and every HTML comment)."""
+    fence, comment = None, False
     for i, line in enumerate(lines):
+        if comment:
+            comment = '-->' not in line
+            yield i, line, False
+            continue
         found = FENCE.match(line)
         if fence:
             if found and found[1][0] == fence[0] and len(found[1]) >= len(fence) and not found[2].strip():
@@ -66,15 +82,17 @@ def outside_fences(lines):
             fence = found[1]
             yield i, line, False
         else:
-            yield i, line, True
+            text = COMMENT.sub('', CODE.sub('', line))
+            comment = '<!--' in text
+            yield i, line, bool(text.partition('<!--')[0].strip()) or not line
 
 
 def settings(lines):
     """The leading --- block as {lowercase name without underscores: value}, and the remaining lines."""
     start = next((i for i, line in enumerate(lines) if line), None)
-    if start is None or not re.fullmatch(r'-{3,}', lines[start]):
+    if start is None or not re.fullmatch(r'-{3,}\s*', lines[start]):
         return {}, lines
-    end = next((i for i in range(start + 1, len(lines)) if re.fullmatch(r'-{3,}', lines[i])), None)
+    end = next((i for i in range(start + 1, len(lines)) if re.fullmatch(r'-{3,}\s*', lines[i])), None)
     if end is None:
         return {}, lines
     found = {}
@@ -117,28 +135,40 @@ def own_settings(content):
     """A question's own --- block below its heading, which quizdown reads and ignores, and the other lines. A single
     --- between questions is not a part of one."""
     found, rest = settings(content[1:])
-    return found, [content[0], *('' if outside and re.fullmatch(r'-{3,}', line) else line for _, line, outside in outside_fences(rest))]
+    return found, [content[0], *('' if outside and re.fullmatch(r'-{3,}\s*', line) else line for _, line, outside in outside_fences(rest))]
 
 
 def rewrite(lines):
-    """Quarto reads a list in the question only after an empty line, and a hint for the question needs its own place."""
-    out, options, moved = [], False, False
-    last = max((i for i, line, outside in outside_fences(lines) if outside and (m := ITEM.match(line)) and BOX.match(m[4])), default=-1)
-    for i, line, outside in outside_fences(lines):
+    """Quarto reads a list in the question only after an empty line, and a hint for the question stands above the
+    options. Returns the lines, whether a hint moved, and whether there is text below the options."""
+    structure = list(outside_fences(lines))
+    options = [i for i, line, outside in structure if outside and (m := ITEM.match(line)) and BOX.match(m[4])]
+    first, last = options[0], options[-1]
+    out, hint, top, moving, below, empty = [], [], 0, False, False, False
+    for i, line, outside in structure:
         item = ITEM.match(line) if outside else None
-        boxed = bool(item and BOX.match(item[4]))
-        options = options or boxed
-        if item and not options and out and out[-1] and not ITEM.match(out[-1]) and not out[-1].startswith(' '):
+        if i == first:
+            top = len(out)
+        if item and i < first and out and out[-1] and not ITEM.match(out[-1]) and not out[-1].startswith(' '):
             out.append('')
-        if outside and i > last and HINT.match(line) and out and out[-1] and not QUOTE.match(out[-1]):
-            out.append('')
-            moved = True
-        if moved and QUOTE.match(line):
-            line = line.lstrip()
+        quote = outside and i > last and QUOTE.match(line)
+        starts = quote and HINT.match(line) and not QUOTE.match(lines[i - 1])
+        moving = bool(starts or (quote and moving))
+        if moving:
+            hint += ['', line.lstrip()] if starts else [line.lstrip()]
+            continue
+        if outside and i > last and line and empty and not line.startswith(' ') and not QUOTE.match(line):
+            below = True
+        empty = not line
         out.append(line)
+    if hint:
+        while top and not out[top - 1]:
+            top -= 1
+            del out[top]
+        out[top:top] = [*hint, '']
     while out and not out[-1]:
         out.pop()
-    return out, moved
+    return out, bool(hint), below
 
 
 def slug(text):
@@ -215,10 +245,11 @@ class Page:
         if not parts:
             self.note(at, 'this quizdown block has no question (a line that starts with #); left as it is.')
             return block('quizdown', source)
-        dropped = [f'{shown}: {found[key]}' for key, shown in DROPPED.items() if key in found
-                   and (found[key].lower() != 'false' or key == 'checkanswers')]
+        dropped = [f'{shown}: {found[key]}' for key, shown in DROPPED.items() if key in found and found[key].lower() != 'false']
         if dropped:
             self.note(at, ', '.join(dropped) + ' has no counterpart; every question is shown, in this order.')
+        if 'checkanswers' in found:
+            self.note(at, f'checkAnswers: {found["checkanswers"]} has no counterpart; every question has its Check button.')
         if found.get('locale') and self.locale is None:
             self.locale = found['locale']
             self.note(at, f'locale: {self.locale} was dropped. The buttons follow the lang: of the page.')
@@ -232,7 +263,7 @@ class Page:
             out.append('')
         header = []
         if found:
-            header = ['---', *(line for line in body[:skipped] if line and not re.fullmatch(r'-{3,}', line)), '---', '']
+            header = ['---', *(line for line in body[:skipped] if line and not re.fullmatch(r'-{3,}\s*', line)), '---', '']
         for part in parts:
             line, content = at + 1 + skipped + part[0][0], [text for _, text in part]
             sort, several = kind(content)
@@ -248,9 +279,11 @@ class Page:
             if several:
                 self.note(line, 'a numbered list with several right options. Mark one, or write - in place of the numbers; the page does not render before.')
             own, content = own_settings(content)
-            content, moved = rewrite(content)
+            content, moved, below = rewrite(content)
             if moved:
                 self.note(line, 'the hint under the last option is now a hint for the whole question.')
+            if below:
+                self.note(line, 'the text below the options is now the explanation, which students see after a right answer.')
             options = ['#| label: ' + self.label()]
             if own.get('shuffleanswers', found.get('shuffleanswers', '')).lower() == 'false':
                 options.append('#| shuffle: false')

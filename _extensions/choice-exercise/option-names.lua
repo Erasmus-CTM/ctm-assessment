@@ -13,7 +13,7 @@ local INTERNAL = {}
 -- The keys of the entries with `where: cell`. An entry is `- key: name` followed by its `where:` line.
 function M.cellKeys(text)
   local keys, key = {}, nil
-  for line in (text .. "\n"):gmatch("([^\r\n]*)\n") do
+  for line in (text .. "\n"):gmatch("([^\r\n]*)\r?\n") do
     local name = line:match("^%s*%-%s*key:%s*([%w%-]+)%s*$")
     if name then key = name end
     local where = line:match("^%s+where:%s*(%a+)")

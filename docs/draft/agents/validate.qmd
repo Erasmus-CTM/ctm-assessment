@@ -42,7 +42,7 @@ What the render checks for you:
 | A key that looks like a credential | `looks like a credential. Remove it` |
 | A misspelled key in a settings section, such as `ctm-assessment:` or `py-exercise:` | `unknown option`, with the list of known ones |
 | A misspelled `#|` option in an exercise, a STACK card or a Python editor cell | `... is not an option of math-exercise` (or another part), with "did you mean" |
-| A multiple choice question without a right option, with two in a numbered list, or with two questions in one block | `choice-exercise: correct this question in` and the page, then what to change |
+| A multiple choice question without a right option, with two in a numbered list, with a list item without a box, or with two questions in one block | `choice-exercise: correct this question in` and the page, then what to change |
 | A Python exercise whose model answer or typical mistake behaves wrongly | `py-exercise: the exercise does not agree with its model answer and typical mistakes` |
 | Raw HTML that has a Markdown form | `markdown-lint:` and the line |
 

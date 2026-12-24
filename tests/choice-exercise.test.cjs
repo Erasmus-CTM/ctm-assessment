@@ -3,9 +3,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {JSDOM} = require('jsdom');
-const {component, library, noLibs, cellMarkup} = require('./choice-exercise.helpers.cjs');
+const {component, noLibs, cellMarkup, visit} = require('./choice-exercise.helpers.cjs');
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function until(condition) {
+  for (let i = 0; i < 200 && !condition(); i++) await wait(0);
+  assert.ok(condition(), 'waited too long until ' + condition);
+}
 
 // ---- without ctm-libs: the pure functions ------------------------------------------------------------------------
 
@@ -91,24 +95,9 @@ test('every order is possible, and about equally likely', () => {
 
 // ---- on a page, with ctm-libs --------------------------------------------------------------------------------------
 
-/* A page with questions. storage: what an earlier visit left behind (leave()). feedback, store: load these scripts.
- * policies: the page's feedback policies, as ctm-libs writes them. */
-async function open(cells, {storage = {}, feedback = true, store = true, policies} = {}) {
-  const dom = new JSDOM(`<!doctype html><html lang="en"><body><main>${[].concat(cells).join('\n')}</main></body></html>`,
-    {url: 'https://example.invalid/course/page.html', runScripts: 'outside-only', pretendToBeVisual: true});
-  const w = dom.window;
-  Object.assign(w, {AbortController, TextEncoder});
-  w.fetch = () => { throw new Error('No network in this test.'); };
-  for (const [kind, entries] of Object.entries(storage)) for (const [key, value] of Object.entries(entries)) w[kind].setItem(key, value);
-  if (policies) w.__aiFeedbackPolicies = policies;
-  const files = ['ui/ctm-layout.js', 'locales/ctm-locale.js', 'locales/common.js', 'locales/ui.js', 'locales/choice-exercise.js',
-    ...(feedback ? ['feedback/feedback-core.js', 'feedback/feedback-dom.js', 'feedback/ai-feedback.js'] : []), ...(store ? ['ui/ctm-store.js'] : [])];
-  for (const file of files) w.eval(library(file));
-  const results = [], errors = [];
-  w.document.addEventListener('ctm:result', event => results.push(event.detail));
-  w.addEventListener('error', event => { errors.push(event.message); event.preventDefault(); });
-  w.eval(component('choice-exercise.js'));
-  await wait(0);
+// A page with questions. The options are those of visit() in choice-exercise.helpers.cjs.
+async function open(cells, options) {
+  const {w, results, errors} = await visit(`<!doctype html><html lang="en"><body><main>${[].concat(cells).join('\n')}</main></body></html>`, options);
   return {w, results, errors, cell: n => new Cell(w, w.document.getElementById('choice-exercise-' + (n || 1))),
     record: id => JSON.parse(w.localStorage.getItem(w.CTMStore.key(id || 'q1'))),
     // Leaves the page: what the browser keeps for the next visit.
@@ -146,13 +135,22 @@ class Cell {
     this.$(target).dispatchEvent(event);
     return event.defaultPrevented;
   }
+  // The request to copy, or the AI's reply, or an error.
   async ask() {
     const button = this.$('.choice-exercise-feedback');
     button.click();
-    for (let i = 0; i < 50 && button.disabled; i++) await wait(0);
-    assert.equal(button.disabled, false);
+    await until(() => !button.disabled);
     return this.$('.ai-feedback-output pre')?.textContent ?? this.text('.ai-feedback-output');
   }
+  async request() { return parsed(await this.ask()); }
+}
+
+/* A request as the AI gets it: {prompt, level, full, task, responses, evidence, ...}. level: the hint level, 1 for a policy
+ * without steps. full: whether the instructions allow a full solution. */
+function parsed(prompt) {
+  assert.ok(prompt.includes('\nUSER\n{'), 'a request, not: ' + prompt);
+  return {...JSON.parse(prompt.slice(prompt.indexOf('\nUSER\n') + 6)), prompt, level: Number(prompt.match(/CURRENT HINT LEVEL: (\d+) OF/)?.[1] ?? 1),
+    full: /A complete rewrite or solution is permitted/.test(prompt)};
 }
 
 const SINGLE = {label: 'q1', question: 'Which matrix is singular?', explanation: 'EXPLANATION: its determinant is 0.', options: [
@@ -166,7 +164,7 @@ const MULTIPLE = {label: 'q1', multiple: true, question: 'Which numbers are prim
   {id: 'c', text: 'four', note: 'NOTE-C: two times two.'},
   {id: 'd', text: 'nine', note: 'NOTE-D: three times three.'}]};
 
-const page = (name, options, run) => test(name, {skip: noLibs}, async () => {
+const page = (name, {todo, ...options}, run) => test(name, {skip: noLibs, todo}, async () => {
   const opened = [];
   try {
     await run(async (cells, more) => { const p = await open(cells, {...options, ...more}); opened.push(p); return p; });
@@ -177,7 +175,9 @@ const page = (name, options, run) => test(name, {skip: noLibs}, async () => {
 // ---- the feedback request --------------------------------------------------------------------------------------------
 
 const RULES = ['Do not say or imply which options are correct, and do not rank, compare or eliminate options.',
-  'Do not comment on options that the student did not choose.'];
+  'Do not single out an option that the student did not choose.'];
+const UNCHECKED = 'The student has not checked this answer yet. Do not say or imply whether it is right or wrong.';
+const SOLVED = 'The page marked the answer as correct. Do not suggest that the choice is wrong.';
 const step = (prompt, more) => ({'step-prompt': prompt, ...more});
 const course = policy => ({layers: [{policies: {course: policy, other: {'max-words': 90}}}], projectPolicy: 'course'});
 // The levels at which the policy allows a full solution, counting requests from 1.
@@ -197,14 +197,24 @@ const POLICIES = [
 ];
 
 // What the student can read in copy mode, and the request itself.
-function requestAt(w, question, {chosen, assessment = null, level, reason = '', policy = ''}) {
+function requestAt(w, question, {chosen, assessment = null, level, reason = '', reasonIsOlder = false, policy = ''}) {
   const F = w.AIFeedback, cell = w.document.querySelector('.choice-exercise-cell');
   const data = JSON.parse(new JSDOM(cellMarkup({...question, policy})).window.document.querySelector('script').textContent);
-  const request = w.ChoiceExercise.feedbackRequest(F, cell, data, {order: data.options, chosen: [...chosen], reason, assessment}, level);
+  const request = w.ChoiceExercise.feedbackRequest(F, cell, data, {order: data.options, chosen: [...chosen], reason, reasonIsOlder, assessment}, level);
   const applied = F.applyPolicy('choice-exercise', request, level, undefined, data.ai.policySelection);
   return {request: JSON.parse(JSON.stringify(request)), prompt: F.buildPrompt(applied), full: applied.feedback.allowFullRewrite};
 }
-const evidence = (request, label) => request.evidence.filter(item => item.label === label).map(item => item.text);
+// Every item of evidence that a request may have. seen: the letters of the notes that the student has read. open: with
+// the key, the other notes and the explanation.
+const VERDICTS = {correct: 'correct', partial: 'partly correct', wrong: 'not correct'};
+function evidenceFor(question, status, seen, open) {
+  const read = yes => yes ? ' (the student has seen it)' : ' (the student has not seen it)', wasRead = option => seen.includes(option.id.toUpperCase());
+  return [{label: 'Verdict', text: status ? `The page marked this answer as ${VERDICTS[status]}. The student has seen this.` : 'The student has not checked this answer yet.'},
+    ...(open ? [{label: 'Correct answer', text: question.options.filter(option => option.correct).map(option => '- ' + option.text).join('\n')},
+      {label: "The author's explanation" + read(status === 'correct'), text: question.explanation}] : []),
+    ...question.options.filter(option => option.note && (open || wasRead(option))).map(option =>
+      ({label: "The author's note on an option" + read(wasRead(option)), text: `- ${option.text}\n\n${option.note}`}))];
+}
 const notesIn = text => [...new Set(text.match(/NOTE-[A-D]/g) || [])].map(note => note.at(-1)).sort().join('');
 
 // chosen, how the page marked it, and the notes that the student has read on the page by then
@@ -219,25 +229,21 @@ const STATES = {
 
 for (const {name, policies, open: openLevels, selected} of POLICIES) {
   page('the key, unseen notes and the explanation are sent only with a full solution or a right answer: ' + name, {policies}, async load => {
-    for (const [kind, question, key] of [['single', SINGLE, 'the zero matrix'], ['multiple', MULTIPLE, 'two\n- three']]) {
+    for (const [kind, question] of [['single', SINGLE], ['multiple', MULTIPLE]]) {
       const {w} = await load(cellMarkup({...question, policy: selected}));
       for (const state of STATES[kind]) for (const level of [1, 2, 3, 4, 5, 9]) {
         const {request, prompt, full} = requestAt(w, question, {...state, level, policy: selected, assessment: state.status && {status: state.status}});
         const where = `${kind}, chosen ${state.chosen}, ${state.status || 'not checked'}, request ${level}`;
         assert.equal(full, openLevels.includes(level), where + ': the policy of this test');
-        if (full || state.status === 'correct') {
-          assert.deepEqual(evidence(request, 'Correct answer'), ['- ' + key], where);
-          assert.equal(evidence(request, "The author's explanation").length, 1, where);
-          assert.equal(notesIn(prompt), kind === 'single' ? 'ABC' : 'ACD', where);
-          assert.deepEqual(request.criteria, [], where);
-        } else {
-          assert.deepEqual([...new Set(request.evidence.map(item => item.label))].filter(label => !['Verdict shown to the student', "The author's note on an option"].includes(label)), [], where);
-          assert.doesNotMatch(prompt, /EXPLANATION/, where);
-          assert.equal(notesIn(prompt), state.seen, where);
-          // The rules stay when a course writes its own policy text.
-          assert.deepEqual(request.criteria, RULES, where);
-          for (const rule of RULES) assert.ok(prompt.includes(rule), where);
-        }
+        const solved = state.status === 'correct', allowed = full || solved;
+        assert.deepEqual(request.evidence, evidenceFor(question, state.status, state.seen, allowed), where);
+        // Nothing of it stands anywhere else in the request.
+        assert.equal(/EXPLANATION/.test(prompt), allowed, where);
+        assert.equal(notesIn(prompt), allowed ? (kind === 'single' ? 'ABC' : 'ACD') : state.seen, where);
+        // The rules stay when a course writes its own policy text.
+        const rules = [...(solved ? [SOLVED] : []), ...(allowed ? [] : [...(state.status ? [] : [UNCHECKED]), ...RULES])];
+        assert.deepEqual(request.criteria, rules, where);
+        for (const rule of [SOLVED, UNCHECKED, ...RULES]) assert.equal(prompt.includes(rule), rules.includes(rule), where + ': ' + rule);
       }
     }
   });
@@ -266,41 +272,281 @@ page('a request carries the question, every option, the answer, the reason, the 
   const {request} = requestAt(w, question, {chosen: 'ca', level: 1, reason: 'They look odd.', assessment: {status: 'partial'}});
   assert.equal(request.task, 'Which numbers are prime?\n\nChoose all that apply:\n\n- two\n- three\n- four\n- nine');
   assert.deepEqual(request.responses.map(({label, value}) => [label, value]), [['Chosen answer', '- two\n- four'], ["The student's reason", 'They look odd.']]);
-  assert.deepEqual(evidence(request, 'Verdict shown to the student'), ['The page marked this answer as partly correct.']);
+  assert.deepEqual(request.evidence[0], {label: 'Verdict', text: 'The page marked this answer as partly correct. The student has seen this.'});
   assert.deepEqual(request.materials.map(({role, text}) => [role, text]), [['context', 'A number is prime when …'], ['context', 'Students know divisors.']]);
   const single = requestAt(w, SINGLE, {chosen: 'a', level: 1}).request;
   assert.match(single.task, /\n\nChoose one answer:\n\n/);
   assert.deepEqual(single.responses.map(({id}) => id), ['choice'], 'an empty reason is not sent');
-  assert.deepEqual(single.evidence, [], 'no verdict before a check');
+  assert.deepEqual(single.evidence, [{label: 'Verdict', text: 'The student has not checked this answer yet.'}]);
+  const older = requestAt(w, SINGLE, {chosen: 'a', level: 1, reason: 'It looks right.', reasonIsOlder: true}).request;
+  assert.deepEqual(older.responses[1], {id: 'reason', label: "The student's reason, written for an earlier choice", format: 'text', value: 'It looks right.'});
   assert.deepEqual(requestAt(w, {...question, context: {mode: 'none', refs: 'none', text: 'A number …'}, contextText: undefined}, {chosen: 'a', level: 1}).request.materials, []);
 });
 
-page('the Feedback button: one step further each time, back to the first after a check, open once solved', {}, async load => {
-  const cell = (await load(cellMarkup({...SINGLE, shuffle: 'true'}))).cell();
+// What a request may hold, for a question and what its page shows at that moment.
+function expectNoMore(request, question, cell, status, where) {
+  const open = request.full || status === 'correct';
+  // The options stand in the student's own order, as on the page.
+  const order = cell.order(), inOrder = {...question, options: [...question.options].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))};
+  assert.equal(request.task, `${question.question}\n\n${question.multiple ? 'Choose all that apply:' : 'Choose one answer:'}\n\n${inOrder.options.map(option => '- ' + option.text).join('\n')}`, where);
+  assert.deepEqual(request.evidence, evidenceFor(inOrder, status, notesIn(cell.notes()), open), where);
+  assert.equal(/EXPLANATION/.test(request.prompt), open, where);
+}
+
+page('the Feedback button goes one step further each time, and a check does not start again', {}, async load => {
+  const question = {...SINGLE, shuffle: 'true'}, cell = (await load(cellMarkup(question))).cell();
   assert.equal(await cell.ask(), 'Choose an answer first.');
   cell.choose('a');
-  for (const level of [1, 2, 3]) {
-    const prompt = await cell.ask();
-    assert.match(prompt, new RegExp('CURRENT HINT LEVEL: ' + level + ' OF 4'));
-    assert.doesNotMatch(prompt, /EXPLANATION|NOTE-|Correct answer|marked this answer/);
+  const ask = async (level, status, where) => {
+    const request = await cell.request();
+    assert.deepEqual([request.level, request.full], [level, level === 4], where);
+    expectNoMore(request, question, cell, status, where);
+    return request;
+  };
+  await ask(1, null, 'not checked');
+  await ask(2, null, 'not checked, again');
+  cell.check();
+  assert.equal(cell.text('.ai-feedback-output'), '', 'the request to copy knew nothing of the check, so it goes away');
+  await ask(3, 'wrong', 'checked');
+  await ask(4, 'wrong', 'the last step');
+  await ask(4, 'wrong', 'and the last step again');
+});
+
+page('the step with the solution comes only after a hint about the same answer', {}, async load => {
+  const cell = (await load(cellMarkup(SINGLE))).cell(), levels = [];
+  const ask = async (...ids) => {
+    if (ids.length) cell.choose(...ids);
+    const request = await cell.request();
+    levels.push(request.level);
+    expectNoMore(request, SINGLE, cell, cell.verdict()[0] || null, levels.join(' '));
+  };
+  for (let i = 0; i < 4; i++) await ask(...(i ? [] : ['a']));
+  await ask('c');  // the right option would be the next one that the student tries
+  await ask('d');
+  await ask('a');
+  await ask();
+  cell.choose('c').check();
+  await ask();
+  await ask();
+  assert.deepEqual(levels, [1, 2, 3, 4, 3, 3, 3, 4, 3, 4]);
+  // Once the page has marked the answer as correct, there is nothing left to hold back.
+  cell.choose('b').check();
+  await ask();
+  assert.equal(levels.at(-1), 4);
+  // The right answer is not remembered for another choice, nor for the same choice before its next check.
+  await ask('a');
+  await ask('b');
+  assert.deepEqual(levels.slice(-2), [3, 3]);
+  cell.clear().choose('a');
+  await ask();
+  assert.equal(levels.at(-1), 1, 'Clear answer starts again');
+});
+
+page('after a reload the first request repeats a hint, and only then the solution comes', {}, async load => {
+  let page = await load(cellMarkup(SINGLE));
+  const next = async (level, status) => {
+    const cell = page.cell(), request = await cell.request();
+    assert.equal(request.level, level);
+    expectNoMore(request, SINGLE, cell, status, 'step ' + level);
+  };
+  const reload = async () => { page = await load(cellMarkup(SINGLE), {storage: page.leave()}); };
+  page.cell().choose('a');
+  await next(1, null);
+  await reload();
+  await next(2, null);
+  await next(3, null);
+  await reload();
+  await next(3, null);
+  await reload();
+  page.cell().check();
+  await next(3, 'wrong');
+  await reload();
+  await next(3, 'wrong');
+  await next(4, 'wrong');
+  await reload();
+  await next(3, 'wrong');
+  page.cell().choose('b').check();
+  await reload();
+  await next(4, 'correct');
+});
+
+// [the policy, the levels of: three requests about one answer, a check, two more about it, one about another answer, two more]
+for (const [name, policy, levels] of [
+  ['a solution in the middle', {steps: [step('One.'), step('Two.', {'allow-full-solution': true}), step('Three.')]}, [1, 2, 3, 3, 3, 1, 2, 3]],
+  ['a solution at the first step', {steps: [step('One.', {'allow-full-solution': true}), step('Two.')]}, [1, 2, 2, 2, 2, 1, 2, 2]],
+  ['no solution', {steps: [step('One.'), step('Two.'), step('Three.')]}, [1, 2, 3, 3, 3, 3, 3, 3]],
+  ['solutions allowed, except at the first two steps', {'allow-full-solution': true, steps: [step('One.', {'allow-full-solution': false}), step('Two.', {'allow-full-solution': false}), step('Three.')]}, [1, 2, 3, 3, 3, 2, 3, 3]],
+  ['a check that starts again', {'reset-on-run': true}, [1, 2, 3, 1, 2, 3, 4, 4]]]) {
+  page("the steps of a course's own policy: " + name, {policies: course(policy)}, async load => {
+    const cell = (await load(cellMarkup(SINGLE))).cell(), seen = [];
+    const ask = async times => { for (let i = 0; i < times; i++) { const request = await cell.request(); seen.push(request.level); expectNoMore(request, SINGLE, cell, cell.verdict()[0] || null, name + ' ' + seen.join(' ')); } };
+    cell.choose('a');
+    await ask(3);
+    cell.check();
+    await ask(2);
+    cell.choose('d');
+    await ask(3);
+    assert.deepEqual(seen, levels);
+  });
+}
+
+page("a check starts the hints again when the course's policy says so, also with a reply on the page", {policies: course({'reset-on-run': true}), reply: () => 'REPLY'}, async load => {
+  const cell = (await load(cellMarkup(SINGLE))).cell(), hints = [];
+  cell.choose('a');
+  for (let i = 0; i < 4; i++) {
+    if (i === 3) cell.check();
+    await cell.ask();
+    hints.push(cell.text('.ai-feedback-hint'));
   }
-  assert.match(await cell.ask(), /CURRENT HINT LEVEL: 4 OF 4[\s\S]*Correct answer[\s\S]*EXPLANATION/);
+  assert.deepEqual(hints, ['Hint 1', 'Hint 2', 'Hint 3', 'Hint 1']);
   cell.check();
-  assert.equal(cell.text('.ai-feedback-output'), '', 'a check removes the old feedback');
-  const checked = await cell.ask();
-  assert.match(checked, /CURRENT HINT LEVEL: 1 OF 4[\s\S]*marked this answer as not correct/);
-  assert.equal(notesIn(checked), 'A');
-  assert.doesNotMatch(checked, /EXPLANATION|Correct answer/);
-  // The options stand in the student's own order, as on the page.
-  const task = JSON.parse(checked.slice(checked.indexOf('{"task"'))).task;
-  assert.deepEqual(task.split('\n\n').at(-1).split('\n'), cell.all('.choice-exercise-text').map(text => '- ' + text.textContent));
-  cell.choose('b');
-  assert.equal(cell.text('.ai-feedback-output'), '', 'another choice removes the old feedback');
-  assert.doesNotMatch(await cell.ask(), /marked this answer|EXPLANATION|NOTE-|Correct answer/, 'a new choice has no verdict yet');
-  cell.check();
-  assert.match(await cell.ask(), /CURRENT HINT LEVEL: 1 OF 4[\s\S]*marked this answer as correct[\s\S]*EXPLANATION/);
+  assert.match(cell.text('.ai-feedback-output'), /REPLY/, 'the reply on the page stays');
+});
+
+// Numbers in [0, 1) that are the same in every run.
+function numbers(seed) {
+  return () => { seed = (seed * 48271) % 2147483647; return (seed - 1) / 2147483646; };
+}
+for (const [n, {name, policies, open: openLevels, selected}] of POLICIES.entries()) {
+  page('whatever a student does, no request says more than it may: ' + name, {policies}, async load => {
+    for (const question of [{...SINGLE, shuffle: 'true', policy: selected}, {...MULTIPLE, partial: true, policy: selected}]) {
+      const random = numbers(20 + n), pick = list => list[Math.floor(random() * list.length)], did = [];
+      let page = await load(cellMarkup(question)), cell = page.cell(), status = null, about = null, last = 0, full = 0;
+      for (let i = 0; i < 90; i++) {
+        const action = pick(['choose', 'choose', 'check', 'check', 'ask', 'ask', 'ask', 'ask', 'write', 'reload', ...(i % 10 ? [] : ['clear'])]);
+        did.push(action);
+        if (action === 'choose') {
+          const before = cell.chosen();
+          cell.choose(pick(LETTERS));
+          if (cell.chosen() !== before) status = null;
+        } else if (action === 'check') {
+          cell.check();
+          status = {empty: null}[cell.verdict()[0]] === null ? null : cell.verdict()[0];
+        } else if (action === 'write') cell.write('Reason ' + i);
+        else if (action === 'clear') { cell.clear(); status = about = null; last = 0; }
+        else if (action === 'reload') {
+          page = await load(cellMarkup(question), {storage: page.leave()});
+          cell = page.cell();
+          about = null;  // the result stays: status does not change
+        } else if (cell.chosen()) {
+          const request = await cell.request(), where = `${question.multiple ? 'several' : 'one'}: ${did.join(' ')} (chosen ${cell.chosen()}, ${status || 'not checked'}, step ${request.level})`;
+          assert.equal(request.full, openLevels.includes(request.level), where + ': the policy of this test');
+          expectNoMore(request, question, cell, status, where);
+          assert.ok(request.level <= last + 1, where + ': a step was left out after ' + last);
+          if (request.full && !openLevels.includes(1) && status !== 'correct') assert.equal(about, cell.chosen(), where + ': the solution without a hint about this answer');
+          about = cell.chosen(); last = request.level; full += request.full;
+        }
+      }
+      // The walk came to what it is about.
+      assert.ok(openLevels.length ? full > 2 : full === 0, full + ' requests with a solution: ' + did.join(' '));
+    }
+  });
+}
+
+page('the request tells for which choice the reason was written', {}, async load => {
+  let page = await load(cellMarkup(SINGLE));
+  const label = async () => (await page.cell().request()).responses[1].label;
+  page.cell().write('It is empty.').choose('a');
+  assert.equal(await label(), "The student's reason", 'written before the first choice');
+  page.cell().write('It is quite empty.');
+  assert.equal(await label(), "The student's reason");
+  page.cell().choose('b');
+  assert.equal(await label(), "The student's reason, written for an earlier choice");
+  page = await load(cellMarkup(SINGLE), {storage: page.leave()});
+  assert.equal(await label(), "The student's reason, written for an earlier choice", 'also after a reload');
+  page.cell().choose('a');
+  assert.equal(await label(), "The student's reason", 'back at the choice that it was written for');
+  page.cell().choose('b').write('It sends everything to 0.');
+  assert.equal(await label(), "The student's reason");
+  page = await load(cellMarkup(SINGLE), {storage: page.leave()});
+  assert.equal(await label(), "The student's reason");
+  page.cell().choose('c');
+  assert.equal(await label(), "The student's reason, written for an earlier choice", 'a reason that came back belongs to the choice that came back');
+  page.cell().clear().choose('a').write('New.');
+  assert.equal(await label(), "The student's reason");
+});
+
+const EARLIER = 'This feedback is about your earlier answer.';
+page('a reply stays when the student picks another option, and says that it is about the earlier answer', {}, async load => {
+  const sent = [], page = await load(cellMarkup(SINGLE), {reply: body => { sent.push(body); return 'REPLY-' + sent.length + ': try it on the *others*.'; }}), cell = page.cell();
+  const output = () => cell.text('.ai-feedback-output'), first = 'Hint 1REPLY-1: try it on the others.';
+  cell.choose('a');
+  await cell.ask();
+  assert.equal(output(), first);
   cell.choose('c');
-  assert.doesNotMatch(await cell.ask(), /marked this answer|EXPLANATION|NOTE-|Correct answer/, 'the right answer is not remembered');
+  assert.equal(output(), EARLIER + first);
+  assert.equal(cell.$('.ai-feedback-output').firstElementChild.textContent, EARLIER, 'said before the reply, not after it');
+  cell.choose('d');
+  assert.equal(output(), EARLIER + first, 'said once');
+  cell.choose('a');
+  assert.equal(output(), first, 'the answer that the reply is about');
+  cell.check();
+  assert.equal(output(), first, 'a check of that answer takes nothing away');
+  cell.choose('d').check();
+  assert.equal(output(), '', 'a check of another answer does');
+  await cell.ask();
+  assert.equal(output(), 'Hint 2REPLY-2: try it on the others.');
+  cell.clear();
+  assert.equal(output(), '');
+  assert.equal(sent.length, 2, 'only the button sends requests');
+  for (const body of sent) assert.doesNotMatch(JSON.stringify(body), /EXPLANATION|NOTE-|Correct answer/);
+});
+
+page('a request to copy goes away with the answer that it is about', {}, async load => {
+  const cell = (await load(cellMarkup(SINGLE))).cell();
+  for (const change of [() => cell.choose('d'), () => cell.check()]) {
+    cell.choose('a');
+    await cell.ask();
+    assert.ok(cell.$('.ai-feedback-output pre'));
+    change();
+    assert.equal(cell.text('.ai-feedback-output'), '');
+  }
+});
+
+page('a reply that comes after another choice is not shown', {}, async load => {
+  let answer;
+  const cell = (await load(cellMarkup(SINGLE), {reply: () => new Promise(resolve => { answer = resolve; })})).cell(), button = cell.$('.choice-exercise-feedback');
+  cell.choose('a');
+  button.click();
+  await until(() => answer);
+  cell.choose('c');
+  answer('REPLY');
+  await until(() => !button.disabled);
+  assert.equal(cell.text('.ai-feedback-output'), 'Feedback cancelled.', 'the student learns why nothing comes');
+});
+
+page('a check while the reply is on its way: a request about a checked answer goes on, any other is cancelled', {}, async load => {
+  for (const [checkedBefore, shown] of [[true, 'Hint 1REPLY'], [false, 'Feedback cancelled.']]) {
+    let answer;
+    const cell = (await load(cellMarkup(SINGLE), {reply: () => new Promise(resolve => { answer = resolve; })})).cell(), button = cell.$('.choice-exercise-feedback');
+    cell.choose('a');
+    if (checkedBefore) cell.check();
+    button.click();
+    await until(() => answer);
+    cell.check();
+    answer('REPLY');
+    await until(() => !button.disabled);
+    assert.equal(cell.text('.ai-feedback-output'), shown);
+    assert.equal(cell.verdict()[0], 'wrong');
+  }
+});
+
+page('a reply stays while its formulas are still being typeset, whatever the student does', {}, async load => {
+  for (const act of [cell => cell.choose('c'), cell => cell.check()]) {
+    const cell = (await load(cellMarkup(SINGLE), {reply: () => 'What is $\\det A$?'})).cell(), button = cell.$('.choice-exercise-feedback');
+    let typeset;
+    cell.w.AIFeedback.typesetFeedback = () => new Promise(resolve => { typeset = resolve; });
+    cell.choose('a');
+    button.click();
+    await until(() => typeset);
+    act(cell);
+    typeset();
+    await until(() => !button.disabled);
+    assert.match(cell.text('.ai-feedback-output'), /Hint 1.*What is/);
+    cell.w.AIFeedback.typesetFeedback = async () => {};
+    await cell.ask();
+    assert.equal(cell.text('.ai-feedback-hint'), 'Hint 2', 'it counts as a hint');
+  }
 });
 
 // ---- the exercise on the page ------------------------------------------------------------------------------------------
@@ -402,23 +648,64 @@ page('Ctrl+Enter and Cmd+Enter check, from an option and from the reason; Enter 
     assert.equal(cell.key(keys, target), checks, target + JSON.stringify(keys) + ': the key is used up');
     assert.equal(cell.verdict()[1], checks ? '✓ Correct!' : '', target + JSON.stringify(keys));
   }
-  const cell = (await load(cellMarkup(SINGLE))).cell();
+  const {cell: get, results} = await load(cellMarkup(SINGLE)), cell = get();
   assert.match(cell.$('.choice-exercise-check').getAttribute('aria-keyshortcuts'), /Control\+Enter/);
+  cell.choose('b');
+  cell.key({ctrlKey: true}, 'input[value="b"]');
+  for (let i = 0; i < 3; i++) cell.key({ctrlKey: true, repeat: true}, 'input[value="b"]');
+  assert.equal(results.length, 1, 'a held key checks once');
+  cell.$('.choice-exercise-explained').innerHTML = '<a href="#there">there</a>';
+  assert.equal(cell.key({ctrlKey: true}, '.choice-exercise-explained a'), false, 'on a link the browser opens a new tab');
+  assert.equal(results.length, 1);
 });
 
-page('the answer, the reason and the last result come back after a reload; notes and explanation do not', {}, async load => {
+page('after a reload the answer, the reason and the last result come back, with marks, notes and explanation', {}, async load => {
   const first = await load(cellMarkup(SINGLE));
   first.cell().choose('b').write('Its determinant is 0.').check();
   assert.deepEqual(first.record().inputs, {selected: ['b'], text: ['the zero matrix'], reason: 'Its determinant is 0.'});
   assert.deepEqual([first.record().component, first.record().source], ['choice-exercise', '0123456789abcdef']);
+  const shown = cell => [cell.chosen(), cell.marks(), cell.notes(), cell.text('.choice-exercise-explained'), cell.$('.choice-exercise-explained').hidden];
+  const before = shown(first.cell());
   const second = await load(cellMarkup(SINGLE), {storage: first.leave()}), cell = second.cell();
-  assert.equal(cell.chosen(), 'b');
+  assert.deepEqual(shown(cell), before);
+  assert.deepEqual([notesIn(before[2]), before[4]], ['ABC', false]);
   assert.equal(cell.$('textarea').value, 'Its determinant is 0.');
   assert.match(cell.text('.choice-exercise-saved'), /^Last checked \S+: correct \(100 %\)$/);
-  assert.deepEqual([cell.verdict()[1], cell.notes(), cell.marks(), cell.text('.choice-exercise-explained')], ['', '', '', '']);
-  assert.doesNotMatch(await cell.ask(), /EXPLANATION|NOTE-|Correct answer/, 'the last result is not a check of this visit');
+  assert.deepEqual([cell.text('.choice-exercise-verdict'), cell.verdict()[0]], ['', undefined], 'a screen reader would read a verdict out as something new');
+  assert.deepEqual(second.results, [], 'coming back is not a check');
+  assert.deepEqual((await cell.request()).evidence, evidenceFor(SINGLE, 'correct', 'ABC', true));
   cell.check();
-  assert.deepEqual([cell.verdict()[0], cell.text('.choice-exercise-saved')], ['correct', '']);
+  assert.deepEqual([cell.verdict()[0], cell.text('.choice-exercise-saved'), notesIn(cell.notes()), cell.all('.choice-exercise-mark').length], ['correct', '', 'ABC', 1]);
+  cell.choose('a');
+  assert.deepEqual(shown(cell), ['a', '', '', '', true]);
+});
+
+page('a miss comes back as it was, and still does not point at a right option', {}, async load => {
+  const partial = {...MULTIPLE, partial: true};
+  for (const [question, answer, status, marks, notes] of [[SINGLE, 'a', 'wrong', 'a wrong Not correct', 'A'], [SINGLE, 'd', 'wrong', 'd wrong Not correct', ''],
+    [MULTIPLE, 'ac', 'wrong', '', 'C'], [partial, 'abd', 'partial', '', 'D']]) {
+    const first = await load(cellMarkup(question));
+    first.cell().choose(...answer).check();
+    assert.equal(first.cell().verdict()[0], status);
+    const second = await load(cellMarkup(question), {storage: first.leave()}), cell = second.cell(), where = answer + ' ' + status;
+    assert.deepEqual([cell.marks(), notesIn(cell.notes()), cell.text('.choice-exercise-explained'), cell.$('.choice-exercise-explained').hidden, cell.verdict()[1]], [marks, notes, '', true, ''], where);
+    assert.match(cell.text('.choice-exercise-saved'), /^Last checked/, where);
+    const request = await cell.request();
+    assert.deepEqual(request.evidence, evidenceFor(question, status, notes, false), where);
+  }
+});
+
+page('a saved result shows nothing when the page would mark the answer differently now', {}, async load => {
+  // Someone changed the browser's storage, or an old version of the page marked it.
+  const first = await load(cellMarkup(SINGLE));
+  first.cell().choose('a').check();
+  const storage = first.leave(), name = Object.keys(storage.localStorage).find(key => storage.localStorage[key].includes('"selected"')), record = JSON.parse(storage.localStorage[name]);
+  Object.assign(record.result, {status: 'correct', score: 1});
+  storage.localStorage[name] = JSON.stringify(record);
+  const cell = (await load(cellMarkup(SINGLE), {storage})).cell();
+  assert.deepEqual([cell.chosen(), cell.marks(), cell.notes(), cell.text('.choice-exercise-explained')], ['a', '', '', '']);
+  assert.match(cell.text('.choice-exercise-saved'), /Last checked .*: correct/, 'the test changed the record');
+  assert.deepEqual((await cell.request()).evidence, evidenceFor(SINGLE, null, '', false));
 });
 
 page('a choice is saved without a check, and a new choice withdraws the old result', {}, async load => {
@@ -448,6 +735,23 @@ page('writing a reason after the check keeps the result, on the page and in the 
   page.cell().write('No idea yet.');
   const again = await load(cellMarkup(SINGLE), {storage: page.leave()});
   assert.deepEqual([again.cell().$('textarea').value, again.cell().chosen()], ['No idea yet.', '']);
+});
+
+page('writing a reason keeps the result on the page also after a second tab has saved the question', {}, async load => {
+  const page = await load(cellMarkup(SINGLE)), cell = page.cell(), name = page.w.CTMStore.key('q1');
+  cell.choose('b').check();
+  const before = page.record();
+  // The browser tells a tab about what another one writes.
+  const other = JSON.stringify({...before, inputs: {...before.inputs, reason: 'From the other tab'}});
+  page.w.localStorage.setItem(name, other);
+  page.w.dispatchEvent(new page.w.StorageEvent('storage', {key: name, newValue: other, storageArea: page.w.localStorage}));
+  cell.write('Its determinant is 0.');
+  await wait(350);
+  assert.equal(cell.verdict()[0], 'correct');
+  assert.deepEqual([page.record().inputs.reason, page.record().result], ['Its determinant is 0.', before.result]);
+  cell.choose('a');
+  await wait(350);
+  assert.equal(page.record().result, undefined, 'another choice still withdraws it');
 });
 
 page('Clear answer empties the question and deletes the saved answer', {}, async load => {
@@ -483,6 +787,13 @@ page('an answer to a question that has changed is shown, not filled in or counte
   assert.match(cell.text('.choice-exercise-saved summary'), /has changed since you answered/);
   assert.equal(cell.$('.choice-exercise-saved details').open, false);
   assert.equal(cell.$('.choice-exercise-saved pre').textContent, 'the zero matrix\nIts determinant <b>is</b> 0.');
+  assert.deepEqual([cell.marks(), cell.notes(), cell.text('.choice-exercise-explained')], ['', '', ''], 'the old result is not one of this question');
+  // Neither a check without a choice nor a reason alone takes the old answer away.
+  const old = second.record();
+  cell.check().write('Let me see.');
+  await wait(350);
+  assert.ok(cell.$('.choice-exercise-saved details'));
+  assert.deepEqual(second.record(), old);
   cell.choose('c').check();
   assert.equal(cell.text('.choice-exercise-saved'), '');
   assert.deepEqual([second.record().source, second.record().inputs.selected], ['fedcba9876543210', ['c']]);
@@ -558,8 +869,8 @@ page('the reason field is labelled, and says that feedback can use it', {}, asyn
 page('texts follow the language of the page', {}, async load => {
   const cell = (await load(cellMarkup({...SINGLE, lang: 'de'}))).cell();
   cell.choose('a').check();
-  assert.deepEqual([cell.text('.choice-exercise-check'), cell.text('.choice-exercise-clear'), cell.verdict()[1], cell.marks()],
-    ['Prüfen', 'Antwort löschen', '✗ Noch nicht richtig. Versuche es erneut.', 'a wrong Nicht richtig']);
+  assert.deepEqual([cell.text('.choice-exercise-check'), cell.text('.choice-exercise-clear'), cell.verdict()[1], cell.marks(), cell.text('.choice-exercise-sr')],
+    ['Überprüfen', 'Antwort löschen', '✗ Noch nicht richtig. Versuche es erneut.', 'a wrong Nicht richtig', 'Unter deiner Antwort steht eine Anmerkung.']);
 });
 
 page('Export my answers gets the chosen text and the reason, in the order on the page', {}, async load => {
@@ -569,6 +880,40 @@ page('Export my answers gets the chosen text and the reason, in the order on the
   cell.choose('a', 'b', 'c').write('They look odd.');
   const chosen = cell.all('.choice-exercise-option').filter(row => row.querySelector('input').checked).map(row => row.querySelector('.choice-exercise-text').textContent);
   assert.deepEqual(item().parts.map(({label, text}) => [label, text]), [['Answer', chosen.join('\n')], ['Why did you choose this?', 'They look odd.']]);
+});
+
+// As choice-exercise.lua writes options with formulas, emphasis and references.
+const FORMULAS = {label: 'q1', question: 'Which one?', options: [
+  {id: 'a', text: '\\(x^2\\) as in @eq-one, *not* 3\\*4', plain: '\\(x^2\\) as in @eq-one, not 3*4', formulas: ['x²'],
+    html: '<span class="math inline">\\(x^2\\)</span> as in <a href="#eq-one" class="quarto-xref">Equation 1.2</a>, <em>not</em> 3*4'},
+  {id: 'b', text: '**both**', plain: 'both', html: '<strong>both</strong>', correct: true}]};
+
+page('a screen reader hears the reference and the mark of an option with formulas', {}, async load => {
+  const {cell: get} = await load(cellMarkup(FORMULAS)), cell = get(), name = id => cell.$(`input[value="${id}"]`).getAttribute('aria-label');
+  assert.equal(name('a'), 'x² as in Equation 1.2, not 3*4');
+  cell.choose('a').check();
+  assert.equal(name('a'), 'x² as in Equation 1.2, not 3*4 Not correct', 'the name hides the mark beside the option');
+  cell.choose('b');
+  assert.equal(name('a'), 'x² as in Equation 1.2, not 3*4');
+  cell.check();
+  assert.equal(name('b'), null, 'an option without a formula is named by its own text, with the mark in it');
+  assert.equal(cell.text('.choice-exercise-option[data-option="b"] label'), 'bothCorrect');
+  // Right, and with a reload.
+  const swapped = {...FORMULAS, options: FORMULAS.options.map(option => ({...option, correct: option.id === 'a'}))};
+  const first = await load(cellMarkup(swapped));
+  first.cell().choose('a').check();
+  const second = await load(cellMarkup(swapped), {storage: first.leave()});
+  assert.equal(second.cell().$('input[value="a"]').getAttribute('aria-label'), 'x² as in Equation 1.2, not 3*4 Correct');
+});
+
+page('students read their answer without the marks of Markdown, and the AI gets the Markdown', {}, async load => {
+  const first = await load(cellMarkup(FORMULAS)), cell = first.cell();
+  cell.choose('a').check();
+  assert.deepEqual(first.record().inputs.text, [FORMULAS.options[0].plain]);
+  assert.equal(first.w.CTMStore.exportItems()[0].parts[0].text, FORMULAS.options[0].plain);
+  assert.equal((await cell.request()).responses[0].value, '- ' + FORMULAS.options[0].text);
+  const changed = await load(cellMarkup({...FORMULAS, source: 'fedcba9876543210'}), {storage: first.leave()});
+  assert.equal(changed.cell().$('.choice-exercise-saved pre').textContent, FORMULAS.options[0].plain);
 });
 
 page('running the script again changes nothing', {}, async load => {

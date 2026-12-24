@@ -27,7 +27,7 @@ local AI_MARKDOWN = "markdown-tex_math_dollars+tex_math_single_backslash-raw_htm
 local lang = "en"
 local feedbackWanted, feedbackOn, needFeedback = false, false, false
 local defaults = {shuffle = "true", partial = false, reason = "auto"}
-local counter, ready = 0, false
+local counter, ready, book = 0, false, false
 local problems = {}
 
 local function html() return quarto.doc.is_format("html:js") end
@@ -51,14 +51,17 @@ local function extensionVersion()
 end
 
 -- The `#| key: value` lines at the top of the block; the rest is the question. After `#| key: |` the value goes on in
--- the indented `#|` lines below it.
+-- the indented `#|` lines below it, and after `#| key: >` they become one line, as in YAML.
 local function parseOptions(source)
-  local opts, body, top, open = {}, {}, true, nil
+  local opts, body, top, open, between = {}, {}, true, nil, "\n"
   for line in (source:gsub("\r\n?", "\n") .. "\n"):gmatch("([^\n]*)\n") do
+    -- A no-break space (Option+Space on a Mac) looks like a space.
+    if line:match("^%s*#|") then line = line:gsub("\194\160", " ") end
     local more = open and (line:match("^%s*#|%s%s+(.-)%s*$") or line:match("^%s*#|%s*$") and "")
     local key, value = line:match("^%s*#|%s*(.-):%s*(.-)%s*$")
-    if more then opts[open] = opts[open] .. (opts[open] ~= "" and "\n" or "") .. more
-    elseif top and key and value == "|" then opts[key], open = "", key
+    if more then opts[open] = opts[open] .. (opts[open] ~= "" and between or "") .. more
+    elseif top and key and value:match("^[|>][%+%-]?$") then
+      opts[key], open, between = "", key, value:sub(1, 1) == "|" and "\n" or " "
     elseif top and key then
       open = nil
       opts[key] = value:match('^"(.*)"$') or value:match("^'(.*)'$") or value
@@ -99,7 +102,8 @@ local function isShortcode(e) return e.attributes["__quarto_custom_type"] == "Sh
 local function blocksOf(markdown)
   local blocks = pandoc.Blocks(quarto.utils.string_to_blocks(markdown))
   local sources = {}
-  for source in markdown:gmatch("{{<.->}}") do sources[#sources + 1] = source end
+  -- A shortcode in the address of a link or an image is no element of its own.
+  for source in markdown:gsub("%]%b()", "]"):gmatch("{{<.->}}") do sources[#sources + 1] = source end
   local function remember(e)
     if isShortcode(e) then shortcodes[e.attributes["__quarto_custom_id"]] = table.remove(sources, 1) or "{{< … >}}" end
   end
@@ -122,10 +126,15 @@ local function optionBlocks(markdown)
   if not first or not (first.t == "Plain" or first.t == "Para") then return blocksOf(markdown) end
   local content = pandoc.Blocks(list.content[1])
   local words = pandoc.Inlines(first.content)
-  words:remove(1)  -- the box
+  -- The box is one sign, or [ ] as it was written when a block of HTML or TeX follows it.
+  local box = pandoc.utils.stringify(pandoc.Inlines({words[1], words[2], words[3]}))
+  if words[1] and words[1].t == "Str" and words[1].text == "☐" then words:remove(1)
+  elseif box:match("^%[%s%]$") then for _ = 1, 3 do words:remove(1) end
+  else return blocksOf(markdown) end
   if words[1] and words[1].t == "Space" then words:remove(1) end
   -- A single paragraph stands without its <p> beside the box.
-  content[1] = (first.t == "Plain" or #content == 1) and pandoc.Plain(words) or pandoc.Para(words)
+  if #words == 0 and #content > 1 then content:remove(1)
+  else content[1] = (first.t == "Plain" or #content == 1) and pandoc.Plain(words) or pandoc.Para(words) end
   return content
 end
 
@@ -146,7 +155,15 @@ local function plain(blocks, formula)
   local text = written(blocks):walk({Math = function(m) return pandoc.Str(formula(m.text)) end})
   return (pandoc.write(pandoc.Pandoc(text), "plain", {wrap_text = "none"}):gsub("%s+$", ""))
 end
-local function spoken(blocks) return (plain(blocks, formulas.text):gsub("%s+", " ")) end
+-- Each formula of an option as a screen reader should say it. One that cannot be read keeps its TeX.
+local function spoken(blocks)
+  local out = {}
+  blocks:walk({traverse = "topdown", Math = function(m)
+    local ok, words = pcall(formulas.text, m.text)
+    out[#out + 1] = ok and words or m.text
+  end})
+  return out
+end
 local function readable(blocks) return plain(blocks, function(tex) return "\\(" .. tex .. "\\)" end) end
 
 -- What some blocks say, without their layout: two options are the same when this is. Saved answers depend on it, so it
@@ -160,7 +177,14 @@ local function fingerprint(blocks)
       return content
     end
   end
+  -- Two options can differ in their colour only.
+  local function look(e)
+    local style = table.concat(e.classes, ".") .. ";" .. (e.attributes.style or "")
+    if style ~= ";" then return pandoc.Str("{" .. style .. "}") end
+  end
   local marked = written(blocks):walk({
+    Span = function(e) local s = look(e) return s and pandoc.Inlines({s, table.unpack(e.content)}) end,
+    Div = function(e) local s = look(e) return s and pandoc.Blocks({pandoc.Plain({s}), table.unpack(e.content)}) end,
     Strong = around("**"), Emph = around("*"), Underline = around("_"), SmallCaps = around("^^"), Strikeout = around("~~"),
     Superscript = around("^"), Subscript = around("~"),
     Quoted = function(e) return around(e.quotetype == "SingleQuote" and "'" or '"')(e) end,
@@ -179,17 +203,12 @@ local function fingerprint(blocks)
   return (table.concat(out):gsub("%s+", " "):match("^%s*(.-)%s*$"))
 end
 local function hash(value, length) return pandoc.utils.sha1(value):sub(1, length) end
-local function has(blocks, kind)
-  local found = false
-  blocks:walk({[kind] = function() found = true end})
-  return found
-end
-
 -- What waits in a <template>. Quarto does not finish it there, so this does: footnotes would stand at the end of the
 -- page for everyone, tables would lose their style, and links to pages and references to other chapters their target.
--- `references` collects the last two for the page.
+-- `references` collects the last two for the page. In a book the list of sources stands in a chapter of its own.
 local function hidden(blocks, references)
   local function reference(content, copy)
+    if #references > 0 then copy = {pandoc.Space(), table.unpack(copy)} end
     references[#references + 1] = pandoc.Span(copy, pandoc.Attr("", {}, {["data-choice-reference"] = tostring(#references + 1)}))
     return pandoc.Span(content, pandoc.Attr("", {}, {["data-choice-reference"] = tostring(#references)}))
   end
@@ -205,7 +224,7 @@ local function hidden(blocks, references)
       return reference({link}, {pandoc.Link({}, link.target)})
     end,
     Cite = function(cite)
-      if not cite.citations[1].id:match("^%a+%-") then return nil end
+      if not book and not cite.citations[1].id:match("^%a+%-") then return nil end
       return reference({cite}, {cite})
     end,
   })
@@ -229,7 +248,7 @@ local function setup()
 end
 
 -- PDF, Word, Markdown and other formats: the question with empty boxes, and nothing that tells the answer.
-local function printed(question, stem, options)
+local function printed(question, stem, options, id)
   local list = {}
   for _, option in ipairs(options) do
     local blocks = pandoc.Blocks(option.blocks)
@@ -245,8 +264,11 @@ local function printed(question, stem, options)
   local out = pandoc.Blocks(stem)
   out:insert(pandoc.Para({pandoc.Emph(text(question.multiple and "chooseMany" or "chooseOne"))}))
   out:insert(pandoc.BulletList(list))
-  return out
+  return id ~= "" and pandoc.Div(out, pandoc.Attr(id)) or out
 end
+
+-- Quarto numbers a block with such an id itself, and stops with an internal error when a filter makes one.
+local THEOREMS = {thm = true, lem = true, cor = true, prp = true, cnj = true, def = true, exm = true, exr = true}
 
 local function render(el)
   if not isExercise(el) then return nil end
@@ -254,6 +276,7 @@ local function render(el)
   local id = NAME .. "-" .. counter
   local opts, body = parseOptions(el.text)
   local name = opts["label"] or id
+  local known = #problems
   local function problem(message) problems[#problems + 1] = name .. " " .. message end
   warnUnknownOptions(opts, name)
 
@@ -262,13 +285,16 @@ local function render(el)
   if feedbackWanted and policy and policy ~= "" and not ctm.settings.policies().names[policy] then
     problem("has `#| feedback-policy: " .. policy .. "`, and there is no policy with this name.")
   end
+  if THEOREMS[el.identifier:match("^(%a+)%-") or ""] then
+    problem("has the id `#" .. el.identifier .. "`, which Quarto numbers itself. Put `::: {#" .. el.identifier .. "}` and `:::` around the block instead.")
+  end
   for _, message in ipairs(question.problems) do problem(message) end
   for _, message in ipairs(question.warnings) do quarto.log.warning(NAME .. ": " .. name .. ": " .. message) end
   local shuffle = oneOf(opts["shuffle"], "shuffle", {"true", "false", "keep-last"}, defaults.shuffle, problem)
   local partial = oneOf(opts["partial-credit"], "partial-credit", {"true", "false"}, tostring(defaults.partial), problem) == "true"
   local reason = oneOf(opts["reason"], "reason", {"auto", "true", "false"}, defaults.reason, problem)
   local save = oneOf(opts["save"], "save", {"true", "false"}, nil, problem)
-  if #problems > 0 then return {} end  -- the render stops after the page's last exercise
+  if #problems > known then return {} end  -- the render stops after the page's last exercise
 
   local stem = blocksOf(question.stem)
   local options, seen, revision = {}, {}, {}
@@ -281,8 +307,8 @@ local function render(el)
     options[#options + 1] = entry
     revision[#revision + 1] = entry.id .. (entry.correct and "+" or "-")
   end
-  if #problems > 0 then return {} end
-  if not html() then return printed(question, stem, options) end
+  if #problems > known then return {} end
+  if not html() then return printed(question, stem, options, el.identifier) end
 
   setup()
   -- A saved answer belongs to this question: its text, its options and how they are graded. Their order, the notes,
@@ -302,6 +328,8 @@ local function render(el)
     local text = readable(option.blocks)
     if text ~= data.options[i].text and not readings[text] then data.options[i].plain = text end
     readings[text] = true  -- options that differ only in emphasis keep their Markdown
+    local formulasOf = spoken(option.blocks)
+    if #formulasOf > 0 then data.options[i].formulas = formulasOf end
     if feedbackOn and question.options[i].text:find("{{<", 1, true) then
       quarto.log.warning(NAME .. ": " .. name .. ": an option has a shortcode. Students see its value, but AI feedback gets only the shortcode.")
     end
@@ -320,11 +348,8 @@ local function render(el)
   out:insert(raw('<fieldset class="' .. NAME .. '-options" aria-describedby="' .. id .. '-question"><legend>'
     .. escape(text(question.multiple and "chooseMany" or "chooseOne")) .. "</legend>"))
   for _, option in ipairs(options) do
-    -- MathJax 3 and KaTeX leave a formula out of the name that screen readers get for the box.
-    local label = has(option.blocks, "Math") and (' aria-label="' .. escape(spoken(option.blocks)) .. '"') or ""
     out:insert(raw('<div class="' .. NAME .. '-option" data-option="' .. option.id .. '"><label><input type="'
-      .. (question.multiple and "checkbox" or "radio") .. '" name="' .. id .. '" value="' .. option.id .. '" autocomplete="off"' .. label
-      .. '><span class="' .. NAME .. '-text">'))
+      .. (question.multiple and "checkbox" or "radio") .. '" name="' .. id .. '" value="' .. option.id .. '" autocomplete="off"><span class="' .. NAME .. '-text">'))
     out:extend(option.blocks)
     out:insert(raw("</span></label></div>"))
   end
@@ -346,6 +371,15 @@ local function render(el)
   return pandoc.Div(out, pandoc.Attr(el.identifier ~= "" and el.identifier or id, {NAME .. "-cell"}, saved.attributes))
 end
 
+-- ctm.settings reads the settings for web pages only. A printed question follows the same keys.
+local function printedLanguage(meta)
+  for _, section in ipairs({NAME, "ctm-assessment"}) do
+    local own = type(meta[section]) == "table" and meta[section].lang
+    if own then return ctm.locale.language(NAME, pandoc.utils.stringify(own)) end
+  end
+  return ctm.locale.resolve(NAME)
+end
+
 local function hasExercises(doc)
   local exercises = false
   doc.blocks:walk({CodeBlock = function(b) if isExercise(b) then exercises = true end end})
@@ -355,7 +389,8 @@ end
 return {
   {Pandoc = function(doc)
     ctm.settings.load(doc.meta)
-    lang = ctm.locale.resolve(NAME)
+    lang = html() and ctm.locale.resolve(NAME) or printedLanguage(doc.meta)
+    book = doc.meta.book ~= nil
     if not html() then return nil end
     ctm.settings.declare(NAME, {"feedback", "shuffle", "partial-credit", "reason"})
     defaults.shuffle = ctm.settings.choice("choice-exercise", "shuffle", {"true", "false", "keep-last"}) or "true"

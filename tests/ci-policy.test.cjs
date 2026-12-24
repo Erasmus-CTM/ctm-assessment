@@ -104,7 +104,7 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.equal(workflow.jobs.source.outputs.repin, '${{ steps.changes.outputs.repin }}');
   const changes = workflow.jobs.source.steps.find(step => step.id === 'changes');
   assert.equal(changes.if, "github.event_name == 'pull_request'");
-  for (const file of ['repos\\.json', 'setup-feedback-integration\\.py', '_extensions/choice-exercise/']) assert.ok(changes.run.includes(file), file);
+  for (const file of ['repos\\.json', 'setup-feedback-integration\\.py', '_extensions/choice-exercise/', 'integration/feedback/choice\\.test\\.cjs', 'tests/choice-', 'examples/_choice\\.qmd']) assert.ok(changes.run.includes(file), file);
   assert.equal(evaluate('push', 'refs/heads/feature/test', 'skipped'), false);
   assert.equal(evaluate('workflow_dispatch', 'refs/heads/feature/test', 'failure'), false);
   assert.equal(evaluate('workflow_dispatch', 'refs/heads/feature/test', 'success'), true);

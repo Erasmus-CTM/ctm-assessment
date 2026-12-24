@@ -169,6 +169,7 @@ These are the mistakes agents make most often. Find the message, then do what th
 | `... has no right option. Mark it with [x].` | A multiple choice question needs `[x]` before the right option. |
 | `... right options in a numbered list, where students can choose only one. Use bullets:` | Write `-` before every option, or keep one `[x]`. |
 | `... has more than one question, the second at ...` | Give each question its own `{.choice-exercise}` block and label. |
+| `... has a list item without a box, at ...` | Write `[ ]` or `[x]` in front of every option. Indent a list inside an option as far as the option's text. |
 | `... looks like a credential. Remove it` | Delete the key from the file. Use no key at all. |
 | `... is not an option of math-exercise` (or `py-exercise`, `choice-exercise`, `ctm-stack`) | A `#|` option is misspelled. The message says which option it looks like. |
 | `ctm-assessment: unknown option ...` | A key is misspelled. The message lists the known keys. |

@@ -48,7 +48,7 @@ options:
   - key: context-text
     where: cell
     type: text
-    description: Extra text that tells the AI what students are learning, next to the question.
+    description: Extra text that tells the AI what students are learning, next to the question. After `|` it can go on in indented `#|` lines below.
     example: "context-text: Students have just met linear independence."
 
   # ---- the choice-exercise section of _quarto.yml and page metadata ---------------------------

@@ -88,6 +88,7 @@ Use a `{.choice-exercise}` block when students must choose a method, a reason or
 - Build each wrong option on a mistake that students really make. Never write "All of the above".
 - Write a note, a `>` line, below every wrong option. Give students something to test. Do not name the right option.
 - Refer to an option by its words. Each student sees the options in another order.
+- Start the explanation below the options with a sentence, not with a list. The render stops at a list item without a box.
 - Ask the teacher to read every option. The render cannot tell whether the option you marked is the right one.
 
 [Good options and notes](../choice/options-and-notes.qmd) has examples.

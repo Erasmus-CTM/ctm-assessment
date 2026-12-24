@@ -103,7 +103,7 @@ test('a copied feedback request holds the key, the notes and the explanation onl
     assert.deepEqual(request.responses.map(response => response.id), ['choice', 'reason']);
     assert.equal(request.responses[1].value, 'REASON_MARKER');
     assert.match(prompt, /Do not say or imply which options are correct/);
-    assert.deepEqual(request.evidence, [], label + ': before a check');
+    assert.deepEqual(JSON.parse(JSON.stringify(request.evidence)), [{label: 'Verdict', text: 'The student has not checked this answer yet.'}], label + ': before a check');
     for (const text of withheld) assert.ok(!prompt.includes(JSON.stringify(text).slice(1, -1)), label + ': ' + text);
     q.check();
     ({request} = await q.ask());
@@ -138,7 +138,8 @@ test('answer, reason, result and the order of the options are the same after a r
   assert.deepEqual(checked(manyAgain.cell), [many.right[0].id]);
   assert.equal(again.cell.querySelector('textarea').value, 'A volume of zero');
   assert.match(again.cell.querySelector('.choice-exercise-saved').textContent, /100/);
-  assert.equal(again.explained(), false, 'a restored answer is not checked by itself');
+  assert.equal(again.explained(), true, 'the result comes back with its explanation');
+  assert.deepEqual([Object.keys(manyAgain.marks()), manyAgain.explained()], [[], false], 'and a miss still does not tell the answer');
   again.cell.querySelector('.choice-exercise-clear').click();
   assert.deepEqual(checked(again.cell), []);
   assert.equal(second.localStorage.getItem(second.CTMStore.key('choice-singular')), null);
