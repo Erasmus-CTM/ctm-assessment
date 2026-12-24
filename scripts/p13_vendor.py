@@ -7,7 +7,7 @@ import ctm_assets as a
 from ctm_board_assets import produce_board_lock
 
 ROOT = Path(__file__).resolve().parents[1]
-APPROVED = '73d8b6fb0de3cd5b8d3ec8e7932d96f854bedf07ab7b7af43013d3cd1f347b3b'
+APPROVED = '435102c21e7751b68f0ff241432e1cfc272380d2e5f5350ea6ad6a962c762746'
 # pyodide-runtime.js at the approved ctm-libs revision 6f464e6.
 RUNTIME = 'a96ddf1e97710019296ab0549e86c48a9ae3bc4881e597298fdb73004ad1e0ea'
 

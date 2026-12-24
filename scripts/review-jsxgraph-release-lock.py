@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
+from p13_vendor import APPROVED
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--composer', type=Path, required=True)
 parser.add_argument('--library', type=Path, required=True)
@@ -24,7 +26,7 @@ spec = importlib.util.spec_from_file_location('canonical_assets', args.composer 
 assets = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(assets)
 old_raw = (args.baseline / 'inspection/complete-lock.json').read_bytes()
-assets.verify_bytes(old_raw, sha256='e2ebd44e1492a2ead3f170a3922cb925d12014caee0e2c92356a0ce4fa4636bc')
+assets.verify_bytes(old_raw, sha256='73d8b6fb0de3cd5b8d3ec8e7932d96f854bedf07ab7b7af43013d3cd1f347b3b')
 old = json.loads(old_raw)
 index = (args.baseline / 'assets-imports.json').read_bytes()
 assets.verify_bytes(index, sha256=old['private']['import_index']['sha256'])
@@ -38,10 +40,21 @@ lock = assets.compose_asset_lock(partials, args.library,
     reviewed_partial_sha256=digests, private_index_bytes=index,
     reviewed_index_sha256=old['private']['import_index']['sha256'],
     reviewed_availability_sha256=old['private']['import_index']['availability_sha256'])
-expected = json.loads(old_raw)
-expected['provenance']['runtime_sha256'] = assets.version_sources(args.library)['runtime_sha256']
-assert lock == expected, 'Unexpected change beyond the current library runtime provenance binding'
+# The two complete digests bind all records and bytes, including both board
+# archives. Check also that the candidate changes only the JSXGraph release.
 raw = assets.json_bytes(lock)
+assets.verify_bytes(raw, sha256=APPROVED)
+expected = json.loads(old_raw)
+expected['versions']['jsxgraph'] = '1.14.4'
+expected['provenance']['board_pins_sha256'] = lock['provenance']['board_pins_sha256']
+board_kind = 'private-partial-board-assets-lock'
+expected['provenance']['partials'][board_kind] = digests[board_kind]
+jsxgraph, = [archive for archive in lock['archives'] if archive['id'] == 'jsxgraph']
+expected['archives'] = [jsxgraph if archive['id'] == 'jsxgraph' else archive for archive in old['archives']]
+expected['files'] = {name: sha for name, sha in old['files'].items() if not name.startswith('npm/jsxgraph@1.14.2/')}
+expected['files'].update({name: sha for name, sha in lock['files'].items()
+                          if name.startswith('npm/jsxgraph@1.14.4/') or name in ('manifest.json', 'THIRD-PARTY-NOTICES.md')})
+assert lock == expected, 'Unexpected change beyond the pinned JSXGraph distribution and derived inventories'
 args.out.mkdir(parents=True, exist_ok=True)
 (args.out / 'proposed-complete-lock.json').write_bytes(raw)
 (args.out / 'proposed-partial-digests.json').write_bytes(assets.json_bytes(digests))

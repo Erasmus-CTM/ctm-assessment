@@ -18,8 +18,8 @@ measurements establish the observed effect; no speed threshold is assumed.
 The workflow rebuilds the approved vendor lock from the exact inputs and checks its SHA-256,
 so it needs no stored Actions artifact. It reproduces the reviewed vendor selections with the canonical
 composer, then binds the worker, plugin and service worker to exact component
-pins. The current complete lock has 3,230 files and SHA-256
-`14e1e6722bebf99188efe59a1d05c11a46ed697caf3f0fc02acb201feb1a245b`
+pins. The bundle includes the JSXGraph 1.14.4 distribution. The current complete lock has 3,236 files and SHA-256
+`df200964cbf794ae4d1bab4489b481206ff2ce9d84263f9865f078dc29ededa8`
 for ctm-libs `926a431` and pyodide-interaktiv `d1fc04a`. Its small receipt is
 `integration/p13-complete-assets.json` (the SHA-256, the number of files and the two
 application commits); raw locks and logs remain CI artifacts, and the frozen older inspector

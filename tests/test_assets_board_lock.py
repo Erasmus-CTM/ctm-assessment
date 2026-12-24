@@ -15,6 +15,20 @@ import ctm_assets as assets
 import ctm_board_assets as boards
 
 
+class ReleasedBoards(unittest.TestCase):
+    def test_package_urls_and_offline_archive_pin_the_same_release(self):
+        root = Path(__file__).resolve().parents[1]
+        sources = boards.board_sources(root / "_extensions/ctm-assessment/jsxgraph-pins.yml")
+        metadata = json.loads((root / "integration/assets-board-metadata.json").read_bytes())
+        release, = [a for a in metadata["archives"] if a["id"] == "jsxgraph"]
+        self.assertEqual(sources["jsxgraph"]["version"], "1.14.4")
+        self.assertEqual(release["version"], sources["jsxgraph"]["version"])
+        self.assertEqual(release["url"], f"https://registry.npmjs.org/jsxgraph/-/jsxgraph-{release['version']}.tgz")
+        self.assertEqual(release["metadata_url"], f"https://registry.npmjs.org/jsxgraph/{release['version']}")
+        self.assertEqual(release["integrity"],
+                         "sha512-RefWP1eJxgbOdKXCXbEUnwb+t+CX9kzqg6zWblTSVPa9liBSCS805WdfY7XRxv0wnpdMMkJUGkXf/FJHa54Qxw==")
+
+
 class BoardLockTests(unittest.TestCase):
     def git_fixture(self, *, corrupt_member=False):
         revision = 'a' * 40
