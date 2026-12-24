@@ -1,6 +1,6 @@
 # The options of choice-exercise: the `#|` lines of a question, and the `choice-exercise:` section.
 # This is the one list. The documentation tables are generated from it, and
-# tests/test_choice_options.py fails when the code and this file disagree.
+# docs/draft/_tools/tests/test_choice_options.py fails when the code and this file disagree.
 #
 # where: cell       a `#| key: value` line at the top of a ```{.choice-exercise} block
 # where: settings   a key under `choice-exercise:` in _quarto.yml, a profile, _metadata.yml or a page

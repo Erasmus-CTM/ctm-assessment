@@ -88,7 +88,7 @@ Inside a part's own checkout, the part needs the package or `CTM_COMPONENT_DEV=1
 | py-exercise | `npm ci`, then `npm test` and `python -m unittest discover -s tests`. |
 | pyodide-interaktiv | `npm ci`, then `npm test`. |
 | ctm-stack | `CTM_COMPONENT_DEV=1 python -m pytest -q tests`. |
-| choice-exercise | It has no checkout of its own. Its tests are in `tests/` of this repository: `choice-*.test.cjs`, `choice-exercise.browser.cjs`, `test_choice_options.py` and `test_convert_quizdown.py`. The Node tests need the ctm-libs folder that `CTM_LIBS_EXTENSION` names, and skip without it. The tests that render a page also need Quarto. |
+| choice-exercise | It has no checkout of its own. Its tests are in `tests/` of this repository: `choice-*.test.cjs`, `choice-exercise.browser.cjs` and `test_convert_quizdown.py`. `docs/draft/_tools/tests/test_choice_options.py` compares its options with the code. The Node tests need the ctm-libs folder that `CTM_LIBS_EXTENSION` names, and skip without it. The tests that render a page also need Quarto. |
 
 ctm-assessment's `--test` sets the variables that link the parts: `CTM_LIBS_EXTENSION` (the ctm-libs extension folder), `CTM_CHECKERS_EXTENSION` (the packaged ctm-checkers folder) and `CTM_CHECKERS_SOURCE` (the ctm-checkers checkout). Set the same names when you run a part's tests by hand.
 

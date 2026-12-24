@@ -10,7 +10,7 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / 'docs/draft/_tools'))
 import options_drift as drift  # noqa: E402
 
