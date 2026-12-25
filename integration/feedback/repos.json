@@ -4,7 +4,7 @@
     "ctm-libs": {
       "repository": "Erasmus-CTM/ctm-libs",
       "branch": "main",
-      "commit": "3f37fa47cce068673c2b6b02c8a995dde933dce4",
+      "commit": "aa483631a60bf6fa1664eb000e062323d3c472aa",
       "extensions": [
         "ctm-libs"
       ]
