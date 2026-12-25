@@ -6,7 +6,9 @@
 
 Course authors install one package as before. The package build checks the
 files in `_extensions/ctm-assessment/grading.json` because they mix grading
-and presentation. If it stops, inspect each reported diff against the old
+and presentation. That includes status messages in the Pyodide workers and
+the STACK compiler's language data, provenance and feedback markup.
+If it stops, inspect each reported diff against the old
 pin, including how the exercise reads answers, sets rules and awards credit.
 
 - Copy the reported LF-normalized SHA-1 to `content`. For a change in grading,

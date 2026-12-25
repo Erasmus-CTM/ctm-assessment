@@ -324,7 +324,13 @@ MATH_EXERCISE_PYTHON = {'variants.py', 'question-tests.py', 'variant_resolver.py
 # scores an answer. Pure grading files are fingerprinted directly by ctm-libs.
 MIXED_FILES = {
     'ctm-libs/lua/python.lua', 'ctm-libs/lua/variants.lua',
+    'ctm-libs/runtime/pyodide-runtime.js', 'ctm-libs/runtime/pyodide-worker.js',
+    'ctm-libs/runtime/pyodide-worker-core.js',
     'ctm-stack/ctm-stack.js', 'ctm-stack/ctm-stack.lua',
+    # Native checks also ship feedback text, its provenance and markup.
+    'ctm-stack/native/author-compiler.mjs', 'ctm-stack/native/compiler-data.json',
+    'ctm-stack/native/compiler-provenance.json', 'ctm-stack/native/equiv-language.json',
+    'ctm-stack/native/equiv-engine.js', 'ctm-stack/native/question-engine.js',
     'math-exercise/math-exercise.js', 'math-exercise/math-exercise.lua',
     'math-exercise/math-similar.js', 'math-exercise/native-variants.lua',
     'py-exercise/py-exercise.js', 'py-exercise/py-exercise.lua',

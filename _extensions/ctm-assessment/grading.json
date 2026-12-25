@@ -7,6 +7,18 @@
     "content": "5d6fe9ca63167ab0d6244396354a44df59af3a6f",
     "grading": "5d6fe9ca63167ab0d6244396354a44df59af3a6f"
   },
+  "ctm-libs/runtime/pyodide-runtime.js": {
+    "content": "51adb107e77cc1ae0f05b756b960f48f1f820016",
+    "grading": "51adb107e77cc1ae0f05b756b960f48f1f820016"
+  },
+  "ctm-libs/runtime/pyodide-worker-core.js": {
+    "content": "45fe073ff432d08c63a28961fa47be7ec5340b51",
+    "grading": "45fe073ff432d08c63a28961fa47be7ec5340b51"
+  },
+  "ctm-libs/runtime/pyodide-worker.js": {
+    "content": "c9b542186f573322fa460d87f09f2a34fa3c94c9",
+    "grading": "c9b542186f573322fa460d87f09f2a34fa3c94c9"
+  },
   "ctm-stack/ctm-stack.js": {
     "content": "52f726868e6aab6190319a0dbd853556254327e3",
     "grading": "52f726868e6aab6190319a0dbd853556254327e3"
@@ -14,6 +26,30 @@
   "ctm-stack/ctm-stack.lua": {
     "content": "428543b488a352ba7ab395bf8af07c0419c30890",
     "grading": "428543b488a352ba7ab395bf8af07c0419c30890"
+  },
+  "ctm-stack/native/author-compiler.mjs": {
+    "content": "3a1490572f7fc7b82809b93466c6767feba46a7b",
+    "grading": "3a1490572f7fc7b82809b93466c6767feba46a7b"
+  },
+  "ctm-stack/native/compiler-data.json": {
+    "content": "beadf05663f5f9d0a68d1bfaf3524fb83c50f247",
+    "grading": "beadf05663f5f9d0a68d1bfaf3524fb83c50f247"
+  },
+  "ctm-stack/native/compiler-provenance.json": {
+    "content": "69f040fe8bd67f47d342e2e2568cfe4fc68266c0",
+    "grading": "69f040fe8bd67f47d342e2e2568cfe4fc68266c0"
+  },
+  "ctm-stack/native/equiv-engine.js": {
+    "content": "ca926f375e9d5dc8f1a027eddde5e417f63df139",
+    "grading": "ca926f375e9d5dc8f1a027eddde5e417f63df139"
+  },
+  "ctm-stack/native/equiv-language.json": {
+    "content": "12280a7fc3c538a6cda1a885ccd0b3d91eb85d9b",
+    "grading": "12280a7fc3c538a6cda1a885ccd0b3d91eb85d9b"
+  },
+  "ctm-stack/native/question-engine.js": {
+    "content": "59b4cd43e862698fbcd623c698cdbfb95ca12ff3",
+    "grading": "59b4cd43e862698fbcd623c698cdbfb95ca12ff3"
   },
   "math-exercise/math-exercise.js": {
     "content": "21b869380d9222152679a3ede70946ae35314b16",
