@@ -31,8 +31,9 @@ When a question asks for the value of $x$ and the answer is 2, type `2`. Typing 
 | $\sqrt{x}$ | `sqrt(x)` | |
 | $\sqrt[n]{x}$ | `root(x, n)` | |
 | $\pi$ | `pi` | |
-| $e$ | `E` | Use a capital E. A lower case `e` is just a letter. |
-| $e^x$ | `exp(x)` or `E^x` | |
+| $e$ | `e`, `E` or `%e` | A declared letter stays a variable. |
+| $e^x$ | `e^x`, `exp(x)` or `E^x` | `2e-3` is still the number `0.002`. |
+| $i$ | `i`, `I`, `%i` or `j` | The imaginary unit, unless the letter is declared in `vars`. |
 | $\sin x$ | `sin(x)` | Also `cos(x)` and `tan(x)`. |
 | $\ln x$ | `ln(x)` or `log(x)` | Both are the natural logarithm. |
 | $\log_a x$ | `log(x, a)` | |

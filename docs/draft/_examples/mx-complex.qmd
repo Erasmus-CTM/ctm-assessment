@@ -7,6 +7,6 @@
 #|   - name: wrong sign of i squared
 #|     answers: [raw("1+5*I")]
 #|     expect: wrong
-Compute $(1+2i)(3-i)$. Enter the imaginary unit $i$ as a capital I:
+Compute $(1+2i)(3-i)$. Use `i`, `I` or `j` for the imaginary unit.
 __[5+5*I]
 ```

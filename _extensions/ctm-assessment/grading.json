@@ -52,7 +52,7 @@
     "grading": "59b4cd43e862698fbcd623c698cdbfb95ca12ff3"
   },
   "math-exercise/math-exercise.js": {
-    "content": "21b869380d9222152679a3ede70946ae35314b16",
+    "content": "f336e66e3019143c36c8501c9a1fa72342182f2c",
     "grading": "21b869380d9222152679a3ede70946ae35314b16"
   },
   "math-exercise/math-exercise.lua": {
@@ -60,7 +60,7 @@
     "grading": "7f9a4020a1c55cf26cc79667dff7b689fe515a7d"
   },
   "math-exercise/math-similar.js": {
-    "content": "cdbc872e31ab7c1f533252db944dc6faf773c3f6",
+    "content": "5dabbf6870244d2a11fe619200de52e15282763b",
     "grading": "cdbc872e31ab7c1f533252db944dc6faf773c3f6"
   },
   "math-exercise/native-variants.lua": {
