@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Mathematics answers now accept `e` as Euler's number, `i` and `j` as the imaginary unit and additional STACK input spellings. Declared letters keep their meaning. This update uses ctm-checkers `35eb229`.
+- Mathematics answers now accept `e` as Euler's number, `i` and `j` as the imaginary unit and additional STACK input spellings. Declared letters keep their meaning. This update uses ctm-checkers `7113af1`.
 
 - Saved mathematics, Python and STACK results keep their marks across presentation changes. Changes to grading still mark results outdated. Check returns keyboard focus in mathematics and Python exercises, and sorting controls disappear in print. This update includes ctm-libs `3f37fa4`, math-exercise `86accb9` and py-exercise `4555ed6`.
 
