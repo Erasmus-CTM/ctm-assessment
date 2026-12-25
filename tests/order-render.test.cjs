@@ -102,7 +102,7 @@ test('another format prints the question and the mixed steps, without hint, expl
 });
 
 test('in print a misspelt ordering option warns and stops a strict build', {skip}, () => {
-  const text = page('#| label: sort\n#| partial-credt: true\n#| save: false\nSort.\n\n1. First\n2. Second');
+  const text = page('#| label: sort\n#| partial-credt: true\n#| partial_credit: true\n#| save: false\nSort.\n\n1. First\n2. Second');
   const dir = create({
     'page.qmd': text,
     'strict.qmd': text.replace('title: Steps', 'title: Steps\nctm-assessment: {strict: true}'),
@@ -113,6 +113,7 @@ test('in print a misspelt ordering option warns and stops a strict build', {skip
   const normal = render(dir, 'page.qmd', '--to', 'gfm');
   assert.equal(normal.status, 0, normal.log);
   assert.match(normal.log, /sort: `#\| partial-credt` is not an option.+did you mean `partial-credit`/);
+  assert.match(normal.log, /sort: `#\| partial_credit` is not an option/);
   assert.doesNotMatch(normal.log, /`#\| (?:label|save)` is not an option/);
   const strict = render(dir, 'strict.qmd', '--to', 'docx');
   assert.notEqual(strict.status, 0, strict.log);

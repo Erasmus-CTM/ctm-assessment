@@ -118,11 +118,15 @@ local function render(el)
   counter = counter + 1
   -- The `#|` lines at the top go to math-exercise as they are.
   local options, body, name = {}, {}, NAME .. "-" .. counter
-  local taken, keys = {}, {}
+  local taken, keys, literal = {}, {}, false
   for line in (el.text:gsub("\r\n?", "\n") .. "\n"):gmatch("([^\n]*)\n") do
     if #body == 0 and line:match("^%s*#|") then
       line = line:gsub("\194\160", " "):gsub("^%s+", "")
-      local key, value = line:match("^#|%s?([%w%-]+):%s*(.-)%s*$")
+      local key, value
+      if not (literal and (line:match("^#|   ") or line:match("^#|%s*$"))) then
+        key, value = line:match("^#|%s*(.-):%s*(.-)%s*$")
+        literal = value == "|"
+      end
       if key == "label" and value ~= "" then name = value:match('^"(.*)"$') or value:match("^'(.*)'$") or value end
       if key then
         keys[key] = true
