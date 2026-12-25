@@ -38,7 +38,7 @@ The [asset lock](architecture.qmd#the-asset-lock) follows the pins of ctm-libs a
 3. Read the diff. The summary lists the added, removed and changed files, says whether the versions are unchanged, and shows the Python runtime provenance before and after.
 4. Write the receipt: `sha256` is the summary's `proposed_sha256`, `files` is its `proposed_files`, and `application_refs` holds the two pinned commits. Update the lock hash and the commits that `docs/exam-site-zip.md` quotes.
 
-`exam-site-zip.yml` fails on the pull request until the receipt names the pinned commits. `scripts/build-p13-assets.py` also stops when the lock it builds has another SHA-256 or file count than the receipt. No scheduled workflow regenerates the lock.
+The separate exam ZIP workflow fails until the receipt names the pinned commits. `scripts/build-p13-assets.py` also stops when the lock it builds has another SHA-256 or file count than the receipt. No scheduled workflow regenerates the lock.
 
 ## Check that no pin is left behind {#nightly-pin-check}
 

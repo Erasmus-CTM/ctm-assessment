@@ -20,6 +20,14 @@ changes**, ask AC before starting the ingmat3a rollout. Special ingmat3a branche
 may be prepared and tested autonomously; ingmat3a main serves live students and
 must stay stable. This policy does not authorize changing or deploying that main.
 
+## Merge exceptions
+
+The offline exam ZIP is an optional workflow for development and review. Its
+build and browser results are outside the ordinary merge gate. Run **Rendered
+offline Python website ZIP** from Actions on the desired branch when comparing
+or preparing an exam deployment. Publishing an exam ZIP still requires the
+asset lock checks and the complete browser acceptance in that workflow.
+
 ## Automatic coverage
 
 - **Fast tier, every pull request and every push to main:** `examples-pages.yml`
@@ -95,7 +103,7 @@ must stay stable. This policy does not authorize changing or deploying that main
   unavailable; review the
   lock diff; then commit the regenerated `integration/p13-complete-assets.json`
   and the matching hashes and pins in `docs/exam-site-zip.md`.
-  `exam-site-zip.yml` fails on the pull request until the lock matches. The
+  An exam ZIP build fails until the lock matches. The
   nightly `track-components.yml` run has a `heads` job
   (`check-component-pins.py --require-heads`) that fails when a pin is behind
   the head of its branch, so that the failed scheduled run reaches the owner; a

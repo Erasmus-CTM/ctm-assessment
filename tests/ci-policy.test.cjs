@@ -376,8 +376,8 @@ test('the jobs that write run only for main or a version tag', () => {
   assert.deepEqual(writes(load('release.yml').jobs.release.permissions), []);
 });
 
-test('a workflow that a pull request calls has read-only permissions too, in every job it runs', () => {
-  // exam-site-zip.yml is called by the tag workflow that attaches the ZIP to the release, and it runs on pull requests.
+test('reusable workflows have read-only permissions in every job they run', () => {
+  // The tag workflow calls the same read-only acceptance workflow as a manual exam build.
   for (const file of workflowFiles()) {
     const workflow = load(file);
     if (!triggers(workflow).includes('workflow_call')) continue;
@@ -474,12 +474,21 @@ test('nothing publishes a branch: no gh-pages publisher, check or setting is lef
   }
 });
 
-test('a pull request that changes the Stop check or its test runs the exam ZIP workflow', () => {
-  const paths = load('exam-site-zip.yml').on.pull_request.paths;
-  for (const file of ['tools/p13-stop-idle.mjs', 'tests/p13-stop-idle.test.cjs', 'tools/p13-webkit-stop.mjs']) assert.ok(paths.includes(file), file);
+test('the exam ZIP runs on demand and its accepted artifact still needs every browser profile', () => {
+  const workflow = load('exam-site-zip.yml');
+  assert.deepEqual(triggers(workflow).sort(), ['workflow_call', 'workflow_dispatch']);
+  assert.deepEqual(workflow.jobs['accepted-website'].needs, ['website', 'seb-engine-profile']);
+  assert.equal(workflow.jobs['accepted-website'].if, undefined, 'use the default success requirement');
+  const profiles = workflow.jobs['seb-engine-profile'];
+  for (const job of [workflow.jobs.website, profiles]) {
+    const checkout = job.steps.find(step => step.uses?.startsWith('actions/checkout@'));
+    assert.equal(checkout.with.ref, '${{ github.sha }}');
+  }
+  assert.ok(profiles.strategy.matrix.include.some(profile => profile.engine === 'webkit'));
+  assert.ok(profiles.steps.some(step => String(step.run || '').includes('node tools/p13-webkit-stop.mjs')));
 });
 
-test('the exam ZIP workflow tests the mixed-worker page in every fixture order, and a change to a fixture runs it', () => {
+test('the exam ZIP workflow tests the mixed-worker page in every fixture order', () => {
   const workflow = load('exam-site-zip.yml');
   const step = workflow.jobs.website.steps.find(step => step.name === 'Build and test concurrent IDE, Python and mathematics consumers');
   assert.ok(step, 'the mixed-worker step');
@@ -495,8 +504,6 @@ test('the exam ZIP workflow tests the mixed-worker page in every fixture order, 
   assert.ok(!/P13_EXTRA_ROUNDS/.test(step.run), 'the default run; extra rounds are for a longer session by hand');
   const evidence = workflow.jobs.website.steps.find(step => step.name === 'Preserve acceptance evidence');
   assert.ok(evidence.with.path.includes('${{ runner.temp }}/p13-shared-worker-*.json'), 'every report is kept');
-  assert.ok(workflow.on.pull_request.paths.includes('integration/p13-worker*/**'), 'a change to any fixture runs the workflow');
-  assert.ok(workflow.on.pull_request.paths.includes('tools/p13-shared-worker.mjs'));
 });
 
 test('the exam ZIP builds pass the review refs on, and the guard keeps the locked application at its pins', () => {
@@ -515,7 +522,7 @@ test('the exam ZIP builds pass the review refs on, and the guard keeps the locke
   assert.ok(index('Select reviewed component sources') < index(guard.name), 'after the refs are read');
   assert.ok(index(guard.name) < steps.indexOf(builds[0]), 'before the first build');
   const script = guard.run.split("<<'PYTHON'\n")[1].split('\nPYTHON')[0];
-  const run = (refs, ref = 'refs/pull/1/merge') => spawnSync(python, ['-'], {input: script, encoding: 'utf8',
+  const run = (refs, ref = 'refs/heads/review') => spawnSync(python, ['-'], {input: script, encoding: 'utf8',
     env: {...process.env, CTM_REVIEW_REFS: JSON.stringify(refs), GITHUB_REF: ref}});
   const sha = 'a'.repeat(40);
   assert.equal(run({}).status, 0);
