@@ -47,6 +47,7 @@ Run these in the project folder. You need Python 3.9 or newer. Nothing else to i
 ## What the script does
 
 - It **moves** old copies of the parts (for example `_extensions/Erasmus-CTM/math-exercise` or `_extensions/ai-feedback`) into `.ctm-migration-backup/<date and time>/files/`.
+- It also moves the old `_extensions/Erasmus-CTM/ctm-assessment` installation after you install the package at `_extensions/ctm-assessment`.
 - It **rewrites** `filters:` lines in your pages, `_quarto.yml`, `_quarto-*.yml` and `_metadata.yml`. It changes only those lines.
 - It **leaves alone** other extensions, copies by other authors, and anything it cannot be sure about. It names each of them and tells you what to do.
 
