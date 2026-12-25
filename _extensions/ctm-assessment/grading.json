@@ -1,0 +1,42 @@
+{
+  "ctm-libs/lua/python.lua": {
+    "content": "cffd339325e559ee342afbdb0c4ac40a10cb0523",
+    "grading": "cffd339325e559ee342afbdb0c4ac40a10cb0523"
+  },
+  "ctm-libs/lua/variants.lua": {
+    "content": "5d6fe9ca63167ab0d6244396354a44df59af3a6f",
+    "grading": "5d6fe9ca63167ab0d6244396354a44df59af3a6f"
+  },
+  "ctm-stack/ctm-stack.js": {
+    "content": "52f726868e6aab6190319a0dbd853556254327e3",
+    "grading": "52f726868e6aab6190319a0dbd853556254327e3"
+  },
+  "ctm-stack/ctm-stack.lua": {
+    "content": "428543b488a352ba7ab395bf8af07c0419c30890",
+    "grading": "428543b488a352ba7ab395bf8af07c0419c30890"
+  },
+  "math-exercise/math-exercise.js": {
+    "content": "21b869380d9222152679a3ede70946ae35314b16",
+    "grading": "21b869380d9222152679a3ede70946ae35314b16"
+  },
+  "math-exercise/math-exercise.lua": {
+    "content": "7f9a4020a1c55cf26cc79667dff7b689fe515a7d",
+    "grading": "7f9a4020a1c55cf26cc79667dff7b689fe515a7d"
+  },
+  "math-exercise/math-similar.js": {
+    "content": "cdbc872e31ab7c1f533252db944dc6faf773c3f6",
+    "grading": "cdbc872e31ab7c1f533252db944dc6faf773c3f6"
+  },
+  "math-exercise/native-variants.lua": {
+    "content": "a0894c6dd0641638df8cb0ca6aa6f3ec1a89fe3a",
+    "grading": "a0894c6dd0641638df8cb0ca6aa6f3ec1a89fe3a"
+  },
+  "py-exercise/py-exercise.js": {
+    "content": "a0c1d7ad9bd7788798104bf493b9fa527d7cbb42",
+    "grading": "a0c1d7ad9bd7788798104bf493b9fa527d7cbb42"
+  },
+  "py-exercise/py-exercise.lua": {
+    "content": "48d3b5a87316e3ef654ddfd13b9399a7c41ed051",
+    "grading": "48d3b5a87316e3ef654ddfd13b9399a7c41ed051"
+  }
+}

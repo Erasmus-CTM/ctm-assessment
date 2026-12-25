@@ -320,6 +320,48 @@ CHECKER_DEFINITIONS = re.compile(rb'(?:(?<![\w\\])|(?<=\\[nrt]))def(?:\s|\\[nrt]
 MATH_EXERCISE_PYTHON = {'variants.py', 'question-tests.py', 'variant_resolver.py', 'question-variants.py', 'variants-review.py'}
 
 
+# These files combine presentation with the code that interprets, submits or
+# scores an answer. Pure grading files are fingerprinted directly by ctm-libs.
+MIXED_FILES = {
+    'ctm-libs/lua/python.lua', 'ctm-libs/lua/variants.lua',
+    'ctm-stack/ctm-stack.js', 'ctm-stack/ctm-stack.lua',
+    'math-exercise/math-exercise.js', 'math-exercise/math-exercise.lua',
+    'math-exercise/math-similar.js', 'math-exercise/native-variants.lua',
+    'py-exercise/py-exercise.js', 'py-exercise/py-exercise.lua',
+}
+
+
+def check_grading(extensions_root, revisions):
+    """Require a decision for each mixed file when changing a production pin."""
+    manifest = extensions_root / 'ctm-assessment' / 'grading.json'
+    if not manifest.is_file():
+        raise SystemExit('Missing ctm-assessment/grading.json. Restore the grading review before packaging.')
+    records = json.loads(manifest.read_bytes())
+    if not isinstance(records, dict) or set(records) != MIXED_FILES:
+        raise SystemExit('Check the mixed files in ctm-assessment/grading.json against MIXED_FILES: '
+                         + ', '.join(sorted(MIXED_FILES.symmetric_difference(records if isinstance(records, dict) else []))))
+    changes = []
+    for path, record in records.items():
+        if not isinstance(record, dict) or set(record) != {'content', 'grading'} or not all(
+                isinstance(value, str) and re.fullmatch('[0-9a-f]{40}', value) for value in record.values()):
+            raise SystemExit(f'ctm-assessment/grading.json needs content and grading hashes for {path}.')
+        # A development override may be trying a new grader. The filter uses
+        # the installed bytes unless they match the exact reviewed content.
+        if not revisions[path.split('/')[0]]['pinned']:
+            continue
+        source = extensions_root / path
+        if not source.is_file():
+            raise SystemExit(f'Missing {path}. Review its replacement in MIXED_FILES and ctm-assessment/grading.json.')
+        content = hashlib.sha1(source.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+        if content != record['content']:
+            changes.append(f'  {path}  {content}')
+    if changes:
+        raise SystemExit('Review grading before moving these pins:\n' + '\n'.join(changes)
+                         + '\nIn _extensions/ctm-assessment/grading.json set content to the hash shown.'
+                         ' Set grading to the same hash for changed checks. Keep its previous value only'
+                         ' after verifying that grading is unchanged. See docs/development.md.')
+
+
 def produce_native_authoring(sources, extensions_root, hashes):
     """Carry canonical native tools outside the checker browser wheel."""
     producer = sources['ctm-checkers'] / 'tools' / 'build_authoring.py'
@@ -637,6 +679,7 @@ def main():
             destination = extensions_root / folder
             shutil.copytree(extension, destination, ignore=build_files)
             hashes[folder] = {p.relative_to(destination).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(destination.rglob('*')) if p.is_file()}
+    check_grading(extensions_root, revisions)
     produce_native_authoring(sources, extensions_root, hashes)
     # The one deliberate shared copy (ctm-libs' bootstrap in every component)
     # stays byte-identical; copies that moved into ctm-libs are gone.

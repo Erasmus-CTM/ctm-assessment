@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Saved mathematics, Python and STACK results keep their marks across presentation changes. Changes to grading still mark results outdated. Check returns keyboard focus in mathematics and Python exercises, and sorting controls disappear in print. This update includes ctm-libs `eb64d0a`, math-exercise `bf5ecc5` and py-exercise `4555ed6`.
+
 - The offline exam ZIP has a separate, on-demand check. Publishing the exam ZIP still requires its full asset and browser checks.
 - Choice and ordering worksheets now warn about misspelt options. Strict builds stop on those warnings. Printed choice instructions use the course language.
 - The package includes ctm-libs `22beaea`, ctm-stack `99633af`, math-exercise `eb6d6a6`, py-exercise `898450a` and pyodide-interaktiv `706d49d` from `release/1.10`.
