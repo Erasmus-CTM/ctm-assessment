@@ -1,9 +1,9 @@
 {
   "v": 1,
-  "sha256": "107e0c6e3fa27b4db93b3e2811f372b510061607a818332c22c4ee0f37299108",
+  "sha256": "8a40a04bd33be6e090319de4bb2a425eeb02786b714997f0d8baa2e2436dd3e1",
   "files": 3236,
   "application_refs": {
-    "ctm-libs": "37a65be063f562e6701a631d8ec4285f8cd3b5a8",
-    "pyodide-interaktiv": "d1fc04afae7051b4303f55a8bbefd056db80c53c"
+    "ctm-libs": "22beaea7267560a9477ec88cd042ba27ff7c6dc2",
+    "pyodide-interaktiv": "706d49defd304ad2027166b95a016b455a8d214c"
   }
 }

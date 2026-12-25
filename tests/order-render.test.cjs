@@ -101,6 +101,25 @@ test('another format prints the question and the mixed steps, without hint, expl
   assert.doesNotMatch(text, /HINTWORD|BECAUSEWORD|answer|parsons|s1/);
 });
 
+test('in print a misspelt ordering option warns and stops a strict build', {skip}, () => {
+  const text = page('#| label: sort\n#| partial-credt: true\n#| partial_credit: true\n#| save: false\nSort.\n\n1. First\n2. Second');
+  const dir = create({
+    'page.qmd': text,
+    'strict.qmd': text.replace('title: Steps', 'title: Steps\nctm-assessment: {strict: true}'),
+    '_extensions/math-exercise/_extension.yml': 'title: Mathematics exercises\nversion: 0.0.1\ncontributes: {filters: [filter.lua]}\n',
+    '_extensions/math-exercise/filter.lua': 'return {}\n',
+    '_extensions/math-exercise/options.yml': '- key: partial-credit\n  where: cell\n- key: label\n  where: cell\n- key: save\n  where: cell\n',
+  });
+  const normal = render(dir, 'page.qmd', '--to', 'gfm');
+  assert.equal(normal.status, 0, normal.log);
+  assert.match(normal.log, /sort: `#\| partial-credt` is not an option.+did you mean `partial-credit`/);
+  assert.match(normal.log, /sort: `#\| partial_credit` is not an option/);
+  assert.doesNotMatch(normal.log, /`#\| (?:label|save)` is not an option/);
+  const strict = render(dir, 'strict.qmd', '--to', 'docx');
+  assert.notEqual(strict.status, 0, strict.log);
+  assert.match(strict.log, /strict: true stops the render/);
+});
+
 test('in a layout an exercise is one cell, with its hint and its solution closed, and in print one cell too', {skip}, () => {
   const all = FILTERS.replace('ctm-libs,', 'ctm-libs, _extensions/choice-exercise/choice-exercise.lua,');
   const dir = create({'page.qmd': `---\ntitle: Grid\nkeep-typ: true\n${all}---\n\n::: {layout-ncol=2}\n`

@@ -26,6 +26,7 @@ For how to use the options, start with [Multiple choice](index.qmd) and [Write a
 - `#| key: value` lines go at the top of one question, before the text.
 - Settings go under `choice-exercise:` in the page header or in `_quarto.yml`.
   A setting on a page keeps the other settings of the project. A `#|` line wins over the page.
+- The build warns about misspelt options of choice and ordering questions in printed files too. Set `ctm-assessment: {strict: true}` to stop on these warnings.
 - `#| context:` chooses the lesson text the AI reads. See [Lesson text](../feedback/context.qmd).
 - `#| context-text:` adds a text of your own. For several lines, write `|` and indent the lines below it:
 

@@ -19,7 +19,7 @@
 -- .parsons list and its answer, then ::: {.hint} and ::: {.solution}. math-exercise shows, checks and explains the answer.
 -- A page shows a .parsons list as it is written, so the steps are mixed here: the same way at every build, and never in
 -- the right order. question.lua reads the block. Other formats print the mixed steps, each with a line for its number.
-local ctm = dofile(quarto.utils.resolve_path("ctm-bootstrap.lua"))("choice-exercise", {api = 6})
+local ctm = dofile(quarto.utils.resolve_path("ctm-bootstrap.lua"))("choice-exercise", {api = 7})
 local questions = dofile(quarto.utils.resolve_path("question.lua"))
 
 local NAME = "order-exercise"
@@ -34,6 +34,7 @@ local STEPS = {en = "steps", de = "Schritte", nb = "trinn", nn = "steg"}
 -- Quarto numbers a block with such an id itself, and stops with an internal error when a filter makes one.
 local THEOREMS = {thm = true, lem = true, cor = true, prp = true, cnj = true, def = true, exm = true, exr = true}
 local counter, problems, input = 0, {}, STEPS.en
+local mathOptions
 
 local function isExercise(b) return b.classes:includes(NAME) or b.classes:includes("{" .. NAME .. "}") end
 
@@ -98,18 +99,39 @@ local function short(text)
   return "`" .. text .. "`"
 end
 
+-- The math-exercise filter checks options on web pages. Printed lists bypass it.
+local function warnUnknownOptions(keys, name)
+  if mathOptions == nil then
+    local folder = ctm.deps.folder("math-exercise")
+    local file = folder and io.open(pandoc.path.join({folder, "options.yml"}), "r")
+    mathOptions = file and file:read("*a") or ""
+    if file then file:close() end
+  end
+  for _, option in ipairs(dofile(quarto.utils.resolve_path("option-names.lua")).unknown(keys, mathOptions)) do
+    quarto.log.warning(NAME .. ": " .. name .. ": `#| " .. option.name .. "` is not an option of math-exercise"
+      .. (option.suggestion and (" (did you mean `" .. option.suggestion .. "`?)") or "") .. " and is ignored.")
+  end
+end
+
 local function render(el)
   if not isExercise(el) then return nil end
   counter = counter + 1
   -- The `#|` lines at the top go to math-exercise as they are.
   local options, body, name = {}, {}, NAME .. "-" .. counter
-  local taken = {}
+  local taken, keys, literal = {}, {}, false
   for line in (el.text:gsub("\r\n?", "\n") .. "\n"):gmatch("([^\n]*)\n") do
     if #body == 0 and line:match("^%s*#|") then
       line = line:gsub("\194\160", " "):gsub("^%s+", "")
-      local key, value = line:match("^#|%s?([%w%-]+):%s*(.-)%s*$")
+      local key, value
+      if not (literal and (line:match("^#|   ") or line:match("^#|%s*$"))) then
+        key, value = line:match("^#|%s*(.-):%s*(.-)%s*$")
+        literal = value == "|"
+      end
       if key == "label" and value ~= "" then name = value:match('^"(.*)"$') or value:match("^'(.*)'$") or value end
-      if key and TAKEN[key] then taken[#taken + 1] = key end
+      if key then
+        keys[key] = true
+        if TAKEN[key] then taken[#taken + 1] = key end
+      end
       options[#options + 1] = line
     elseif #body > 0 or line:match("%S") then body[#body + 1] = line end
   end
@@ -141,6 +163,7 @@ local function render(el)
   steps = mixed(steps)
 
   if not quarto.doc.is_format("html:js") then
+    warnUnknownOptions(keys, name)
     local list = {}
     for i, step in ipairs(steps) do
       local blocks = pandoc.Blocks(quarto.utils.string_to_blocks(step.text))
@@ -178,7 +201,7 @@ return {
   {Pandoc = function(doc)
     local found = false
     doc.blocks:walk({CodeBlock = function(b) found = found or isExercise(b) end})
-    if found and quarto.doc.is_format("html:js") then
+    if found then
       ctm.settings.load(doc.meta)
       input = STEPS[ctm.locale.resolve("math-exercise")] or STEPS.en
     end
