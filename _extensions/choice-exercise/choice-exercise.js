@@ -215,8 +215,9 @@
     // A copy of a template, with the links and references that Quarto finished on the page.
     function copyOf(source) {
       const content = source.content.cloneNode(true);
+      const references = Array.from(document.querySelectorAll('.choice-exercise-references')).find(element => element.dataset.choiceOwner === cell.id);
       for (const place of content.querySelectorAll('[data-choice-reference]')) {
-        const finished = cell.querySelector('.choice-exercise-references [data-choice-reference="' + place.dataset.choiceReference + '"]');
+        const finished = references?.querySelector('[data-choice-reference="' + place.dataset.choiceReference + '"]');
         const link = place.querySelector('a'), target = finished?.querySelector('a');
         if (!target) continue;
         if (target.textContent) place.replaceChildren(...finished.cloneNode(true).childNodes);

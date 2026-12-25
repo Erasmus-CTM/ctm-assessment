@@ -77,17 +77,19 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 
 INSTALL = 'quarto add https://erasmus-ctm.github.io/ctm-assessment/ctm-assessment.zip'
 PACKAGE = 'ctm-assessment'
+PACKAGE_OWNER = 'erasmus-ctm'
 BACKUP = '.ctm-migration-backup'
 # The components that were added one by one; `quarto add Erasmus-CTM/<name>`. choice-exercise has no repository of its
 # own, but a filter list can name it.
 COMPONENTS = ('ctm-libs', 'ai-feedback', 'math-exercise', 'py-exercise', 'pyodide-interaktiv',
-              'ctm-stack', 'stack-sympy', 'ctm-checkers', 'choice-exercise')
+              'ctm-stack', 'stack-sympy', 'ctm-checkers', 'choice-exercise', PACKAGE)
 # A component the package has no folder for, and what runs in its place.
 RETIRED = {'ai-feedback': 'ctm-libs'}
 # Directories that Quarto does not render from, and caches.
 SKIP_DIRS = {'node_modules', 'venv', 'renv', '__pycache__', '_site', '_freeze', '_book'}
 PAGE_SUFFIXES = {'.qmd', '.rmd', '.md'}
-NAME_RE = re.compile(r'(?<![\w-])(?:' + '|'.join(re.escape(name) for name in COMPONENTS) + r')(?![\w-])')
+NAME_RE = re.compile(r'(?<![\w-])(?:' + '|'.join(re.escape(name) for name in COMPONENTS if name != PACKAGE)
+                     + r')(?![\w-])|(?<![\w.-])(?!_extensions/)[\w.-]+/ctm-assessment(?![\w-])')
 EXPLICIT_RE = re.compile(r'(?:^|/)_extensions/[^/\s]+/(?:' + '|'.join(re.escape(name) for name in COMPONENTS) + r')(?:/|$)')
 KEY_RE = re.compile(r'^(?P<indent>[ \t]*)filters[ \t]*:(?P<rest>.*)$')
 QUOTED_KEY_RE = re.compile(r"""^(?P<indent>[ \t]*)(?:"filters"|'filters')[ \t]*:(?P<rest>.*)$""")
@@ -170,8 +172,12 @@ def entry_kind(value, policy, base=None):
     name = component_of(text)
     if name is None:
         return None, None, False
+    if name == PACKAGE and text.split('/')[0].casefold() != PACKAGE_OWNER:
+        return None, None, False
     if (name in policy.shipped or name in RETIRED) and policy.blocked(text, base):
         return 'blocked', name, '/' in text
+    if name == PACKAGE:
+        return 'package', PACKAGE, True
     if name in RETIRED:
         return 'retired', name, '/' in text
     return ('shipped' if name in policy.shipped else 'unshipped'), name, '/' in text
@@ -190,7 +196,7 @@ def plan_list(values, policy, base=None):
               for i, kind in enumerate(kinds) if kind[0] == 'blocked']
     if policy.collapse:
         ours = [i for i, kind in enumerate(kinds) if kind[0] in ('package', 'shipped', 'retired')]
-        if not ours or (len(ours) == 1 and kinds[ours[0]][0] == 'package'):
+        if not ours or (len(ours) == 1 and kinds[ours[0]] == ('package', PACKAGE, False)):
             return actions, descriptions, notes
         actions[ours[0]] = ('set', PACKAGE)
         for i in ours[1:]:
@@ -199,13 +205,14 @@ def plan_list(values, policy, base=None):
         return actions, descriptions, notes
     # Repair only: what Quarto cannot find (retired names), and the prefixes that rely on its find-by-name.
     has_libs = any((kind[0] == 'package') or (kind[0] == 'shipped' and kind[1] == 'ctm-libs') for kind in kinds)
+    has_package = ('package', PACKAGE, False) in kinds
     seen, replaced = set(), False
     for i, (kind, name, prefixed) in enumerate(kinds):
         original = unquote(values[i])
         if kind in ('package', 'shipped'):
             if not prefixed:
                 seen.add(name)
-            elif name in seen:
+            elif name in seen or (name == PACKAGE and has_package):
                 actions[i] = ('drop', name + ' is listed')
                 descriptions.append(f'{original} (dropped: {name} is listed)')
             else:
@@ -570,6 +577,8 @@ def old_installs(root, extensions, names, hashes):
             return
         elif not inside(folder, root):
             found.left.append((folder, 'resolves outside the project: left in place'))
+        elif name == PACKAGE and folder.parent.name.casefold() != PACKAGE_OWNER:
+            found.left.append((folder, 'an assessment extension from another owner: left in place'))
         elif name in COMPONENTS and name not in RETIRED and name not in names:
             found.open.append((folder, f'{name} is not shipped by the package: left in place'))
         elif not is_ctm_extension(folder, hashes):

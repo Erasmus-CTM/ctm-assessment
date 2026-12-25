@@ -457,6 +457,12 @@ class ConvertQuizdown(unittest.TestCase):
         self.assertEqual(report.count('locale: de was dropped. The buttons follow the lang: of the page.'), 1, report)
         self.assertNotIn('---', page)
 
+    def test_each_distinct_locale_dropped_on_a_page_is_reported(self):
+        quiz = '```quizdown\n---\nlocale: {}\n---\n# Q\n1. [x] a\n2. [ ] b\n```\n'
+        _, report = self.convert('\n'.join(quiz.format(lang) for lang in ('de', 'fr', 'de')))
+        self.assertEqual(report.count('locale: de was dropped.'), 1, report)
+        self.assertIn('matrices.qmd:10: locale: fr was dropped.', report)
+
     def test_a_hint_under_the_last_option_becomes_a_hint_for_the_question(self):
         for hint in ('> Hint: think.', '> **Tip**: think.', '> Hinweis: denk nach.'):
             with self.subTest(hint):

@@ -127,11 +127,11 @@ Exercises print without their answers and tests, so you can hand the file out:
 | a Python exercise | the starter code |
 | a STACK question | the question of the first variant, with room to write |
 
-A `.solution` block after an exercise is printed. To keep it on the web page
-only, put it inside this block:
+A `.solution` block after an exercise is printed. To keep it on web pages and
+slides, put it inside this block:
 
 ```markdown
-:::: {.content-visible when-format="html"}
+:::: {.content-visible when-format="html:js"}
 ::: {.solution}
 The derivative is $2x$.
 :::

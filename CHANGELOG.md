@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Choice and ordering exercises keep their paragraph spacing in multicolumn LaTeX PDFs. The print guide shows how to hide solutions in EPUB, and site search omits cross-references used only in choice notes or explanations.
+- The migration tool moves an old owner-prefixed CTM Assessment installation into its backup and updates the course filter entry.
+- The quizdown converter reports every distinct button locale it drops from a page.
+
 - **STACK questions print in PDF, Word and EPUB files.** Until now a page with a STACK question could only be made as a web page or slides, and any other format stopped. Now the file shows the question with room to write, without the feedback and the worked solution. A PDF prints a formula with an unusual command as code, because a question from someone else must not read files on your computer. In printed files, a mathematics exercise also keeps the project's setting for approved variants when the page sets another one, and `strict: true` stops the build on a warning there too. This update includes ctm-stack `4adcaaa` and math-exercise `da15814`.
 
 - **PDF, Word and EPUB files no longer show the answers and tests of exercises.** They printed the source of a mathematics exercise with its answers, and the whole block of a Python exercise with its tests. Now they print the question with room to write, and the starter code. If you have shared such a file, make it again. A `.solution` block is still printed. Two mistakes that show answers or tests to students now stop the render, and the message says what to write: an opening line such as `{math-exercise #first}` or `{py-exercise #first}`, and a misspelt `## TESTS ##` line. This update includes math-exercise `ec3467d` and py-exercise `6c1b010`.

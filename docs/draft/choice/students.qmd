@@ -68,6 +68,7 @@ A quiz can mix all three kinds of exercise.
 ## On paper
 
 In a PDF or a Word file, a question prints with an empty box before each option. The line above the options says "Choose one answer" or "Choose all that apply".
+In a multicolumn LaTeX PDF, each choice or ordering exercise keeps its own column and paragraph breaks.
 The right answers, the hint, the notes and the explanation are left out. So you can hand out the same page as a worksheet.
 On paper, the options stand in the order you wrote them. Do not always write the right one first.
 

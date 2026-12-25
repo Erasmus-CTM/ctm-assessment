@@ -451,9 +451,11 @@ test('links and references in notes and in the explanation work on a website', {
   page.querySelectorAll('script, template').forEach(element => element.remove());
   assert.doesNotMatch(page.textContent, /NOTEWORD|EXPLANATIONWORD|FOOTWORD/);
   assert.equal(page.querySelector('.footnotes, .footnote-ref'), null);
-  const references = page.querySelector('.choice-exercise-references');
+  const references = site().page('links').querySelector('.choice-exercise-references');
   assert.equal(references.hasAttribute('hidden'), true);
-  assert.doesNotMatch(references.textContent, /part|root|its link|more/, 'the words of a hidden link would be in the page for everyone');
+  assert.equal(references.closest('main'), null, 'the hidden links stay outside indexed prose');
+  const search = site().search.filter(entry => entry.href.startsWith('links.html')).map(entry => entry.text).join(' ');
+  assert.doesNotMatch(search, /Equation|Section 1|Table 1/, 'references used only inside notes and explanations stay out of search');
   const {check, errors} = await student(path.join(site().dir, 'links.html')), cell = check('links', 1), note = cell.querySelector('.choice-exercise-shown-note');
   assert.match(flat(note.textContent), /^NOTEWORD part, root, here, web, mail, Equation 1, 1, Equation 1, Section 1, text \(FOOTWORD with its link\.\) and more\./);
   assert.deepEqual(linksOf(note), [['./folder/other.html#sec-part', 'part'], ['./folder/other.html', 'root'], ['#sec-here', 'here'], ['https://example.invalid/x.qmd', 'web'], ['mailto:a@example.invalid', 'mail'],
@@ -479,6 +481,10 @@ test('references to another chapter of a book work in every part of a question',
   const {status, log} = render(dir);
   assert.equal(status, 0, log);
   assert.deepEqual(warningsOf(log), []);
+  const search = JSON.parse(fs.readFileSync(path.join(dir, '_book/search.json'), 'utf8'));
+  const chapter = search.filter(entry => entry.href.startsWith('part/two.html'));
+  assert.ok(chapter.some(entry => entry.text.includes('See')));
+  assert.doesNotMatch(chapter.map(entry => entry.text).join(' '), /Theorem|NOTEWORD|EXPLANATIONWORD/);
   const {cell, check, errors} = await student(path.join(dir, '_book/part/two.html')), one = '../index.html';
   assert.deepEqual(linksOf(cell('book').querySelector('.choice-exercise-question')), [[one + '#eq-one', 'Equation 1.1']]);
   const name = text => [...cell('book').querySelectorAll('.choice-exercise-option')].find(row => row.querySelector('.choice-exercise-text').textContent.includes(text)).querySelector('input').getAttribute('aria-label');
@@ -555,6 +561,22 @@ test('the other formats print the question with empty boxes and nothing that tel
     const target = format === 'latex' ? text : spawnSync('unzip', ['-p', file, 'word/document.xml'], {encoding: 'utf8'}).stdout;
     assert.match(target, format === 'latex' ? /\\phantomsection\\label\{linked\}/ : /<w:bookmarkStart[^>]*w:name="linked"/, format + ': a link finds the question');
   }
+});
+
+test('the documented format gate leaves a solution on the web page and keeps it out of EPUB', {skip}, () => {
+  const guide = fs.readFileSync(path.join(__dirname, '../docs/draft/pages/reveals-and-modes.qmd'), 'utf8');
+  const example = /```markdown\n(:::: \{\.content-visible[\s\S]*?)\n```/.exec(guide);
+  assert.ok(example, 'use the exact example teachers copy');
+  const dir = create({'page.qmd': '---\ntitle: Example\n' + FILTERS + '---\n\nA question.\n\n' + example[1] + '\n'});
+  for (const format of ['html', 'epub']) {
+    const result = render(dir, 'page.qmd', '--to', format);
+    assert.equal(result.status, 0, result.log);
+  }
+  assert.match(fs.readFileSync(path.join(dir, 'page.html'), 'utf8'), /The derivative is/);
+  const epub = spawnSync(quarto, ['pandoc', path.join(dir, 'page.epub'), '-t', 'plain'], {encoding: 'utf8'});
+  assert.equal(epub.status, 0, epub.stderr);
+  assert.match(epub.stdout, /A question\./);
+  assert.doesNotMatch(epub.stdout, /The derivative is/);
 });
 
 // Each mistake with a label of its own: {label: [block, what the message says]}.
