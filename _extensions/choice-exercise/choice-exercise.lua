@@ -2,8 +2,7 @@
 --
 -- A part of CTM Assessment. Its library ctm-libs (settings, languages, saved answers, AI feedback) is found by the
 -- canonical bootstrap, which stops the render with the install command when CTM Assessment is missing, and with the
--- update command when its ctm-libs is older than interface level 6 (the settings section, texts and feedback policy of
--- choice-exercise).
+-- update command when its ctm-libs is older than interface level 7 (settings in all formats).
 --
 -- A block is read by question.lua. Question, options, hints, notes and explanation are then ordinary Quarto Markdown:
 -- formulas, code, images, cross-references and shortcodes work in all of them. In HTML
@@ -13,7 +12,7 @@
 --     its text, and choice-exercise.js takes the finished one from there;
 --   * which options are right stands in the exercise's JSON. A student who opens the page source can read it.
 -- Other formats print the question with empty boxes.
-local ctm = dofile(quarto.utils.resolve_path("ctm-bootstrap.lua"))("choice-exercise", {api = 6})
+local ctm = dofile(quarto.utils.resolve_path("ctm-bootstrap.lua"))("choice-exercise", {api = 7})
 local questions = dofile(quarto.utils.resolve_path("question.lua"))
 local formulas = dofile(quarto.utils.resolve_path("formula-text.lua"))
 
@@ -405,15 +404,6 @@ local function render(el)
   return pandoc.Div(out, pandoc.Attr(cellId, {NAME .. "-cell"}, attributes))
 end
 
--- ctm.settings reads the settings for web pages only. A printed question follows the same keys.
-local function printedLanguage(meta)
-  for _, section in ipairs({NAME, "ctm-assessment"}) do
-    local own = type(meta[section]) == "table" and meta[section].lang
-    if own then return ctm.locale.language(NAME, pandoc.utils.stringify(own)) end
-  end
-  return ctm.locale.resolve(NAME)
-end
-
 local function hasExercises(doc)
   local exercises = false
   doc.blocks:walk({CodeBlock = function(b) if isExercise(b) then exercises = true end end})
@@ -423,10 +413,10 @@ end
 return {
   {Pandoc = function(doc)
     ctm.settings.load(doc.meta)
-    lang = html() and ctm.locale.resolve(NAME) or printedLanguage(doc.meta)
+    ctm.settings.declare(NAME, {"feedback", "shuffle", "partial-credit", "reason"})
+    lang = ctm.locale.resolve(NAME)
     book = doc.meta.book ~= nil
     if not html() then return nil end
-    ctm.settings.declare(NAME, {"feedback", "shuffle", "partial-credit", "reason"})
     defaults.shuffle = ctm.settings.choice("choice-exercise", "shuffle", {"true", "false", "keep-last"}) or "true"
     defaults.partial = ctm.settings.bool("choice-exercise", "partial-credit", {default = false})
     defaults.reason = ctm.settings.choice("choice-exercise", "reason", {"auto", "true", "false"}) or "auto"

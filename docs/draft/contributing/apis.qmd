@@ -20,6 +20,9 @@ The shared library checks the minimum level when the filter loads. Read the leve
 | 2 | The Python worker, the runtime URL and notebook settings |
 | 3 | Saved answers, the page manifest, progress and copying work |
 | 4 | The page package collector (`ctm.python`) for Python imports |
+| 5 | Settings declarations, feedback error messages and shared worker support |
+| 6 | Multiple choice settings, progress, texts and feedback policy |
+| 7 | Shared settings in every output format |
 
 The checker uses a separate version in `_extensions/ctm-checkers/checkers.json`.
 It must have the same major number as the requested API and at least the requested minor number.

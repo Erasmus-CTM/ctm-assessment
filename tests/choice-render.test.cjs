@@ -740,3 +740,22 @@ test('an unknown option is named in a warning, with the likely one; strict: true
   assert.notEqual(strict.status, 0);
   assert.match(strict.log, /`#\| (points|shufle)` is not an option/);
 });
+
+test('print keeps the project language and validates choice settings and options', {skip}, () => {
+  const front = '---\ntitle: Options\nctm-assessment: {save: none}\n---\n\n';
+  const question = block(`#| shufle: false\n${ONE}`);
+  const dir = create({
+    '_quarto.yml': 'project: {type: default}\nctm-assessment: {lang: de}\nchoice-exercise: {shufle: false}\n' + FILTERS,
+    'page.qmd': front + question,
+    'strict.qmd': front.replace('save: none', 'strict: true') + question,
+  });
+  const normal = render(dir, 'page.qmd', '--to', 'gfm');
+  assert.equal(normal.status, 0, normal.log);
+  assert.match(fs.readFileSync(path.join(dir, 'page.md'), 'utf8'), /Wähle alle zutreffenden Antworten/);
+  assert.match(normal.log, /choice-exercise: unknown option shufle/);
+  assert.match(normal.log, /`#\| shufle` is not an option of choice-exercise/);
+  const strict = render(dir, 'strict.qmd', '--to', 'docx');
+  assert.notEqual(strict.status, 0, strict.log);
+  assert.match(strict.log, /strict: true stops the render/);
+  assert.match(strict.log, /gave 2 warnings/);
+});
