@@ -22,7 +22,7 @@
     "ctm-checkers": {
       "repository": "Erasmus-CTM/ctm-checkers",
       "branch": "main",
-      "commit": "a16cf3cd423820793017d964a62dd6fc2250995e"
+      "commit": "35eb22970b803f5840bf39931f165ae627f2bab2"
     },
     "pyodide-interaktiv": {
       "repository": "Erasmus-CTM/pyodide-interaktiv",
