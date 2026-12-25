@@ -1,10 +1,7 @@
 name: Rendered offline Python website ZIP
 on:
-  pull_request:
-    paths: [integration/offline-ide/**, integration/p13-worker*/**, tools/p13-shared-worker.mjs, integration/feedback/repos.json, integration/p13*.json, integration/assets-licences/**, scripts/*p13*.py, tests/test_p13*.py, tools/p13-loading.cjs, scripts/ctm_assets.py, scripts/serve-offline.py, tools/offline-check.mjs, tools/offline-ide-exercises.mjs, _extensions/ctm-assessment/**, _extensions/choice-exercise/**, tools/p13-seb-profile.mjs, tools/p13-webkit-stop.mjs, tools/p13-stop-idle.mjs, tests/p13-stop-idle.test.cjs, tools/p13-cpu.mjs, tests/p13-cpu.test.cjs, tools/p13-controls.mjs, tools/p13-serve.mjs, tests/p13-serve.test.cjs, tests/p13-controls.browser.cjs, .github/workflows/exam-site-zip.yml, .github/workflows/exam-site-zip-release.yml, docs/exam-site-zip.md]
   workflow_dispatch:
   # A release tag: exam-site-zip-release.yml calls this workflow, then attaches the accepted ZIP to the release.
-  # This file has read-only permissions only, because it runs on pull requests.
   workflow_call:
 permissions:
   contents: read
@@ -19,16 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
       - name: Select reviewed component sources
         env:
-          REVIEW_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          REVIEW_COMMIT: ${{ github.sha }}
         run: python3 tools/ci/review-dependencies.py
       - name: Keep the exam application at its pins
         # A CTM-Review-Refs trailer may change the components that are not part of the locked application
-        # (math-exercise, py-exercise, ctm-checkers, ctm-stack, JSXGraph) for a pull request's exam build.
+        # (math-exercise, py-exercise, ctm-checkers, ctm-stack, JSXGraph) for a manual build on a review branch.
         # ctm-libs and pyodide-interaktiv must equal the receipt's application_refs, ctm-assessment is this checkout,
         # and a release tag builds from the pins.
         run: |
@@ -354,7 +351,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:

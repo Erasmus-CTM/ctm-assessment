@@ -1,8 +1,8 @@
 name: Release the offline Python website ZIP
 
-# A release tag vMAJOR.MINOR.PATCH: build and test the ZIP exactly as a pull request does (exam-site-zip.yml, called here),
-# then attach the accepted ZIP, its SHA256SUMS, the IT README and the notices to the GitHub release that release.yml creates.
-# The write permission is in this file only, and this file runs only for a tag: exam-site-zip.yml runs on pull requests and
+# On a version tag, run the same acceptance workflow as a manual build, then attach
+# the accepted ZIP, checksums, instructions and notices to the GitHub release.
+# The write permission is in this file only, and this file runs only for a tag. The reusable acceptance workflow
 # has read-only permissions.
 on:
   push:
