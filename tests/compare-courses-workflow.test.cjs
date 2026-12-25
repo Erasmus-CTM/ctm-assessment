@@ -23,6 +23,28 @@ function value(expression, context) {
   // equivalent truthiness here. Do not run workflow shell code in this test.
   return vm.runInNewContext(expression.slice(3, -3), context);
 }
+
+test('a reusable scheduled comparison runs after successful course selection', () => {
+  const {courses, compare, browser} = workflow.jobs;
+  assert.equal(compare.needs, 'courses');
+  assert.deepEqual(browser.needs, ['courses', 'compare']);
+  const context = {github: {...github, event_name: 'schedule'}, inputs,
+    cancelled: () => false, needs: {campaign: {result: 'skipped'},
+      courses: {result: 'success', outputs: {browsers: '[{}]'}}, compare: {result: 'skipped'}}};
+  assert.ok(value(courses.if, context));
+  assert.ok(compare.if, 'the implicit success() skips descendants of the skipped campaign');
+  assert.equal(value(compare.if, context), true);
+  assert.equal(value(browser.if, context), false);
+  context.needs.compare.result = 'success';
+  assert.equal(value(browser.if, context), true);
+  context.needs.courses.outputs.browsers = '[]';
+  assert.equal(value(browser.if, context), false);
+  context.needs.courses.result = 'failure';
+  assert.equal(value(compare.if, context), false);
+  context.needs.courses.result = 'success';
+  context.cancelled = () => true;
+  assert.equal(value(compare.if, context), false);
+});
 function matrixFor(event, supplied) {
   const step = workflow.jobs.courses.steps.find(item => item.id === 'list');
   const context = {inputs: supplied, github: {...github, event_name: event}};
