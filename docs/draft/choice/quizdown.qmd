@@ -78,7 +78,7 @@ The script writes two blocks. The labels come from the name of the page:
 | `shuffleAnswers: false` | Becomes `#| shuffle: false`. |
 | `nQuestions`, `shuffleQuestions` | Dropped, and named in the report. The page shows every question in your order. |
 | `passingGrade`, `checkAnswers` | Dropped, and named in the report. There is no pass mark, and every question has a **Check** button. |
-| `locale` | Dropped, and named in the report. The buttons follow the `lang:` of your site. |
+| `locale` | Dropped. The report lists each distinct locale set on a page. The buttons follow your site's `lang:`. |
 | Colours | Dropped. The questions follow the theme of your site. |
 | An id on the block, such as `{.quizdown #quiz}` | Dropped, and named in the report. Link to a heading above the questions. |
 | Text before the first question | Moves above the first question. The report names it, because quizdown did not show it. |

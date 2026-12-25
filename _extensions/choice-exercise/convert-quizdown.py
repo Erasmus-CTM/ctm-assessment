@@ -349,7 +349,7 @@ class Page:
         self.converted = self.kept = 0
         self.labels = labels  # of all pages: a page can include another file of this course
         self.number = 0
-        self.locale = None
+        self.locales = set()
         folder = path.resolve().parent.name
         self.stem = slug(folder if path.stem == 'index' and folder else path.stem)
         # Files to include often have the same name in every chapter.
@@ -425,9 +425,9 @@ class Page:
             self.note(at, ', '.join(dropped) + ' has no counterpart; every question is shown, in this order.')
         if 'checkanswers' in found:
             self.note(at, f'checkAnswers: {found["checkanswers"]} has no counterpart; every question has its Check button.')
-        if found.get('locale') and self.locale is None:
-            self.locale = found['locale']
-            self.note(at, f'locale: {self.locale} was dropped. The buttons follow the lang: of the page.')
+        if (locale := found.get('locale')) and locale not in self.locales:
+            self.locales.add(locale)
+            self.note(at, f'locale: {locale} was dropped. The buttons follow the lang: of the page.')
         out = [line for _, line in before]
         while out and not out[-1]:
             out.pop()
