@@ -4,8 +4,11 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const HASH = /^[0-9a-f]{16}$/;
-const COMPONENTS = new Set(['math-exercise', 'py-exercise', 'pyodide-interaktiv', 'ctm-stack']);
+const ROOTS = {'math-exercise': '.math-exercise-cell', 'py-exercise': '.py-exercise-cell',
+  'choice-exercise': '.choice-exercise-cell', 'ctm-stack': '.ctm-stack'};
+const COMPONENTS = new Set([...Object.keys(ROOTS), 'pyodide-interaktiv']);
 const MESSAGE_KEYS = ('savingNotice savingDisabled savingOffNotice clearFailed storageUnavailable recordTooLarge saveOff saveOn confirmSaveOff confirmClearCourse lastResult sourceChanged showSaved outdated variantChanged variantWithdrawn statusCorrect statusPartial statusWrong statusInvalid confirmNewVariant progressTitle exercise correct partial wrong unattempted total exportTitle copyAll downloadMarkdown downloadHTML exportClose locale').split(' ');
+const SETTINGS_MESSAGE_KEYS = [...MESSAGE_KEYS, ...('settings answersStorage savingLocal savedLocal unsavedDraft notSaving answered confirmClearPage downloadNotebook notebookSetup notebookSource notebookExercise').split(' ')];
 const plain = x => x && typeof x === 'object' && !Array.isArray(x);
 const keys = (x, required, optional = []) => plain(x) &&
   required.every(k => Object.hasOwn(x, k)) && Object.keys(x).every(k => required.includes(k) || optional.includes(k));
@@ -43,10 +46,12 @@ function inspect(B) {
   if (!keys(m, ['v', 'save', 'export', 'progress', 'exercises', 'quizzes', 'messages'], ['course']) ||
       m.v !== 1 || ![m.save, m.export, m.progress].every(bool) ||
       (Object.hasOwn(m, 'course') && !str(m.course)) ||
-      !Array.isArray(m.exercises) || !m.exercises.length || !Array.isArray(m.quizzes) ||
-      !keys(m.messages, MESSAGE_KEYS)) return null;
+      !Array.isArray(m.exercises) || !m.exercises.length || !Array.isArray(m.quizzes)) return null;
+  // Comparisons also replay historical pages whose controls stood directly in the page.
+  const inSettings = keys(m.messages, SETTINGS_MESSAGE_KEYS);
+  if (!inSettings && !keys(m.messages, MESSAGE_KEYS)) return null;
   const ui = catalogue(B, m.messages.locale);
-  if (!ui || !MESSAGE_KEYS.every(k => str(m.messages[k]) && (k === 'locale' || m.messages[k] === ui[k]))) return null;
+  if (!ui || !(inSettings ? SETTINGS_MESSAGE_KEYS : MESSAGE_KEYS).every(k => str(m.messages[k]) && (k === 'locale' || m.messages[k] === ui[k]))) return null;
   const runtimeIds = new Set();
   for (const e of m.exercises) {
     if (!keys(e, ['component', 'id', 'source', 'save', 'runtimeId', 'order'], ['title', 'quiz', 'grader']) ||
@@ -75,14 +80,14 @@ function inspect(B) {
       });
       if (!present) return null;
     } else {
-      const present = [...B.doc.querySelectorAll(e.component==='ctm-stack'?'.ctm-stack':'.' + e.component + '-cell')].some(node =>
+      const present = [...B.doc.querySelectorAll(ROOTS[e.component])].some(node =>
         node.getAttribute('data-ctm-component') === e.component && node.getAttribute('data-ctm-id') === e.id &&
         node.getAttribute('data-ctm-runtime-id') === e.runtimeId && node.getAttribute('data-ctm-source') === e.source &&
         node.getAttribute('data-ctm-save') === String(e.save));
       if (!present) return null;
     }
   }
-  if ([...B.doc.querySelectorAll('.math-exercise-cell, .py-exercise-cell')].some(node => !rootMetadata(node, m))) return null;
+  if ([...B.doc.querySelectorAll('.math-exercise-cell, .py-exercise-cell, .choice-exercise-cell')].some(node => !rootMetadata(node, m))) return null;
   if ((B.configs.qpyodideCellDetails || []).some(cell => {
     const o = cell.options || {};
     return o.context !== 'setup' && !matchingEntry(m, 'pyodide-interaktiv', o['ctm-store-id'], o['ctm-store-source'], o['ctm-store-save']);
@@ -90,10 +95,12 @@ function inspect(B) {
   if ((B.configs.__pyExercises || []).some(e => !pyBinding(B, m, e)) || !cellBindings(B, m)) return null;
   if ([...B.doc.querySelectorAll('.math-exercise-cell[data-pool]')].some(node => !storageVariants(node))) return null;
   const bars = [...B.doc.querySelectorAll('.ctm-save-bar')];
+  const holders = [...B.doc.querySelectorAll('.ctm-save-holder')];
   let bar = null;
   if (m.save || m.export) {
-    if (bars.length !== 1) return null;
-    bar = bars[0];
+    if (inSettings ? holders.length !== 1 || bars.length !== 0 : bars.length !== 1 || holders.length !== 0) return null;
+    bar = inSettings ? holders[0] : bars[0];
+    if (inSettings && (!bar.matches('template') || bar.attributes.length !== 1)) return null;
     // Build the precise generated structure with this page's shipped locale.
     // Exact text prevents unrelated prose from being hidden inside chrome.
     const expected = B.doc.createElement('div');
@@ -104,8 +111,11 @@ function inspect(B) {
     const notice = B.doc.createElement('p'); notice.className = 'ctm-save-notice';
     notice.textContent = ui[m.save ? 'savingNotice' : 'savingDisabled'];
     const actions = B.doc.createElement('div'); actions.className = 'ctm-save-actions';
-    for (const [attribute, key] of [...(m.save ? [['clear-page', 'clearPage'], ['clear-course', 'clearCourse'], ['save-toggle', 'saveOff']] : []),
-      ...(m.export ? [['export', 'exportTitle']] : [])]) {
+    const clear = m.save ? [['clear-page', 'clearPage'], ['clear-course', 'clearCourse']] : [];
+    const toggle = m.save ? [['save-toggle', 'saveOff']] : [];
+    const exportButton = m.export ? [['export', 'exportTitle']] : [];
+    const buttons = inSettings ? [...toggle, ...exportButton, ...clear] : [...clear, ...toggle, ...exportButton];
+    for (const [attribute, key] of buttons) {
       if (!str(ui[key]) || !ui[key]) return null;
       const button = B.doc.createElement('button'); button.type = 'button';
       button.setAttribute('data-ctm-' + attribute, ''); button.textContent = ui[key]; actions.append(button);
@@ -113,20 +123,21 @@ function inspect(B) {
     const status = B.doc.createElement('span'); status.className = 'ctm-save-status';
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
     expected.append(notice, actions, status);
-    if (!same(signature(bar), signature(expected))) return null;
-  } else if (bars.length) return null;
+    const contents = inSettings ? [...bar.content.childNodes].map(signature).filter(x => x !== null) : [signature(bar)];
+    if (!same(contents, [signature(expected)])) return null;
+  } else if (bars.length || holders.length) return null;
   const required = ['script ctm-locale-ui/ui.js', 'script ctm-copy/ctm-copy.js', 'script ctm-store/ctm-store.js', 'css ctm-ui/ctm-ui.css'];
   if (m.export) required.push('script ctm-export/ctm-export.js');
   if (m.progress || m.quizzes.length) required.push('script ctm-progress/ctm-progress.js', 'script ctm-nav/ctm-nav.js');
   if (required.some(name => !B.files.includes(name))) return null;
-  return {manifest: m, bar};
+  return {manifest: m, bar, inSettings};
 }
 function matchingEntry(m, component, id, source, save) {
   return m.exercises.some(e => e.component === component && e.id === id && e.source === source && e.save === save);
 }
 function rootMetadata(node, m) {
-  if (!node?.matches('.math-exercise-cell, .py-exercise-cell, .ctm-stack')) return false;
-  const component = node.classList.contains('ctm-stack') ? 'ctm-stack' : node.classList.contains('math-exercise-cell') ? 'math-exercise' : 'py-exercise';
+  const component = node?.getAttribute('data-ctm-component');
+  if (!Object.hasOwn(ROOTS, component) || !node.matches(ROOTS[component])) return false;
   const authored = node.getAttribute('data-label');
   if (component === 'math-exercise') {
     const id = node.getAttribute('data-ctm-id');
@@ -276,6 +287,7 @@ export function markStoreAdditions(B, items) {
   const m = found.manifest;
   const dependencies = new Set(['script ctm-locale-ui/ui.js', 'script ctm-copy/ctm-copy.js',
     'script ctm-store/ctm-store.js', 'css ctm-ui/ctm-ui.css']);
+  if (found.inSettings) dependencies.add('script ctm-settings/ctm-settings.js');
   if (m.export) dependencies.add('script ctm-export/ctm-export.js');
   if (m.progress || m.quizzes.length) {
     dependencies.add('script ctm-progress/ctm-progress.js'); dependencies.add('script ctm-nav/ctm-nav.js');

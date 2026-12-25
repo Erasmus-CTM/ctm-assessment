@@ -71,9 +71,12 @@ Outside task: _[5].
 First duplicate: _[6].
 ```
 
-```{math-exercise}
+```{.choice-exercise}
 #| label: store-duplicate
-Second duplicate: _[7].
+Second duplicate: pick seven.
+
+- [x] Seven
+- [ ] Six
 ```
 
 ```{math-exercise}
