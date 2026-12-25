@@ -150,6 +150,7 @@ local function render(el)
     end
     local out = pandoc.Blocks(quarto.utils.string_to_blocks(question.stem)):walk({Header = function(h) return pandoc.Para({pandoc.Strong(h.content)}) end})
     out:insert(pandoc.BulletList(list))
+    if quarto.doc.is_format("latex") then out = pandoc.Blocks({pandoc.Div(out)}) end
     return pandoc.Div(out, pandoc.Attr(el.identifier))
   end
 

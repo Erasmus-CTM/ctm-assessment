@@ -53,6 +53,7 @@ The place decides what a quote is.
 
 After a wrong answer, students see only the notes on the wrong options they chose.
 After the right answer, they see every note and the explanation. So a note on a right option is worth writing too.
+Site search omits the notes, the explanation and their cross-references. A book's bibliography can still list a source cited in an exercise.
 [Good options and notes](options-and-notes.qmd) says what to put in them.
 
 ## Code in a question

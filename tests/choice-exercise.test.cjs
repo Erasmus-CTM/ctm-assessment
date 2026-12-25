@@ -871,6 +871,19 @@ page('an answer to a question that has changed is shown, not filled in or counte
   assert.deepEqual([second.record().source, second.record().inputs.selected], ['fedcba9876543210', ['c']]);
 });
 
+page('a removed question leaves no active result and its answer returns with the same label', {}, async load => {
+  const remaining = {...SINGLE, number: 2, label: 'q2'};
+  const first = await load([cellMarkup(SINGLE), cellMarkup(remaining)]);
+  first.cell(1).choose('b').check();
+  first.cell(2).choose('c').check();
+  const second = await load(cellMarkup({...remaining, number: 1}), {storage: first.leave()});
+  assert.equal(second.cell().chosen(), 'c');
+  assert.deepEqual(Array.from(second.w.CTMStore.exportItems(), item => item.title), ['q2']);
+  const returned = await load([cellMarkup({...remaining, number: 1}), cellMarkup({...SINGLE, number: 2})], {storage: second.leave()});
+  assert.equal(returned.cell(1).chosen(), 'c');
+  assert.equal(returned.cell(2).chosen(), 'b');
+});
+
 page('after a question has changed, a reason alone is kept again once the old answer is gone', {}, async load => {
   const changed = {...SINGLE, source: 'fedcba9876543210'};
   for (const leaveOld of [cell => cell.clear(), cell => { cell.choose('b').check(); cell.w.document.querySelector('.choice-exercise-clear').click(); }]) {

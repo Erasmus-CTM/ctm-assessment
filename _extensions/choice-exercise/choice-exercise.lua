@@ -240,6 +240,7 @@ local function hidden(blocks, references)
     end,
   })
 end
+local noteReferences = pandoc.Blocks({})
 local function template(kind, option, blocks)
   local out = pandoc.Blocks({raw('<template class="' .. NAME .. "-" .. kind .. '"' .. (option and (' data-option="' .. option .. '"') or "") .. ">")})
   out:extend(blocks)
@@ -275,6 +276,7 @@ local function printed(question, stem, options, id)
   local out = pandoc.Blocks(stem)
   out:insert(pandoc.Para({pandoc.Emph(text(question.multiple and "chooseMany" or "chooseOne"))}))
   out:insert(pandoc.BulletList(list))
+  if quarto.doc.is_format("latex") then out = pandoc.Blocks({pandoc.Div(out)}) end
   return pandoc.Div(out, pandoc.Attr(id))
 end
 
@@ -387,8 +389,10 @@ local function render(el)
     if option.note then out:extend(template("note", option.id, hidden(option.note, references))) end
   end
   if #explanation > 0 then out:extend(template("explanation", nil, hidden(explanation, references))) end
+  local cellId = el.identifier ~= "" and el.identifier or id
   if #references > 0 then
-    out:insert(pandoc.Div({pandoc.Plain(references)}, pandoc.Attr("", {NAME .. "-references"}, {hidden = "hidden"})))
+    noteReferences:insert(pandoc.Div({pandoc.Plain(references)}, pandoc.Attr("", {NAME .. "-references"},
+      {hidden = "hidden", ["data-choice-owner"] = cellId})))
   end
   out:insert(raw("<noscript>" .. escape(text("noscript")) .. '</noscript>\n<script type="application/json" class="' .. NAME .. '-data">'
     .. scriptJson(data) .. "</script>"))
@@ -398,7 +402,7 @@ local function render(el)
   local attributes = {}
   for key, value in pairs(saved.attributes) do attributes[#attributes + 1] = {key, value} end
   table.sort(attributes, function(a, b) return a[1] < b[1] end)  -- the same page gives the same HTML in every build
-  return pandoc.Div(out, pandoc.Attr(el.identifier ~= "" and el.identifier or id, {NAME .. "-cell"}, attributes))
+  return pandoc.Div(out, pandoc.Attr(cellId, {NAME .. "-cell"}, attributes))
 end
 
 -- ctm.settings reads the settings for web pages only. A printed question follows the same keys.
@@ -445,6 +449,16 @@ return {
       ctm.fail(NAME .. ": correct " .. (#problems == 1 and "this question" or "these questions") .. " in " .. ctm.source.pageName()
         .. ":\n  - " .. table.concat(problems, "\n  - "))
     end
-    if html() then return ctm.ui.finalize(doc) end
+    if html() then
+      if #noteReferences > 0 then
+        -- Pandoc and Quarto can finish these AST links outside the main text
+        -- that the website indexes.
+        local includes = doc.meta["include-after"]
+        if pandoc.utils.type(includes) ~= "List" then includes = pandoc.MetaList(includes and {includes} or {}) end
+        includes:insert(pandoc.MetaBlocks(noteReferences))
+        doc.meta["include-after"] = includes
+      end
+      return ctm.ui.finalize(doc)
+    end
   end},
 }

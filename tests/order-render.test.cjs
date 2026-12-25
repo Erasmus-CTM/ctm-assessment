@@ -104,8 +104,8 @@ test('another format prints the question and the mixed steps, without hint, expl
 test('in a layout an exercise is one cell, with its hint and its solution closed, and in print one cell too', {skip}, () => {
   const all = FILTERS.replace('ctm-libs,', 'ctm-libs, _extensions/choice-exercise/choice-exercise.lua,');
   const dir = create({'page.qmd': `---\ntitle: Grid\nkeep-typ: true\n${all}---\n\n::: {layout-ncol=2}\n`
-    + '```{.order-exercise}\nSort.\n\n> HINT\n\n1. alpha\n2. beta\n\nWHY\n```\n\n```{.choice-exercise}\nWhich?\n\n> HINT\n\n1. [x] alpha\n2. [ ] beta\n\nWHY\n```\n:::\n'});
-  for (const format of ['html', 'typst']) { const {status, log} = render(dir, 'page.qmd', '--to', format); assert.equal(status, 0, log); }
+    + '```{.order-exercise}\nSort.\n\nRead both steps.\n\n> HINT\n\n1. alpha\n2. beta\n\nWHY\n```\n\n```{.choice-exercise}\nWhich?\n\nRead both options.\n\n> HINT\n\n1. [x] alpha\n2. [ ] beta\n\nWHY\n```\n:::\n'});
+  for (const format of ['html', 'typst', 'latex']) { const {status, log} = render(dir, 'page.qmd', '--to', format); assert.equal(status, 0, log); }
   const cells = [...blocksOf(dir).document.querySelectorAll('.quarto-layout-cell')];
   assert.equal(cells.length, 2);
   assert.deepEqual([...cells[0].querySelectorAll('details.ctm-reveal')].map(part => [part.open, part.textContent.match(/HINT|WHY/)?.[0]]), [[false, 'HINT'], [false, 'WHY']]);
@@ -113,6 +113,9 @@ test('in a layout an exercise is one cell, with its hint and its solution closed
   const grid = fs.readFileSync(path.join(dir, 'page.typ'), 'utf8').split('#grid(').slice(1);
   assert.equal(grid.length, 1);
   assert.deepEqual(grid[0].split('rect(').slice(1).map(cell => [...cell.matchAll(/Sort\.|Which\?|alpha|beta/g)].map(String).sort()), [['Sort.', 'alpha', 'beta'], ['Which?', 'alpha', 'beta']]);
+  const latex = fs.readFileSync(path.join(dir, 'page.tex'), 'utf8');
+  assert.match(latex, /Sort\.\n\s*\nRead both steps\./);
+  assert.match(latex, /Which\?\n\s*\nRead both options\./);
 });
 
 test('one render names every mistake of a page, and what a drag-and-drop exercise cannot show', {skip}, () => {

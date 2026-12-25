@@ -346,7 +346,7 @@ test('without JavaScript the question can be read, and nothing tells the answer'
 for (const deck of ['deck', 'centred']) {
   test('every button of a tall slide can be reached, also after the exercise has grown, on a computer, a tablet and a phone: ' + deck, {skip}, async () => {
     // On a phone held upright, reveal.js puts the slides below each other.
-    for (const [width, height] of [[1280, 800], [820, 1180], [844, 390], [390, 800]]) {
+    for (const [width, height] of [[1280, 800], [820, 1180], [1180, 820], [844, 390], [390, 800]]) {
       const {page, multiple, errors, close} = await visit({viewport: {width, height}});
       await page.goto(`${origin}/${deck}.html`);
       await page.waitForFunction(() => window.Reveal?.isReady());

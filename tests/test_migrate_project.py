@@ -713,6 +713,22 @@ class PrefixedEntries(unittest.TestCase):
         self.root = make_project(Path(self.temp.name) / 'course', legacy=False)
         self.addCleanup(self.temp.cleanup)
 
+    def test_owner_prefixed_assessment_is_moved_and_filter_repaired(self):
+        old = self.root / '_extensions/Erasmus-CTM/ctm-assessment'
+        third_party = self.root / '_extensions/other/ctm-assessment'
+        extension(old, 'CTM Assessment')
+        extension(third_party, 'CTM Assessment', author='Other teacher')
+        config = self.root / '_quarto.yml'
+        write(config, 'filters: [Erasmus-CTM/ctm-assessment, other/ctm-assessment]\n')
+        self.assertEqual(run(self.root, '--check')[0], 1)
+        code, report, _ = run(self.root)
+        self.assertEqual(code, 0, report)
+        self.assertFalse(old.exists())
+        self.assertTrue((third_party / '_extension.yml').is_file())
+        self.assertTrue((backups(self.root)[0] / 'files/_extensions/Erasmus-CTM/ctm-assessment/_extension.yml').is_file())
+        self.assertEqual(config.read_text(), 'filters: [ctm-assessment, other/ctm-assessment]\n')
+        self.assertEqual(run(self.root, '--check')[0], 0)
+
     def test_an_executable_filter_of_that_name_is_left(self):  # K1
         write(self.root / 'filters/math-exercise', '#!/bin/sh\ncat\n')
         write(self.root / 'Qmd/filters/pyodide-interaktiv', '#!/bin/sh\ncat\n')
