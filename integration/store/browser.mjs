@@ -18,8 +18,18 @@ const checks=[], errors=[];
 let active;
 function cell(page,id){return page.locator('[data-ctm-component="math-exercise"][data-ctm-id="'+id+'"]');}
 const choice=page=>page.locator('[data-ctm-component="choice-exercise"][data-ctm-id="store-choice"]');
-const quiz=page=>page.locator('[data-ctm-quiz="mixed"] .ctm-progress');
+const quiz=page=>page.locator('.ctm-progress[data-ctm-quiz="mixed"]');
 const pagePanel=page=>page.locator('.ctm-progress.ctm-progress-page');
+const duplicateChoice=page=>page.locator('.choice-exercise-cell[data-ctm-id="store-duplicate"]');
+const settings=page=>page.locator('#ctm-settings');
+async function openSettings(page) {
+  await page.locator('.ctm-settings-toolbar button[aria-controls="ctm-settings"][aria-label="Settings"]').click();
+  await settings(page).waitFor({state:'visible'});
+}
+async function closeSettings(page) {
+  await settings(page).locator('.ctm-settings-close').click();
+  await settings(page).waitFor({state:'hidden'});
+}
 async function context(extra) {
   const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
   await ctx.addInitScript(instrument);
@@ -64,12 +74,12 @@ async function noRestorePython(page,mixed=false) {
 async function reveal(page,id){
   await page.evaluate(id=>CTMNav.reveal([...document.querySelectorAll('[data-ctm-component="math-exercise"]')].find(e=>e.dataset.ctmId===id)),id);
 }
-async function seed(page,id,status,score,index=0){
-  await page.evaluate(({id,status,score,index})=>{
-    const entry=__storeEntries.filter(e=>e.options.element?.getAttribute('data-ctm-id')===id)[index];
+async function seed(page,id,status,score){
+  await page.evaluate(({id,status,score})=>{
+    const entry=__storeEntries.find(e=>e.options.component==='math-exercise' && e.options.element?.getAttribute('data-ctm-id')===id);
     if(!entry)throw Error('Missing real component registration '+id);
     entry.handle.result({status,score});
-  },{id,status,score,index});
+  },{id,status,score});
 }
 async function saved(page,id,predicate) {
   await page.waitForFunction(({id,source})=>{
@@ -136,7 +146,8 @@ async function assertRecordMissing(page,id){
   assert.equal(await page.evaluate(id=>localStorage.getItem(CTMStore.key(id)),id),null);
 }
 try {
-  browser=await playwright[engine].launch({headless:true});
+  browser=await playwright[engine].launch({headless:true,
+    ...(engine==='chromium' && process.env.CHROMIUM_EXECUTABLE ? {executablePath:process.env.CHROMIUM_EXECUTABLE} : {})});
   // Persist real inputs, a matrix shape, a non-default pool choice and both
   // actual code editors. Historical verdicts are seeded via the real store
   // adapter boundary; grading parity is covered by the existing parity lane.
@@ -147,6 +158,8 @@ try {
     await reveal(page,'store-scalar');
     await cell(page,'store-scalar').locator('input.math-input').fill('2');
     await seed(page,'store-scalar','correct',1);
+    const questions=page.locator('.ctm-questions-toggle');
+    if(await questions.isVisible())await questions.click();
     await quiz(page).locator('button').nth(1).click();
     await page.waitForFunction(()=>document.activeElement?.getAttribute('data-ctm-id')==='store-matrix');
     assert.equal(await cell(page,'store-matrix').evaluate(e=>e.closest('details').open),true);
@@ -156,8 +169,11 @@ try {
     for(const [i,value] of ['1','2','3','4'].entries())await matrix.locator('input.math-input').nth(i).fill(value);
     await seed(page,'store-matrix','partial',0.5);
     await reveal(page,'store-pool');
-    await cell(page,'store-pool').locator('.math-pool-reload').click();
-    assert.match(await cell(page,'store-pool').innerText(),/Second pool task/);
+    const pool=cell(page,'store-pool');
+    const next=pool.locator('.math-pool-reload');
+    if((await pool.textContent()).includes('Second pool task'))await next.click();
+    await next.click();
+    assert.match(await pool.innerText(),/Second pool task/);
     await cell(page,'store-pool').locator('input.math-input').fill('0');
     await seed(page,'store-pool','wrong',0);
     const python='def stored_add(a, b):\n    return a + b # stored learner code';
@@ -168,11 +184,11 @@ try {
     await reveal(page,'store-outside');
     await cell(page,'store-outside').locator('input.math-input').fill('5');
     await seed(page,'store-outside','correct',1);
-    for(const [i,value] of ['6','7'].entries()){
-      const root=cell(page,'store-duplicate').nth(i);
-      await root.locator('input.math-input').fill(value);
-      await seed(page,'store-duplicate',i?'wrong':'partial',i?0:0.5,i);
-    }
+    await cell(page,'store-duplicate').locator('input.math-input').fill('6');
+    await seed(page,'store-duplicate','partial',0.5);
+    await duplicateChoice(page).getByRole('checkbox',{name:'Six',exact:true}).check();
+    await duplicateChoice(page).locator('.choice-exercise-check').click();
+    assert.equal(await duplicateChoice(page).locator('.choice-exercise-verdict').getAttribute('data-state'),'wrong');
     const unlabeled=page.locator('.math-exercise-cell[data-ctm-id=""]');
     await unlabeled.locator('input.math-input').fill('8');
     await page.evaluate(()=>__storeEntries.find(e=>e.options.element?.matches('.math-exercise-cell[data-ctm-id=""]')).handle.result({status:'correct',score:1}));
@@ -191,7 +207,8 @@ try {
     assert.equal(await pyRead(page),python);
     assert.equal(await codeCell(page,null),'print("stored learner cell")');
     assert.equal(await quiz(page).locator('.ctm-progress-total').innerText(),'2.5 of 4');
-    assert.deepEqual(await cell(page,'store-duplicate').locator('input.math-input').evaluateAll(fields=>fields.map(f=>f.value)),['','']);
+    assert.equal(await cell(page,'store-duplicate').locator('input.math-input').inputValue(),'');
+    assert.equal(await duplicateChoice(page).locator('input:checked').count(),0);
     assert.equal(await unlabeled.locator('input.math-input').inputValue(),'');
     checks.push('real fields, dynamic matrix shape, second pool variant, Python and Pyodide code restore without Python; unsaved labels remain progress tiles');
 
@@ -231,11 +248,14 @@ try {
     await reveal(page,'store-scalar');
     await cell(page,'store-scalar').locator('input.math-input').fill('copy while saving off');
     await seed(page,'store-scalar','partial',0.5);
-    await page.locator('[data-ctm-save-toggle]').click();
+    await openSettings(page);
+    await settings(page).locator('[data-ctm-save-toggle]').click();
+    await closeSettings(page);
     assert.equal(await page.evaluate(()=>CTMStore.enabled()),false);
     await cell(page,'store-scalar').locator('.math-copy-answer').click();
     await page.waitForFunction(()=>__storeAudit.copies.some(text=>text.includes('copy while saving off')));
-    await page.locator('[data-ctm-export]').click();
+    await openSettings(page);
+    await settings(page).locator('[data-ctm-export]').click();
     assert.match(await page.locator('#ctm-export-view textarea').inputValue(),/copy while saving off/);
     await assertRecordMissing(page,'store-scalar');
     await goto(page);
@@ -250,7 +270,8 @@ try {
     await reveal(page,'store-scalar');
     await cell(page,'store-scalar').locator('input.math-input').fill('memory only');
     await seed(page,'store-scalar','correct',1);
-    assert.ok((await page.locator('.ctm-save-status').innerText()).length);
+    await openSettings(page);
+    assert.ok((await settings(page).locator('.ctm-save-status').innerText()).length);
     assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('ctm|1|')).length),0);
     await goto(page);
     assert.equal(await cell(page,'store-scalar').locator('input.math-input').inputValue(),'');
@@ -273,7 +294,9 @@ try {
     await b.clock.pauseAt(new Date('2026-10-22T00:00:00Z'));
     await cell(b,'store-scalar').locator('input.math-input').fill('pending remote save');
     assert.equal(await b.evaluate(()=>Object.values(JSON.parse(localStorage.getItem(CTMStore.key('store-scalar'))).inputs.fields).includes('pending remote save')),false);
-    await a.locator('[data-ctm-clear-page]').click();
+    await openSettings(a);
+    await settings(a).locator('[data-ctm-clear-page]').click();
+    await closeSettings(a);
     await remoteReset(b,'store-scalar');
     await assertRecordMissing(b,'store-scalar');
     const pageReads=await b.evaluate(()=>__storeAudit.readCalls.length);
@@ -290,14 +313,15 @@ try {
     await reveal(a,'store-scalar');
     await cell(a,'store-scalar').locator('input.math-input').fill('first page');
     await seed(a,'store-scalar','correct',1);
-    await a.locator('[data-ctm-clear-page]').click();
+    await openSettings(a);
+    await settings(a).locator('[data-ctm-clear-page]').click();
     assert.equal(await cell(b,'store-second').locator('input.math-input').inputValue(),'second page');
     await saved(b,'store-second',record=>Object.values(record.inputs.fields).includes('second page'));
     await observeRemote(b);
     await b.clock.pauseAt(new Date('2026-10-23T00:00:00Z'));
     await cell(b,'store-second').locator('input.math-input').fill('pending course save');
     assert.equal(await b.evaluate(()=>Object.values(JSON.parse(localStorage.getItem(CTMStore.key('store-second'))).inputs.fields).includes('pending course save')),false);
-    await a.locator('[data-ctm-clear-course]').click();
+    await settings(a).locator('[data-ctm-clear-course]').click();
     await remoteReset(b,'store-second');
     await assertRecordMissing(b,'store-second');
     const courseReads=await b.evaluate(()=>__storeAudit.readCalls.length);

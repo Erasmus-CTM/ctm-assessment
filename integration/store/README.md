@@ -27,9 +27,10 @@ Coverage:
 - saving off keeps copy/export usable, and unavailable local storage falls back;
 - page/course deletion crosses two tabs and cancels pending writes.
 
-The duplicate/unlabelled fixture deliberately produces the shared warning that
-those answers are not saved. This is an author-error fixture, not a course
-migration acceptance page.
+The duplicate/unlabelled fixture uses one label on both a math and a choice
+exercise. It deliberately produces the shared warning that those answers are
+not saved. The test opens the settings dialog to use the saving controls and
+selects the same pool question regardless of its initial order.
 
 Run from the repository:
 

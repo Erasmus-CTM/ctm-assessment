@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {JSDOM} = require('jsdom');
+const {noQuarto, project, render, remove} = require('./choice-exercise.helpers.cjs');
 const ROOT = path.resolve(__dirname, '..');
 const UI = {
   "clearFailed": "Browser storage could not be cleared or updated. Use your browser settings to remove this course data.",
@@ -107,6 +108,43 @@ function compare(after, before, {catalogue = UI} = {}) {
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 }
 const unexplained = report => report.items.filter(i => !i.category);
+
+test('the comparator recognises saved-answer controls from Quarto’s actual choice exercise', {skip: noQuarto}, async () => {
+  const dir = project({'index.qmd': [
+    '---', 'title: A real choice', 'filters: [ctm-libs, choice-exercise]', '---', '',
+    '```{.choice-exercise}', '#| label: even-number', 'Pick an even number.', '',
+    '- [x] Two', '- [ ] Three', '```', '',
+  ].join('\n')});
+  try {
+    const result = render(dir, 'index.qmd', '--to', 'html');
+    assert.equal(result.status, 0, result.log);
+    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    const before = mutate(html, doc => {
+      doc.querySelector('#ctm-store-manifest').remove();
+      doc.querySelector('template.ctm-save-holder').remove();
+      const cell = doc.querySelector('.choice-exercise-cell');
+      for (const attr of cell.getAttributeNames().filter(name => name.startsWith('data-ctm-'))) cell.removeAttribute(attr);
+    });
+    const compareBuild = after => {
+      const base = path.join(dir, 'base');
+      fs.mkdirSync(base, {recursive: true});
+      fs.writeFileSync(path.join(base, 'index.html'), before);
+      fs.writeFileSync(path.join(dir, 'index.html'), after);
+      const reportPath = path.join(dir, 'report.json');
+      const run = spawnSync(process.execPath, [path.join(ROOT, 'tools/compare-rendered.mjs'),
+        '--before', base, '--after', dir, '--expect', path.join(ROOT, 'tools/compare-rendered/expect/step4.yml'),
+        '--report', reportPath], {encoding: 'utf8'});
+      assert.ok(run.status === 0 || run.status === 1, run.stderr);
+      return JSON.parse(fs.readFileSync(reportPath, 'utf8')).items.filter(item => item.page === 'index.html');
+    };
+    const items = compareBuild(html);
+    for (const kind of ['manifest', 'bar', 'attribute']) assert.ok(items.some(i => i.store === kind), JSON.stringify(items));
+    const changed = compareBuild(mutate(html, doc => {
+      doc.querySelector('template.ctm-save-holder').content.querySelector('.ctm-save-actions').append('Extra text');
+    }));
+    assert.ok(changed.every(i => !i.store), 'an altered bar invalidates the store manifest');
+  } finally { remove(dir); }
+});
 function rejects(after, before, reason) {
   assert.ok(unexplained(compare(after, before)).length > 0, reason);
 }
