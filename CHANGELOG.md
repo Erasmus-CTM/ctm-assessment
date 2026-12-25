@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The standalone notebook on `release/1.10` and this package now ship the same ctm-libs `aa48363`. The pyodide-interaktiv pin is `2d6de64`.
+
 - Mathematics answers now accept `e` as Euler's number, `i` and `j` as the imaginary unit and additional STACK input spellings. Declared letters keep their meaning. This update uses ctm-checkers `7113af1`.
 
 - Saved mathematics, Python and STACK results keep their marks across presentation changes. Changes to grading still mark results outdated. Check returns keyboard focus in mathematics and Python exercises, and sorting controls disappear in print. This update includes ctm-libs `aa48363`, math-exercise `86accb9` and py-exercise `4555ed6`.
