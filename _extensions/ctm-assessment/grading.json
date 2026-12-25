@@ -1,0 +1,78 @@
+{
+  "ctm-libs/lua/python.lua": {
+    "content": "cffd339325e559ee342afbdb0c4ac40a10cb0523",
+    "grading": "cffd339325e559ee342afbdb0c4ac40a10cb0523"
+  },
+  "ctm-libs/lua/variants.lua": {
+    "content": "5d6fe9ca63167ab0d6244396354a44df59af3a6f",
+    "grading": "5d6fe9ca63167ab0d6244396354a44df59af3a6f"
+  },
+  "ctm-libs/runtime/pyodide-runtime.js": {
+    "content": "51adb107e77cc1ae0f05b756b960f48f1f820016",
+    "grading": "51adb107e77cc1ae0f05b756b960f48f1f820016"
+  },
+  "ctm-libs/runtime/pyodide-worker-core.js": {
+    "content": "45fe073ff432d08c63a28961fa47be7ec5340b51",
+    "grading": "45fe073ff432d08c63a28961fa47be7ec5340b51"
+  },
+  "ctm-libs/runtime/pyodide-worker.js": {
+    "content": "c9b542186f573322fa460d87f09f2a34fa3c94c9",
+    "grading": "c9b542186f573322fa460d87f09f2a34fa3c94c9"
+  },
+  "ctm-stack/ctm-stack.js": {
+    "content": "52f726868e6aab6190319a0dbd853556254327e3",
+    "grading": "52f726868e6aab6190319a0dbd853556254327e3"
+  },
+  "ctm-stack/ctm-stack.lua": {
+    "content": "428543b488a352ba7ab395bf8af07c0419c30890",
+    "grading": "428543b488a352ba7ab395bf8af07c0419c30890"
+  },
+  "ctm-stack/native/author-compiler.mjs": {
+    "content": "3a1490572f7fc7b82809b93466c6767feba46a7b",
+    "grading": "3a1490572f7fc7b82809b93466c6767feba46a7b"
+  },
+  "ctm-stack/native/compiler-data.json": {
+    "content": "beadf05663f5f9d0a68d1bfaf3524fb83c50f247",
+    "grading": "beadf05663f5f9d0a68d1bfaf3524fb83c50f247"
+  },
+  "ctm-stack/native/compiler-provenance.json": {
+    "content": "69f040fe8bd67f47d342e2e2568cfe4fc68266c0",
+    "grading": "69f040fe8bd67f47d342e2e2568cfe4fc68266c0"
+  },
+  "ctm-stack/native/equiv-engine.js": {
+    "content": "ca926f375e9d5dc8f1a027eddde5e417f63df139",
+    "grading": "ca926f375e9d5dc8f1a027eddde5e417f63df139"
+  },
+  "ctm-stack/native/equiv-language.json": {
+    "content": "12280a7fc3c538a6cda1a885ccd0b3d91eb85d9b",
+    "grading": "12280a7fc3c538a6cda1a885ccd0b3d91eb85d9b"
+  },
+  "ctm-stack/native/question-engine.js": {
+    "content": "59b4cd43e862698fbcd623c698cdbfb95ca12ff3",
+    "grading": "59b4cd43e862698fbcd623c698cdbfb95ca12ff3"
+  },
+  "math-exercise/math-exercise.js": {
+    "content": "f336e66e3019143c36c8501c9a1fa72342182f2c",
+    "grading": "21b869380d9222152679a3ede70946ae35314b16"
+  },
+  "math-exercise/math-exercise.lua": {
+    "content": "7f9a4020a1c55cf26cc79667dff7b689fe515a7d",
+    "grading": "7f9a4020a1c55cf26cc79667dff7b689fe515a7d"
+  },
+  "math-exercise/math-similar.js": {
+    "content": "5dabbf6870244d2a11fe619200de52e15282763b",
+    "grading": "cdbc872e31ab7c1f533252db944dc6faf773c3f6"
+  },
+  "math-exercise/native-variants.lua": {
+    "content": "a0894c6dd0641638df8cb0ca6aa6f3ec1a89fe3a",
+    "grading": "a0894c6dd0641638df8cb0ca6aa6f3ec1a89fe3a"
+  },
+  "py-exercise/py-exercise.js": {
+    "content": "a0c1d7ad9bd7788798104bf493b9fa527d7cbb42",
+    "grading": "a0c1d7ad9bd7788798104bf493b9fa527d7cbb42"
+  },
+  "py-exercise/py-exercise.lua": {
+    "content": "48d3b5a87316e3ef654ddfd13b9399a7c41ed051",
+    "grading": "48d3b5a87316e3ef654ddfd13b9399a7c41ed051"
+  }
+}

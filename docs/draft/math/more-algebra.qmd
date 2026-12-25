@@ -40,7 +40,7 @@ The default check accepts `1/2`, `0.5` and `sin(pi/6)`.
 
 *Complex numbers. Students multiply $(1+2i)(3-i)$.*
 
-Students type a capital `I` for the imaginary unit.
+Students can type `i`, `I` or `j` for the imaginary unit. A letter declared in `vars` stays a variable.
 
 {{< include ../_examples/mx-complex.qmd >}}
 

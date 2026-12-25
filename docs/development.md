@@ -2,6 +2,31 @@
 
 [Start here](../README.md) · [Authoring guide](authoring.md)
 
+## Review grading when changing pins
+
+Course authors install one package as before. The package build checks the
+files in `_extensions/ctm-assessment/grading.json` because they mix grading
+and presentation. That includes status messages in the Pyodide workers and
+the STACK compiler's language data, provenance and feedback markup.
+If it stops, inspect each reported diff against the old
+pin, including how the exercise reads answers, sets rules and awards credit.
+
+- Copy the reported LF-normalized SHA-1 to `content`. For a change in grading,
+  or if unsure, set `grading` to this same hash. Test that an earlier check is
+  outdated and a fresh check earns the new credit.
+- Only for verified equivalent grading, keep the previous `grading` hash.
+  Show why in the pull request. Test a saved result across both builds.
+  The substitution applies only while the installed file matches `content`.
+- Put new presentation in the dedicated UI, feedback and locale folders.
+  New grading files count by default. If a new file mixes both roles, add it
+  to `MIXED_FILES` in the builder and to the review with both hashes equal.
+  Check the dependency groups in the library's `lua/grader.lua` when moving
+  grading code between folders.
+
+A local source or review override can try new grading code before a pin
+moves. Its unreviewed bytes get a different fingerprint. The normal pinned
+package, including a course install, requires the review.
+
 ## Development and validation
 
 Requirements: Quarto 1.8.27 or later (newer Quarto needs `engine: markdown` in the front matter of a page with

@@ -69,4 +69,4 @@ The matrix comes from a `variables` block, so this exercise is a variant templat
 
 {{< include ../_examples/mx-sim-tangent.qmd >}}
 
-**Try this.** Type `2*x-E`, with a capital `E` for Euler's number. It is correct. The page refuses a small `e`. Type `x` and it is wrong.
+**Try this.** Type `2*x-e` or `2*x-E`. Both are correct. Type `x` and it is wrong.

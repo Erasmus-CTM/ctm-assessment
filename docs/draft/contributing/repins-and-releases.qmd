@@ -17,7 +17,7 @@ The package ships the parts at the commits in `integration/feedback/repos.json`.
    ```
 
    The script writes the tip of each part's branch into `repos.json`, prints `name: old -> new` for each, and stops. It refuses to move a pin to a branch that does not contain the pinned commit. Name fewer parts to move only those. JSXGraph is left out: another owner maintains it, and its pin moves by hand after you have checked its new commit.
-3. Run `python scripts/setup-feedback-integration.py --test`. A pull request that changes `repos.json` runs the same tests in CI.
+3. Run `python scripts/setup-feedback-integration.py --test`. If a file mixes presentation and grading, the build asks for a review in `_extensions/ctm-assessment/grading.json`. Follow the grading review in `docs/development.md` and run the build again. A pull request that changes `repos.json` runs the same tests in CI.
 4. Check what else moves with the pins:
 
    | Part that moved | Also update |
