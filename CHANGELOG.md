@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Choice and ordering worksheets now warn about misspelt options. Strict builds stop on those warnings. Printed choice instructions use the course language.
+- The package includes ctm-libs `22beaea`, ctm-stack `99633af`, math-exercise `eb6d6a6`, py-exercise `898450a` and pyodide-interaktiv `706d49d` from `release/1.10`.
 
 - Choice and ordering exercises keep their paragraph spacing in multicolumn LaTeX PDFs. The print guide shows how to hide solutions in EPUB, and site search omits cross-references used only in choice notes or explanations.
 - The migration tool moves an old owner-prefixed CTM Assessment installation into its backup and updates the course filter entry.
