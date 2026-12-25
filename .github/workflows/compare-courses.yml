@@ -196,6 +196,7 @@ jobs:
 
   compare:
     needs: courses
+    if: ${{ !cancelled() && needs.courses.result == 'success' }}
     name: compare ${{ matrix.course }}${{ matrix.ref && format(' @ {0}', matrix.ref) || '' }}${{ matrix.convert && ' (migration)' || '' }}${{ matrix.informational && ' (informational)' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -377,7 +378,7 @@ jobs:
 
   browser:
     needs: [courses, compare]
-    if: ${{ !cancelled() && needs.courses.result == 'success' && needs.courses.outputs.browsers != '[]' }}
+    if: ${{ !cancelled() && needs.courses.result == 'success' && needs.compare.result != 'skipped' && needs.courses.outputs.browsers != '[]' }}
     name: browser ${{ matrix.entry.course }}${{ matrix.entry.ref && format(' @ {0}', matrix.entry.ref) || '' }} (${{ matrix.browser }}${{ matrix.entry.shard && format(', part {0}', matrix.entry.shard) || '' }})
     runs-on: ubuntu-latest
     container:

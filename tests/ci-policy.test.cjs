@@ -104,7 +104,14 @@ test('main still renders and publishes; only a confirmed manual build runs the b
   assert.equal(workflow.jobs.source.outputs.repin, '${{ steps.changes.outputs.repin }}');
   const changes = workflow.jobs.source.steps.find(step => step.id === 'changes');
   assert.equal(changes.if, "github.event_name == 'pull_request'");
-  for (const file of ['repos\\.json', 'setup-feedback-integration\\.py', '_extensions/choice-exercise/', 'integration/feedback/choice\\.test\\.cjs', 'tests/choice-', 'examples/_choice\\.qmd']) assert.ok(changes.run.includes(file), file);
+  const changedPaths = /grep -qxE '([^']+)'/.exec(changes.run);
+  assert.ok(changedPaths, 'extract the workflow’s whole-path pattern');
+  const buildsPackage = new RegExp('^(?:' + changedPaths[1] + ')$');
+  for (const file of ['integration/feedback/repos.json', 'scripts/setup-feedback-integration.py',
+    'scripts/test-package.py', '_extensions/choice-exercise/question.lua', 'integration/feedback/choice.test.cjs',
+    'tests/choice-render.test.cjs', 'examples/_choice.qmd', 'tests/order-render.test.cjs',
+    'integration/feedback/order.test.cjs', 'tests/test_convert_quizdown.py']) assert.match(file, buildsPackage);
+  assert.doesNotMatch('tests/test_convert_quizdownXpy', buildsPackage);
   assert.equal(evaluate('push', 'refs/heads/feature/test', 'skipped'), false);
   assert.equal(evaluate('workflow_dispatch', 'refs/heads/feature/test', 'failure'), false);
   assert.equal(evaluate('workflow_dispatch', 'refs/heads/feature/test', 'success'), true);
@@ -237,7 +244,7 @@ test('nightly branch-tip tracking runs without confirmation, warns only and neve
   assert.equal(evaluate('schedule', 'skipped'), true);
   assert.equal(evaluate('workflow_dispatch', 'failure'), false);
   assert.equal(evaluate('workflow_dispatch', 'success'), true);
-  assert.ok(job['timeout-minutes'] <= 40);
+  assert.equal(job['timeout-minutes'], 90);
   assert.ok(job.steps.some(step => step.run === 'python3 tools/ci/check-component-pins.py' && step.if === 'always()'), 'pin report, warnings only');
   // JSXGraph moves by hand after a review: the nightly run builds it at its pin, whatever its upstream tip is.
   const follow = job.steps.find(step => /--follow-branches/.test(String(step.run)));
@@ -282,6 +289,7 @@ test('the weekly campaign builds with every test and re-renders the demo site, w
     assert.equal(evaluate('workflow_dispatch', 'success'), true, name);
   }
   assert.ok(workflow.jobs.examples.steps.some(step => step.run === 'python scripts/setup-feedback-integration.py --test'));
+  assert.equal(workflow.jobs.examples['timeout-minutes'], 90);
   assert.ok(workflow.jobs.examples.steps.some(step => step.run === 'npm run test:browser'));
   const demo = workflow.jobs.demo;
   assert.equal(demo.uses, './.github/workflows/compare-courses.yml');

@@ -62,9 +62,9 @@ must stay stable. This policy does not authorize changing or deploying that main
   delete to the owner (Settings, Rules, Rulesets); a workflow cannot do that.
 - **Re-pins:** a pull request that changes `integration/feedback/repos.json`,
   `scripts/setup-feedback-integration.py`, `scripts/test-package.py` or
-  choice-exercise (`_extensions/choice-exercise/`, its tests and its examples) also
-  builds the package and runs every component's tests (`--test`, about 15
-  minutes). The browser tail stays manual.
+  choice-exercise (`_extensions/choice-exercise/`, its examples, and the choice,
+  ordering and quizdown converter tests) also builds the package and runs every
+  component's tests (`--test`). The browser tail stays manual.
 - **Release rule for the published package: the heads are checked at release only.**
   `release.yml` runs `python3 tools/ci/check-component-pins.py --require-heads`
   as its first command, before the release check, the build and the
@@ -130,12 +130,13 @@ must stay stable. This policy does not authorize changing or deploying that main
   night. A job that installs Chromium on a floating label fails the policy test.
 - **Nightly at 02:30 UTC, warnings only:** `track-components.yml` builds and
   tests against the component branch tips (`--follow-branches --keep-pins
-  jsxgraph --test` and the browser tabs, about 25 minutes; JSXGraph, which
+  jsxgraph --test` and the browser tabs, with a 90-minute limit; JSXGraph, which
   another owner maintains, stays at its pin and moves by hand after a review) and reports component CI pins that differ
   from `repos.json` (`tools/ci/check-component-pins.py`). It never deploys and
   blocks nothing.
 - **Weekly on Sundays at 03:30 UTC, warnings only:** `weekly.yml` builds the
-  package at its pins with every component's tests and the browser tabs, and
+  package at its pins with every component's tests and the browser tabs, with a
+  90-minute limit for that job. It also
   re-renders ctm-demo's `main` with the package it pins and with umbrella
   `main`, comparing the pages (`compare-courses.yml`, Chromium). It never
   deploys and blocks nothing; a failure means umbrella `main` would change or
