@@ -93,7 +93,8 @@ should enter their own keys in Feedback settings. Unknown options under
 - **Other formats** (PDF, Word) show the blocks open, with the title in
   bold; `.solution` stays Quarto's Solution there, and `.embed` a link.
   Exercises print without their answers and tests: a mathematics exercise as
-  the question with room to write, a Python exercise as its starter code.
+  the question with room to write, a Python exercise as its starter code, a
+  STACK question as the text of its first variant with room to write.
 - **The switch** keeps its mode while the student stays in the course (the
   browser tab), opens the reading steps for printing and is hidden in print.
   `modes: false` leaves it out.
