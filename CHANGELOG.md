@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Python cells can read local Measurement CSV files with `from ctm_data import recording`, inspect sample intervals and plot channels with event markers. The standalone notebook on `release/1.10` and this package now ship the same ctm-libs `8a32488`. The pyodide-interaktiv pin is `5d14dfb`.
+- Python cells can read local Measurement CSV files with `from ctm_data import recording`, inspect sample intervals and plot channels with event markers. The standalone notebook on `release/1.10` and this package now ship the same ctm-libs `2330f5c`. The pyodide-interaktiv pin is `7f028b1`.
 
 - Mathematics answers now accept `e` as Euler's number, `i` and `j` as the imaginary unit and additional STACK input spellings. Declared letters keep their meaning. This update uses ctm-checkers `7113af1`.
 
