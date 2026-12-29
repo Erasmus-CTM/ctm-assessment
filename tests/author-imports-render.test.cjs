@@ -5,7 +5,7 @@ const path = require('node:path');
 const libs = process.env.CTM_ASSETS_LIBS_SOURCE;
 const C = libs ? require(path.join(path.resolve(libs), 'tests/helpers/ctm-libs.cjs')) : null;
 const extension = path.join(__dirname, '..', '_extensions/ctm-assessment');
-function project(source, {privateIndex=true,cdn=false}={}) {
+function project(source, {privateIndex=true,cdn=false,required}={}) {
   assert.ok(C.hasQuarto, 'dedicated import gate job requires real Quarto');
   const dir=C.tempdir('ctm-author-imports-');
   C.install(dir,{withAlias:false}); C.installProbe(dir);
@@ -19,6 +19,7 @@ function project(source, {privateIndex=true,cdn=false}={}) {
   versions.pyodide=py;
   const probe=[
     'local collector=assert(rawget(_G,"__ctmAuthorImports"))',
+    required ? 'collector.addModule("ctm_data", {"' + required + '"})' : '',
     'doc.blocks:walk({CodeBlock=function(b)',
     ' if b.classes:includes("authored-python") then collector.add{source=b.text,packages={},origin="actual starter"} end',
     'end})',
@@ -57,4 +58,17 @@ test('local import check requires its private index; CDN mode needs no scanner e
   const cdn=project('import unavailable_online_module',{privateIndex:false,cdn:true});
   try {const r=C.render(cdn);assert.equal(r.status,0,r.stderr);}
   finally {fs.rmSync(cdn,{recursive:true,force:true});}
+});
+test('worker modules are page-local and their package requirements are checked', {skip:!C},()=>{
+  for(const required of ['numpy', 'pandas', undefined]){
+    const dir=project('from ctm_data import recording', {required});
+    try {
+      const r=C.render(dir);
+      if(required==='numpy') assert.equal(r.status,0,r.stderr);
+      else {
+        assert.notEqual(r.status,0);
+        assert.match(r.stderr,required ? /pandas.*ctm_data/ : /neither release stdlib.*ctm_data/);
+      }
+    } finally {fs.rmSync(dir,{recursive:true,force:true});}
+  }
 });

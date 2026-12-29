@@ -2,7 +2,13 @@
 -- Components add their actual starter/solution/checker/cell strings; this
 -- module does not parse component options or execute authored Python.
 local dir = debug.getinfo(1, "S").source:sub(2):match("^(.*)[/\\][^/\\]+$")
-local M, fragments = {}, {}
+local M, fragments, modules = {}, {}, {}
+-- Components that install a module in the worker register its dependencies
+-- here. Keep the exception local to the page that actually ships the module.
+function M.addModule(name, packages)
+  modules[#modules + 1] = name
+  M.add({source = "", origin = name, packages = packages})
+end
 function M.add(spec)
   assert(type(spec) == "table" and type(spec.source) == "string",
     "author imports: add needs an actual Python source string")
@@ -40,6 +46,10 @@ function M.finish(doc)
   if not pandoc.path.is_absolute(inputDir) then inputDir = pandoc.path.join({root, inputDir}) end
   local args = {pandoc.path.join({dir, "author-imports.py"}), "--stdin", "--index", index,
     "--subset", subset, "--local-dir", root, "--local-dir", inputDir}
+  for _, name in ipairs(modules) do
+    args[#args + 1] = "--local-module"
+    args[#args + 1] = name
+  end
   local ok, result = pcall(pandoc.pipe, python, args, quarto.json.encode(fragments))
   if not ok then
     ctm.fail("ctm-assessment: author Python import check failed. " .. tostring(result))
