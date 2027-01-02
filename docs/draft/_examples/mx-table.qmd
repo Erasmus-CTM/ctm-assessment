@@ -1,0 +1,19 @@
+```{.math-exercise}
+#| label: mx-basic-table
+#| partial-credit: true
+#| tests:
+#|   - name: all four right
+#|     answers: [raw("0"), raw("0"), raw("0"), raw("1")]
+#|     expect: correct
+#|   - name: read "and" as "or"
+#|     answers: [raw("0"), raw("1"), raw("1"), raw("1")]
+#|     expect: [correct, wrong, wrong, correct]
+Fill in the truth table. Write 1 for true and 0 for false.
+
+| $p$ | $q$ | $p\land q$ |
+|:---:|:---:|:---:|
+| `0` | `0` | _[0] |
+| `0` | `1` | _[0] |
+| `1` | `0` | _[0] |
+| `1` | `1` | _[1] |
+```
