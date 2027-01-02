@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Questions in math exercises can contain Markdown tables, also with answer fields in the cells. The feedback repeats the table and marks each answer. Other fields are named after the words in front of them instead of a number. This update uses math-exercise `e676e6b`. Saved results keep their marks.
+
 - A reading mode switch at the start of a lesson now sits beside Python status when space allows. Its buttons stay together on narrow screens. This update uses ctm-libs `308dd02` and keeps pyodide-interaktiv `7f028b1`.
 
 - Python cells can read local Measurement CSV files with `from ctm_data import recording`, inspect sample intervals and plot channels with event markers. This feature shipped with ctm-libs `2330f5c` in the standalone notebook on `release/1.10` and in this package. The pyodide-interaktiv pin is `7f028b1`.

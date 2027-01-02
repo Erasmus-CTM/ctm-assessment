@@ -1,6 +1,6 @@
 ---
 title: "More ways to check an answer"
-description: "Fields of different widths, a collapsible exercise, one fraction and a draft answer in the field."
+description: "Fields of different widths, a table to fill in, a collapsible exercise, one fraction and a draft answer in the field."
 engine: markdown
 ---
 
@@ -15,6 +15,16 @@ These examples add to [Check an answer](checking.qmd). Each one is live. Open th
 {{< include ../_examples/mx-widths.qmd >}}
 
 **Try this.** Type `2`, `123456` and `(1+2+3+4+5)^2`. All three are correct. Type `15` in the last field, the sum without the square. The page marks that field wrong.
+
+### Fill in a table
+
+*Logic. Students fill in the last column of a truth table.*
+
+Write an ordinary Markdown table and put fields in its cells. Every row needs as many cells as the heading. After **Check**, the feedback repeats the table and marks each answer.
+
+{{< include ../_examples/mx-table.qmd >}}
+
+**Try this.** Type `0`, `0`, `0` and `1`. The score is 100%. Type `1` in the second row, as if the rule were "or". The feedback marks that cell wrong.
 
 ### A collapsible exercise
 
